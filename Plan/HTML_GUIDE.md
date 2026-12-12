@@ -1,14 +1,29 @@
 # 물류왕 화면설계 HTML 운영
 
-배포용 HTML은 [index.html](index.html)입니다. 같은 폴더에 `intro-approved-board.png`, `lobby-4c-board.png`, `lobby-poses-board.png`, `employee-profiles-board.png`, `employee-default-profile.png`를 함께 두면 인터넷 연결 없이 열립니다. 원본 이미지는 별도 PNG로 게시하고 빌더가 원본 ZIP에서 함께 복사합니다. GitHub 파일 화면에서는 HTML 소스가 보이므로 팀 열람에는 배포 사이트 주소를 사용합니다.
+## 최신 게시 범위 · 2026.12.13 사용자 지정
+
+GitHub `Plan`에는 공유용 통합 HTML과 통합 기획안 PDF, HTML 열람에 필요한 시안 미리보기 이미지를 게시합니다. 개별 화면 MD/PDF는 로컬 편집·검수용으로 유지합니다. 디자이너의 원본 디자인 자료는 별도로 관리합니다.
+
+배포용 HTML은 [index.html](index.html)입니다. 미리보기 PNG 5개는 아래 화면별 폴더에서 참조합니다. HTML과 `assets` 폴더의 상대 위치를 유지하면 인터넷 연결 없이 열 수 있습니다. 이미지 이동 시 HTML 경로도 함께 갱신하고 배포 화면을 확인한 뒤 이전 위치의 중복 파일을 정리합니다.
+
+```text
+Plan/
+  index.html
+  물류왕_화면기획_통합기획안.pdf
+  assets/images/
+    01-intro/
+      intro-approved-board.png
+    02-lobby/
+      lobby-4c-board.png
+      lobby-poses-board.png
+    02-1-employee/
+      employee-profiles-board.png
+      employee-default-profile.png
+```
 
 공유 주소: https://codyssey-prj-games.github.io/game_logis/Plan/
 
-GitHub에는 `index.html`, `build_site.py`, 이 안내와 수정 원본 [web-src.zip](web-src.zip)을 함께 보관합니다. 저장소를 내려받아 처음 수정할 때는 `web-src.zip`을 `Plan` 폴더에 풀어 아래 구조를 복원합니다. 로컬 작업 폴더에 `web-src`가 이미 있으면 압축을 다시 풀지 않습니다.
-
-```powershell
-Expand-Archive -LiteralPath Plan/web-src.zip -DestinationPath Plan
-```
+기존 저장소의 운영 안내·빌더·소스 ZIP은 이번 이미지 정리에서 삭제하지 않습니다. 이후 게시 대상은 `04-workfiles/screen-spec-site/publish-files.json`을 따릅니다. 아래 빌드 설명은 로컬 제작 환경 기준입니다. 로컬 `web-src`가 이미 있으면 과거 게시 ZIP으로 덮어쓰지 않습니다.
 
 ## 현재 단계
 
@@ -19,7 +34,7 @@ Expand-Archive -LiteralPath Plan/web-src.zip -DestinationPath Plan
 
 샘플은 구현 기준이 아닙니다. 기획 담당 작업에서 확정된 내용을 받아 HTML에 반영하며, 사용자가 이 채팅에서 기획 수정을 요청하고 답변으로 확정한 경우에는 해당 MD·개별 PDF·통합 PDF도 함께 갱신합니다. 브라우저 인쇄물은 공식 화면기획 PDF를 대체하지 않습니다.
 
-공식 PDF는 [통합 기획안](물류왕_화면기획_통합기획안.pdf)만 GitHub에 게시합니다. 씬별 MD·개별 PDF는 로컬 편집/검수용으로 유지하며 업로드하지 않습니다. 각 화면의 PDF 링크도 통합본으로 연결합니다. HTML·소스 ZIP·이미지·빌더는 공유 화면 운영에 필요한 파일로 유지합니다.
+공식 PDF는 [통합 기획안](물류왕_화면기획_통합기획안.pdf)만 GitHub에 게시합니다. 씬별 MD·개별 PDF는 로컬 편집/검수용으로 유지하며 업로드하지 않습니다. 각 화면의 PDF 링크도 통합본으로 연결합니다. HTML에 필요한 미리보기 이미지는 위 화면별 폴더로 관리합니다.
 
 이름 중복 오류는 프로토타입의 예시 이름(김반장·물류왕·몽듀)으로 테스트합니다. 실제 계정 중복 조회·저장 유일성은 서버 연동 사항입니다. 인트로의 1.2초·6.2초 타이머와 상태 버튼도 검토용이며 실제 엔진 준비 완료 판정을 대체하지 않습니다. 확정된 로딩 지연 대사 5종과 기존 직급명은 유지합니다.
 
@@ -102,6 +117,6 @@ registerPreview("1", (mode, root) => {
 - 교체 대상 화면과 기획의 번호·문구·수치·상태 분기가 일치하는지 확인합니다.
 - 교체한 화면에 더미 내용·동작이 남아 있지 않은지 확인합니다.
 - 다른 화면의 상태 전환, 목차, 화면 링크, 모바일 표시, 인쇄를 확인합니다.
-- 생성된 `index.html`, `web-src.zip`, 수정한 빌더·운영안내를 같은 커밋으로 업로드합니다. 빌드는 HTML과 원본 압축파일을 함께 갱신하며 `--check`는 둘 다 검사합니다.
+- 게시 목록에 있는 `index.html`·통합 PDF·필요한 미리보기 이미지를 변경 범위에 맞춰 업로드합니다. 빌더와 소스 ZIP은 로컬에서 갱신합니다. `--check`로 로컬 HTML과 원본 압축파일을 검사합니다.
 
 원본 피드백 `01-planning/_피드백/screen-spec-v2.html`은 보존합니다. 배포용 단일 HTML에는 선택된 화면 파일만 포함되며 외부 스크립트·폰트 다운로드가 없습니다.
