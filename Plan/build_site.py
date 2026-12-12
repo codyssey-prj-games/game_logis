@@ -1,10 +1,11 @@
-"""Build the self-contained screen specification. Python 3.10+, no dependencies."""
+"""Build screen specifications and publish original image assets. Python 3.10+."""
 from __future__ import annotations
 
 import argparse
 import html
 import json
 import re
+import shutil
 import zipfile
 from collections import Counter
 from html.parser import HTMLParser
@@ -137,6 +138,15 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=ROOT / "index.html")
     args = parser.parse_args()
     output = build()
+    for name in ('lobby-4c-board.png', 'lobby-poses-board.png', 'employee-profiles-board.png'):
+        source_asset = SOURCE / 'assets' / name
+        published_asset = args.output.parent / name
+        if args.check:
+            if not published_asset.exists() or published_asset.read_bytes() != source_asset.read_bytes():
+                raise SystemExit(f'Published image asset is missing or outdated: {name}')
+        else:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source_asset, published_asset)
     if args.check:
         if not args.output.exists() or args.output.read_text(encoding="utf-8") != output:
             raise SystemExit("HTML is out of date. Run: python Plan/build_site.py")
