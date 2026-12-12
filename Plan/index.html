@@ -1277,7 +1277,8 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
 #screen-2-1 .badge21-level-reference>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:222px}
 #screen-2-1 .badge21-thumb{border:0;background:none;padding:0;display:grid;gap:5px;min-width:0;cursor:pointer;color:#515867;text-align:center}#screen-2-1 .badge21-thumb svg{display:block;width:100%;aspect-ratio:1;border-radius:7px;overflow:hidden}#screen-2-1 .badge21-thumb strong{font-size:10px}
 #screen-2-1 .badge21-spec{display:grid;gap:22px}#screen-2-1 .spec-tbl th:first-child{width:90px}#screen-2-1 .spec-tbl th:nth-child(2){width:88px}
-#screen-2-1 .badge21-rank-table{width:100%;max-width:360px;font-size:12px}#screen-2-1 .badge21-rank-table th:first-child{width:70px}#screen-2-1 .badge21-rank-table th:nth-child(2){width:auto}#screen-2-1 .badge21-rank-table td,#screen-2-1 .badge21-rank-table th{padding:6px 10px;line-height:1.6}
+#screen-2-1 .spec-tbl td{font-size:12.5px;line-height:1.7;padding:10px 8px}#screen-2-1 .spec-tbl th{font-size:11.5px}
+#screen-2-1 .badge21-rank-table{width:100%;max-width:360px;font-size:12px}#screen-2-1 .badge21-rank-table th:first-child{width:70px}#screen-2-1 .badge21-rank-table th:nth-child(2){width:auto}#screen-2-1 .badge21-rank-table td,#screen-2-1 .badge21-rank-table th{font-size:12px;padding:6px 10px;line-height:1.6}
 #screen-2-1 .badge21-flows{display:grid;gap:12px;padding:15px;border:1px solid #dfe3ea;border-radius:7px;background:#fafbfc}#screen-2-1 .badge21-flows>div{display:grid;grid-template-columns:68px minmax(0,1fr);gap:10px;font-size:12px;line-height:1.7}#screen-2-1 .badge21-flows p{margin:0;color:#3a3f4a}
 #screen-2-1 .badge21-open-items{padding:13px 15px;border-left:3px solid #a2a9b5;background:#f5f6f8;font-size:12px;line-height:1.7;color:#515867}#screen-2-1 .badge21-open-items p{margin:6px 0 0}
 #screen-2-1 .badge21-doc-links{display:flex;flex-wrap:wrap;gap:10px;font-size:12px}#screen-2-1 .badge21-doc-links a{padding:8px 12px;border:1px solid #dfe3ea;border-radius:5px;color:#2358b8;text-decoration:none}
@@ -2010,6 +2011,7 @@ document.querySelectorAll("main > section").forEach(section => sectionObserver.o
   function finish(trigger){stop();ready=true;paint(100);note.textContent=trigger+' · 준비 100%·최소 노출 충족, 로비 진입 조건 확인';}
   function simulate(ms){
     stop();duration=ms;started=performance.now();paint(0);
+    note.textContent='로딩 테스트 · 준비 중 · 0%';
     function tick(now){
       const elapsed=now-started;
       let pct=ms===6200?(elapsed<1000?Math.floor(elapsed/1000*64):elapsed<6000?64:Math.min(100,Math.floor(64+(elapsed-6000)/200*36))):Math.min(100,Math.floor(elapsed/ms*100));
@@ -2024,6 +2026,7 @@ document.querySelectorAll("main > section").forEach(section => sectionObserver.o
   }
   function render(mode){
     stop();
+    root.querySelectorAll('.title01-states .state-tab').forEach(button=>{const active=button.dataset.previewState===mode;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
     if(mode==='fast'||mode==='slow-sim'||mode==='auto'){simulate(mode==='fast'?1200:mode==='slow-sim'?6200:2000);return;}
     paint(mode==='slow'||mode==='error'?64:37,mode==='slow',mode==='error',mode==='name');
     note.textContent=mode==='slow'?'5초+ 정체 예시 · 64%·확정 지연 대사 유지':mode==='error'?'15초 연결 실패 · 65% 딤·다시 시도':mode==='name'?'첫 로그인 · 이름 저장 성공 후 로비 이용':'기본 37% · 바와 숫자 일치 · 지연 안내 없음';
@@ -2040,7 +2043,7 @@ document.querySelectorAll("main > section").forEach(section => sectionObserver.o
       dialog.querySelector('h3').textContent=button.dataset.title01Caption;dialog.showModal();
     }
     if(button.dataset.title01Action==='close-reference')dialog.close();
-    if(button.dataset.title01Action==='retry')simulate(2000);
+    if(button.dataset.title01Action==='retry')render('auto');
     if(button.dataset.title01Action==='name-preview')notify('검토용 이름 입력 예시입니다. 실제 계정에는 저장하지 않습니다.');
   });
   dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
