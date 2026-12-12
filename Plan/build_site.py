@@ -138,7 +138,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=ROOT / "index.html")
     args = parser.parse_args()
     output = build()
-    for name in ('lobby-4c-board.png', 'lobby-poses-board.png', 'employee-profiles-board.png'):
+    for name in ('lobby-4c-board.png', 'lobby-poses-board.png', 'employee-profiles-board.png', 'intro-approved-board.png', 'employee-default-profile.png'):
         source_asset = SOURCE / 'assets' / name
         published_asset = args.output.parent / name
         if args.check:
