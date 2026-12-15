@@ -1,0 +1,183 @@
+extends "res://tests/flow.gd"
+
+const Catalog := preload("res://scripts/asset_catalog.gd")
+const Copy := preload("res://data/copy.gd")
+var folder := "res://.godot/qa/phase4g/"
+var detailed := false
+
+
+func snap(id: String) -> void:
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	check(image.save_png(folder + id + ".png") == OK, id)
+	print(id, " texture_bytes=", Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED))
+
+
+func pair(node: Button, id: String) -> void:
+	for state in ["normal", "pressed", "disabled"]:
+		var slot := id + ("_pressed" if state == "pressed" else "_default")
+		var style := node.get_theme_stylebox(state)
+		check(style is StyleBoxTexture and style.texture == app.catalog.texture(slot), slot + "/" + state)
+
+
+func validate_files() -> void:
+	var catalog := Catalog.new()
+	catalog.prepare()
+	check(catalog.paths.size() == 81 and catalog.textures.is_empty(), "lazy registration")
+	check(catalog.missing == ["lobby.hero"], "only legacy standalone character omitted")
+	for entry in JSON.parse_string(FileAccess.get_file_as_string(Catalog.MANIFEST)).assets:
+		if not entry.local_path:
+			continue
+		var start := Time.get_ticks_usec()
+		var tex := catalog.texture(entry.asset_id)
+		var elapsed := Time.get_ticks_usec() - start
+		check(tex != null and tex.get_size() == Vector2(entry.pixel_size[0], entry.pixel_size[1]), entry.asset_id)
+		if tex and "/bg/" in entry.local_path:
+			# Editor QA only. Compare the pre-import WebP with the GPU texture.
+			var file := Image.new()
+			var decoded_ok := file.load_webp_from_buffer(FileAccess.get_file_as_bytes(entry.local_path)) == OK
+			var decoded := tex.get_image()
+			decoded.convert(file.get_format())
+			var metrics := file.compute_image_metrics(decoded, false)
+			print(entry.asset_id, " load_us=", elapsed, " metrics=", metrics)
+			check(decoded_ok and metrics.peak_snr > entry.q82_psnr, entry.asset_id + " decoded import comparison")
+		catalog.release(entry.asset_id)
+	check(catalog.textures.is_empty(), "release")
+	check(catalog.dim("badge.dim") == Color.html("160f0ba6"), "badge dim")
+	var missing := Button.new()
+	check(not preload("res://ui/skin.gd").image_button(missing, catalog, "absent"), "fallback")
+	missing.free()
+
+
+func _ready() -> void:
+	var px := DisplayServer.window_get_size()
+	folder += "%dx%d/" % [px.x, px.y]
+	detailed = "--all" in OS.get_cmdline_user_args()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
+	AppState.settings = Store.new(test_path + "_settings.json")
+	var start := Time.get_ticks_msec()
+	await launch("timeout")
+	print("startup_ms=", Time.get_ticks_msec() - start, " pixels=", px)
+	await get_tree().create_timer(0.3).timeout
+	var title: Control = app.title
+	var lobby: Control = app.lobby
+	var modal: Control = app.modal
+	check(app.art.canvas.size.is_equal_approx(app.size / app.get_node("Stage").scale), "viewport fill")
+	check(title.logo_texture == app.catalog.texture("title.logo"), "logo")
+	check(title.get_node("Logo").scale == Vector2.ONE, "stamp")
+	check(title.get_node("Sound").get_theme_stylebox("normal").texture == app.catalog.texture("title.sound_on"), "speaker")
+	await click(title.get_node("Sound"))
+	check(title.get_node("Sound").get_theme_stylebox("normal").texture == app.catalog.texture("title.sound_off"), "muted")
+	await click(title.get_node("Sound"))
+	app.catalog.release("title.cut")
+	for cut in range(1, 7 if detailed else 2):
+		app.art.prepare(app.catalog, cut)
+		await snap("intro%d" % cut)
+		check(app.catalog.textures.has("title.cut%02d" % cut), "selected cut")
+		app.catalog.release("title.cut")
+	app.art.prepare(app.catalog, app.cut)
+	title.get_node("Delay").text = Copy.STALL.back()
+	app.gate.last_progress -= 5100
+	await snap("delay")
+	check(title.get_node("Delay").visible and app.catalog.textures.has("title.cut%02d" % app.cut), "delay pill with background")
+	app.gate.started -= 15100
+	await snap("retry")
+	pair(modal.get_node("Confirm"), "title.retry")
+	await click(modal.get_node("Confirm"))
+	for i in 3:
+		await get_tree().process_frame
+	app.gate.started -= 2100
+	await snap("name")
+	pair(modal.get_node("Confirm"), "title.confirm")
+	check(lobby.modulate.a == 0 and modal.kind == "name", "registration backdrop")
+	modal.get_node("Input").text = "유잭맨"
+	await click(modal.get_node("Confirm"))
+	lobby.get_node("Bubble").text = Copy.ENTRY[1]
+	await snap("lobby")
+	for id in ["Locker", "Pantry", "Badge", "Settings"]:
+		check(not lobby.get_node("Bubble").get_global_rect().intersects(lobby.get_node(id).get_global_rect()), "speech clear " + id)
+	var depart: Button = lobby.get_node("Depart")
+	depart.disabled = true
+	await click(depart)
+	check(app.page == null and depart.get_draw_mode() == BaseButton.DRAW_DISABLED, "disabled ignores tap")
+	depart.disabled = false
+	var touch := InputEventMouseButton.new()
+	touch.position = depart.get_global_rect().get_center()
+	touch.button_index = MOUSE_BUTTON_LEFT
+	touch.pressed = true
+	get_viewport().push_input(touch, true)
+	await snap("pressed")
+	check(depart.get_draw_mode() == BaseButton.DRAW_PRESSED, "pressed")
+	touch.pressed = false
+	get_viewport().push_input(touch, true)
+	await get_tree().process_frame
+	check(app.page != null and app.page.name == "Brief", "release opens brief")
+	app._back()
+	await get_tree().process_frame
+	check(app.catalog.textures.has("lobby.room") and app.catalog.textures.keys().filter(
+			func(id): return id.begins_with("title.cut")).is_empty(), "one background")
+	for id in ["Locker", "Pantry", "Help"]:
+		pair(lobby.get_node(id), "lobby." + id.to_lower())
+	for id in ["Badge", "Sound", "Ranking", "Settings", "Locker", "Pantry", "Depart", "Bubble"]:
+		var rect: Rect2 = lobby.get_node(id).get_global_rect()
+		check(Rect2(Vector2.ZERO, app.size).encloses(rect), "safe " + id)
+	check(lobby.get_node("Bubble").mouse_filter == Control.MOUSE_FILTER_IGNORE, "nonblocking")
+	lobby.get_node("Bubble").hide()
+	await snap("ready")
+	await click(lobby.get_node("Help"))
+	var badge: Control = app.page
+	check(badge.name == "Badge" and badge.get_node("Card").get_theme_stylebox("panel").texture == app.catalog.texture("badge.panel"), "badge")
+	pair(badge.get_node("Close"), "badge.close")
+	pair(badge.get_node("Help"), "badge.help")
+	await snap("badge")
+	await click(badge.get_node("Help"))
+	await snap("guide")
+	await click(badge.get_node("Options/Card/Option0"))
+	await click(badge.get_node("Enlarge"))
+	await snap("qr")
+	check(not badge.get_node("Close").visible and badge.get_node("Options/Card/Icon").texture == app.catalog.texture("badge.qr"), "sample and single close")
+	await click(badge.get_node("Options/Card/Option0"))
+	await click(badge.get_node("Edit"))
+	pair(modal.get_node("Cancel"), "badge.cancel")
+	pair(modal.get_node("Confirm"), "badge.save")
+	pair(modal.get_node("Close"), "badge.close")
+	await snap("rename")
+	await click(modal.get_node("Close"))
+	check(not modal.visible and badge.get_node("Close").visible, "close rename")
+	await click(badge.get_node("Edit"))
+	modal.get_node("Input").text = "김반장"
+	await click(modal.get_node("Confirm"))
+	await snap("duplicate")
+	await click(modal.get_node("Cancel"))
+	for hp in [100, 30, 29, 10, 0]:
+		var snapshot := AppState.player.duplicate()
+		snapshot.health_pct = hp
+		AppState.apply_player(snapshot)
+		var state := "normal" if hp >= 30 else "warning" if hp > 10 else "critical"
+		for screen in [lobby, badge]:
+			var bar: ProgressBar = screen.get_node("Battery")
+			var fill := bar.get_theme_stylebox("fill")
+			var id: String = screen.name.to_lower() + "." + state
+			check(fill is StyleBoxTexture and fill.texture == app.catalog.texture(id), id)
+			check(is_equal_approx(fill.region_rect.size.x, fill.texture.get_width() * hp / 100.0), "mask")
+		pair(lobby.get_node("Depart"), "lobby.start" if hp >= 30 else "lobby.charge")
+		if detailed:
+			await snap("hp%d" % hp)
+	await click(badge.get_node("Close"))
+	check(app.page == null, "close detail")
+	await snap("charge")
+	var long_name := AppState.player.duplicate()
+	long_name.name = "가나다라마바사아"
+	long_name.rank = preload("res://data/mock_catalog.gd").RANKS[3]
+	long_name.level = 4
+	long_name.avatar_asset_id = "profile.lv4"
+	long_name.health_pct = 29
+	AppState.apply_player(long_name)
+	await snap("long")
+	await click(lobby.get_node("Badge"))
+	await snap("long_badge")
+	if detailed:
+		validate_files()
+	print("GRAPHICS: %d/%d passed" % [checks-failed, checks])
+	get_tree().quit(1 if failed else 0)

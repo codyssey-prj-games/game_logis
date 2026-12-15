@@ -1,0 +1,260 @@
+extends Control
+
+const Gate := preload("res://scripts/loading_gate.gd")
+const MockApi := preload("res://scripts/mock_api.gd")
+const Rules := preload("res://scripts/rules.gd")
+const Catalog := preload("res://scripts/asset_catalog.gd")
+const PAGES := {
+	"badge":preload("res://scenes/badge.tscn"),
+	"locker":preload("res://scenes/locker.tscn"),
+	"brief":preload("res://scenes/brief.tscn"),
+	"pantry":preload("res://scenes/pantry.tscn"),
+	"ranking":preload("res://scenes/ranking.tscn")
+}
+const ERRORS := {
+	"invalid": "한글·영문·숫자 2~8자만 입력해 주세요.\n공백과 특수문자는 사용할 수 없어요.",
+	"duplicate": "이미 현장에 같은 이름의 사원이 있습니다. 다른 이름을 입력해 주세요.",
+	"blocked": "사용할 수 없는 이름입니다.",
+	"save": "이름을 저장하지 못했어요. 다시 시도해 주세요."
+}
+@onready var title := $Stage/Title
+@onready var lobby := $Stage/Lobby
+@onready var modal := $Stage/Modal
+@onready var art := $Stage/Art
+var gate: Gate
+var api := MockApi.new()
+var catalog := Catalog.new()
+var cut := randi_range(1, 6)
+var paused_at := -1
+var page: Control
+var suspended: Control
+
+
+func _ready() -> void:
+	get_tree().auto_accept_quit = false
+	resized.connect(_fit)
+	_fit()
+	title.tapped.connect(_tick.bind(true))
+	title.sound_requested.connect(_sound)
+	lobby.sound_requested.connect(_sound)
+	lobby.requested.connect(_route)
+	modal.confirmed.connect(_confirm)
+	modal.cancelled.connect(_back)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--mock="):
+			api.scenario = arg.trim_prefix("--mock=")
+		if arg.begins_with("--health="):
+			api.health = clampi(arg.trim_prefix("--health=").to_int(),0,100)
+		if arg.begins_with("--level="):
+			api.level = clampi(arg.trim_prefix("--level=").to_int(),1,6)
+	_boot()
+
+
+func _fit() -> void:
+	var area := Rect2(Vector2.ZERO, size)
+	if OS.has_feature("mobile"):
+		var pixels := Vector2(DisplayServer.window_get_size())
+		var safe := Rect2(DisplayServer.get_display_safe_area())
+		if safe.has_area() and pixels.x > 0 and pixels.y > 0:
+			area = area.intersection(Rect2(safe.position * size / pixels, safe.size * size / pixels))
+	var factor := minf(area.size.x / 720, area.size.y / 1280)
+	$Stage.scale = Vector2.ONE * factor
+	$Stage.position = area.get_center() - $Stage.size * factor * 0.5
+	art.canvas = Rect2(-$Stage.position / factor, size / factor)
+	art.queue_redraw()
+	var inset: Vector2 = (area.size / factor - $Stage.size) / 2
+	title.fit(inset)
+	lobby.fit(inset)
+
+
+func _boot() -> void:
+	gate = Gate.new(Time.get_ticks_msec())
+	var attempt := gate
+	catalog.prepare()
+	art.prepare(catalog, cut)
+	title.start(cut, catalog)
+	modal.catalog = catalog
+	AppState.load_settings()
+	gate.report(Time.get_ticks_msec(), 1, 0, 0)
+	await get_tree().process_frame
+	if gate != attempt:
+		return
+	if not OS.is_debug_build():
+		_lock("release", "연결 준비 중", "테스트 계정은 개발 환경에서만 사용할 수 있어요.", "다시 확인")
+		return
+	if not catalog.missing.is_empty():
+		print("Fallback slots: ", ", ".join(catalog.missing))
+	lobby.catalog = catalog
+	gate.report(Time.get_ticks_msec(), 1, 1, 0)
+	if api.scenario in ["slow", "timeout"]:
+		await get_tree().create_timer(6.2 if api.scenario == "slow" else 16.0).timeout
+	else:
+		await get_tree().process_frame
+	if gate != attempt or gate.state != Gate.State.LOADING:
+		return
+	var result := api.bootstrap()
+	if result.has("error"):
+		gate.state = Gate.State.UPDATE if result.error == "update" else Gate.State.FAILED
+	else:
+		gate.report(Time.get_ticks_msec(), 1, 1, 1)
+		if gate.state == Gate.State.READY:
+			AppState.apply_player(result.player)
+	_tick()
+
+
+func _process(_delta: float) -> void:
+	if title.visible and paused_at < 0:
+		_tick()
+
+
+func _tick(tapped := false) -> void:
+	if gate == null or modal.visible or not title.visible or paused_at >= 0:
+		return
+	var now := Time.get_ticks_msec()
+	var enter := gate.advance(now,tapped)
+	title.display(gate.percent, gate.stalled(now))
+	if enter:
+		title.hide()
+		catalog.release("title.cut")
+		art.show_room()
+		lobby.modulate.a = 1.0 if AppState.player.registered else 0.0
+		lobby.show()
+		if AppState.player.registered:
+			lobby.enter()
+		else:
+			_lock("name", "내 이름은 뭐였지..?", "한글·영문·숫자 2~8자\n공백과 특수문자는 제외해 주세요.", "확인", "C구역   /   신입 등록 · MOCK")
+		return
+	if gate.state == Gate.State.FAILED:
+		_lock("retry", "작업장 연결 실패", "네트워크 연결을 확인해 주세요.", "다시 시도")
+	elif gate.state == Gate.State.UPDATE:
+		_lock("update", "업데이트가 필요해요", "최신 버전으로 업데이트해 주세요.", "다시 확인")
+
+
+func _lock(mode: String, heading: String, body: String, action: String, tag := "물류왕   /   MOCK") -> void:
+	if page:
+		page.freeze_input(true)
+	lobby.process_mode = Node.PROCESS_MODE_DISABLED
+	title.process_mode = Node.PROCESS_MODE_DISABLED
+	lobby.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_DISABLED)
+	title.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_DISABLED)
+	modal.open(mode, heading, body, action, tag)
+
+
+func _unlock() -> void:
+	modal.close()
+	if page:
+		page.freeze_input(false)
+		return
+	for screen in [lobby, title]:
+		screen.process_mode = Node.PROCESS_MODE_INHERIT
+		screen.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_INHERITED)
+
+
+func _confirm(value: String) -> void:
+	var mode: String = modal.kind
+	if mode in ["name","rename"]:
+		var result := api.register(value)
+		if result.has("error"):
+			modal.reject(ERRORS[result.error])
+			return
+		AppState.apply_player(result.player)
+		_unlock()
+		if mode == "name":
+			lobby.modulate.a = 1.0
+			lobby.enter()
+		return
+	_unlock()
+	if mode in ["retry", "update", "release"]:
+		if api.scenario in ["offline", "expired", "timeout"]:
+			api.scenario = ""
+		_boot()
+	elif mode == "recover":
+		_route("pantry")
+	elif mode == "settings":
+		var preview := api.preview_threshold()
+		if preview.has("player"):
+			AppState.apply_player(preview.player)
+		else:
+			_lock("save_error","저장 실패","시연 체력을 저장하지 못했어요.","확인")
+
+
+func _route(id: String) -> void:
+	if modal.visible or not lobby.visible or not AppState.player.registered:
+		return
+	if page:
+		if id == "rename" and page.name == "Badge":
+			_lock("rename","이름 변경","한글·영문·숫자 2~8자","확인")
+			modal.set_nickname(AppState.player.name)
+			return
+		if page.name != "Ranking" or id not in ["brief","pantry"]:
+			return
+	if id == "settings":
+		var hp := 29 if AppState.player.health_pct >= 30 else 30
+		_lock("settings","시연 설정","현재 체력  %d%%\n출격 조건을 시험합니다." % AppState.player.health_pct,"체력 %d%%로 변경" % hp)
+		return
+	if id == "brief" and not Rules.can_work(AppState.player.health_pct):
+		_lock("recover", "체력 충전 필요!", "체력이 30% 이상이어야 출격할 수 있어요.\n탕비실에서 체력을 회복해 주세요.", "탕비실로 가기")
+		return
+	if page:
+		if id == "pantry":
+			suspended = page
+			suspended.hide()
+		else:
+			page.hide()
+			page.queue_free()
+	lobby.process_mode = Node.PROCESS_MODE_DISABLED
+	lobby.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	page = PAGES[id].instantiate()
+	page.api = api
+	page.catalog = catalog
+	page.closed.connect(_return_to_parent)
+	page.requested.connect(_route)
+	$Stage.add_child(page)
+	$Stage.move_child(modal,-1)
+
+
+func _return_to_parent() -> void:
+	if page.name == "Badge":
+		catalog.release("badge.")
+	page.hide()
+	page.queue_free()
+	page = suspended
+	suspended = null
+	if page:
+		page.show()
+	else:
+		_unlock()
+
+
+func _sound() -> void:
+	if not modal.visible and not AppState.toggle_sound():
+		_lock("sound_error", "설정 저장 실패", "소리 설정을 저장하지 못했어요.", "확인")
+
+
+func _notification(what: int) -> void:
+	if not is_node_ready():
+		return
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		paused_at = Time.get_ticks_msec()
+	elif what == NOTIFICATION_APPLICATION_RESUMED and paused_at >= 0:
+		paused_at = -1
+		if title.visible and not modal.visible:
+			_boot()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_back()
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
+		get_tree().quit()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		_back()
+		get_viewport().set_input_as_handled()
+
+
+func _back() -> void:
+	if modal.visible:
+		if not modal.busy and modal.kind not in ["name", "retry", "update", "release"]:
+			_unlock()
+	elif page:
+		page.back()

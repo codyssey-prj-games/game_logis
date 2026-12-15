@@ -1,0 +1,15 @@
+.godot/
+builds/
+*.tmp
+export_credentials.cfg
+*.keystore
+*.jks
+
+# Python tool cache & OS metadata
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Local sound sources only. The sibling ../sound/ has its own .gitignore.
+/sound/

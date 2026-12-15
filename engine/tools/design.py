@@ -1,0 +1,217 @@
+"""Build only reviewed Design slots. Run with the existing Pillow installation."""
+from hashlib import sha256
+from io import BytesIO
+import json
+import math
+from pathlib import Path
+import subprocess
+from PIL import Image, ImageChops, ImageStat, features
+
+ENGINE = Path(__file__).resolve().parents[1]
+SOURCE = ENGINE.parent / "Design"
+CATALOG = ENGINE / "data/asset_catalog.json"
+TABLE = ENGINE / "docs/ASSET_MANIFEST.md"
+SLOTS = {}
+
+
+def slot(scene, stem, key, target, size, use="적용", folder="ui"):
+    rel = f"{scene}/{folder}/{stem}.png"
+    SLOTS[rel] = (key, scene + "/" + target, size, use)
+
+
+def ui(scene, prefix, lines):
+    for line in lines.strip().splitlines():
+        stem, key, target, size, *status = line.split()
+        for state in (["default", "pressed"] if stem.startswith("btn_") else [""]):
+            suffix = "_" + state if state else ""
+            name = prefix + "." + key if "." not in key else key
+            slot(scene, stem + suffix, name + suffix, target, size, status[0] if status else "적용")
+
+
+for i, name in enumerate(["confident", "presbyopia", "conveyor_chaos", "wet_box",
+                          "broken_cart", "pantry_break"], 1):
+    slot("Intro", f"bg_intro_{i:02}_{name}", f"title.cut{i:02}", "Art", "cover", "랜덤", "bg")
+ui("Intro", "title", """
+logo_mullyuwang logo Logo 389×194
+obj_sound_on sound_on Sound 62×62
+obj_sound_off sound_off Sound 62×62
+ui_scrim_bottom_black scrim Art 폭전체
+ui_loading_track track Progress 518×14
+ui_loading_fill fill Progress 518×14
+ui_slow_pill slow Delay 620×52
+ui_dimmed_backdrop dim Modal/Dim 전체
+ui_error_modal_panel error Modal/Card 630×420
+icon_error_alert alert Modal/Alert 82×82
+btn_retry retry Modal/Confirm 460×97
+ui_name_modal_panel name Modal/Card 632×419
+ui_name_input_field field Modal/Input 500×78
+btn_confirm confirm Modal/Confirm 460×97
+""")
+for i, name in enumerate(["00_default_backview", "01_p01_squatting", "02_p02_triumph", "03_p03_humming"]):
+    slot("Lobby", "bg_lobby_" + name, f"lobby.p0{i}" if i else "lobby.room",
+         "Art", "cover", "포즈조건대기" if i else "적용", "bg")
+ui("Lobby", "lobby", """
+ui_badge_mini_panel badge Badge 336×244
+avatar_lv1_default profile.lv1 Photo 82×82
+ui_avatar_circle_frame ring Photo 82×82
+ui_rank_pill_bg rank Rank 182×35
+btn_rank_help help Help 38×41
+ui_hp_track track Battery 216×25
+ui_hp_fill_normal normal Battery 216×25
+ui_hp_fill_warning warning Battery 216×25
+ui_hp_fill_critical critical Battery 216×25
+icon_currency_won won Coin 31×31
+obj_sound_on sound_on Sound 62×62
+obj_sound_off sound_off Sound 62×62
+obj_ranking_trophy trophy Ranking 62×62
+obj_settings_gear gear Settings 62×62
+btn_tag_locker locker Locker 202×104
+btn_tag_pantry pantry Pantry 202×104
+icon_tag_locker locker_symbol Locker — 심볼포함
+icon_tag_pantry pantry_symbol Pantry — 심볼포함
+btn_cta_start start Depart 486×113
+btn_cta_charge charge Depart 486×113
+ui_entry_speech_bubble bubble Bubble 468×112
+ui_dimmed_backdrop dim Modal/Dim 전체
+""")
+ui("IdCard", "badge", """
+ui_idcard_popup_panel panel Card 688×554
+ui_idcard_card_only card Card — 일체형선택
+obj_lanyard_strap_clip strap Card — 일체형선택
+obj_pencil_edit pencil Edit/Pencil 48×48
+btn_close_x close Close·Option0·Modal/Close 68×71
+avatar_lv1_default avatar Photo 144×144
+ui_idcard_avatar_frame ring Photo 144×147
+ui_empno_pill_bg empno Employee 160×29
+ui_idcard_rank_pill_bg rank Rank 235×36
+btn_idcard_help help Help 48×51
+ui_rank_guide_tooltip_panel guide Options/Card 532×256
+ui_qr_card_frame qr_frame Qr 132×136
+icon_qr_magnifier magnifier Qr 44×47
+img_qr_placeholder qr Qr·Options/Card/Icon 106·406 샘플
+ui_qr_enlarged_modal_panel zoom Options/Card 580×601
+ui_idcard_hp_track track Battery 506×32
+ui_idcard_hp_fill_normal normal Battery 506×32
+ui_idcard_hp_fill_warning warning Battery 506×32
+ui_idcard_hp_fill_critical critical Battery 506×32
+ui_rename_modal_panel rename Modal/Card 632×432
+ui_rename_input_field field Modal/Input 500×78
+btn_cancel cancel Modal/Cancel 226×91
+btn_save save Modal/Confirm 226×91
+ui_dimmed_backdrop dim Backdrop·Modal/Dim 전체
+""")
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ENGINE.parent, text=True).strip()
+
+
+def encode(image, quality=None):
+    data = BytesIO()
+    image.save(data, "WEBP", lossless=quality is None, quality=quality or 100, method=5, exact=True)
+    raw = data.getvalue()
+    with Image.open(BytesIO(raw)) as result:
+        if result.size != image.size or (result.mode != image.mode and
+                not (image.mode == "RGBA" and result.mode == "RGB" and image.getextrema()[3] == (255, 255))):
+            raise ValueError("mode or dimensions changed")
+        diff = ImageChops.difference(image, result.convert(image.mode))
+        if quality is None:
+            if any(high for low, high in diff.getextrema()):
+                raise ValueError("RGBA mismatch")
+            return raw, None
+        mse = sum(ImageStat.Stat(diff).sum2) / (image.width * image.height * 3)
+        return raw, round(10 * math.log10(255**2 / max(mse, 1e-10)), 2)
+
+
+def save(path, data):
+    if not path.exists() or path.read_bytes() != data:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+
+
+def digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def build():
+    paths = {p.relative_to(SOURCE).as_posix() for p in SOURCE.rglob("*") if p.is_file()}
+    expected = set(SLOTS) | {"README.md"}
+    if paths != expected or git("status", "--porcelain", "--", "Design") or any(
+            p.is_symlink() for p in SOURCE.rglob("*")):
+        raise SystemExit(f"Review changed Design tree first: {paths ^ expected}")
+    commit = git("rev-parse", "HEAD")
+    if git("branch", "--show-current") != "main" or commit != git("rev-parse", "origin/main"):
+        raise SystemExit("Review main revision before conversion")
+    previous = json.loads(CATALOG.read_text(encoding="utf-8"))
+    old = {a["asset_id"]: a for a in previous["assets"]}
+    ids = {row[0] for row in SLOTS.values()}
+    if (len({p.casefold() for p in SLOTS}) != len(SLOTS) or len(ids) != len(SLOTS)
+            or old.keys() - ids - {"lobby.hero"}):
+        raise SystemExit("Review ID collision or removed slots")
+    items, rows, outputs = [], [], {}
+    for rel, (key, target, size, status) in SLOTS.items():
+        src = SOURCE / rel
+        dest = ENGINE / "assets" / Path(rel).with_suffix(".webp")
+        if dest.resolve() != dest or src.resolve() != src:
+            raise ValueError(rel)
+        uri = "res://" + dest.relative_to(ENGINE).as_posix()
+        prev = old.get(key, {})
+        if prev.get("local_path") not in (None, uri) or (prev and prev.get("sha256") and dest.exists() and digest(dest) != prev.get("sha256")):
+            raise SystemExit(f"Review changed output {rel}")
+        bg = "/bg/" in rel
+        setting = ("q90" if bg else "lossless-exact") + "-m5-libwebp" + features.version("webp")
+        source_hash = digest(src)
+        if (prev.get("source_sha256") == source_hash and prev.get("compression") == setting
+                and dest.is_file()):
+            item = prev
+        else:
+            with Image.open(src) as image:
+                if (bg and (image.mode != "RGB" or image.size != (1920, 2560))) or (not bg and image.mode != "RGBA"):
+                    raise ValueError(rel)
+                result, quality = encode(image, 90 if bg else None)
+                item = dict(asset_id=key, local_path=uri, source=rel, commit=commit,
+                            source_sha256=source_hash, sha256=sha256(result).hexdigest(),
+                            compression=setting, pixel_size=image.size, alpha=not bg,
+                            bytes_in=src.stat().st_size, bytes_out=len(result))
+                with Image.open(BytesIO(result)) as webp:
+                    item["alpha_out"] = webp.mode == "RGBA"
+                if bg:
+                    alt, score = encode(image, 82)
+                    item.update(psnr=quality, q82_bytes=len(alt), q82_psnr=score)
+                if dest.exists() and not prev.get("sha256") and digest(dest) != item["sha256"]:
+                    raise SystemExit(f"Unmanaged file {dest}")
+                outputs[dest] = result
+        if key.endswith(".dim"):
+            with Image.open(src) as image:
+                if any(lo != hi for lo, hi in image.getextrema()):
+                    raise ValueError(f"Nonuniform dim requires texture: {rel}")
+                item["rgba"] = bytes(image.getpixel((0, 0))).hex()
+        items.append(item)
+        w, h = item["pixel_size"]
+        comparison = f'{item["q82_bytes"]} B · {item["q82_psnr"]}→{item["psnr"]} dB' if bg else "RGBA 일치"
+        rows.append(f'|{key}|{rel}|{uri}|{target}|{status}|{w}×{h} {"RGB" if bg else "RGBA" if item["alpha_out"] else "RGBA→RGB"}|{size}|'
+                    f'{item["bytes_in"]}→{item["bytes_out"]}|{setting}|{comparison}|{item["commit"]}|'
+                    f'{source_hash}|{item["sha256"]}|')
+    for dest, result in outputs.items():
+        save(dest, result)
+    converted = len(outputs)
+    items.append(old["lobby.hero"])
+    data = dict(catalog_version="4-G.1", assets=items)
+    save(CATALOG, (json.dumps(data, indent=2) + "\n").encode())
+    header = TABLE.read_text(encoding="utf-8").split("<!-- slots -->")[0].rstrip()
+    table = """
+
+<!-- slots -->
+|ID|Design 경로|WebP|장면/노드|용도|입출력 px|표시 기준|PNG→WebP B|설정|q82 B · PSNR 82→90 또는 UI 검증|변환 커밋|원본 SHA256|출력 SHA256|
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+"""
+    save(TABLE, (header + table + "\n".join(rows) + "\n").encode())
+    print(f"Converted {converted}, unchanged {len(rows)-converted}")
+    for part in ("Intro", "Lobby", "IdCard", ""):
+        batch = [a for a in items if a.get("source", "").startswith(part) and a["local_path"]]
+        print(part or "all", len(batch), *(sum(a.get(k, 0) for a in batch)
+                                          for k in ["bytes_in", "bytes_out", "q82_bytes"]))
+
+
+if __name__ == "__main__":
+    build()

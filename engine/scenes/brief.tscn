@@ -1,0 +1,203 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/brief.gd" id="1"]
+
+[node name="Brief" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = -1200.0
+offset_top = -1400.0
+offset_right = 1920.0
+offset_bottom = 2680.0
+color = Color(0.0000, 0.0000, 0.0000, 0.6510)
+
+[node name="Card" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 195.0
+offset_right = 694.0
+offset_bottom = 1081.0
+mouse_filter = 0
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 45.0
+offset_top = 230.0
+offset_right = 566.0
+offset_bottom = 320.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "오늘의 근무 브리핑"
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.0706, 0.1686, 0.2118, 1)
+
+
+[node name="Close" type="Button" parent="."]
+layout_mode = 0
+offset_left = 568.0
+offset_top = 222.0
+offset_right = 665.0
+offset_bottom = 318.0
+text = "×"
+theme_override_font_sizes/font_size = 40
+
+[node name="Manager" type="Control" parent="."]
+layout_mode = 0
+offset_left = 82.0
+offset_top = 352.0
+offset_right = 194.0
+offset_bottom = 464.0
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="."]
+layout_mode = 0
+offset_left = 42.0
+offset_top = 465.0
+offset_right = 232.0
+offset_bottom = 512.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "김반장"
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.0706, 0.1686, 0.2118, 1)
+
+
+[node name="Job" type="Label" parent="."]
+layout_mode = 0
+offset_left = 35.0
+offset_top = 513.0
+offset_right = 239.0
+offset_bottom = 556.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "현장 관리 책임자"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.0784, 0.4078, 0.4275, 1)
+
+
+[node name="Speech" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 235.0
+offset_top = 349.0
+offset_right = 660.0
+offset_bottom = 542.0
+mouse_filter = 0
+
+[node name="Line" type="Label" parent="."]
+layout_mode = 0
+offset_left = 258.0
+offset_top = 356.0
+offset_right = 638.0
+offset_bottom = 532.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text = ""
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.0706, 0.1686, 0.2118, 1)
+autowrap_mode = 2
+
+[node name="GoalBox" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 102.0
+offset_top = 581.0
+offset_right = 334.0
+offset_bottom = 813.0
+mouse_filter = 0
+
+[node name="TimeBox" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 386.0
+offset_top = 581.0
+offset_right = 618.0
+offset_bottom = 813.0
+mouse_filter = 0
+
+[node name="GoalTitle" type="Label" parent="."]
+layout_mode = 0
+offset_left = 102.0
+offset_top = 602.0
+offset_right = 334.0
+offset_bottom = 670.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "오늘 목표"
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(0.5882, 0.8863, 0.8235, 1)
+
+
+[node name="TimeTitle" type="Label" parent="."]
+layout_mode = 0
+offset_left = 386.0
+offset_top = 602.0
+offset_right = 618.0
+offset_bottom = 670.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "제한 시간"
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(0.5882, 0.8863, 0.8235, 1)
+
+
+[node name="Target" type="Label" parent="."]
+layout_mode = 0
+offset_left = 102.0
+offset_top = 663.0
+offset_right = 334.0
+offset_bottom = 775.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text = ""
+theme_override_font_sizes/font_size = 49
+theme_override_colors/font_color = Color(1.0000, 0.9451, 0.7922, 1)
+
+
+[node name="Duration" type="Label" parent="."]
+layout_mode = 0
+offset_left = 386.0
+offset_top = 663.0
+offset_right = 618.0
+offset_bottom = 775.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text = ""
+theme_override_font_sizes/font_size = 49
+theme_override_colors/font_color = Color(1.0000, 0.9451, 0.7922, 1)
+
+
+[node name="Note" type="Label" parent="."]
+layout_mode = 0
+offset_left = 53.0
+offset_top = 832.0
+offset_right = 667.0
+offset_bottom = 899.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "MOCK  ·  예시 근무 조건"
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.0784, 0.4078, 0.4275, 1)
+
+
+[node name="Start" type="Button" parent="."]
+layout_mode = 0
+offset_left = 147.0
+offset_top = 911.0
+offset_right = 573.0
+offset_bottom = 1028.0
+text = "작업 시작!"
+theme_override_font_sizes/font_size = 40
