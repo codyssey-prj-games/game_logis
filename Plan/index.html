@@ -1297,6 +1297,25 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
 @media(max-width:440px){#screen-2-1 .badge21-scene{padding-inline:10px}#screen-2-1 .badge21-card-grid{grid-template-columns:60px minmax(0,1fr) 60px;gap:6px;padding:12px 8px 8px}#screen-2-1 .badge21-portrait,#screen-2-1 .badge21-qr-button{width:60px;height:60px}#screen-2-1 .badge21-serial{font-size:5.8px}#screen-2-1 .badge21-name-row strong{font-size:18px}#screen-2-1 .badge21-level-row>strong{font-size:7.5px;padding:2px 4px}#screen-2-1 .badge21-question{width:21px;height:21px}#screen-2-1 .badge21-level-row{gap:3px}#screen-2-1 .badge21-zoom{font-size:7.5px}#screen-2-1 .badge21-pencil{width:20px;height:20px}#screen-2-1 .badge21-growth{right:-70px}}
 @media print{#screen-2-1 .badge21-layout{grid-template-columns:340px minmax(0,1fr);gap:20px}#screen-2-1 .badge21-scene{break-inside:avoid;padding-inline:10px}#screen-2-1 .badge21-dialog{display:none!important}}
 
+#screen-2-1 .badge21-card-head{height:25px;box-sizing:border-box;padding:0}
+#screen-2-1 .badge21-photo{position:relative;width:76px;height:76px}
+#screen-2-1 .badge21-picked-photo{display:block;width:76px;height:76px;border-radius:9px;border:2px solid #2b1e17;box-sizing:border-box}
+#screen-2-1 .badge21-photo-picker{position:absolute;right:0;bottom:0;width:28px;height:28px;border:2px solid #2b1e17;border-radius:50%;background:#ffe042;color:#2b1e17;padding:5px;cursor:pointer}
+#screen-2-1 .badge21-photo-picker::after{content:"";position:absolute;inset:-8px}
+#screen-2-1 .badge21-photo-picker svg{display:block;width:100%;height:100%}
+#screen-2-1 .badge21-picker-dialog{width:min(430px,calc(100vw - 36px));box-sizing:border-box;max-height:85vh;overflow:auto}
+#screen-2-1 .badge21-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-height:40vh;overflow:auto;padding:5px}
+#screen-2-1 .badge21-picker-grid button{position:relative;border:2px solid #b9ab91;border-radius:9px;padding:5px;background:#fff3d6;cursor:pointer;color:#2b1e17}
+#screen-2-1 .badge21-picker-grid button[aria-pressed="true"]{border:3px solid #167f74}
+#screen-2-1 .badge21-picker-grid button[aria-pressed="true"]::after{content:"✓";position:absolute;top:2px;right:3px;background:#167f74;color:white;border-radius:50%;width:21px;height:21px}
+#screen-2-1 .badge21-picker-grid button:disabled{opacity:.45;cursor:default}
+#screen-2-1 .badge21-picker-grid svg{display:block;width:100%;aspect-ratio:1;border-radius:6px}
+#screen-2-1 .badge21-picker-preview svg{display:block;width:90px;height:90px;margin:8px auto;border-radius:9px}
+#screen-2-1 .badge21-picker-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:12px}
+#screen-2-1 .badge21-picker-actions button{min-height:44px;padding:8px 20px;border:2px solid #2b1e17;border-radius:8px;background:#ffe042;cursor:pointer}
+#screen-2-1 .badge21-picker-error{color:#aa2828;font-size:12px}
+@media(max-width:440px){#screen-2-1 .badge21-photo,#screen-2-1 .badge21-picked-photo{width:60px;height:60px}#screen-2-1 .badge21-photo-picker{width:26px;height:26px;padding:4px}}
+
 #screen-2-2 .item22-defs{position:absolute;overflow:hidden;pointer-events:none}
 #screen-2-2 .item22-layout{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:28px;align-items:start}
 #screen-2-2 .item22-preview{min-width:0;color:#2a1c14}
@@ -1483,7 +1502,7 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
   <header class="topbar">
     <div class="toolbar-main">
       <a class="topbar-title" href="#overview"><span class="topbar-badge">물류왕</span><span>화면설계서</span></a>
-      <div class="toolbar-actions"><span class="build-version">화면기획 v0.2 · 2026.12.13</span>
+      <div class="toolbar-actions"><span class="build-version">화면기획 v0.2 · 2026.12.16</span>
         <button type="button" class="btn-print" id="print-document">인쇄 / PDF 저장</button></div>
     </div>
     <nav class="topbar-nav" aria-label="화면 목차"><a href="#overview" class="nav-overview">전체 보기</a>
@@ -1509,13 +1528,13 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
       <div class="screen-index"><table class="index-table"><thead><tr><th scope="col">화면</th><th scope="col">상태</th><th scope="col">반영 버전</th><th scope="col">반영일</th></tr></thead>
         <tbody><tr><th scope="row"><a href="#screen-1">1. 타이틀 &amp; 인트로</a></th>
           <td><span class="screen-status status-updated">최신 반영</span></td>
-          <td>v1.6</td><td>2026.12.13</td></tr>
+          <td>v1.8</td><td>2026.12.16</td></tr>
 <tr><th scope="row"><a href="#screen-2">2. 메인로비 · 락커룸</a></th>
           <td><span class="screen-status status-updated">최신 반영</span></td>
-          <td>v1.6</td><td>2026.12.13</td></tr>
+          <td>v1.8</td><td>2026.12.16</td></tr>
 <tr><th scope="row"><a href="#screen-2-1">2-1. 사원증 상세</a></th>
           <td><span class="screen-status status-updated">최신 반영</span></td>
-          <td>v1.6</td><td>2026.12.13</td></tr>
+          <td>v1.8</td><td>2026.12.16</td></tr>
 <tr><th scope="row"><a href="#screen-2-2">2-2. 락커 상세</a></th>
           <td><span class="screen-status status-updated">최신 반영</span></td>
           <td>v1.3</td><td>2026.12.13</td></tr>
@@ -1542,7 +1561,7 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
             <div class="doc-meta"><span class="doc-code">TITLE-01</span>
               <span class="screen-status status-updated">최신 반영</span>
               <button type="button" class="copy-link" data-copy-screen="screen-1">화면 링크 복사</button></div></div>
-          <div class="screen-notice notice-updated">최신 기획 반영 · v1.6 · 2026.12.13</div>
+          <div class="screen-notice notice-updated">최신 기획 반영 · v1.8 · 2026.12.16</div>
           <svg class="title01-svg-source" width="0" height="0" aria-hidden="true"><defs><image id="title01-board-source" href="./assets/images/01-intro/intro-approved-board.png" width="1352" height="1708"/></defs></svg>
 <div class="title01-layout"><div class="title01-preview-col">
 <div class="title01-preview-label"><strong>CUT 01 대표</strong><span>확정 이미지·로고·로딩바</span></div>
@@ -1550,9 +1569,9 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
 <button type="button" class="state-tab active" data-preview-state="normal" aria-pressed="true">기본 37%</button>
 <button type="button" class="state-tab" data-preview-state="slow" aria-pressed="false">5초+ 지연 64%</button>
 <button type="button" class="state-tab" data-preview-state="error" aria-pressed="false">15초 오류</button>
-<button type="button" class="state-tab" data-preview-state="fast" aria-pressed="false">빠른 로딩 1.2초</button>
+<button type="button" class="state-tab" data-preview-state="fast" aria-pressed="false">빠른 로딩 3초</button>
 <button type="button" class="state-tab" data-preview-state="slow-sim" aria-pressed="false">느린 로딩 6.2초</button>
-<button type="button" class="state-tab" data-preview-state="auto" aria-pressed="false">2초 자동 전환</button>
+<button type="button" class="state-tab" data-preview-state="auto" aria-pressed="false">5초 자동 전환</button>
 <button type="button" class="state-tab" data-preview-state="name" aria-pressed="false">첫 이름 입력</button></div>
 <div class="title01-stage"><div class="title01-phone" tabindex="0" aria-label="CUT 01 인트로 · 준비 완료 후 전환 테스트">
 <svg class="title01-art" viewBox="0 0 404 716" role="img" aria-label="아침 출근 자신만만 · 노랑 그래픽 물류왕 로고 · 블랙 그라데이션">
@@ -1577,15 +1596,15 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
 <p class="title01-caption">대표는 CUT 01입니다. 게임의 6종 랜덤 노출은 유지하며 썸네일·상태 버튼은 기획 검토용입니다.</p>
 </div><div class="title01-spec">
 <div><h3 class="sec-title">화면 요소와 기능</h3><table class="spec-tbl"><thead><tr><th>번호 / 요소</th><th>위치</th><th>역할 · 필수 동작</th></tr></thead><tbody><tr><td>01 배경</td><td>전체 / CUT 01</td><td>CUT 01 대표·6종 랜덤. 다른 5컷은 선택 확대 참고.</td></tr><tr><td>02 로고</td><td>상단 중앙</td><td>확정 노랑 그래픽 로고·왕관·박스. 0.25초 도장 연출.</td></tr><tr><td>03 로딩바·%</td><td>하단 같은 행</td><td>노랑 72%·7dp·흰색 %. 20/50/30% 가중 진행·역행 금지.</td></tr><tr><td>04 지연 대사</td><td>바 위 / 숨김</td><td>5초 정체 → 확정 대사 1문장. 완료 후 추가 대기 없음.</td></tr><tr><td>05 회사명·버전</td><td>하단 중앙</td><td>흰색 MONGDULAB·실제 빌드 버전·안전영역.</td></tr><tr><td>06 이름 입력</td><td>로딩 후 / 로비</td><td>첫 로그인·로비 딤. 한/영/숫자 2~8자·공백/특수문자 제외·금칙어/중복 검사. 저장 실패는 입력 유지·재시도.</td></tr><tr><td>07 음소거</td><td>우상단</td><td>프레임 없는 소리 오브젝트. BGM·효과음 공통 설정 저장.</td></tr></tbody></table></div>
-<div><h3 class="sec-title">진입과 예외 처리</h3><div class="title01-flows"><div><strong>노출·전환</strong><p>준비 100% 후 1.5초부터 탭·2초부터 자동. 첫 로그인은 이름 저장 후 로비, 등록 계정은 #2. 2초 이후 준비 완료는 즉시 전환.</p></div><div><strong>오류·복귀</strong><p>15초 미완료·오프라인 → 65% 딤·‘작업장 연결 실패’·다시 시도. 앱 복귀는 재개 또는 안전 재시작, 필수 업데이트 우선.</p></div><div><strong>전환·저장</strong><p>첫 로그인은 로비 딤·이름 입력 → 저장 후 로비 이용. 등록 완료 계정에는 다시 묻지 않음. 저장 실패 시 입력값 유지·재시도.</p></div></div></div>
-<div class="title01-test-card"><h3 class="sec-title">프로토타입 상태 테스트 대조</h3><dl><div><dt>기본 / 지연</dt><dd>37% 평시 · 64% 지연 안내. 지연 대사는 아래 확정 5종 유지.</dd></div><div><dt>15초 실패</dt><dd>65% 딤과 오류 팝업. 다시 시도하면 새 로딩을 시작합니다.</dd></div><div><dt>빠른 1.2초</dt><dd>준비 완료 후에도 1.5초 전 탭 금지. 1.5초부터 탭·2초부터 자동.</dd></div><div><dt>느린 6.2초</dt><dd>5초 정체 시 안내. 미준비 상태에서 2초가 지나도 진입하지 않습니다.</dd></div></dl><p>타이머는 검토용입니다. 실제 엔진 준비 판정·서버 저장을 대신하지 않으며 준비 완료 후 추가 250ms 대기는 적용하지 않습니다.</p></div>
+<div><h3 class="sec-title">진입과 예외 처리</h3><div class="title01-flows"><div><strong>노출·전환</strong><p>준비 100% 후 4초부터 탭·5초부터 자동. 첫 로그인은 이름 저장 후 로비, 등록 계정은 #2. 5초 이후 준비 완료는 즉시 전환.</p></div><div><strong>오류·복귀</strong><p>15초 미완료·오프라인 → 65% 딤·‘작업장 연결 실패’·다시 시도. 앱 복귀는 재개 또는 안전 재시작, 필수 업데이트 우선.</p></div><div><strong>전환·저장</strong><p>첫 로그인은 로비 딤·이름 입력 → 저장 후 로비 이용. 등록 완료 계정에는 다시 묻지 않음. 저장 실패 시 입력값 유지·재시도.</p></div></div></div>
+<div class="title01-test-card"><h3 class="sec-title">프로토타입 상태 테스트 대조</h3><dl><div><dt>기본 / 지연</dt><dd>37% 평시 · 64% 지연 안내. 지연 대사는 아래 확정 5종 유지.</dd></div><div><dt>15초 실패</dt><dd>65% 딤과 오류 팝업. 다시 시도하면 새 로딩을 시작합니다.</dd></div><div><dt>빠른 3초</dt><dd>준비 완료 후에도 4초 전 탭 금지. 4초부터 탭·5초부터 자동.</dd></div><div><dt>느린 6.2초</dt><dd>5초 정체 시 안내. 미준비 상태에서 5초가 지나도 진입하지 않습니다.</dd></div></dl><p>타이머는 검토용입니다. 실제 엔진 준비 판정·서버 저장을 대신하지 않으며 준비 완료 후 추가 250ms 대기는 적용하지 않습니다.</p></div>
 <div class="title01-copy-card"><h3 class="sec-title">로딩 지연 대사 · 확정 5종 유지</h3><ol><li>문 열어라. 오늘은 일하러 왔다.</li><li>내 과거까지 불러오는 건 아니지?</li><li>손은 씻었다. 이제 장갑만 끼면 된다.</li><li>오늘은 박스만 처리한다. 오해하지 마라.</li><li>돈 받으러 왔다. 계약서도 썼다. 밥은 주는 거지?</li></ol></div>
 <div class="title01-qa">가중치: 설정 20%·에셋 50%·사용자 데이터 30%. 진행률 역행 금지·바/% 일치·앱 복귀·필수 업데이트·저장 실패·안전영역을 확인합니다.</div>
 <div class="title01-doc-links"><a href="./물류왕_화면기획_통합기획안.pdf">통합 PDF</a></div>
 </div></div>
 <dialog class="title01-reference-dialog" aria-labelledby="title01-reference-heading"><div class="title01-dialog-head"><h3 id="title01-reference-heading">확정 참고컷</h3><button type="button" data-title01-action="close-reference" aria-label="인트로 확대 닫기">×</button></div><svg class="title01-reference-large" viewBox="474 128 404 716" role="img" aria-label="선택한 확정 스틸컷"><use href="#title01-board-source"/></svg><p>확정 참고컷 · 진행률·빌드 버전은 예시</p></dialog>
 
-          <footer class="sheet-foot"><span>근거: 인트로 MD v1.6 · 구조 개편 승인 이름 등록 규칙<br>반영 버전: v1.6 · 반영일: 2026.12.13</span>
+          <footer class="sheet-foot"><span>근거: 사용자 승인 수정 4항목 · 해당 화면 MD v1.8<br>반영 버전: v1.8 · 반영일: 2026.12.16</span>
             <a href="#overview">전체 보기 ↑</a></footer>
         </section>
 <section class="sheet screen-sheet" id="screen-2" data-screen-key="2" data-status="updated" aria-labelledby="heading-2">
@@ -1595,7 +1614,7 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
             <div class="doc-meta"><span class="doc-code">LOBBY-02</span>
               <span class="screen-status status-updated">최신 반영</span>
               <button type="button" class="copy-link" data-copy-screen="screen-2">화면 링크 복사</button></div></div>
-          <div class="screen-notice notice-updated">최신 기획 반영 · v1.6 · 2026.12.13</div>
+          <div class="screen-notice notice-updated">최신 기획 반영 · v1.8 · 2026.12.16</div>
           <svg width="0" height="0" class="lobby02-assets" aria-hidden="true"><defs>
   <image id="lobby02-board" href="./assets/images/02-lobby/lobby-4c-board.png" width="1538" height="2526"/>
   <image id="lobby02-poses-board" href="./assets/images/02-lobby/lobby-poses-board.png" width="1780" height="945"/>
@@ -1614,10 +1633,10 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
 <svg x="0" y="0" width="306" height="541" viewBox="864 1928 306 541"><use href="#lobby02-board"/></svg>
 <g fill="#2a1c14" font-family="Malgun Gothic,sans-serif">
 <rect x="12" y="29" width="123" height="75" rx="4" fill="#fff3d6" stroke="#2a1c14" stroke-width="1.5"/>
-<svg x="17" y="35" width="29" height="29" viewBox="880 1963 29 29"><use href="#lobby02-board"/></svg>
+<svg id="lobby02-selected-photo" x="17" y="35" width="29" height="29" viewBox="880 1963 29 29"><use href="#lobby02-board"/></svg>
 <text id="lobby02-name" x="49" y="43" font-size="10" font-weight="700">유잭맨</text>
 <rect x="48" y="49" width="69" height="12" rx="5" fill="#ffdc36" stroke="#2a1c14"/>
-<text x="52" y="57.5" font-size="5.9" font-weight="700">Lv.1 물류 인턴 아조씨</text><text x="123" y="59" font-size="8">?</text>
+<text x="52" y="57.5" font-size="5.9" font-weight="700">Lv.1 물류 인턴 아조씨</text>
 <text x="17" y="73" font-size="6.4">체력</text><rect x="39" y="68" width="62" height="6" rx="3" fill="#e9dbb3" stroke="#2a1c14" stroke-width=".7"/>
 <rect class="lobby02-health-fill" x="40" y="69" width="45" height="4" rx="2" fill="#56b63c"/>
 <text class="lobby02-health-text" x="105" y="73" font-size="6.8" font-weight="700">75%</text>
@@ -1648,17 +1667,17 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
 </div></div>
 <dialog class="lobby02-pose-dialog" id="lobby02-pose-dialog" aria-labelledby="lobby02-pose-title"><div class="lobby02-dialog-head"><h3 id="lobby02-pose-title">포즈 참고</h3><button type="button" class="lobby02-close-pose" aria-label="포즈 확대 닫기">×</button></div><svg class="lobby02-pose-large" viewBox="490 320 370 420" role="img" aria-label="선택한 포즈 참고"><use href="#lobby02-poses-board"/></svg><p>포즈 참고용 · 대표 로비는 기본 뒷모습 유지</p></dialog>
 
-          <footer class="sheet-foot"><span>근거: 메인로비 MD v1.6 · 2026.12.13<br>반영 버전: v1.6 · 반영일: 2026.12.13</span>
+          <footer class="sheet-foot"><span>근거: 사용자 승인 수정 4항목 · 해당 화면 MD v1.8<br>반영 버전: v1.8 · 반영일: 2026.12.16</span>
             <a href="#overview">전체 보기 ↑</a></footer>
         </section>
 <section class="sheet screen-sheet" id="screen-2-1" data-screen-key="2-1" data-status="updated" aria-labelledby="heading-2-1">
           <div class="sheet-head"><div><div class="sheet-kicker">물류왕 / 화면설계서</div>
             <h2 class="sheet-h1" id="heading-2-1">2-1. 사원증 상세</h2>
-            <p class="sheet-sub">프로토타입 가로 사원증 · 이름 중복 오류 · 간결한 직급표 · 프로필 15컷 참고</p></div>
+            <p class="sheet-sub">사진 안 돋보기 · 레벨별 프로필 선택 · 제목 문구 삭제</p></div>
             <div class="doc-meta"><span class="doc-code">BADGE-02-1</span>
               <span class="screen-status status-updated">최신 반영</span>
               <button type="button" class="copy-link" data-copy-screen="screen-2-1">화면 링크 복사</button></div></div>
-          <div class="screen-notice notice-updated">최신 기획 반영 · v1.6 · 2026.12.13</div>
+          <div class="screen-notice notice-updated">최신 기획 반영 · v1.8 · 2026.12.16</div>
           <svg class="badge21-assets" width="0" height="0" aria-hidden="true"><defs>
   <image id="badge21-profile-board" href="./assets/images/02-1-employee/employee-profiles-board.png" width="1320" height="2278"/>
   <symbol id="badge21-qr" viewBox="0 0 100 100"><rect width="100" height="100" fill="white"/><rect x="8.696" y="8.696" width="4.4" height="4.4" fill="#2a1c14"/><rect x="13.043" y="8.696" width="4.4" height="4.4" fill="#2a1c14"/><rect x="17.391" y="8.696" width="4.4" height="4.4" fill="#2a1c14"/><rect x="21.739" y="8.696" width="4.4" height="4.4" fill="#2a1c14"/><rect x="26.087" y="8.696" width="4.4" height="4.4" fill="#2a1c14"/><rect x="30.435" y="8.696" width="4.4" height="4.4" fill="#2a1c14"/><rect x="52.174" y="8.696" width="4.4" height="4.4" fill="#2a1c14"/><rect x="69.565" y="8.696" width="4.4" height="4.4" fill="#2a1c14"/><rect x="73.913" y="8.696" width="4.4" height="4.4" fill="#2a1c14"/><rect x="78.261" y="8.696" width="4.4" height="4.4" fill="#2a1c14"/><rect x="82.609" y="8.696" width="4.4" height="4.4" fill="#2a1c14"/><rect x="86.957" y="8.696" width="4.4" height="4.4" fill="#2a1c14"/><rect x="8.696" y="13.043" width="4.4" height="4.4" fill="#2a1c14"/><rect x="13.043" y="13.043" width="4.4" height="4.4" fill="#2a1c14"/><rect x="26.087" y="13.043" width="4.4" height="4.4" fill="#2a1c14"/><rect x="34.783" y="13.043" width="4.4" height="4.4" fill="#2a1c14"/><rect x="56.522" y="13.043" width="4.4" height="4.4" fill="#2a1c14"/><rect x="69.565" y="13.043" width="4.4" height="4.4" fill="#2a1c14"/><rect x="78.261" y="13.043" width="4.4" height="4.4" fill="#2a1c14"/><rect x="86.957" y="13.043" width="4.4" height="4.4" fill="#2a1c14"/><rect x="8.696" y="17.391" width="4.4" height="4.4" fill="#2a1c14"/><rect x="17.391" y="17.391" width="4.4" height="4.4" fill="#2a1c14"/><rect x="26.087" y="17.391" width="4.4" height="4.4" fill="#2a1c14"/><rect x="39.130" y="17.391" width="4.4" height="4.4" fill="#2a1c14"/><rect x="60.870" y="17.391" width="4.4" height="4.4" fill="#2a1c14"/><rect x="69.565" y="17.391" width="4.4" height="4.4" fill="#2a1c14"/><rect x="78.261" y="17.391" width="4.4" height="4.4" fill="#2a1c14"/><rect x="82.609" y="17.391" width="4.4" height="4.4" fill="#2a1c14"/><rect x="86.957" y="17.391" width="4.4" height="4.4" fill="#2a1c14"/><rect x="8.696" y="21.739" width="4.4" height="4.4" fill="#2a1c14"/><rect x="21.739" y="21.739" width="4.4" height="4.4" fill="#2a1c14"/><rect x="26.087" y="21.739" width="4.4" height="4.4" fill="#2a1c14"/><rect x="43.478" y="21.739" width="4.4" height="4.4" fill="#2a1c14"/><rect x="65.217" y="21.739" width="4.4" height="4.4" fill="#2a1c14"/><rect x="69.565" y="21.739" width="4.4" height="4.4" fill="#2a1c14"/><rect x="86.957" y="21.739" width="4.4" height="4.4" fill="#2a1c14"/><rect x="8.696" y="26.087" width="4.4" height="4.4" fill="#2a1c14"/><rect x="13.043" y="26.087" width="4.4" height="4.4" fill="#2a1c14"/><rect x="17.391" y="26.087" width="4.4" height="4.4" fill="#2a1c14"/><rect x="21.739" y="26.087" width="4.4" height="4.4" fill="#2a1c14"/><rect x="26.087" y="26.087" width="4.4" height="4.4" fill="#2a1c14"/><rect x="47.826" y="26.087" width="4.4" height="4.4" fill="#2a1c14"/><rect x="69.565" y="26.087" width="4.4" height="4.4" fill="#2a1c14"/><rect x="73.913" y="26.087" width="4.4" height="4.4" fill="#2a1c14"/><rect x="78.261" y="26.087" width="4.4" height="4.4" fill="#2a1c14"/><rect x="82.609" y="26.087" width="4.4" height="4.4" fill="#2a1c14"/><rect x="86.957" y="26.087" width="4.4" height="4.4" fill="#2a1c14"/><rect x="8.696" y="30.435" width="4.4" height="4.4" fill="#2a1c14"/><rect x="30.435" y="30.435" width="4.4" height="4.4" fill="#2a1c14"/><rect x="52.174" y="30.435" width="4.4" height="4.4" fill="#2a1c14"/><rect x="73.913" y="30.435" width="4.4" height="4.4" fill="#2a1c14"/><rect x="13.043" y="34.783" width="4.4" height="4.4" fill="#2a1c14"/><rect x="78.261" y="34.783" width="4.4" height="4.4" fill="#2a1c14"/><rect x="17.391" y="39.130" width="4.4" height="4.4" fill="#2a1c14"/><rect x="82.609" y="39.130" width="4.4" height="4.4" fill="#2a1c14"/><rect x="21.739" y="43.478" width="4.4" height="4.4" fill="#2a1c14"/><rect x="86.957" y="43.478" width="4.4" height="4.4" fill="#2a1c14"/><rect x="26.087" y="47.826" width="4.4" height="4.4" fill="#2a1c14"/><rect x="69.565" y="47.826" width="4.4" height="4.4" fill="#2a1c14"/><rect x="8.696" y="52.174" width="4.4" height="4.4" fill="#2a1c14"/><rect x="73.913" y="52.174" width="4.4" height="4.4" fill="#2a1c14"/><rect x="13.043" y="56.522" width="4.4" height="4.4" fill="#2a1c14"/><rect x="78.261" y="56.522" width="4.4" height="4.4" fill="#2a1c14"/><rect x="17.391" y="60.870" width="4.4" height="4.4" fill="#2a1c14"/><rect x="82.609" y="60.870" width="4.4" height="4.4" fill="#2a1c14"/><rect x="21.739" y="65.217" width="4.4" height="4.4" fill="#2a1c14"/><rect x="43.478" y="65.217" width="4.4" height="4.4" fill="#2a1c14"/><rect x="65.217" y="65.217" width="4.4" height="4.4" fill="#2a1c14"/><rect x="86.957" y="65.217" width="4.4" height="4.4" fill="#2a1c14"/><rect x="8.696" y="69.565" width="4.4" height="4.4" fill="#2a1c14"/><rect x="13.043" y="69.565" width="4.4" height="4.4" fill="#2a1c14"/><rect x="17.391" y="69.565" width="4.4" height="4.4" fill="#2a1c14"/><rect x="21.739" y="69.565" width="4.4" height="4.4" fill="#2a1c14"/><rect x="26.087" y="69.565" width="4.4" height="4.4" fill="#2a1c14"/><rect x="47.826" y="69.565" width="4.4" height="4.4" fill="#2a1c14"/><rect x="69.565" y="69.565" width="4.4" height="4.4" fill="#2a1c14"/><rect x="8.696" y="73.913" width="4.4" height="4.4" fill="#2a1c14"/><rect x="26.087" y="73.913" width="4.4" height="4.4" fill="#2a1c14"/><rect x="30.435" y="73.913" width="4.4" height="4.4" fill="#2a1c14"/><rect x="52.174" y="73.913" width="4.4" height="4.4" fill="#2a1c14"/><rect x="73.913" y="73.913" width="4.4" height="4.4" fill="#2a1c14"/><rect x="8.696" y="78.261" width="4.4" height="4.4" fill="#2a1c14"/><rect x="13.043" y="78.261" width="4.4" height="4.4" fill="#2a1c14"/><rect x="17.391" y="78.261" width="4.4" height="4.4" fill="#2a1c14"/><rect x="26.087" y="78.261" width="4.4" height="4.4" fill="#2a1c14"/><rect x="34.783" y="78.261" width="4.4" height="4.4" fill="#2a1c14"/><rect x="56.522" y="78.261" width="4.4" height="4.4" fill="#2a1c14"/><rect x="78.261" y="78.261" width="4.4" height="4.4" fill="#2a1c14"/><rect x="8.696" y="82.609" width="4.4" height="4.4" fill="#2a1c14"/><rect x="17.391" y="82.609" width="4.4" height="4.4" fill="#2a1c14"/><rect x="26.087" y="82.609" width="4.4" height="4.4" fill="#2a1c14"/><rect x="39.130" y="82.609" width="4.4" height="4.4" fill="#2a1c14"/><rect x="60.870" y="82.609" width="4.4" height="4.4" fill="#2a1c14"/><rect x="82.609" y="82.609" width="4.4" height="4.4" fill="#2a1c14"/><rect x="8.696" y="86.957" width="4.4" height="4.4" fill="#2a1c14"/><rect x="13.043" y="86.957" width="4.4" height="4.4" fill="#2a1c14"/><rect x="17.391" y="86.957" width="4.4" height="4.4" fill="#2a1c14"/><rect x="21.739" y="86.957" width="4.4" height="4.4" fill="#2a1c14"/><rect x="26.087" y="86.957" width="4.4" height="4.4" fill="#2a1c14"/><rect x="43.478" y="86.957" width="4.4" height="4.4" fill="#2a1c14"/><rect x="65.217" y="86.957" width="4.4" height="4.4" fill="#2a1c14"/><rect x="86.957" y="86.957" width="4.4" height="4.4" fill="#2a1c14"/><text x="50" y="56" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="18" fill="#2a1c14">QR</text></symbol>
@@ -1678,10 +1697,10 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
 <div class="badge21-card" id="badge21-card">
   <svg class="badge21-lanyard" viewBox="0 0 110 38" aria-hidden="true"><defs><pattern id="badge21-hazard" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><rect width="16" height="16" fill="#ffd233"/><rect width="8" height="16" fill="#2b1e17"/></pattern></defs><polygon points="14,1 40,1 51,37 31,37" fill="url(#badge21-hazard)" stroke="#2b1e17" stroke-width="2.5"/><polygon points="70,1 96,1 79,37 59,37" fill="url(#badge21-hazard)" stroke="#2b1e17" stroke-width="2.5"/></svg>
   <div class="badge21-metal" aria-hidden="true"></div>
-  <div class="badge21-card-head">물류왕 · 사원증</div><div class="badge21-slot" aria-hidden="true"></div>
+  <div class="badge21-card-head" aria-hidden="true"></div><div class="badge21-slot" aria-hidden="true"></div>
   <button type="button" class="badge21-close" data-badge-action="close-card" aria-label="사원증 닫기">×</button>
   <div class="badge21-card-grid">
-    <div class="badge21-left"><img class="badge21-portrait" src="./assets/images/02-1-employee/employee-default-profile.png" alt="Lv.1 물류 인턴 아조씨 프로필"><span class="badge21-serial">NO. C3-2026-0001</span></div>
+    <div class="badge21-left"><div class="badge21-photo"><img class="badge21-portrait" src="./assets/images/02-1-employee/employee-default-profile.png" alt="Lv.1 물류 인턴 아조씨 프로필"><svg class="badge21-picked-photo" viewBox="330 128 300 300" hidden aria-label="선택한 프로필"><use href="#badge21-profile-board"/></svg><button type="button" class="badge21-photo-picker" data-badge-action="pick-photo" aria-label="사진 선택"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m15 15 6 6" stroke="currentColor" stroke-width="3"/></svg></button></div><span class="badge21-serial">NO. C3-2026-0001</span></div>
     <div class="badge21-middle">
       <div class="badge21-name-row"><strong id="badge21-name">유잭맨</strong><button type="button" data-badge-action="name" class="badge21-pencil" aria-label="이름 변경"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 10-10 4 4L9 19l-5 1z" fill="#ffe042" stroke="#2a1c14" stroke-width="1.8"/><path d="m13 7 4 4" stroke="#2a1c14" stroke-width="1.8"/></svg></button></div>
       <div class="badge21-level-row"><strong>Lv.1 물류 인턴 아조씨</strong><button type="button" class="badge21-question" data-badge-action="growth" aria-label="현재 레벨 성장 안내" aria-expanded="false" aria-controls="badge21-growth">?</button><div id="badge21-growth" class="badge21-growth" hidden><strong>물류 인턴 아조씨 → 일당 털린 전설</strong><span>승급 <em>조건 협의</em></span><span>해금 <em>내용 협의</em></span></div></div>
@@ -1704,7 +1723,7 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
   </div>
   <div class="badge21-spec">
     <div><h3 class="sec-title">화면 요소와 기능</h3><table class="spec-tbl"><thead><tr><th>번호 / 요소</th><th>위치</th><th>역할 · 필수 동작</th></tr></thead><tbody><tr><td>01 팝업·닫기</td><td>로비 위 중앙</td><td>첨부 시안 형식의 사원증 팝업. X·바깥 배경으로 닫고 로비 복귀.</td></tr>
-<tr><td>02 사진·이름</td><td>왼쪽·가운데</td><td>사각 프로필 아래 사번, 가운데 이름·연필. 이름은 한/영/숫자 2~8자, 공백·특수문자 제외·금칙어·중복 검사.</td></tr>
+<tr><td>02 사진·이름</td><td>왼쪽·가운데</td><td>사진 안 작은 돋보기로 해금된 프로필 선택·미리보기·적용. 사진 아래 사번, 가운데 이름·연필. 이름은 한/영/숫자 2~8자, 공백·특수문자 제외·금칙어·중복 검사.</td></tr>
 <tr><td>03 레벨·직급</td><td>이름 아래 띠</td><td>현재 Lv.1~6과 확정 직급 표시. 대표컷은 Lv.1 물류 인턴 아조씨. 최고는 Lv.6 물류왕.</td></tr>
 <tr><td>04 체력</td><td>가운데 하단</td><td>직급 아래 배터리·숫자 %. 로비와 같은 저장 체력·회복 결과 반영.</td></tr>
 <tr><td>05 간략 안내</td><td>직급 옆 ?</td><td>? 옆 작은 카드에 현재 → 다음 직급, 승급 조건, 해금 내용을 3줄로 표시. 별도 화면 이동 버튼 없음.</td></tr>
@@ -1727,9 +1746,11 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
 </div>
 <dialog class="badge21-dialog" id="badge21-qr-dialog" aria-labelledby="badge21-qr-title"><div class="badge21-dialog-head"><h3 id="badge21-qr-title">다운로드 QR</h3><button type="button" data-badge-action="close-dialog" aria-label="QR 확대 닫기">×</button></div><svg class="badge21-large-qr" viewBox="0 0 100 100" role="img" aria-label="다운로드 주소 미정인 QR 도식"><use href="#badge21-qr"/></svg><p>게임 다운로드 페이지 연결 전용 · URL 미정</p></dialog>
 <dialog class="badge21-dialog" id="badge21-name-dialog" aria-labelledby="badge21-name-title"><div class="badge21-dialog-head"><h3 id="badge21-name-title">이름 변경</h3><button type="button" data-badge-action="close-dialog" aria-label="이름 변경 닫기">×</button></div><form id="badge21-name-form" novalidate><label for="badge21-name-input">이름</label><input id="badge21-name-input" name="name" type="text" maxlength="8" autocomplete="off" aria-describedby="badge21-name-help badge21-name-error"><p id="badge21-name-help">한글·영문·숫자 2~8자 · 공백·특수문자 제외</p><div class="badge21-input-meta"><span>입력한 이름</span><span id="badge21-name-count">0/8</span></div><p class="badge21-name-error" id="badge21-name-error" role="status"></p><div class="badge21-form-actions"><button type="button" data-badge-action="close-dialog">취소</button><button type="submit">확인</button></div></form></dialog>
-<dialog class="badge21-dialog" id="badge21-reference-dialog" aria-labelledby="badge21-reference-title"><div class="badge21-dialog-head"><h3 id="badge21-reference-title">레벨별 프로필</h3><button type="button" data-badge-action="close-dialog" aria-label="프로필 확대 닫기">×</button></div><svg class="badge21-reference-large" viewBox="330 480 300 300" role="img" aria-label="선택한 레벨의 프로필"><use href="#badge21-profile-board"/></svg><p>기존 확정 직급을 유지하는 프로필 참고안 · A/B/C 최종 선택은 후속 확정</p></dialog>
+<dialog class="badge21-dialog" id="badge21-reference-dialog" aria-labelledby="badge21-reference-title"><div class="badge21-dialog-head"><h3 id="badge21-reference-title">레벨별 프로필</h3><button type="button" data-badge-action="close-dialog" aria-label="프로필 확대 닫기">×</button></div><svg class="badge21-reference-large" viewBox="330 480 300 300" role="img" aria-label="선택한 레벨의 프로필"><use href="#badge21-profile-board"/></svg><p>기존 확정 직급을 유지하는 프로필 참고안 · 현재 레벨까지 A/B/C 선택 가능. 실제 직급·장비는 사진과 별개.</p></dialog>
 
-          <footer class="sheet-foot"><span>근거: 2026.12.13 지정 프로토타입 카드·중복 오류·직급표 2열 · 편집용 MD v1.6<br>반영 버전: v1.6 · 반영일: 2026.12.13</span>
+<dialog class="badge21-dialog badge21-picker-dialog" id="badge21-picker-dialog" aria-labelledby="badge21-picker-title"><div class="badge21-dialog-head"><h3 id="badge21-picker-title">증명사진 고르기</h3><button type="button" data-badge-action="close-dialog" aria-label="사진 선택 닫기">×</button></div><p>현재 레벨까지 해금된 사진을 선택해 주세요. 승급해도 기존 사진은 유지됩니다.</p><div class="badge21-picker-preview" aria-live="polite"></div><div class="badge21-picker-grid"></div><p class="badge21-picker-error" role="status"></p><div class="badge21-picker-actions"><button type="button" data-badge-action="close-dialog">취소</button><button type="button" data-badge-action="apply-photo">적용</button></div></dialog>
+
+          <footer class="sheet-foot"><span>근거: 사용자 승인 수정 4항목 · 해당 화면 MD v1.8<br>반영 버전: v1.8 · 반영일: 2026.12.16</span>
             <a href="#overview">전체 보기 ↑</a></footer>
         </section>
 <section class="sheet screen-sheet" id="screen-2-2" data-screen-key="2-2" data-status="updated" aria-labelledby="heading-2-2">
@@ -1932,8 +1953,8 @@ document.querySelectorAll("main > section").forEach(section => sectionObserver.o
       ready=elapsed>=ms;
       const slow=ms===6200&&elapsed>=6000&&!ready;
       paint(pct,slow);
-      note.textContent=`경과 ${(elapsed/1000).toFixed(1)}초 · 준비 ${ready?'완료':'중'} · ${ready&&elapsed>=1500?'탭 전환 가능':'탭 전환 대기'}`;
-      if(ready&&elapsed>=2000){finish('자동 전환');return;}
+      note.textContent=`경과 ${(elapsed/1000).toFixed(1)}초 · 준비 ${ready?'완료':'중'} · ${ready&&elapsed>=4000?'탭 전환 가능':'탭 전환 대기'}`;
+      if(ready&&elapsed>=5000){finish('자동 전환');return;}
       timer=requestAnimationFrame(tick);
     }
     timer=requestAnimationFrame(tick);
@@ -1941,12 +1962,12 @@ document.querySelectorAll("main > section").forEach(section => sectionObserver.o
   function render(mode){
     stop();
     root.querySelectorAll('.title01-states .state-tab').forEach(button=>{const active=button.dataset.previewState===mode;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
-    if(mode==='fast'||mode==='slow-sim'||mode==='auto'){simulate(mode==='fast'?1200:mode==='slow-sim'?6200:2000);return;}
+    if(mode==='fast'||mode==='slow-sim'||mode==='auto'){simulate(mode==='fast'?3000:mode==='slow-sim'?6200:3000);return;}
     paint(mode==='slow'||mode==='error'?64:37,mode==='slow',mode==='error',mode==='name');
     note.textContent=mode==='slow'?'5초+ 정체 예시 · 64%·확정 지연 대사 유지':mode==='error'?'15초 연결 실패 · 65% 딤·다시 시도':mode==='name'?'첫 로그인 · 이름 저장 성공 후 로비 이용':'기본 37% · 바와 숫자 일치 · 지연 안내 없음';
   }
   registerPreview('1',render);
-  const enter=()=>{if(timer!==null&&ready&&performance.now()-started>=1500)finish('탭 전환');};
+  const enter=()=>{if(timer!==null&&ready&&performance.now()-started>=4000)finish('탭 전환');};
   phone.addEventListener('click',event=>{if(!event.target.closest('button,input'))enter();});
   phone.addEventListener('keydown',event=>{if(event.target===phone&&(event.key==='Enter'||event.key===' ')){event.preventDefault();enter();}});
   const dialog=root.querySelector('.title01-reference-dialog');
@@ -2131,6 +2152,59 @@ registerPreview("2", (mode,root) => {
     dialog.addEventListener("cancel", () => selectTab("normal"));
   });
   document.addEventListener("click", event => { if (!root.contains(event.target)) setGrowth(false); });
+})();
+
+// Planning preview only: account persistence will use the actual profile API.
+(() => {
+  const root = document.getElementById('screen-2-1');
+  const dialog = root.querySelector('#badge21-picker-dialog');
+  const grid = dialog.querySelector('.badge21-picker-grid');
+  const preview = dialog.querySelector('.badge21-picker-preview');
+  const error = dialog.querySelector('.badge21-picker-error');
+  const apply = dialog.querySelector('[data-badge-action="apply-photo"]');
+  const storageKey = 'logis-planning-selected-photo';
+  const level = () => Number(root.querySelector('.badge21-level-row>strong').textContent.match(/Lv\.(\d+)/)?.[1] || 1);
+  const allowed = id => /^[1-6][ABC]$/.test(id || '') && Number(id[0]) <= level();
+  const viewport = id => `${[330,655,982]['ABC'.indexOf(id[1])]} ${128+(Number(id[0])-1)*352} 300 300`;
+  const photo = id => `<svg viewBox="${viewport(id)}" aria-hidden="true"><use href="#badge21-profile-board"/></svg>`;
+  let saved = null, pending = null;
+  try { const value = localStorage.getItem(storageKey); if (allowed(value)) saved = value; } catch {}
+  function reflectPhoto(id) {
+    const portrait = root.querySelector('.badge21-portrait');
+    const picked = root.querySelector('.badge21-picked-photo');
+    portrait.toggleAttribute('hidden', !!id); picked.toggleAttribute('hidden', !id);
+    if (id) {
+      picked.setAttribute('viewBox', viewport(id));
+      picked.setAttribute('aria-label', `선택한 프로필 ${id}`);
+      const lobby = document.getElementById('lobby02-selected-photo');
+      if (lobby) { lobby.setAttribute('viewBox', viewport(id)); lobby.querySelector('use').setAttribute('href','#badge21-profile-board'); }
+    }
+  }
+  function renderChoices() {
+    grid.innerHTML = Array.from({length:18}, (_,i) => {
+      const lv = Math.floor(i/3)+1, id = `${lv}${'ABC'[i%3]}`, locked = lv > level();
+      return `<button type="button" data-profile-choice="${id}" aria-label="${id}${locked?' · Lv.'+lv+' 잠금':''}" aria-pressed="${saved===id}" ${locked?'disabled':''}>${photo(id)}<span>${id}${locked?' · Lv.'+lv+' 잠금':''}</span></button>`;
+    }).join('');
+    preview.innerHTML = pending ? `${photo(pending)}<p>미리보기 ${pending}${pending===saved?' · 현재 사진':''}</p>` : '<p>사진을 선택하면 여기에서 미리 볼 수 있어요.</p>';
+    apply.disabled = !allowed(pending);
+  }
+  root.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.badgeAction === 'pick-photo') {
+      pending = saved; error.textContent = ''; renderChoices(); dialog.showModal();
+    }
+    if (button.dataset.profileChoice && allowed(button.dataset.profileChoice)) {
+      pending = button.dataset.profileChoice; error.textContent = ''; renderChoices();
+    }
+    if (button.dataset.badgeAction === 'apply-photo' && allowed(pending)) {
+      try { localStorage.setItem(storageKey,pending); }
+      catch { error.textContent = '사진을 저장하지 못했어요. 다시 적용해 주세요.'; return; }
+      saved = pending; reflectPhoto(saved); dialog.close();
+      notify('검토용 사진을 이 브라우저에 저장했어요. 실제 계정 저장은 서버 연동 후 적용됩니다.');
+    }
+  });
+  reflectPhoto(saved);
 })();
 
 (function (global) {
