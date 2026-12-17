@@ -1524,6 +1524,13 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
 #screen-3 .g03-back{display:grid;place-items:center;width:48px;height:48px;border:2px solid #2a1c14;border-radius:8px;background:#fff3d6;font-size:24px;text-decoration:none;color:#2a1c14;box-sizing:border-box}
 #screen-3 .g03-header h3{font-size:20px;text-align:center;color:#fff3d6;margin:0}
 #screen-3 .g03-subtitle{color:#fff3d6;text-align:center;font-size:12px}
+#screen-3 .g03-equipment{margin-top:16px;padding:12px 10px 10px;background:#fff3d6;border:2px solid #2a1c14;border-radius:10px;text-align:center}
+#screen-3 .g03-equipment h4{margin:0 0 11px;font-size:13px;line-height:1.5}
+#screen-3 .g03-effects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+#screen-3 .g03-effects>div{min-width:0;padding:8px 4px;background:#fffaf0;border:1px solid #d7c8a5;border-radius:6px}
+#screen-3 .g03-effects dt{font-size:11px;line-height:1.5;word-break:keep-all;min-height:3em;display:flex;align-items:center;justify-content:center}
+#screen-3 .g03-effects dd{margin:4px 0 0;font-size:16px;font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums}
+#screen-3 .g03-equipment-note{margin:9px 0 0;font-size:10px;line-height:1.6;color:#68655c;word-break:keep-all}
 #screen-3 .g03-route{position:relative;width:100%;aspect-ratio:390/460;background:#fff3d6;border:2px solid #2a1c14;border-radius:10px;box-sizing:border-box;overflow:hidden}
 #screen-3 .g03-route>svg{width:100%;height:100%;position:absolute;inset:0}
 #screen-3 .g03-node{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;width:40%;background:transparent;border:0;color:#2a1c14;cursor:pointer;padding:0;font-family:inherit}
@@ -1567,7 +1574,7 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
     <section class="sheet overview-sheet" id="overview" aria-labelledby="overview-title">
       <div class="sheet-head"><div><div class="sheet-kicker">MONGDULAB / 화면기획 공유</div>
         <h1 class="sheet-h1" id="overview-title">물류왕 화면설계서</h1>
-        <p class="sheet-sub">전체 화면 최신 기획 반영 · 통합 PDF는 구조 개편된 20쪽 문서입니다.</p></div>
+        <p class="sheet-sub">전체 화면 최신 기획 반영 · 통합 PDF는 성장트리·5종 랭킹을 포함한 28쪽 문서입니다.</p></div>
         <span class="doc-code">화면기획 v0.2</span></div>
       <div class="overview-notice"><strong>샘플과 최신 반영 화면을 구분해 주세요.</strong>
         <p>화면별 최신 기획을 반영했습니다. 미정 수치는 그대로 두고, 거래·조회·광고는 기획 검토용 예시로 구분합니다.</p></div>
@@ -1600,8 +1607,8 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
           <td>v1.7</td><td>2026.12.16</td></tr>
 <tr><th scope="row"><a href="#screen-3">3. 성장트리</a></th>
           <td><span class="screen-status status-updated">최신 반영</span></td>
-          <td>v1.1</td><td>2026.12.16</td></tr></tbody></table></div>
-      <p><a href="./물류왕_화면기획_통합기획안.pdf">구조 개편 통합 기획안 PDF · 20쪽</a></p>
+          <td>v1.2</td><td>2026.12.16</td></tr></tbody></table></div>
+      <p><a href="./물류왕_화면기획_통합기획안.pdf">통합 기획안 PDF · 28쪽</a></p>
       <div class="reading-note"><p><strong>읽는 방법</strong> · 목차에서 화면을 선택하고, 화면 위 상태 버튼으로 예시를 전환할 수 있습니다.</p>
         <p>각 화면의 ‘화면 링크 복사’로 해당 위치를 공유할 수 있습니다. 인쇄 시에도 샘플 표시와 반영 정보가 함께 출력됩니다.</p></div>
     </section>
@@ -1925,13 +1932,25 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
 <section class="sheet screen-sheet" id="screen-3" data-screen-key="3" data-status="updated" aria-labelledby="heading-3">
           <div class="sheet-head"><div><div class="sheet-kicker">물류왕 / 화면설계서</div>
             <h2 class="sheet-h1" id="heading-3">3. 성장트리</h2>
-            <p class="sheet-sub">배송 노선도 · 직급 6단계 · 랭킹 상단 왕관 진입/복귀</p></div>
+            <p class="sheet-sub">현재 장비 효과 3종 조회 · 직급 6단계 · 왕관 진입/복귀</p></div>
             <div class="doc-meta"><span class="doc-code">GROWTH-03</span>
               <span class="screen-status status-updated">최신 반영</span>
               <button type="button" class="copy-link" data-copy-screen="screen-3">화면 링크 복사</button></div></div>
-          <div class="screen-notice notice-updated">최신 기획 반영 · v1.1 · 2026.12.16</div>
-          <div class="g03-layout"><div class="g03-preview"><div class="g03-controls"><label>검토용 현재 직급 <select data-g03-current><option value="1">Lv.1</option><option value="2">Lv.2</option><option value="3">Lv.3</option><option value="4">Lv.4</option><option value="5">Lv.5</option><option value="6">Lv.6</option></select></label></div><div class="g03-machine"><header class="g03-header"><a class="g03-back" href="#screen-2-6" aria-label="이전 랭킹으로 돌아가기">←</a><h3>성장트리</h3></header><p class="g03-subtitle">물류 배송 노선도</p><div class="g03-route"><svg viewBox="0 0 390 460" aria-hidden="true"><line data-g03-path="1" x1="84" y1="370" x2="286" y2="370" stroke="#c8c5b9" stroke-width="4"/><line data-g03-path="2" x1="286" y1="370" x2="286" y2="225" stroke="#c8c5b9" stroke-width="4"/><line data-g03-path="3" x1="286" y1="225" x2="84" y2="225" stroke="#c8c5b9" stroke-width="4"/><line data-g03-path="4" x1="84" y1="225" x2="84" y2="75" stroke="#c8c5b9" stroke-width="4"/><line data-g03-path="5" x1="84" y1="75" x2="286" y2="75" stroke="#c8c5b9" stroke-width="4"/></svg><button type="button" class="g03-node" data-g03-level="1" style="left:21.538%;top:80.435%"><span class="g03-node-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 29v-5c0-9 22-9 22 0v5"/></svg></span><strong>Lv.1 물류 인턴 아조씨</strong><small></small></button><button type="button" class="g03-node" data-g03-level="2" style="left:73.333%;top:80.435%"><span class="g03-node-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 29v-5c0-9 22-9 22 0v5"/></svg></span><strong>Lv.2 일당 털린 전설</strong><small></small></button><button type="button" class="g03-node" data-g03-level="3" style="left:73.333%;top:48.913%"><span class="g03-node-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 29v-5c0-9 22-9 22 0v5"/></svg></span><strong>Lv.3 돋보기 낀 독사</strong><small></small></button><button type="button" class="g03-node" data-g03-level="4" style="left:21.538%;top:48.913%"><span class="g03-node-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 29v-5c0-9 22-9 22 0v5"/></svg></span><strong>Lv.4 C구역 노련한 아조씨</strong><small></small></button><button type="button" class="g03-node" data-g03-level="5" style="left:21.538%;top:16.304%"><span class="g03-node-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 29v-5c0-9 22-9 22 0v5"/></svg></span><strong>Lv.5 양띠 물류 고인물</strong><small></small></button><button type="button" class="g03-node" data-g03-level="6" style="left:73.333%;top:16.304%"><span class="g03-node-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 29v-5c0-9 22-9 22 0v5"/></svg></span><strong>Lv.6 물류왕</strong><small></small></button></div><div class="g03-detail" aria-live="polite"><h4 data-g03-title></h4><p data-g03-state></p><p data-g03-condition></p><p data-g03-unlocks></p><small>미리보기만 제공하며 승급·보상은 실행하지 않습니다.</small></div></div><p class="wire-note">대표 사진은 미선정이므로 인물 도식으로 표시합니다. 검토용 직급 선택은 실제 레벨·장비·프로필을 변경하지 않습니다.</p></div><div class="g03-spec"><h3 class="sec-title">화면 요소와 기능</h3><table class="spec-tbl"><thead><tr><th>번호 / 요소</th><th>위치</th><th>역할 · 필수 동작</th></tr></thead><tbody><tr><td>01 제목·복귀</td><td>상단</td><td>랭킹 제목 오른쪽의 작은 왕관 아이콘에서 진입. 뒤로가기·시스템 뒤로가기로 이전 분야·기간·스크롤 위치 복원.</td></tr><tr><td>02 배송 노선</td><td>중앙</td><td>기존 Lv.1~6을 순서대로 연결. 현재 역까지 색 연결선, 이후 회색. 전체 경로를 확인.</td></tr><tr><td>03 역·상태</td><td>노선 위</td><td>이전 역 색 채움+체크, 현재 역 크게+현재 직급, 미래 역 옅은 색+잠금. 모든 역 선택·미리보기.</td></tr><tr><td>04 상세 카드</td><td>하단</td><td>선택한 Lv.·직급과 상태. 최초 다음 단계 선택, Lv.6은 현재 선택. 현재 직급 강조는 유지.</td></tr><tr><td>05 조건·진행</td><td>카드 중앙</td><td>누적 운반량과 승인된 조건. 목표 미정은 ‘승급 기준 협의 중’. 가상 수치·0% 생성 금지.</td></tr><tr><td>06 해금 안내</td><td>카드 하단</td><td>장착 2/3/4개 한도와 레벨별 프로필 3종 해금. 장비 지급·능력치 자동 증가는 추가하지 않음.</td></tr></tbody></table><h3 class="sec-title">성장·복귀 규칙</h3><p>정상 정산된 누적 운반 완료량으로 성장하며 별도 XP·강등은 없습니다. 정상 정산된 실패 판의 완료 물량도 인정합니다.</p><p>Lv.3 장착 3개·Lv.5 장착 4개, 레벨별 프로필 3종 해금. Lv.6 고정 C구역 기록 도전은 유저 랭킹 1위와 별개입니다. 목표 수치는 테스트 가안이며 이 화면에서는 가짜 진행률을 만들지 않습니다.</p><p>처음에는 다음 단계를 선택하고 Lv.6은 현재 직급을 선택합니다. 미래 역도 미리 볼 수 있으며 현재 직급 강조는 유지합니다. 왕관으로 들어오기 전 분야·기간·목록 위치로 돌아갑니다.</p><a href="./물류왕_화면기획_통합기획안.pdf#page=15">통합 PDF · 15쪽</a></div></div>
-          <footer class="sheet-foot"><span>근거: 성장트리 MD v1.1 · 기존 승인 안내와 왕관 진입 연결<br>반영 버전: v1.1 · 반영일: 2026.12.16</span>
+          <div class="screen-notice notice-updated">최신 기획 반영 · v1.2 · 2026.12.16</div>
+          <div class="g03-layout"><div class="g03-preview"><div class="g03-controls"><label>검토용 현재 직급 <select data-g03-current><option value="1">Lv.1</option><option value="2">Lv.2</option><option value="3">Lv.3</option><option value="4">Lv.4</option><option value="5">Lv.5</option><option value="6">Lv.6</option></select></label></div><div class="g03-machine"><header class="g03-header"><a class="g03-back" href="#screen-2-6" aria-label="이전 랭킹으로 돌아가기">←</a><h3>성장트리</h3></header><section class="g03-equipment" aria-labelledby="g03-equipment-title">
+  <h4 id="g03-equipment-title">내 능력치</h4>
+  <dl class="g03-effects" aria-live="polite">
+    <div><dt>체력 소모 감소</dt><dd data-g03-effect="stamina">—</dd></div>
+    <div><dt>시간 연장</dt><dd data-g03-effect="time">—</dd></div>
+    <div><dt>적재량 증가</dt><dd data-g03-effect="capacity">—</dd></div>
+  </dl>
+  <p class="g03-equipment-note" data-g03-equipment-note>현재 착용 장비 기준 · 효과 수치 협의 중</p>
+</section>
+<p class="g03-subtitle">물류 배송 노선도</p><div class="g03-route"><svg viewBox="0 0 390 460" aria-hidden="true"><line data-g03-path="1" x1="84" y1="370" x2="286" y2="370" stroke="#c8c5b9" stroke-width="4"/><line data-g03-path="2" x1="286" y1="370" x2="286" y2="225" stroke="#c8c5b9" stroke-width="4"/><line data-g03-path="3" x1="286" y1="225" x2="84" y2="225" stroke="#c8c5b9" stroke-width="4"/><line data-g03-path="4" x1="84" y1="225" x2="84" y2="75" stroke="#c8c5b9" stroke-width="4"/><line data-g03-path="5" x1="84" y1="75" x2="286" y2="75" stroke="#c8c5b9" stroke-width="4"/></svg><button type="button" class="g03-node" data-g03-level="1" style="left:21.538%;top:80.435%"><span class="g03-node-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 29v-5c0-9 22-9 22 0v5"/></svg></span><strong>Lv.1 물류 인턴 아조씨</strong><small></small></button><button type="button" class="g03-node" data-g03-level="2" style="left:73.333%;top:80.435%"><span class="g03-node-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 29v-5c0-9 22-9 22 0v5"/></svg></span><strong>Lv.2 일당 털린 전설</strong><small></small></button><button type="button" class="g03-node" data-g03-level="3" style="left:73.333%;top:48.913%"><span class="g03-node-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 29v-5c0-9 22-9 22 0v5"/></svg></span><strong>Lv.3 돋보기 낀 독사</strong><small></small></button><button type="button" class="g03-node" data-g03-level="4" style="left:21.538%;top:48.913%"><span class="g03-node-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 29v-5c0-9 22-9 22 0v5"/></svg></span><strong>Lv.4 C구역 노련한 아조씨</strong><small></small></button><button type="button" class="g03-node" data-g03-level="5" style="left:21.538%;top:16.304%"><span class="g03-node-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 29v-5c0-9 22-9 22 0v5"/></svg></span><strong>Lv.5 양띠 물류 고인물</strong><small></small></button><button type="button" class="g03-node" data-g03-level="6" style="left:73.333%;top:16.304%"><span class="g03-node-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 29v-5c0-9 22-9 22 0v5"/></svg></span><strong>Lv.6 물류왕</strong><small></small></button></div><div class="g03-detail" aria-live="polite"><h4 data-g03-title></h4><p data-g03-state></p><p data-g03-condition></p><p data-g03-unlocks></p><small>미리보기만 제공하며 승급·보상은 실행하지 않습니다.</small></div></div><p class="wire-note">대표 사진은 미선정이므로 인물 도식으로 표시합니다. 검토용 직급 선택은 실제 레벨·장비·프로필을 변경하지 않습니다.</p></div><div class="g03-spec"><h3 class="sec-title">화면 요소와 기능</h3><table class="spec-tbl"><thead><tr><th>번호 / 요소</th><th>위치</th><th>역할 · 필수 동작</th></tr></thead><tbody><tr><td>01 제목·복귀</td><td>상단</td><td>랭킹 제목 오른쪽의 작은 왕관 아이콘에서 진입. 뒤로가기·시스템 뒤로가기로 이전 분야·기간·스크롤 위치 복원.</td></tr><tr><td>02 배송 노선</td><td>중앙</td><td>기존 Lv.1~6을 순서대로 연결. 현재 역까지 색 연결선, 이후 회색. 전체 경로를 확인.</td></tr><tr><td>03 역·상태</td><td>노선 위</td><td>이전 역 색 채움+체크, 현재 역 크게+현재 직급, 미래 역 옅은 색+잠금. 모든 역 선택·미리보기.</td></tr><tr><td>04 상세 카드</td><td>하단</td><td>선택한 Lv.·직급과 상태. 최초 다음 단계 선택, Lv.6은 현재 선택. 현재 직급 강조는 유지.</td></tr><tr><td>05 조건·진행</td><td>카드 중앙</td><td>누적 운반량과 승인된 조건. 목표 미정은 ‘승급 기준 협의 중’. 가상 수치·0% 생성 금지.</td></tr><tr><td>06 해금 안내</td><td>카드 하단</td><td>장착 2/3/4개 한도와 레벨별 프로필 3종 해금. 장비 지급·능력치 자동 증가는 추가하지 않음.</td></tr><tr><td>07 내 능력치</td><td>상단 요약</td><td>저장된 현재 착용 장비의 체력 소모 감소·시간 연장·적재량 증가 합계. 읽기 전용이며 직급 선택과 독립.</td></tr></tbody></table><h3 class="sec-title">현재 장비 효과 3종 조회</h3>
+<p>체력 소모 감소는 착용한 장갑·신발, 시간 연장은 모자·얼굴, 적재량 증가는 도구의 같은 효과 합계를 표시합니다. 기존 락커의 합산 규칙을 그대로 사용합니다.</p>
+<p>다른 직급을 눌러도 상단 요약은 현재 저장된 장비 기준으로 유지되고 하단의 직급 설명만 바뀝니다. 검토용 직급 선택도 실제 착용 장비를 변경하지 않습니다.</p>
+<p>효과 수치 미정은 ‘—’이며 실제 0 효과를 뜻하지 않습니다. 별도 스탯 강화·비용·추가 탭·새 중첩 산식은 도입하지 않습니다. 저장 실패 시 마지막으로 저장된 장비 기준을 유지합니다.</p><h3 class="sec-title">성장·복귀 규칙</h3><p>정상 정산된 누적 운반 완료량으로 성장하며 별도 XP·강등은 없습니다. 정상 정산된 실패 판의 완료 물량도 인정합니다.</p><p>Lv.3 장착 3개·Lv.5 장착 4개, 레벨별 프로필 3종 해금. Lv.6 고정 C구역 기록 도전은 유저 랭킹 1위와 별개입니다. 목표 수치는 테스트 가안이며 이 화면에서는 가짜 진행률을 만들지 않습니다.</p><p>처음에는 다음 단계를 선택하고 Lv.6은 현재 직급을 선택합니다. 미래 역도 미리 볼 수 있으며 현재 직급 강조는 유지합니다. 왕관으로 들어오기 전 분야·기간·목록 위치로 돌아갑니다.</p><a href="./물류왕_화면기획_통합기획안.pdf#page=15">통합 PDF · 15쪽</a></div></div>
+          <footer class="sheet-foot"><span>근거: 성장트리 MD v1.2 · 현재 장비 효과 읽기 전용·승급/5종 랭킹 유지<br>반영 버전: v1.2 · 반영일: 2026.12.16</span>
             <a href="#overview">전체 보기 ↑</a></footer>
         </section>
   </main>
@@ -2419,6 +2438,7 @@ registerPreview("2", (mode,root) => {
       if (replacement) replacement.focus({ preventScroll: true });
       rememberedFocus = null; replaceFocusFallback = null;
     }
+    global.dispatchEvent(new Event('logis-equipment-saved-state'));
   }
   const store = createStore(items, {
     initial: restored.equipped, level: restored.level,
@@ -2429,6 +2449,7 @@ registerPreview("2", (mode,root) => {
       global.localStorage.setItem(storageKey, JSON.stringify({ equipped: ids, level }));
     }
   });
+  global.logisReadSavedEquipmentEffects = () => totals(store.snapshot().saved, items);
   function showInfo(id, trigger) {
     const item = lookup(id); if (!item) return;
     rememberedFocus = null; replaceFocusFallback = null;
@@ -2695,6 +2716,16 @@ paint();
  const root=document.getElementById('screen-3'), select=root.querySelector('[data-g03-current]');
  const names=['물류 인턴 아조씨','일당 털린 전설','돋보기 낀 독사','C구역 노련한 아조씨','양띠 물류 고인물','물류왕'];
  let current=1, selected=2;
+ function renderEquipment(){
+  const totals=window.logisReadSavedEquipmentEffects?.();
+  const known=Boolean(totals)&&totals.unassigned===0;
+  const units={stamina:'%',time:'초',capacity:'개'};
+  root.querySelectorAll('[data-g03-effect]').forEach(output=>{
+   const key=output.dataset.g03Effect,value=totals?.[key];
+   output.textContent=known&&Number.isFinite(value)?(key==='stamina'?'−':'+')+value+units[key]:'—';
+  });
+  root.querySelector('[data-g03-equipment-note]').textContent=known?'현재 착용 장비 기준':'현재 착용 장비 기준 · 효과 수치 협의 중';
+ }
  function render(){
   root.querySelectorAll('[data-g03-level]').forEach(button=>{
    const lv=Number(button.dataset.g03Level),state=lv<current?'past':lv===current?'current':'future';
@@ -2708,10 +2739,11 @@ paint();
   root.querySelector('[data-g03-condition]').textContent=selected===6&&current===6?'최고 직급 · 실적과 랭킹 기록 계속':'누적 운반량 · 승급 기준 협의 중'+(selected===6?' · 고정 C구역 기록 도전 유지':'');
   root.querySelector('[data-g03-unlocks]').textContent=`장착 한도 ${selected<3?2:selected<5?3:4}개 · 해당 레벨 프로필 3종 해금`;
  }
- function enter(){current=Number(select.value);selected=Math.min(current+1,6);render();}
+ function enter(){current=Number(select.value);selected=Math.min(current+1,6);render();renderEquipment();}
  root.addEventListener('click',e=>{const b=e.target.closest('[data-g03-level]');if(b){selected=Number(b.dataset.g03Level);render();}});
  select.addEventListener('change',enter);
  window.addEventListener('hashchange',()=>{if(location.hash==='#screen-3')enter();});
+ window.addEventListener('logis-equipment-saved-state',renderEquipment);
  enter();
 })();
 </script>
