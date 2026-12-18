@@ -1970,36 +1970,58 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
 #screen-3 [hidden]{display:none!important}
 #screen-3 .g03-layout{display:grid;grid-template-columns:minmax(280px,390px) minmax(0,1fr);gap:32px;align-items:start}
 #screen-3 .g03-preview,#screen-3 .g03-spec{min-width:0}
-#screen-3 .g03-machine{box-sizing:border-box;position:relative;width:100%;border:8px solid #ffe042;outline:2px solid #2a1c14;outline-offset:-2px;border-radius:20px;background:#287e79;box-shadow:inset 0 0 0 3px #2a1c14;padding:18px 12px;color:#2a1c14}
-#screen-3 .g03-header{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px}
-#screen-3 .g03-back{display:grid;place-items:center;width:48px;height:48px;border:2px solid #2a1c14;border-radius:8px;background:#fff3d6;font-size:24px;text-decoration:none;color:#2a1c14;box-sizing:border-box}
-#screen-3 .g03-header h3{font-size:20px;text-align:center;color:#fff3d6;margin:0}
-#screen-3 .g03-subtitle{color:#fff3d6;text-align:center;font-size:12px}
-#screen-3 .g03-equipment{margin-top:16px;padding:12px 10px 10px;background:#fff3d6;border:2px solid #2a1c14;border-radius:10px;text-align:center}
-#screen-3 .g03-equipment h4{margin:0 0 11px;font-size:13px;line-height:1.5}
-#screen-3 .g03-effects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
-#screen-3 .g03-effects>div{min-width:0;padding:8px 4px;background:#fffaf0;border:1px solid #d7c8a5;border-radius:6px}
-#screen-3 .g03-effects dt{font-size:11px;line-height:1.5;word-break:keep-all;min-height:3em;display:flex;align-items:center;justify-content:center}
-#screen-3 .g03-effects dd{margin:4px 0 0;font-size:16px;font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums}
-#screen-3 .g03-equipment-note{margin:9px 0 0;font-size:10px;line-height:1.6;color:#68655c;word-break:keep-all}
-#screen-3 .g03-route{position:relative;width:100%;aspect-ratio:390/460;background:#fff3d6;border:2px solid #2a1c14;border-radius:10px;box-sizing:border-box;overflow:hidden}
-#screen-3 .g03-route>svg{width:100%;height:100%;position:absolute;inset:0}
-#screen-3 .g03-node{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;width:40%;background:transparent;border:0;color:#2a1c14;cursor:pointer;padding:0;font-family:inherit}
-#screen-3 .g03-node-circle{display:grid;place-items:center;width:54px;height:54px;border:2px solid #8f8d83;border-radius:50%;background:#f0ebdd;box-sizing:border-box;position:relative}
-#screen-3 .g03-node-circle svg{width:30px;height:30px;stroke:currentColor;fill:none}
-#screen-3 .g03-node[data-state="current"] .g03-node-circle{width:66px;height:66px;border:3px solid #2a1c14;background:#ffd233}
-#screen-3 .g03-node[data-state="past"] .g03-node-circle{background:#d9ede6;border-color:#277d72}
-#screen-3 .g03-node strong{font-size:12px;line-height:1.5;max-width:100%;margin-top:3px;word-break:keep-all}
-#screen-3 .g03-node small{font-size:10px;font-weight:700}
-#screen-3 .g03-node:focus-visible{outline:2px solid #2a1c14;outline-offset:3px;border-radius:6px}
-#screen-3 .g03-detail{margin-top:14px;padding:15px 12px;background:#fff3d6;border:2px solid #2a1c14;border-radius:10px;text-align:center;font-size:12px;line-height:1.7;min-height:142px}
-#screen-3 .g03-detail h4{font-size:16px;margin:0 0 5px}
-#screen-3 .g03-detail p{margin:8px 0}
-#screen-3 .g03-detail small{color:#68655c}
-#screen-3 .g03-controls{font-size:12px;margin-bottom:14px;display:flex;gap:10px;align-items:center}
-#screen-3 .g03-controls select{padding:5px;border:1px solid #b9ab91;border-radius:5px;background:white}
+#screen-3 .g03-controls{font-size:12px;margin:0 0 10px}
+#screen-3 .g03-controls select{margin-left:6px;padding:5px;border:1px solid #b9ab91;border-radius:5px;background:white;color:#302a21;font:inherit}
+#screen-3 .g03-machine{box-sizing:border-box;position:relative;display:grid;grid-template-rows:50px 49px minmax(0,1fr) 62px 62px;gap:7px;width:100%;height:760px;border:7px solid #ffe042;outline:2px solid #2a1c14;outline-offset:-2px;border-radius:19px;background:#287e79;box-shadow:inset 0 0 0 3px #2a1c14;padding:9px 10px;color:#2a1c14;line-height:1.35;font-variant-numeric:tabular-nums}
+#screen-3 .g03-machine *{box-sizing:border-box}
+#screen-3 .g03-machine :is(h3,p,dl,dt,dd){margin:0;padding:0}
+#screen-3 .g03-header{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;color:#fff}
+#screen-3 .g03-back{display:grid;place-items:center;width:48px;height:48px;border:2px solid #2a1c14;border-radius:8px;background:#fff3d6;font-size:24px;text-decoration:none;color:#2a1c14}
+#screen-3 .g03-header h3{font-size:19px;color:#fff3d6;line-height:1.3}
+#screen-3 .g03-header p{font-size:12px;margin-top:2px;color:white}
+#screen-3 .g03-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#screen-3 .g03-summary>div{display:grid;align-content:center;background:var(--wash);border:1.5px solid #302619;border-radius:8px;text-align:center;gap:1px}
+#screen-3 .g03-summary dt{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700;white-space:nowrap}
+#screen-3 .g03-summary i{width:7px;height:7px;border-radius:50%;background:var(--tone)}
+#screen-3 .g03-summary dd{font-size:14px;font-weight:750}
+#screen-3 .g03-route{position:relative;border:2px solid #2a1c14;border-radius:10px;background-color:#fff8e7;background-image:linear-gradient(#88612912 1px,transparent 1px),linear-gradient(90deg,#88612912 1px,transparent 1px);background-size:26px 26px}
+#screen-3 .g03-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#screen-3 .g03-label,#screen-3 .g03-hub,#screen-3 .g03-node{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center}
+#screen-3 .g03-label{white-space:nowrap;word-break:keep-all;color:var(--tone);font-weight:800;font-size:13px;background:#fff8e7;line-height:1.6}
+#screen-3 .g03-hub{top:50%;left:50%;height:60px;width:60px;background:#ffdf58;border:2px solid #302619;border-radius:50%;font-weight:800;font-size:15px}
+#screen-3 .g03-node{background:transparent;border:none;cursor:pointer;padding:0;width:48px;height:48px;font-family:inherit;line-height:1.2;color:#655f54;box-shadow:none}
+#screen-3 .g03-node span{background:#efeee9;display:grid;place-items:center;border:2px solid #9f9c92;border-radius:50%;width:32px;height:32px;font-size:14px;font-weight:750}
+#screen-3 .g03-node[data-phase="달성 완료"] span{color:#fff;background:var(--tone);border-color:#392e24}
+#screen-3 .g03-node[data-phase="진행 중"] span{color:var(--tone);border:3px solid var(--tone);background:#fff}
+#screen-3 .g03-node[aria-pressed="true"] span{box-shadow:0 0 0 3px #fff8e7,0 0 0 5px #302619}
+#screen-3 .g03-node svg{width:20px;height:20px}
+#screen-3 .g03-node:focus-visible,#screen-3 .g03-back:focus-visible{outline:2px dashed #202d38;outline-offset:1px;border-radius:10px}
+#screen-3 .g03-detail,#screen-3 .g03-promotion{display:grid;align-content:center;border-radius:9px;border:2px solid #2a1c14;background:#fff3d6;padding:5px 12px;font-size:13px}
+#screen-3 .g03-detail>div,#screen-3 [data-g03-next]>div{display:flex;justify-content:space-between;align-items:center;gap:4px}
+#screen-3 .g03-detail b{font-size:15px}
+#screen-3 .g03-detail b:before{content:"";display:inline-block;background:var(--tone);width:9px;height:9px;border-radius:50%;margin-right:6px}
+#screen-3 [data-g03-state]{font-size:12px;color:var(--tone);font-weight:700}
+#screen-3 [data-g03-condition]{margin-top:3px;line-height:1.4}
+#screen-3 .g03-promotion{background:#f7f9ee;font-size:12px}
+#screen-3 [data-g03-next]>div{margin-top:5px}
+#screen-3 [data-g03-top]{font-size:15px;text-align:center}
+#screen-3 .g03-spec p{margin:9px 0;font-size:14px;line-height:1.65;word-break:keep-all}
+#screen-3 .g03-spec table{width:100%;word-break:keep-all}
+#screen-3 .g03-spec table th:first-child{width:22%}
+#screen-3 .g03-spec table th:nth-child(2){width:18%}
+#screen-3 .g03-spec .g03-review-note{color:#5e6666;font-size:12px}
+#screen-3 .g03-key{display:flex;gap:10px 16px;flex-wrap:wrap;list-style:none;padding:0;margin:12px 0}
+#screen-3 .g03-key li{display:flex;align-items:center;gap:6px;font-size:13px}
+#screen-3 .g03-key em{display:grid;place-items:center;border-radius:50%;border:2px solid #207455;width:16px;height:16px;font:700 11px/1 sans-serif}
+#screen-3 .g03-key .done{background:#207455;color:white}
+#screen-3 .g03-key .future{border-color:#9f9c92;background:#efeee9}
+#screen-3 .g03-key .selected{box-shadow:0 0 0 2px white,0 0 0 3px #2a1c14}
 @media(max-width:1100px){#screen-3 .g03-layout{grid-template-columns:1fr}#screen-3 .g03-preview{width:min(100%,390px);margin:auto}}
-@media print{#screen-3 .g03-layout{grid-template-columns:300px minmax(0,1fr);gap:20px}}
+@media(max-width:430px){#screen-3 .g03-machine{padding:6px;gap:4px;scroll-margin-bottom:48px;height:clamp(550px,calc(100svh - 130px),760px);grid-template-rows:48px 40px minmax(0,1fr) 54px 54px}#screen-3 .g03-header h3{font-size:17px}#screen-3 .g03-detail,#screen-3 .g03-promotion{padding:4px 8px}#screen-3 .g03-summary dt{font-size:11px;gap:2px}#screen-3 .g03-hub{width:52px;height:52px;font-size:13px}}
+@media print{#screen-3 .g03-layout{grid-template-columns:300px minmax(0,1fr);gap:20px}#screen-3 .g03-controls{display:none}#screen-3 .g03-machine{height:684px;break-inside:avoid}}
+
+#screen-3 .g03-spec .sec-title:not(:first-child){margin-top:23px}
+#screen-3 .g03-node[data-phase="달성 완료"] span{background:var(--solid,var(--tone));color:var(--tick,#fff)}
 
 /* C구역 근무 규칙 · 통합 기획안 26~41쪽 */
 .shift-links,.shift-page { display:flex; flex-wrap:wrap; gap:8px; }
@@ -2124,7 +2146,7 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
           <td>v2.1</td><td>2026.12.18</td></tr>
 <tr><th scope="row"><a href="#screen-3">3. 물류대통</a></th>
           <td><span class="screen-status status-updated">최신 반영</span></td>
-          <td>v1.3</td><td>2026.12.17</td></tr></tbody></table></div>
+          <td>v1.4</td><td>2026.12.18</td></tr></tbody></table></div>
       <p><a href="./물류왕_화면기획_통합기획안.pdf">통합 기획안 PDF · 41쪽</a></p>
       <div class="reading-note"><p><strong>읽는 방법</strong> · 목차에서 화면을 선택하고, 화면 위 상태 버튼으로 예시를 전환할 수 있습니다.</p>
         <p>각 화면의 ‘화면 링크 복사’로 해당 위치를 공유할 수 있습니다. 인쇄 시에도 샘플 표시와 반영 정보가 함께 출력됩니다.</p></div>
@@ -2612,25 +2634,103 @@ dialog .btn-print { border: 1px solid #dfe3ea; background: #eef0f3; }
 <section class="sheet screen-sheet" id="screen-3" data-screen-key="3" data-status="updated" aria-labelledby="heading-3">
           <div class="sheet-head"><div><div class="sheet-kicker">물류왕 / 화면설계서</div>
             <h2 class="sheet-h1" id="heading-3">3. 물류대통</h2>
-            <p class="sheet-sub">현재 장비 효과 3종 조회 · 직급 6단계 · 왕관 진입/복귀</p></div>
+            <p class="sheet-sub">체력·수익·속도·정확도 4개 노선에서 현재 단계와 다음 목표를 확인합니다.</p></div>
             <div class="doc-meta"><span class="doc-code">GROWTH-03</span>
               <span class="screen-status status-updated">최신 반영</span>
               <button type="button" class="copy-link" data-copy-screen="screen-3">화면 링크 복사</button></div></div>
-          <div class="screen-notice notice-updated">최신 기획 반영 · v1.3 · 2026.12.17</div>
-          <div class="g03-layout"><div class="g03-preview"><div class="g03-controls"><label>검토용 현재 직급 <select data-g03-current><option value="1">Lv.1</option><option value="2">Lv.2</option><option value="3">Lv.3</option><option value="4">Lv.4</option><option value="5">Lv.5</option><option value="6">Lv.6</option></select></label></div><div class="g03-machine"><header class="g03-header"><a class="g03-back" href="#screen-2-5" aria-label="이전 랭킹으로 돌아가기">←</a><h3>물류대통</h3></header><section class="g03-equipment" aria-labelledby="g03-equipment-title">
-  <h4 id="g03-equipment-title">내 능력치</h4>
-  <dl class="g03-effects" aria-live="polite">
-    <div><dt>체력 소모 감소</dt><dd data-g03-effect="stamina">—</dd></div>
-    <div><dt>시간 연장</dt><dd data-g03-effect="time">—</dd></div>
-    <div><dt>적재량 증가</dt><dd data-g03-effect="capacity">—</dd></div>
-  </dl>
-  <p class="g03-equipment-note" data-g03-equipment-note>현재 착용 장비 기준 · 효과 시험값</p>
+          <div class="screen-notice notice-updated">화면 구성 확정 · 성장 기획 보류　아래 단계와 수치는 화면 설명용 예시입니다.</div>
+          <div class="g03-layout">
+<div class="g03-preview">
+<div class="g03-controls"><label>화면 예시 <select data-g03-current><option value="3">현재 직급 · Lv.3</option><option value="6">최고 직급 · Lv.6</option></select></label></div>
+<div class="g03-machine">
+<header class="g03-header">
+<a class="g03-back" href="#screen-2-5" aria-label="랭킹으로 돌아가기">←</a>
+<div><h3>물류대통</h3><p data-g03-job>Lv.3 돋보기 낀 독사</p></div>
+</header>
+<dl class="g03-summary" aria-label="현재 단계"><div style="--tone:#207455;--wash:#d7eee0"><dt><i></i>체력</dt><dd>Lv.2</dd></div><div style="--tone:#865500;--wash:#ffedb7;--solid:#ffd040;--tick:#392e24"><dt><i></i>수익</dt><dd>Lv.3</dd></div><div style="--tone:#2467ab;--wash:#deedfc"><dt><i></i>속도</dt><dd>Lv.2</dd></div><div style="--tone:#b24c1a;--wash:#ffe5d1"><dt><i></i>정확도</dt><dd>Lv.1</dd></div></dl>
+<div class="g03-route" role="group" aria-label="네 갈래 배송 노선">
+<svg class="g03-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+<line x1="50" y1="50" x2="37" y2="38" stroke="#207455" stroke-width="5" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+<line x1="37" y1="38" x2="13" y2="38" stroke="#207455" stroke-width="5" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+<line x1="13" y1="38" x2="13" y2="22" stroke="#c9c6b9" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+<line x1="13" y1="22" x2="37" y2="10" stroke="#c9c6b9" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+<line x1="50" y1="50" x2="63" y2="38" stroke="#e7a80e" stroke-width="5" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+<line x1="63" y1="38" x2="87" y2="38" stroke="#e7a80e" stroke-width="5" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+<line x1="87" y1="38" x2="87" y2="22" stroke="#e7a80e" stroke-width="5" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+<line x1="87" y1="22" x2="63" y2="10" stroke="#c9c6b9" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+<line x1="50" y1="50" x2="37" y2="62" stroke="#2467ab" stroke-width="5" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+<line x1="37" y1="62" x2="13" y2="62" stroke="#2467ab" stroke-width="5" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+<line x1="13" y1="62" x2="13" y2="78" stroke="#c9c6b9" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+<line x1="13" y1="78" x2="37" y2="90" stroke="#c9c6b9" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+<line x1="50" y1="50" x2="63" y2="62" stroke="#b24c1a" stroke-width="5" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+<line x1="63" y1="62" x2="87" y2="62" stroke="#c9c6b9" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+<line x1="87" y1="62" x2="87" y2="78" stroke="#c9c6b9" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+<line x1="87" y1="78" x2="63" y2="90" stroke="#c9c6b9" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+</svg>
+<span class="g03-hub">C구역</span>
+<section class="g03-branch" style="--tone:#207455;--wash:#d7eee0" aria-label="체력 노선">
+<span class="g03-label" aria-hidden="true" style="left:13%;top:10%">체력</span>
+<button class="g03-node" type="button" style="left:37%;top:38%" data-phase="달성 완료" data-title="체력 1단계" data-copy="체력을 아껴 물품 운반하기" aria-pressed="false" aria-controls="g03-detail" aria-label="체력 1단계, 달성 완료"><span aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M4 10l4 4L16 5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+<button class="g03-node" type="button" style="left:13%;top:38%" data-phase="달성 완료" data-title="체력 2단계" data-copy="체력을 아껴 물품 운반하기" aria-pressed="false" aria-controls="g03-detail" aria-label="체력 2단계, 달성 완료"><span aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M4 10l4 4L16 5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+<button class="g03-node" type="button" style="left:13%;top:22%" data-phase="진행 중" data-title="근지구력" data-copy="40개 운반 시 체력 7칸 이하" aria-pressed="true" aria-controls="g03-detail" aria-label="체력 3단계, 근지구력, 진행 중"><span aria-hidden="true">3</span></button>
+<button class="g03-node" type="button" style="left:37%;top:10%" data-phase="미달성" data-title="체력 4단계" data-copy="체력을 아껴 물품 운반하기" aria-pressed="false" aria-controls="g03-detail" aria-label="체력 4단계, 미달성"><span aria-hidden="true">4</span></button>
 </section>
-<p class="g03-subtitle">물류 배송 노선도</p><div class="g03-route"><svg viewBox="0 0 390 460" aria-hidden="true"><line data-g03-path="1" x1="84" y1="370" x2="286" y2="370" stroke="#c8c5b9" stroke-width="4"/><line data-g03-path="2" x1="286" y1="370" x2="286" y2="225" stroke="#c8c5b9" stroke-width="4"/><line data-g03-path="3" x1="286" y1="225" x2="84" y2="225" stroke="#c8c5b9" stroke-width="4"/><line data-g03-path="4" x1="84" y1="225" x2="84" y2="75" stroke="#c8c5b9" stroke-width="4"/><line data-g03-path="5" x1="84" y1="75" x2="286" y2="75" stroke="#c8c5b9" stroke-width="4"/></svg><button type="button" class="g03-node" data-g03-level="1" style="left:21.538%;top:80.435%"><span class="g03-node-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 29v-5c0-9 22-9 22 0v5"/></svg></span><strong>Lv.1 물류 인턴 아조씨</strong><small></small></button><button type="button" class="g03-node" data-g03-level="2" style="left:73.333%;top:80.435%"><span class="g03-node-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 29v-5c0-9 22-9 22 0v5"/></svg></span><strong>Lv.2 일당 털린 전설</strong><small></small></button><button type="button" class="g03-node" data-g03-level="3" style="left:73.333%;top:48.913%"><span class="g03-node-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 29v-5c0-9 22-9 22 0v5"/></svg></span><strong>Lv.3 돋보기 낀 독사</strong><small></small></button><button type="button" class="g03-node" data-g03-level="4" style="left:21.538%;top:48.913%"><span class="g03-node-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 29v-5c0-9 22-9 22 0v5"/></svg></span><strong>Lv.4 C구역 노련한 아조씨</strong><small></small></button><button type="button" class="g03-node" data-g03-level="5" style="left:21.538%;top:16.304%"><span class="g03-node-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 29v-5c0-9 22-9 22 0v5"/></svg></span><strong>Lv.5 양띠 물류 고인물</strong><small></small></button><button type="button" class="g03-node" data-g03-level="6" style="left:73.333%;top:16.304%"><span class="g03-node-circle"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 29v-5c0-9 22-9 22 0v5"/></svg></span><strong>Lv.6 물류왕</strong><small></small></button></div><div class="g03-detail" aria-live="polite"><h4 data-g03-title></h4><p data-g03-state></p><p data-g03-condition></p><p data-g03-unlocks></p><small>미리보기만 제공하며 승급·보상은 실행하지 않습니다.</small></div></div><p class="wire-note">대표 사진은 미선정이므로 인물 도식으로 표시합니다. 검토용 직급 선택은 실제 레벨·장비·프로필을 변경하지 않습니다.</p></div><div class="g03-spec"><h3 class="sec-title">화면 요소와 기능</h3><table class="spec-tbl"><thead><tr><th>번호 / 요소</th><th>위치</th><th>역할 · 필수 동작</th></tr></thead><tbody><tr><td>01 제목·복귀</td><td>상단</td><td>랭킹 제목 오른쪽의 작은 왕관 아이콘에서 진입. 뒤로가기·시스템 뒤로가기로 이전 분야·기간·스크롤 위치 복원.</td></tr><tr><td>02 배송 노선</td><td>중앙</td><td>기존 Lv.1~6을 순서대로 연결. 현재 역까지 색 연결선, 이후 회색. 전체 경로를 확인.</td></tr><tr><td>03 역·상태</td><td>노선 위</td><td>이전 역 색 채움+체크, 현재 역 크게+현재 직급, 미래 역 옅은 색+잠금. 모든 역 선택·미리보기.</td></tr><tr><td>04 상세 카드</td><td>하단</td><td>선택한 Lv.·직급과 상태. 최초 다음 단계 선택, Lv.6은 현재 선택. 현재 직급 강조는 유지.</td></tr><tr><td>05 조건·진행</td><td>카드 중앙</td><td>누적 운반량과 승인된 조건. 목표 미정은 ‘승급 기준 협의 중’. 가상 수치·0% 생성 금지.</td></tr><tr><td>06 해금 안내</td><td>카드 하단</td><td>장착 2/3/4개 한도와 레벨별 프로필 3종 해금. 장비 지급·능력치 자동 증가는 추가하지 않음.</td></tr><tr><td>07 내 능력치</td><td>상단 요약</td><td>저장된 현재 착용 장비의 체력 소모 감소·시간 연장·적재량 증가 합계. 읽기 전용이며 직급 선택과 독립.</td></tr></tbody></table><h3 class="sec-title">현재 장비 효과 3종 조회</h3>
-<p>체력 소모 감소는 착용한 장갑·신발, 시간 연장은 모자·얼굴, 적재량 증가는 도구의 같은 효과 합계를 표시합니다. 기존 락커의 합산 규칙을 그대로 사용합니다.</p>
-<p>다른 직급을 눌러도 상단 요약은 현재 저장된 장비 기준으로 유지되고 하단의 직급 설명만 바뀝니다. 검토용 직급 선택도 실제 착용 장비를 변경하지 않습니다.</p>
-<p>시험 상한은 소모 감소 24%, 시간 연장 12초, 담는 수량 +6개입니다. <a href="#shift-34">장비별 효과표 →</a> 별도 스탯 강화·비용·추가 탭·새 중첩 산식은 도입하지 않습니다. 저장 실패 시 마지막으로 저장된 장비 기준을 유지합니다.</p><h3 class="sec-title">성장·복귀 규칙</h3><p>정상 정산된 누적 운반 완료량으로 성장하며 별도 XP·강등은 없습니다. 정상 정산된 실패 판의 완료 물량도 인정합니다.</p><p>Lv.3 장착 3개·Lv.5 장착 4개, 레벨별 프로필 3종 해금. Lv.6 고정 C구역 기록 도전은 유저 랭킹 1위와 별개입니다. 누적 0·25·100·250·500·1,000개와 Lv.6의 C구역 60개 초과 조건은 <a href="./물류왕_화면기획_통합기획안.pdf#page=21">승급 시험값</a>입니다. 확정 전에는 진행률을 표시하지 않습니다.</p><p>처음에는 다음 단계를 선택하고 Lv.6은 현재 직급을 선택합니다. 미래 역도 미리 볼 수 있으며 현재 직급 강조는 유지합니다. 왕관으로 들어오기 전 분야·기간·목록 위치로 돌아갑니다.</p><a href="./물류왕_화면기획_통합기획안.pdf#page=14">통합 PDF · 14쪽</a></div></div>
-          <footer class="sheet-foot"><span>근거: 사용자 명칭 물류대통 확정 · 해당 화면 최신 MD<br>반영 버전: v1.3 · 반영일: 2026.12.17</span>
+<section class="g03-branch" style="--tone:#865500;--wash:#ffedb7;--solid:#ffd040;--tick:#392e24" aria-label="수익 노선">
+<span class="g03-label" aria-hidden="true" style="left:87%;top:10%">수익</span>
+<button class="g03-node" type="button" style="left:63%;top:38%" data-phase="달성 완료" data-title="수익 1단계" data-copy="한 판 급여 목표액 채우기" aria-pressed="false" aria-controls="g03-detail" aria-label="수익 1단계, 달성 완료"><span aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M4 10l4 4L16 5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+<button class="g03-node" type="button" style="left:87%;top:38%" data-phase="달성 완료" data-title="수익 2단계" data-copy="한 판 급여 목표액 채우기" aria-pressed="false" aria-controls="g03-detail" aria-label="수익 2단계, 달성 완료"><span aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M4 10l4 4L16 5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+<button class="g03-node" type="button" style="left:87%;top:22%" data-phase="달성 완료" data-title="수익 3단계" data-copy="한 판 급여 목표액 채우기" aria-pressed="false" aria-controls="g03-detail" aria-label="수익 3단계, 달성 완료"><span aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M4 10l4 4L16 5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+<button class="g03-node" type="button" style="left:63%;top:10%" data-phase="진행 중" data-title="수익 4단계" data-copy="한 판 급여 목표액 채우기" aria-pressed="false" aria-controls="g03-detail" aria-label="수익 4단계, 진행 중"><span aria-hidden="true">4</span></button>
+</section>
+<section class="g03-branch" style="--tone:#2467ab;--wash:#deedfc" aria-label="속도 노선">
+<span class="g03-label" aria-hidden="true" style="left:13%;top:90%">속도</span>
+<button class="g03-node" type="button" style="left:37%;top:62%" data-phase="달성 완료" data-title="속도 1단계" data-copy="목표 시간 안에 물량 처리하기" aria-pressed="false" aria-controls="g03-detail" aria-label="속도 1단계, 달성 완료"><span aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M4 10l4 4L16 5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+<button class="g03-node" type="button" style="left:13%;top:62%" data-phase="달성 완료" data-title="속도 2단계" data-copy="목표 시간 안에 물량 처리하기" aria-pressed="false" aria-controls="g03-detail" aria-label="속도 2단계, 달성 완료"><span aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M4 10l4 4L16 5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+<button class="g03-node" type="button" style="left:13%;top:78%" data-phase="진행 중" data-title="속도 3단계" data-copy="목표 시간 안에 물량 처리하기" aria-pressed="false" aria-controls="g03-detail" aria-label="속도 3단계, 진행 중"><span aria-hidden="true">3</span></button>
+<button class="g03-node" type="button" style="left:37%;top:90%" data-phase="미달성" data-title="속도 4단계" data-copy="목표 시간 안에 물량 처리하기" aria-pressed="false" aria-controls="g03-detail" aria-label="속도 4단계, 미달성"><span aria-hidden="true">4</span></button>
+</section>
+<section class="g03-branch" style="--tone:#b24c1a;--wash:#ffe5d1" aria-label="정확도 노선">
+<span class="g03-label" aria-hidden="true" style="left:87%;top:90%">정확도</span>
+<button class="g03-node" type="button" style="left:63%;top:62%" data-phase="달성 완료" data-title="정확도 1단계" data-copy="오분류를 줄여 물품 운반하기" aria-pressed="false" aria-controls="g03-detail" aria-label="정확도 1단계, 달성 완료"><span aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M4 10l4 4L16 5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+<button class="g03-node" type="button" style="left:87%;top:62%" data-phase="진행 중" data-title="정확도 2단계" data-copy="오분류를 줄여 물품 운반하기" aria-pressed="false" aria-controls="g03-detail" aria-label="정확도 2단계, 진행 중"><span aria-hidden="true">2</span></button>
+<button class="g03-node" type="button" style="left:87%;top:78%" data-phase="미달성" data-title="정확도 3단계" data-copy="오분류를 줄여 물품 운반하기" aria-pressed="false" aria-controls="g03-detail" aria-label="정확도 3단계, 미달성"><span aria-hidden="true">3</span></button>
+<button class="g03-node" type="button" style="left:63%;top:90%" data-phase="미달성" data-title="정확도 4단계" data-copy="오분류를 줄여 물품 운반하기" aria-pressed="false" aria-controls="g03-detail" aria-label="정확도 4단계, 미달성"><span aria-hidden="true">4</span></button>
+</section>
+</div>
+<div class="g03-detail" id="g03-detail" aria-live="polite" aria-atomic="true">
+<div><b data-g03-title>근지구력</b><span data-g03-state>진행 중</span></div>
+<p data-g03-condition>40개 운반 시 체력 7칸 이하</p>
+</div>
+<div class="g03-promotion">
+<div data-g03-next><p>다음 직급　<b>Lv.4 C구역 노련한 아조씨</b></p>
+<div><span>운반량 <b>210/250개</b></span><span>목표 달성 <b>1/2종</b></span></div></div>
+<b data-g03-top hidden>최고 직급 달성</b>
+</div>
+</div></div>
+<div class="g03-spec">
+<h3 class="sec-title">화면 요소와 기능</h3>
+<table class="spec-tbl"><thead><tr><th>번호 / 요소</th><th>위치</th><th>역할 · 필수 동작</th></tr></thead><tbody>
+<tr><td>01 뒤로가기</td><td>왼쪽 상단</td><td>랭킹으로 돌아간다. 진입 전 선택한 분야와 기간, 목록 위치를 유지한다.</td></tr>
+<tr><td>02 화면 제목</td><td>상단 중앙</td><td>‘물류대통’을 표시한다.</td></tr>
+<tr><td>03 현재 직급</td><td>제목 아래</td><td>현재 레벨과 직급명을 한 줄로 표시한다.</td></tr>
+<tr><td>04 능력치 4종</td><td>상단 한 줄</td><td>체력·수익·속도·정확도 순으로 현재 단계를 표시한다. 장비 효과는 제외한다.</td></tr>
+<tr><td>05 배송 노선도</td><td>화면 중앙</td><td>C구역에서 네 갈래로 이어진다. 역을 누르면 선택 표시와 목표 상세만 바뀐다.</td></tr>
+<tr><td>06 목표 상세</td><td>노선도 아래</td><td>첫 줄에 목표명과 상태, 둘째 줄에 달성 조건을 표시한다. 팝업은 띄우지 않는다.</td></tr>
+<tr><td>07 승급 현황</td><td>맨 아래</td><td>다음 직급, 누적 운반량과 목표 달성 수를 표시한다. 최고 직급은 ‘최고 직급 달성’으로 표시한다.</td></tr>
+</tbody></table>
+<h3 class="sec-title">노선의 표시와 선택</h3>
+<ul class="g03-key">
+<li><em class="done">✓</em>달성 완료</li><li><em class="next"></em>진행 중</li><li><em class="future"></em>미달성</li><li><em class="selected"></em>선택한 역</li>
+</ul>
+<p>상단에는 네 항목의 현재 단계가 보입니다. 중앙에서 다른 역을 눌러도 현재 단계와 하단 승급 현황은 그대로 유지됩니다.</p>
+<p>노선도에 화면의 약 65%를 배정합니다. 상단은 약 15%, 목표 상세와 승급 현황은 각각 약 10%입니다.</p>
+<h3 class="sec-title">진입과 복귀</h3>
+<p><a href="#screen-2-5">#2-5 랭킹</a> 제목 옆 왕관으로 들어옵니다. 뒤로가기로 이전 분야와 기간, 목록 위치에 복귀합니다.</p>
+<p class="g03-review-note">화면 검토용 예시입니다. 역을 선택해 두 줄 안내를 확인할 수 있습니다. 승급 조건과 단계별 수치는 추후 협의합니다.</p>
+<a href="./물류왕_화면기획_통합기획안.pdf#page=14">통합 PDF · 14쪽</a>
+</div></div>
+
+          <footer class="sheet-foot"><span>근거: 물류대통 화면 기획 · 통합본 14쪽<br>반영 버전: v1.4 · 반영일: 2026.12.18</span>
             <a href="#overview">전체 보기 ↑</a></footer>
         </section>
 <section class="sheet work-guide" id="shift" aria-labelledby="shift-title">
@@ -3858,38 +3958,29 @@ paint();
 })();
 
 (() => {
- const root=document.getElementById('screen-3'), select=root.querySelector('[data-g03-current]');
- const names=['물류 인턴 아조씨','일당 털린 전설','돋보기 낀 독사','C구역 노련한 아조씨','양띠 물류 고인물','물류왕'];
- let current=1, selected=2;
- function renderEquipment(){
-  const totals=window.logisReadSavedEquipmentEffects?.();
-  const known=Boolean(totals)&&totals.unassigned===0;
-  const units={stamina:'%',time:'초',capacity:'개'};
-  root.querySelectorAll('[data-g03-effect]').forEach(output=>{
-   const key=output.dataset.g03Effect,value=totals?.[key];
-   output.textContent=known&&Number.isFinite(value)?(!value?'':key==='stamina'?'−':'+')+value+units[key]:'—';
-  });
-  root.querySelector('[data-g03-equipment-note]').textContent=known?'현재 착용 장비 기준 · 시험값':'현재 착용 장비 기준 · 착용 정보 확인 중';
- }
- function render(){
-  root.querySelectorAll('[data-g03-level]').forEach(button=>{
-   const lv=Number(button.dataset.g03Level),state=lv<current?'past':lv===current?'current':'future';
-   button.dataset.state=state;button.setAttribute('aria-pressed',String(lv===selected));
-   button.querySelector('small').textContent=state==='past'?'✓ 도달':state==='current'?'현재 직급':'잠금 · 미리보기';
-   button.setAttribute('aria-label',`Lv.${lv} ${names[lv-1]} · ${state==='current'?'현재 직급':state==='past'?'도달':'잠금, 선택해 미리보기'}`);
-  });
-  root.querySelectorAll('[data-g03-path]').forEach(line=>line.setAttribute('stroke',Number(line.dataset.g03Path)<current?'#277d72':'#c8c5b9'));
-  root.querySelector('[data-g03-title]').textContent=`Lv.${selected} ${names[selected-1]}`;
-  root.querySelector('[data-g03-state]').textContent=selected<current?'선택한 직급 · 도달':selected===current?'선택한 직급 · 현재':'선택한 직급 · 미도달';
-  root.querySelector('[data-g03-condition]').textContent=selected===6&&current===6?'최고 직급 · 실적과 랭킹 기록 계속':'누적 운반량 · 승급 기준 협의 중'+(selected===6?' · 고정 C구역 기록 도전 유지':'');
-  root.querySelector('[data-g03-unlocks]').textContent=`장착 한도 ${selected<3?2:selected<5?3:4}개 · 해당 레벨 프로필 3종 해금`;
- }
- function enter(){current=Number(select.value);selected=Math.min(current+1,6);render();renderEquipment();}
- root.addEventListener('click',e=>{const b=e.target.closest('[data-g03-level]');if(b){selected=Number(b.dataset.g03Level);render();}});
- select.addEventListener('change',enter);
- window.addEventListener('hashchange',()=>{if(location.hash==='#screen-3')enter();});
- window.addEventListener('logis-equipment-saved-state',renderEquipment);
- enter();
+  const root = document.getElementById('screen-3');
+  const find = selector => root.querySelector(selector);
+  const mode = find('[data-g03-current]');
+  const nodes = Array.from(root.querySelectorAll('.g03-node'));
+  const initial = find('.g03-node[aria-pressed="true"]');
+  function displayGoal(node) {
+    for (const item of nodes) item.setAttribute('aria-pressed',String(item === node));
+    find('[data-g03-title]').textContent = node.dataset.title;
+    find('[data-g03-state]').textContent = node.dataset.phase;
+    find('[data-g03-condition]').textContent = node.dataset.copy;
+    find('.g03-detail').style.setProperty('--tone',node.closest('.g03-branch').style.getPropertyValue('--tone'));
+  }
+  // These are two document previews. No growth or equipment data is read or changed.
+  function showExample() {
+    const top = mode.value === '6';
+    find('[data-g03-job]').textContent = top ? 'Lv.6 물류왕' : 'Lv.3 돋보기 낀 독사';
+    find('[data-g03-next]').hidden = top;
+    find('[data-g03-top]').hidden = !top;
+  }
+  for (const item of nodes) item.addEventListener('click', () => displayGoal(item));
+  mode.addEventListener('change',showExample);
+  displayGoal(initial);
+  showExample();
 })();
 </script>
 </body>
