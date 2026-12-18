@@ -1,130 +1,117 @@
-# 물류왕 (MULLYUWANG) — 게임 엔진 에셋 가이드 (`README.md`)
+# 물류왕 — Design 에셋 가이드
 
-> **에셋 폴더 운영 규칙**
-> 1. **단일 문서 원칙**: 에셋 명세 문서는 루트의 이 **`README.md` 1개만** 유지합니다. 앞으로 신규 장면·에셋이 추가될 때도 이 파일만 업데이트하며, 하위 장면 폴더(`Intro/`, `Lobby/`, `IdCard/` 등) 안에는 문서를 절대 두지 않고 **`.png` 이미지 파일만** 저장합니다.
-> 2. **고해상도 공용 1종 통합 정책**: 태블릿·모바일 전 기기에서 **고해상도 1종(`bg/` + `ui/`)**만 로드해 엔진 스케일(Downscaling / Canvas Scaler / 9-Slice)로 일괄 대응합니다.
->    - `bg/`: 태블릿 `3:4` 기준 공용 마스터 **`1920 × 2560` (RGB PNG)** — 전 기기 `Aspect Fill (cover)` + 정중앙 정렬(`center center`)
->    - `ui/`: 태블릿 기준 **고해상도 통합 `RGBA PNG`** (소형 아이콘·프로필·게이지는 2x 고해상도 출력 · 런타임 텍스트 미포함)
->    - *(※ 기존 소형 모바일 사이즈 71개는 삭제하지 않고 엔진 빌드와 분리된 **`로컬 별도 보관 폴더(에셋_모바일보관)`** 폴더에 별도 보관 중입니다.)*
-> 3. **장면별 영문 PascalCase 자급 구조**:
->    - 완료 장면: `Intro/` (`TITLE-01 v1.6`) · `Lobby/` (`LOBBY-02 v1.6`) · `IdCard/` (`BADGE-02-1 v1.6`)
->    - 향후 확장 예정: `Locker/` (`2-2`) · `Briefing/` (`2-3`) · `Pantry/` (`2-4~2-5`) · `Ranking/` (`2-6`)
-> - **기준 화면설계서**: [물류왕 화면설계서 v0.2 (2026.12.13)](https://codyssey-prj-games.github.io/game_logis/Plan/#overview)
+기준: 2026-12-17 통합기획안 v2.2, 42페이지 및 2026-12-18 사용자 확정 지시. 이 폴더는 엔진용 이미지 원본 납품 경로입니다. 설명·번호·파일명은 **이 README 하나로 관리**하며, 하위 폴더에는 이미지 파일만 저장합니다.
 
----
+## 폴더와 수량
 
-## 디렉터리 구조 (현재 총 81개 PNG · 하위 문서 0개)
+|경로|PNG 수|설명|
+|---|---:|---|
+|`Intro/bg/`, `Intro/ui/`|22|인트로 배경6 + UI16|
+|`Lobby/bg/`, `Lobby/ui/`|31|로비 배경4 + UI27|
+|`IdCard/ui/`|28|사원증 UI|
+|`Briefing/portraits/`|6|확정된 상사 A안 개별 초상화|
+|`Pantry/snacks/`|50|S01–S50 간식 개별 이미지|
+|합계|**137**|기존81 + 간식50 + 상사6|
 
-```text
-Design/
-├── README.md              # 단일 통합 에셋 명세서 (신규 에셋 추가 시 이 파일만 업데이트)
-├── Intro/                 # 1. 타이틀 & 인트로 (TITLE-01 v1.6 · 22 PNG)
-│   ├── bg/                # 공용 3:4 배경 6종 (1920×2560)
-│   └── ui/                # 고해상도 공용 UI 16종
-├── Lobby/                 # 2. 메인로비 (LOBBY-02 v1.6 · 조합 4-C · 31 PNG)
-│   ├── bg/                # 공용 3:4 4포즈 배경 4종 (1920×2560)
-│   └── ui/                # 고해상도 공용 UI 27종
-└── IdCard/                # 2-1. 사원증 상세 팝업 (BADGE-02-1 v1.6 · 1.62:1 가로 · 28 PNG)
-    └── ui/                # 고해상도 공용 UI·오브젝트 28종 (자급 완료)
-```
+## 적용 규칙
 
----
+- 고정 문구 버튼은 텍스트가 포함된 PNG가 최종본입니다. 버튼 글자를 런타임에서 다시 얹으면 중복되므로 엔진에서 조정해야 합니다.
+- X·? 등 심볼 버튼과 이름·점수·대사 등 동적 텍스트용 빈 패널은 별도 용도입니다.
+- 공용 배경은 1920×2560, 간식과 상사는 512×512 RGBA 투명 PNG입니다. 장면·분류·기존 파일명을 유지합니다.
+- 간식/상사는 기존 승인 원화 시트를 개별 분리하고 512 캔버스에 정규화한 이미지입니다. 신규 독립 원화50회 생성본이라는 뜻은 아닙니다.
+- 개별 파일의 투명도·테두리·마스터와의 해시 일치를 검수했습니다. 실제 Godot 임포트·모바일 실행 검증은 별도입니다.
+- 기존 `engine/assets` WebP와 엔진 코드는 이번 원본 정리 범위에 포함하지 않았습니다.
+- 최신 PDF는 `../Plan/물류왕_화면기획_통합기획안.pdf`입니다. Plan HTML은 PDF 전체 내용 동기화가 남아 있습니다.
 
-## 1. `Intro/` — 타이틀 & 인트로 (`TITLE-01 v1.6` · 22 PNG)
+## 상사 A안 — 6종
 
-* **확정 디자인**: 확대 노랑 그래픽 로고 + 하단 블랙 그라데이션 & `7dp` 다크 로딩바 + 흰색 `%` / `MONGDULAB` + 우상단 노프레임 사운드 오브젝트 + 15초 오류 모달 + 첫 로그인 이름 등록 모달(`내 이름은 뭐였지..?`)
-* *(※ 첫 로그인 이름 등록 팝업 노출 시 뒷배경은 `Lobby/bg/bg_lobby_00_default_backview.png` + `Intro/ui/ui_dimmed_backdrop.png` 조합 사용)*
+공통: 512×512 RGBA, 투명 배경, 중앙 피벗 (0.5, 0.5). 아래 경로는 Design 루트 기준입니다.
 
-### 1-1. `Intro/bg/` (공용 `3:4` 배경 6종 · `1920 × 2560` RGB PNG)
+|번호|직급|이름|파일 경로|
+|---|---|---|---|
+|B01|Lv.1|김반장|`Briefing/portraits/boss_lv1_kim.png`|
+|B02|Lv.2|박주임|`Briefing/portraits/boss_lv2_park.png`|
+|B03|Lv.3|최대리|`Briefing/portraits/boss_lv3_choi.png`|
+|B04|Lv.4|정과장|`Briefing/portraits/boss_lv4_jung.png`|
+|B05|Lv.5|오센터장|`Briefing/portraits/boss_lv5_oh.png`|
+|B06|Lv.6|황회장|`Briefing/portraits/boss_lv6_hwang.png`|
 
-| 파일명 | 컷 설명 | 해상도 |
-| --- | --- | --- |
-| `bg_intro_01_confident.png` | **CUT 01 (대표)** · 아침 출근 자신만만 | `1920 × 2560` |
-| `bg_intro_02_presbyopia.png` | CUT 02 · 오전 노안의 벽 | `1920 × 2560` |
-| `bg_intro_03_conveyor_chaos.png` | CUT 03 · 점심 원물 대혼란 | `1920 × 2560` |
-| `bg_intro_04_wet_box.png` | CUT 04 · 오후 젖은 박스 비상 | `1920 × 2560` |
-| `bg_intro_05_broken_cart.png` | CUT 05 · 저녁 불량 카트 질주 | `1920 × 2560` |
-| `bg_intro_06_pantry_break.png` | CUT 06 · 야간 탕비실 간식타임 | `1920 × 2560` |
+## 간식 — 50종
 
-### 1-2. `Intro/ui/` (고해상도 공용 UI 16종 · RGBA PNG)
+공통: 512×512 RGBA, 투명 배경, 외곽24px 투명 여백, 중앙 피벗 (0.5, 0.5). 경로는 `Pantry/snacks/<파일명>`입니다. S01 ↔ snack-1처럼 번호를 대응합니다. S21–S50의 engine ID는 제안값이며 활성화·밸런스가 확정된 것이 아닙니다.
 
-| 분류 | 파일명 | 원본 해상도 | 용도 및 구현 메모 |
-| --- | --- | --- | --- |
-| **타이틀 로고** | `logo_mullyuwang.png` | `630 × 315` | 확정 노랑 그래픽 로고 (0.25초 도장 탄성 연출 · 모바일 폭 52~56%, 태블릿 폭 41% 권장) |
-| **사운드 ON/OFF** | `obj_sound_on.png` / `obj_sound_off.png` | `144 × 144` | 우상단 프레임리스 스피커 오브젝트 (전역 BGM+SFX 연동) |
-| **하단 스크림** | `ui_scrim_bottom_black.png` | `1536 × 430` | 하단 블랙 그라데이션 (가로 Stretch 대응) |
-| **로딩바 트랙/필** | `ui_loading_track.png` / `ui_loading_fill.png` | `1106 × 24` | `72%` 폭 · `7dp` 높이 · 가로 마스크 `0~100%` |
-| **지연 대사 캡슐** | `ui_slow_pill.png` | `760 × 64` | 5초+ 정체 시 확정 지연 대사 5종 바인딩 베이스 |
-| **딤드 배경** | `ui_dimmed_backdrop.png` | `1536 × 2048` | 65% 어두운 팝업 배경 (전 화면 Stretch · 코드 단색 대체 가능) |
-| **오류 모달 카드** | `ui_error_modal_panel.png` | `960 × 640` | 15초 연결 실패 크림 모달 빈 베이스 (9-Slice 권장) |
-| **오류 경고 배지** | `icon_error_alert.png` | `184 × 184` | 코랄 레드 `!` 원형 경고 아이콘 |
-| **재시도 버튼** | `btn_retry_default.png` / `btn_retry_pressed.png` | `748 × 158` | `[다시 시도]` 안전노랑 3D 사각 버튼 |
-| **이름 등록 모달** | `ui_name_modal_panel.png` | `968 × 642` | 첫 로그인 `내 이름은 뭐였지..?` 크림 모달 |
-| **이름 입력창** | `ui_name_input_field.png` | `806 × 126` | 한글·영문·숫자 2~8자 입력 필드 |
-| **확인 버튼** | `btn_confirm_default.png` / `btn_confirm_pressed.png` | `748 × 158` | `[확인]` 안전노랑 3D 사각 버튼 |
+S01–S20은 기획서의 20상품, S21–S50은 추가 제안입니다. 가격·회복량은 기존 카탈로그의 시안용 수치로 개발/기획 최종 밸런스와 별도 검증해야 합니다. S18 안전모 푸딩은 수정본(revision 2)입니다.
 
----
+|번호|이름|엔진 ID|파일명|시안 가격(원)|회복 상한(%p)|상태 / 메모|
+|---|---|---|---|---:|---:|---|
+|S01|물|`snack-1`|`icon_snack_s01_water.png`|0|별도 규칙/미정|기획서 상품 · 체력30%까지 채움|
+|S02|믹스커피|`snack-2`|`icon_snack_s02_instant_coffee.png`|500|10|기획서 상품|
+|S03|바나나우유|`snack-3`|`icon_snack_s03_banana_milk.png`|1500|30|기획서 상품|
+|S04|초코바|`snack-4`|`icon_snack_s04_chocolate_bar.png`|1200|25|기획서 상품|
+|S05|크림빵|`snack-5`|`icon_snack_s05_cream_bun.png`|1800|35|기획서 상품|
+|S06|컵라면|`snack-6`|`icon_snack_s06_cup_noodles.png`|2000|40|기획서 상품|
+|S07|닭가슴살|`snack-7`|`icon_snack_s07_chicken_breast.png`|2800|50|기획서 상품|
+|S08|왕소시지|`snack-8`|`icon_snack_s08_king_sausage.png`|1500|30|기획서 상품|
+|S09|프로틴바|`snack-9`|`icon_snack_s09_protein_bar.png`|2400|45|기획서 상품|
+|S10|에너지드링크|`snack-10`|`icon_snack_s10_energy_drink.png`|2800|50|기획서 상품|
+|S11|소주|`snack-11`|`icon_snack_s11_soju.png`|2500|70|기획서 상품 · 오분류 시 게임오버 위험 안내|
+|S12|맥주|`snack-12`|`icon_snack_s12_beer.png`|2500|70|기획서 상품 · 오분류 시 게임오버 위험 안내|
+|S13|오징어|`snack-13`|`icon_snack_s13_dried_squid.png`|1500|30|기획서 상품|
+|S14|육포|`snack-14`|`icon_snack_s14_beef_jerky.png`|2000|40|기획서 상품|
+|S15|매운 닭발|`snack-15`|`icon_snack_s15_spicy_chicken_feet.png`|3200|55|기획서 상품|
+|S16|뽁뽁이 젤리|`snack-16`|`icon_snack_s16_bubble_wrap_jelly.png`|700|15|기획서 상품|
+|S17|택배박스 케이크|`snack-17`|`icon_snack_s17_parcel_box_cake.png`|3900|60|기획서 상품|
+|S18|안전모 푸딩|`snack-18`|`icon_snack_s18_safety_helmet_pudding.png`|1800|35|기획서 상품 · 안전모 수정본 r2|
+|S19|왕주먹 주먹밥|`snack-19`|`icon_snack_s19_fist_rice_ball.png`|3200|55|기획서 상품|
+|S20|김반장 분노맛 껌|`snack-20`|`icon_snack_s20_foreman_anger_gum.png`|1000|20|기획서 상품|
+|S21|삼각김밥|`snack-21`|`icon_snack_s21_triangle_gimbap.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S22|군고구마|`snack-22`|`icon_snack_s22_roasted_sweet_potato.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S23|삶은 달걀|`snack-23`|`icon_snack_s23_boiled_egg.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S24|감자칩|`snack-24`|`icon_snack_s24_potato_chips.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S25|캐러멜 팝콘|`snack-25`|`icon_snack_s25_caramel_popcorn.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S26|찹쌀떡|`snack-26`|`icon_snack_s26_mochi.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S27|도넛|`snack-27`|`icon_snack_s27_donut.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S28|딸기우유|`snack-28`|`icon_snack_s28_strawberry_milk.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S29|요구르트|`snack-29`|`icon_snack_s29_yogurt_drink.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S30|식혜|`snack-30`|`icon_snack_s30_sikhye.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S31|모아이 초콜릿|`snack-31`|`icon_snack_s31_moai_chocolate.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S32|고무닭 젤리|`snack-32`|`icon_snack_s32_rubber_chicken_jelly.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S33|컨베이어 롤케이크|`snack-33`|`icon_snack_s33_conveyor_roll_cake.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S34|송장 김스낵|`snack-34`|`icon_snack_s34_waybill_seaweed.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S35|반품딱지 쿠키|`snack-35`|`icon_snack_s35_return_label_cookie.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S36|안전화 마시멜로|`snack-36`|`icon_snack_s36_safety_boot_marshmallow.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S37|목장갑 식빵|`snack-37`|`icon_snack_s37_work_glove_bread.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S38|너트볼트 프레첼|`snack-38`|`icon_snack_s38_nut_bolt_pretzel.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S39|파렛트 웨하스|`snack-39`|`icon_snack_s39_pallet_wafer.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S40|지게차 붕어빵|`snack-40`|`icon_snack_s40_forklift_taiyaki.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S41|월급봉투 초콜릿|`snack-41`|`icon_snack_s41_pay_envelope_chocolate.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S42|잔업 에너지젤|`snack-42`|`icon_snack_s42_overtime_energy_gel.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S43|철근 초코스틱|`snack-43`|`icon_snack_s43_rebar_choco_sticks.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S44|소화기 딸기스무디|`snack-44`|`icon_snack_s44_extinguisher_strawberry_smoothie.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S45|구름면 솜사탕|`snack-45`|`icon_snack_s45_cloud_noodle_cotton_candy.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S46|야광피클 젤리|`snack-46`|`icon_snack_s46_glow_pickle_jelly.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S47|뇌정지 푸딩|`snack-47`|`icon_snack_s47_brain_pudding.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S48|UFO 마카롱|`snack-48`|`icon_snack_s48_ufo_macaron.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S49|블랙홀 도넛|`snack-49`|`icon_snack_s49_black_hole_donut.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
+|S50|황금벽돌 카스텔라|`snack-50`|`icon_snack_s50_gold_brick_castella.png`|미정|별도 규칙/미정|추가 제안 / 미확정|
 
-## 2. `Lobby/` — 메인로비 (`LOBBY-02 v1.6` · 조합 `4-C` 확정 · 31 PNG)
+## 이번에 교체한 텍스트 포함 버튼 — 16 PNG
 
-* **확정 디자인**: 좌상단 미니 사원증 내부 하단 1줄 잔고(`₩` 통일) + 3단계 체력바(`≥30%` 녹색 / `<30%` 주황 / `≤10%` 빨강 점멸) + 우상단 세로 프레임리스 3아이콘(`음소거 → 랭킹 → 설정`) + 상단 깔끔한 말풍선 태그(`라커룸 >` / `탕비실 >`) + 하단 원본 비율 메인 CTA + 2초 비차단 진입 대사 말풍선
+아래 항목은 각각 `_default.png`, `_pressed.png` 두 상태입니다. 경로는 Design 루트 기준입니다.
 
-### 2-1. `Lobby/bg/` (공용 `3:4` 4포즈 배경 · `1920 × 2560` RGB PNG)
+|경로/파일명 접두어|화면 문구|
+|---|---|
+|`Intro/ui/btn_confirm`|확인|
+|`Intro/ui/btn_retry`|다시 시도|
+|`IdCard/ui/btn_cancel`|취소|
+|`IdCard/ui/btn_save`|확인|
+|`Lobby/ui/btn_cta_charge`|체력 충전 필요!|
+|`Lobby/ui/btn_cta_start`|형님 출격 ›|
+|`Lobby/ui/btn_tag_locker`|라커룸 ›|
+|`Lobby/ui/btn_tag_pantry`|탕비실 ›|
 
-| 파일명 | 포즈 코드 / 설명 | 해상도 |
-| --- | --- | --- |
-| `bg_lobby_00_default_backview.png` | **기본 (대표)** · 팔짱 낀 뒷모습 | `1920 × 2560` |
-| `bg_lobby_01_p01_squatting.png` | `P01` · 주저앉음 | `1920 × 2560` |
-| `bg_lobby_02_p02_triumph.png` | `P02` · 신나서 쾌재 | `1920 × 2560` |
-| `bg_lobby_03_p03_humming.png` | `P03` · 콧노래 | `1920 × 2560` |
+## 이번 인계 범위 외
 
-### 2-2. `Lobby/ui/` (고해상도 공용 UI 27종 · RGBA PNG)
+제작 마스터의 Locker112·Briefing UI20·Ranking60·GrowthTree30·Pantry 배경/UI55는 이번 업로드에 포함하지 않습니다. 최신 확정 기획 및 승인 여부 대조 후 별도 변경 목록으로 관리합니다.
 
-| 분류 | 파일명 | 원본 해상도 | 모바일(`1080×1920`) 권장 표시 | 용도 및 구현 메모 |
-| --- | --- | --- | --- | --- |
-| **미니 사원증 패널** | `ui_badge_mini_panel.png` | `504 × 366` | `456 × 332` (`x=28, y=46`) | 금속 클립 + 크림 카드 + 잔고 트레이 포함 (탭 → `IdCard`) |
-| **원형 프로필 (Lv.1)** | `avatar_lv1_default.png` | `232 × 232` | `104 × 104` | 원형 안전 크롭 Lv.1 대표 인물 |
-| **원형 프로필 링** | `ui_avatar_circle_frame.png` | `232 × 232` | `104 × 104` | 원형 외곽 잉크 링 |
-| **직급 캡슐** | `ui_rank_pill_bg.png` | `548 × 104` | `244 × 48` | 노랑 직급 배지 빈 캡슐 (9-Slice 권장) |
-| **직급 도움말 `(?)`** | `btn_rank_help_default.png` / `_pressed.png` | `112 × 120` | `50 × 54` | 직급 우측 `(?)` 원형 버튼 |
-| **체력 트랙 & 3상태 필** | `ui_hp_track.png` / `_fill_normal.png` / `_warning.png` / `_critical.png` | `592 × 68` | `266 × 30` | 정상(녹색 ≥30%) · 저체력(주황 <30%) · 위험(빨강 ≤10%) |
-| **화폐 코인 `₩`** | `icon_currency_won.png` | `112 × 112` | `40 × 40` | 황금 `₩` 코인 아이콘 (잔고 트레이 좌측 선택 배치) |
-| **우상단 세로 3아이콘** | `obj_sound_on.png` / `_off.png` · `obj_ranking_trophy.png` · `obj_settings_gear.png` | `144 × 144` | `82 × 82` (`x=954, y=88/186/284`) | 프레임리스 오브젝트 |
-| **상단 락커룸 말풍선** | `btn_tag_locker_default.png` / `_pressed.png` | `360 × 185` | `260 × 135` (`cx=200, cy=432`) | 노랑 안전모+자물쇠 포함 빈 말풍선 (`라커룸 >` 바인딩) |
-| **상단 탕비실 말풍선** | `btn_tag_pantry_default.png` / `_pressed.png` | `360 × 185` | `260 × 135` (`cx=864, cy=432`) | 테라코타 커피잔 포함 빈 말풍선 (`탕비실 >` 바인딩) |
-| **단독 심볼 2종** | `icon_tag_locker.png` / `icon_tag_pantry.png` | `192×174` / `170×192` | `84×76` / `74×84` | 레이아웃 유연 구성용 단독 고대비 심볼 |
-| **메인 CTA (출격)** | `btn_cta_start_default.png` / `_pressed.png` | `768 × 179` | `728 × 171` (`cy=1784`) | `형님 출격 ›` 안전노랑 3D 빈 버튼 (체력 ≥30%) |
-| **메인 CTA (충전유도)** | `btn_cta_charge_default.png` / `_pressed.png` | `768 × 179` | `728 × 171` (`cy=1784`) | `체력 충전 필요!` 청록 3D 빈 버튼 (체력 <30% · 0% 동일) |
-| **진입 대사 말풍선** | `ui_entry_speech_bubble.png` | `610 × 146` | `550 × 136` (`cx=540, y≈560`) | 2초 비차단 진입 대사(12종) 빈 말풍선 베이스 |
-| **딤드 배경** | `ui_dimmed_backdrop.png` | `1536 × 2048` | 전체 Stretch | 로비 팝업용 65% 어두운 배경 |
-
----
-
-## 3. `IdCard/` — 사원증 상세 팝업 (`BADGE-02-1 v1.6` · `1.62:1` 가로 확정 · 28 PNG)
-
-* **확정 디자인**: 최종 승인 가로 사원증(`1.62:1`) + 상단 V자 안전줄무늬 **넥스트랩 & D링·금속 클립** + 이름 옆 **프레임 없는 연필 오브젝트** + 순수 원형 프로필 + 우상단 컴팩트 QR·노란 돋보기 배지 + 하단 풀와이드 체력바 + 단일 `[✕]` 닫기 버튼 *(잔고 미표시 · 폴더 내 100% 자급)*
-
-### 3-1. `IdCard/ui/` (고해상도 공용 UI·오브젝트 28종 · RGBA PNG)
-
-| 분류 | 파일명 | 원본 해상도 | 용도 및 구현 메모 |
-| --- | --- | --- | --- |
-| **사원증 일체형 패널** | `ui_idcard_popup_panel.png` | `852 × 686` | **V자 넥스트랩 + D링·금속 클립 + `1.62:1` 가로 카드** 일체형 빈 베이스 |
-| **사원증 카드 단독** | `ui_idcard_card_only.png` | `852 × 547` | 넥스트랩 제외 카드 본체만 (스트랩 흔들림 연출 분리 시 사용) |
-| **넥스트랩·클립 단독** | `obj_lanyard_strap_clip.png` | `241 × 212` | **V자 안전줄무늬 넥스트랩 + D링 + 금속 클립** 단독 오브젝트 |
-| **이름 변경 연필** | `obj_pencil_edit.png` | `116 × 116` | **프레임 없는 연필 오브젝트** (이름 우측 배치 · 탭 → 이름 변경 모달) |
-| **닫기 버튼 `[✕]`** | `btn_close_x_default.png` / `_pressed.png` | `96 × 100` | 우상단 모서리 원형 `[✕]` 단일 닫기 버튼 (사원증·QR확대·이름변경 공용) |
-| **원형 프로필 (Lv.1)** | `avatar_lv1_default.png` | `418 × 418` | 사원증 팝업용 고해상도 순수 원형 프로필 |
-| **원형 프로필 링** | `ui_idcard_avatar_frame.png` | `418 × 426` | 원형 프로필 외곽 링 + 하단 그림자 |
-| **사번 배지 베이스** | `ui_empno_pill_bg.png` | `472 × 86` | `NO. C3-2026-0001` 사번 배경 캡슐 |
-| **직급 캡슐 베이스** | `ui_idcard_rank_pill_bg.png` | `892 × 138` | 노랑 직급 배지 빈 베이스 |
-| **승급 안내 `(?)`** | `btn_idcard_help_default.png` / `_pressed.png` | `124 × 132` | 직급 우측 `(?)` 원형 버튼 |
-| **승급 안내 팝오버** | `ui_rank_guide_tooltip_panel.png` | `532 × 256` | `?` 옆 3줄 간략 승급 안내 카드 빈 베이스 |
-| **QR 카드 프레임** | `ui_qr_card_frame.png` | `272 × 280` | 사원증 우상단 컴팩트 QR 흰색 카드 프레임 |
-| **QR 돋보기 배지** | `icon_qr_magnifier.png` | `96 × 102` | QR 카드 우하단 노란 원형 돋보기 아이콘 |
-| **QR 샘플 도식** | `img_qr_placeholder.png` | `400 × 400` | 다운로드 URL 확정 전 플레이스홀더 QR 도식 |
-| **QR 확대 모달** | `ui_qr_enlarged_modal_panel.png` | `928 × 962` | QR 크게 보기 모달 카드 (우상단 단일 `btn_close_x`만 배치) |
-| **체력 트랙 & 3상태 필** | `ui_idcard_hp_track.png` / `_fill_normal.png` / `_warning.png` / `_critical.png` | `752 × 48` | 사원증 하단 풀와이드 체력바 (정상·저체력·위험) |
-| **이름 변경 모달** | `ui_rename_modal_panel.png` | `968 × 662` | 연필 탭 시 열리는 이름 변경 모달 빈 베이스 |
-| **이름 입력창** | `ui_rename_input_field.png` | `806 × 126` | 한글·영문·숫자 2~8자 입력 필드 |
-| **취소 / 확인 버튼** | `btn_cancel_default.png` / `_pressed.png` · `btn_save_default.png` / `_pressed.png` | `372 × 150` | `[취소]` 크림 보조 3D 버튼 · `[확인]` 안전노랑 주 3D 버튼 |
-| **딤드 배경** | `ui_dimmed_backdrop.png` | `1536 × 2048` | 사원증·QR·이름변경 팝업용 65% 어두운 배경 |
+장면별 제작 세부사항은 실제 이미지와 최신 통합기획 PDF를 함께 확인합니다. 이 README는 에셋 존재/파일명/납품 상태를 설명하며 구현 완료를 의미하지 않습니다.
