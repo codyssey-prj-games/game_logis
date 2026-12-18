@@ -3,9 +3,21 @@ extends Control
 signal confirmed(value: String)
 signal cancelled
 const UiStyle := preload("res://ui/skin.gd")
+const HangulIme := preload("res://ui/hangul_ime.gd")
 var kind := ""
 var busy := false
 var catalog: RefCounted
+var settings_box: Control
+var sound_toggle: Button
+var vibration_toggle: Button
+var version_label: Label
+var ime_prev := ""
+var ime_cancel_ms := -1000
+var ime_ended: Dictionary = {}
+var ime_ended_frames := 0
+var ime_last_auto: Dictionary = {}
+var ime_pending: Array[Dictionary] = []
+var ime_guard_busy := false
 
 
 func _ready() -> void:
@@ -16,12 +28,74 @@ func _ready() -> void:
 	$Input.add_theme_stylebox_override("focus", focus)
 	UiStyle.button($Confirm)
 	UiStyle.button($Cancel,UiStyle.CREAM)
-	$Cancel.pressed.connect(cancelled.emit)
-	$Close.pressed.connect(cancelled.emit)
+	$Cancel.pressed.connect(func():
+		AppState.play_sfx("S03")
+		cancelled.emit())
+	$Close.pressed.connect(func():
+		AppState.play_sfx("S03")
+		cancelled.emit())
+	$Dim.gui_input.connect(_on_dim_input)
 	$Alert.draw.connect(func(): UiStyle.picture($Alert, catalog.texture("title.alert")))
+	$Input.caret_blink = true
 	$Input.text_changed.connect(_count)
+	$Input.focus_exited.connect(_on_input_focus_exited)
 	$Confirm.pressed.connect(_submit)
 	$Input.text_submitted.connect(func(_text): _submit())
+	_build_settings()
+	AppState.settings_changed.connect(_sync_settings)
+
+
+func _build_settings() -> void:
+	settings_box = Control.new()
+	settings_box.name = "SettingsBox"
+	settings_box.visible = false
+	settings_box.mouse_filter = MOUSE_FILTER_PASS
+	add_child(settings_box)
+	sound_toggle = Button.new()
+	sound_toggle.name = "SoundToggle"
+	sound_toggle.add_theme_font_size_override("font_size", 26)
+	sound_toggle.pressed.connect(func():
+		if not AppState.toggle_sound():
+			AppState.play_sfx("S18")
+			$Message.text = "소리 설정을 저장하지 못했어요."
+			$Message.visible = true
+		elif not AppState.muted:
+			AppState.play_sfx("S03"))
+	settings_box.add_child(sound_toggle)
+	vibration_toggle = Button.new()
+	vibration_toggle.name = "VibrationToggle"
+	vibration_toggle.add_theme_font_size_override("font_size", 26)
+	vibration_toggle.pressed.connect(func():
+		if not AppState.toggle_vibration():
+			AppState.play_sfx("S18")
+			$Message.text = "진동 설정을 저장하지 못했어요."
+			$Message.visible = true
+		else:
+			AppState.play_sfx("S03"))
+	settings_box.add_child(vibration_toggle)
+	version_label = Label.new()
+	version_label.name = "VersionLabel"
+	version_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	version_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	version_label.add_theme_font_size_override("font_size", 21)
+	version_label.add_theme_color_override("font_color", UiStyle.TEAL)
+	settings_box.add_child(version_label)
+
+
+func _sync_settings() -> void:
+	if not sound_toggle:
+		return
+	sound_toggle.text = "소리   ·   %s" % ("꺼짐" if AppState.muted else "켜짐")
+	UiStyle.button(sound_toggle, UiStyle.CREAM if AppState.muted else UiStyle.GOLD)
+	vibration_toggle.text = "진동   ·   %s" % ("켜짐" if AppState.vibration else "꺼짐")
+	UiStyle.button(vibration_toggle, UiStyle.GOLD if AppState.vibration else UiStyle.CREAM)
+	version_label.text = "앱 버전   ·   v%s" % ProjectSettings.get_setting("application/config/version")
+
+
+func _on_dim_input(event: InputEvent) -> void:
+	if kind == "settings" and not busy and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		$Dim.accept_event()
+		cancelled.emit()
 
 
 func open(mode: String, title: String, body: String, action: String, tag := "물류왕   /   MOCK") -> void:
@@ -30,8 +104,10 @@ func open(mode: String, title: String, body: String, action: String, tag := "물
 	$Kicker.text = tag
 	$Heading.text = title
 	$Input.visible = mode in ["name","rename"]
-	$Cancel.visible = mode in ["rename","settings","recover"]
-	$Confirm.add_theme_font_size_override("font_size",26 if $Cancel.visible else 34)
+	$Cancel.visible = mode in ["rename","recover"]
+	$Confirm.visible = mode != "settings" or OS.is_debug_build()
+	$Confirm.add_theme_font_size_override("font_size", 22 if mode == "settings" else (26 if $Cancel.visible else 34))
+	$Message.visible = mode != "settings"
 	$Message.text = body
 	$Message.modulate = Color.WHITE
 	$Confirm.text = action
@@ -40,18 +116,215 @@ func open(mode: String, title: String, body: String, action: String, tag := "물
 	_layout()
 	show()
 	if $Input.visible:
-		$Input.grab_focus()
+		_reset_ime_guard()
+		call_deferred("_begin_edit")
+	elif mode == "settings":
+		sound_toggle.grab_focus()
 	else:
 		$Confirm.grab_focus()
 
 
+func _reset_ime_guard() -> void:
+	ime_prev = ""
+	ime_ended.clear()
+	ime_ended_frames = 0
+	ime_last_auto.clear()
+	ime_pending.clear()
+	ime_cancel_ms = -1000
+
+
+func _begin_edit() -> void:
+	if not visible or not $Input.visible or busy:
+		return
+	$Input.grab_focus()
+	if $Input.has_method("edit") and not $Input.call("is_editing"):
+		$Input.call("edit")
+	$Input.caret_column = $Input.text.length()
+
+
+func _process(_delta: float) -> void:
+	if ime_ended.is_empty():
+		return
+	ime_ended_frames += 1
+	if ime_ended_frames >= 2:
+		_commit_ime_ended("")
+
+
+func _input(event: InputEvent) -> void:
+	if not visible or not $Input.visible or busy:
+		return
+	if event is InputEventKey and event.pressed:
+		if event.keycode in [KEY_BACKSPACE, KEY_ESCAPE, KEY_DELETE]:
+			ime_cancel_ms = Time.get_ticks_msec()
+			ime_last_auto.clear()
+		elif event.keycode in [KEY_LEFT, KEY_RIGHT, KEY_HOME, KEY_END, KEY_SPACE]:
+			ime_last_auto.clear()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_OS_IME_UPDATE:
+		_on_ime_update()
+
+
+func _snapshot_insert_pos() -> Dictionary:
+	var has_sel: bool = $Input.has_selection()
+	var pos: int = $Input.get_selection_from_column() if has_sel else $Input.caret_column
+	var base_len: int = $Input.text.length() - ($Input.get_selected_text().length() if has_sel else 0)
+	return {"pos": pos, "base_len": base_len}
+
+
+func _queue_ime_commit(committed: String, snap: Dictionary) -> void:
+	if committed.is_empty():
+		return
+	ime_pending.append({
+		"text": committed,
+		"pos": int(snap.pos),
+		"base_len": int(snap.base_len),
+	})
+	call_deferred("_flush_ime_pending")
+
+
+func _commit_ime_ended(next_curr: String) -> void:
+	if ime_ended.is_empty():
+		return
+	var ended := ime_ended
+	ime_ended = {}
+	ime_ended_frames = 0
+	var cancelled := Time.get_ticks_msec() - ime_cancel_ms < 250
+	var committed := HangulIme.infer_commit(String(ended.prev), next_curr, cancelled)
+	_queue_ime_commit(committed, ended)
+
+
+func _on_ime_update() -> void:
+	if not is_node_ready() or not visible or not $Input.visible or busy or ime_guard_busy:
+		return
+	if OS.has_feature("headless") or not DisplayServer.has_feature(DisplayServer.FEATURE_IME):
+		return
+	if not $Input.has_focus():
+		return
+	var curr: String = DisplayServer.ime_get_text()
+	var now := Time.get_ticks_msec()
+	var cancelled := now - ime_cancel_ms < 250
+
+	if not ime_ended.is_empty():
+		if curr.is_empty():
+			return
+		_commit_ime_ended(curr)
+		ime_prev = curr
+		return
+
+	if curr.is_empty():
+		if not ime_prev.is_empty():
+			var snap := _snapshot_insert_pos()
+			snap["prev"] = ime_prev
+			ime_ended = snap
+			ime_ended_frames = 0
+			ime_prev = ""
+		return
+
+	if ime_prev.is_empty() and not ime_last_auto.is_empty() and now - int(ime_last_auto.ms) <= 150:
+		var last_text: String = ime_last_auto.text
+		var last_pos: int = int(ime_last_auto.pos)
+		var fixed := HangulIme.infer_commit(last_text, curr, cancelled)
+		if not fixed.is_empty() and fixed != last_text \
+				and $Input.caret_column == last_pos + last_text.length() \
+				and $Input.text.substr(last_pos, last_text.length()) == last_text:
+			ime_guard_busy = true
+			$Input.delete_text(last_pos, last_pos + last_text.length())
+			$Input.caret_column = last_pos
+			$Input.insert_text_at_caret(fixed)
+			$Input.caret_column = mini(last_pos + fixed.length(), $Input.text.length())
+			_count($Input.text)
+			ime_guard_busy = false
+		ime_last_auto.clear()
+
+	var committed := HangulIme.infer_commit(ime_prev, curr, cancelled)
+	ime_prev = curr
+	if not committed.is_empty():
+		_queue_ime_commit(committed, _snapshot_insert_pos())
+
+
+func _on_input_focus_exited() -> void:
+	if not visible or not $Input.visible or busy:
+		return
+	if not ime_ended.is_empty():
+		_commit_ime_ended("")
+	elif not ime_prev.is_empty():
+		var cancelled := Time.get_ticks_msec() - ime_cancel_ms < 250
+		var committed := HangulIme.infer_commit(ime_prev, "", cancelled)
+		ime_prev = ""
+		_queue_ime_commit(committed, _snapshot_insert_pos())
+
+
+func _flush_ime_pending() -> void:
+	if ime_pending.is_empty() or not visible or not $Input.visible:
+		ime_pending.clear()
+		return
+	var queue := ime_pending.duplicate()
+	ime_pending.clear()
+	ime_guard_busy = true
+	var shift := 0
+	var changed := false
+	for item: Dictionary in queue:
+		var ch: String = item.text
+		var pos: int = clampi(int(item.pos) + shift, 0, $Input.text.length())
+		var current_text: String = $Input.text
+		if current_text.substr(pos, ch.length()) == ch and current_text.length() >= int(item.base_len) + ch.length():
+			continue
+		var prev_caret: int = $Input.caret_column
+		var inserted_at := pos
+		if $Input.has_selection():
+			inserted_at = $Input.get_selection_from_column()
+			$Input.insert_text_at_caret(ch)
+		else:
+			if $Input.caret_column != pos:
+				$Input.caret_column = pos
+			$Input.insert_text_at_caret(ch)
+			if prev_caret >= pos:
+				$Input.caret_column = mini(prev_caret + ch.length(), $Input.text.length())
+			else:
+				$Input.caret_column = mini(prev_caret, $Input.text.length())
+		ime_last_auto = {"text": ch, "pos": inserted_at, "ms": Time.get_ticks_msec()}
+		shift += ch.length()
+		changed = true
+	if changed:
+		_count($Input.text)
+	ime_guard_busy = false
+
+
 func _layout() -> void:
 	var rename := kind == "rename"
+	var settings := kind == "settings"
 	var intro := kind in ["name", "retry", "release", "update"]
 	$Dim.color = catalog.dim("badge.dim" if rename else "title.dim" if intro else "lobby.dim")
 	$Alert.visible = intro and not $Input.visible
-	$Close.visible = rename
-	$Kicker.visible = rename or not intro
+	$Close.visible = rename or settings
+	$Kicker.visible = rename or (not intro and not settings)
+	settings_box.visible = settings
+	if settings:
+		$Card.add_theme_stylebox_override("panel", UiStyle.panel(UiStyle.CREAM, 32, 8, 12))
+		var show_vib := OS.has_feature("mobile") or OS.is_debug_build()
+		var card_h := 560 if OS.is_debug_build() else 450
+		var card_y := 640 - card_h * 0.5
+		UiStyle.place($Card, 58, card_y, 604, card_h)
+		UiStyle.place($Heading, 80, card_y + 32, 560, 62)
+		UiStyle.place($Close, 594, card_y - 22, 96, 96)
+		if UiStyle.image_button($Close, catalog, "badge.close", true, Vector2(14, 12.5)):
+			$Close.text = ""
+		else:
+			UiStyle.button($Close, UiStyle.INK, true)
+			$Close.text = "×"
+		UiStyle.place(settings_box, 108, card_y + 112, 504, 300)
+		UiStyle.place(sound_toggle, 0, 0, 504, 84)
+		vibration_toggle.visible = show_vib
+		UiStyle.place(vibration_toggle, 0, 102, 504, 84)
+		UiStyle.place(version_label, 0, 206 if show_vib else 112, 504, 48)
+		UiStyle.place($Message, 100, card_y + 370, 520, 44)
+		$Message.add_theme_font_size_override("font_size", 20)
+		UiStyle.place($Confirm, 108, card_y + card_h - 108, 504, 78)
+		UiStyle.button($Confirm, UiStyle.CREAM)
+		_sync_settings()
+		return
 	if not intro and not rename:
 		$Card.add_theme_stylebox_override("panel", UiStyle.panel(UiStyle.CREAM, 32, 8, 12))
 		UiStyle.place($Card, 58, 356, 604, 560)
@@ -77,34 +350,58 @@ func _layout() -> void:
 		var field: Texture2D = catalog.texture("badge.field" if rename else "title.field")
 		if field:
 			for state in ["normal", "focus", "read_only"]:
-				$Input.add_theme_stylebox_override(state, UiStyle.surface(field))
+				var box := UiStyle.surface(field)
+				box.content_margin_left = 20
+				box.content_margin_right = 20
+				$Input.add_theme_stylebox_override(state, box)
 	else:
 		UiStyle.place($Heading, 80, 545, 560, 66)
 		UiStyle.place($Message, 94, 611, 532, 75)
 	if rename:
 		UiStyle.place($Cancel, 119, 717, 226, 91)
 		UiStyle.place($Confirm, 375, 717, 226, 91)
-		UiStyle.image_button($Cancel, catalog, "badge.cancel")
-		UiStyle.image_button($Confirm, catalog, "badge.save")
+		if UiStyle.image_button($Cancel, catalog, "badge.cancel"):
+			$Cancel.text = ""
+		if UiStyle.image_button($Confirm, catalog, "badge.save"):
+			$Confirm.text = ""
+		UiStyle.place($Close, 580, 401, 96, 96)
 		if UiStyle.image_button($Close, catalog, "badge.close", true, Vector2(14, 12.5)):
 			$Close.text = ""
 	else:
 		UiStyle.place($Confirm, 130, 710 if $Input.visible else 699, 460, 97)
-		UiStyle.image_button($Confirm, catalog, "title.confirm" if $Input.visible else "title.retry")
+		if UiStyle.image_button($Confirm, catalog, "title.confirm" if $Input.visible else "title.retry"):
+			$Confirm.text = ""
 
 
 func _submit() -> void:
 	if busy or not visible:
 		return
+	if $Input.visible:
+		if not ime_ended.is_empty():
+			_commit_ime_ended("")
+		if not OS.has_feature("headless") and DisplayServer.has_feature(DisplayServer.FEATURE_IME):
+			var live_ime := DisplayServer.ime_get_text()
+			if not live_ime.is_empty():
+				ime_prev = live_ime
+		if not ime_prev.is_empty():
+			_queue_ime_commit(ime_prev, _snapshot_insert_pos())
+			ime_prev = ""
+		if $Input.has_method("apply_ime") and $Input.has_method("has_ime_text") and $Input.call("has_ime_text"):
+			$Input.call("apply_ime")
+		_flush_ime_pending()
+		if $Input.has_method("unedit"):
+			$Input.call("unedit")
 	busy = true
 	$Confirm.disabled = true
 	$Input.editable = false
+	AppState.play_sfx("S03")
 	confirmed.emit($Input.text)
 
 
 func set_nickname(value: String) -> void:
+	_reset_ime_guard()
 	$Input.text = value
-	$Input.select_all()
+	$Input.caret_column = value.length()
 	_count(value)
 
 
@@ -114,16 +411,19 @@ func _count(value: String) -> void:
 
 
 func reject(message: String) -> void:
+	AppState.play_sfx("S18")
 	$Message.text = message
 	$Message.modulate = Color("fd6140")
-	$Confirm.text = "다시 시도"
+	if not $Confirm.get_theme_stylebox("normal") is StyleBoxTexture:
+		$Confirm.text = "다시 시도"
 	$Confirm.disabled = false
 	$Input.editable = true
-	$Input.grab_focus()
 	busy = false
+	call_deferred("_begin_edit")
 
 
 func close() -> void:
 	kind = ""
+	_reset_ime_guard()
 	hide()
 	$Input.clear()

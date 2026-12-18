@@ -7,7 +7,9 @@ func build() -> void:
 	var id: String = receipt.product
 	$Product.text = Data.PRODUCTS[id].name
 	$Snack.draw.connect(Art.render.bind($Snack,id))
-	$Confirm.pressed.connect(back)
+	$Confirm.pressed.connect(func():
+		AppState.play_sfx("S03")
+		back())
 	if receipt.get("preview",false):
 		$Title.text = "구매 결과 미리보기"
 		$Recovery.text = "회복량 미정"

@@ -13,6 +13,7 @@ const DAWN := ["f8a552","e56e4a","fabe54","ed7950","f59a54","fdc973"]
 var catalog: RefCounted
 var cut := 1
 var room := false
+var room_pose := "lobby.room"
 var canvas := Rect2(0, 0, 720, 1280)
 
 
@@ -27,15 +28,26 @@ func prepare(resources: RefCounted, intro: int) -> void:
 	queue_redraw()
 
 
-func show_room() -> void:
+func show_room(pose_id := "lobby.room") -> void:
 	room = true
+	room_pose = pose_id
 	queue_redraw()
+
+
+func set_room_pose(pose_id: String) -> void:
+	if room_pose == pose_id:
+		return
+	if catalog and room_pose != "lobby.room":
+		catalog.release(room_pose)
+	room_pose = pose_id
+	if room:
+		queue_redraw()
 
 
 func _draw() -> void:
 	rect(-1600,-1600,3920,4480,INK)
 	if room:
-		if cover("lobby.room"):
+		if cover(room_pose) or (room_pose != "lobby.room" and cover("lobby.room")):
 			return
 		locker_room()
 		if not slot("lobby.hero",Rect2(125,646,470,434)):

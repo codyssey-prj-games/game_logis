@@ -23,7 +23,7 @@ func _ready() -> void:
 	capture = "--capture" in OS.get_cmdline_user_args()
 	AppState.settings = Store.new(test_path + "_settings.json")
 	await launch()
-	app.gate.started -= 2150
+	app.gate.started -= 5150
 	await get_tree().process_frame
 	app.modal.get_node("Input").text = "유잭맨"
 	await click(app.modal.get_node("Confirm"))
@@ -39,6 +39,12 @@ func _ready() -> void:
 	await take("zoom")
 	await option()
 	check(app.page.popup == null and app.page.name == "Badge","QR close")
+	await press("PickPhoto")
+	var grid_content: Control = app.page.popup.get_node("Card/GridScroll/GridContent")
+	check(grid_content.get_child_count() == 1 and grid_content.has_node("Photo_1A") and not grid_content.has_node("Photo_1B"), "lv1 only 1A photo card shown")
+	await click(grid_content.get_node("Photo_1A"))
+	await click(app.page.popup.get_node("Card/Apply"))
+	check(app.page.popup == null and AppState.player.photo_id == "1A", "photo picker apply")
 	await press("Edit")
 	app.modal.get_node("Input").text = "김반장"
 	await click(app.modal.get_node("Confirm"))
@@ -76,7 +82,7 @@ func _ready() -> void:
 	check(AppState.player.equipped_ids == ["G00","T01"],"gear retry")
 	check(app.api.store.read_data().equipped_ids == ["G00","T01"],"gear persistence")
 	await press("Back")
-	check(lobby.get_node("Mock").text.contains("테이프"),"lobby equipment")
+	check(AppState.player.equipped_ids == ["G00", "T01"] and not lobby.has_node("Mock"), "lobby equipment without mock label")
 	await click(lobby.get_node("Settings"))
 	await click(app.modal.get_node("Confirm"))
 	check(AppState.player.health_pct == 29,"health preview")

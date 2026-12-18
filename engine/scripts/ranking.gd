@@ -7,9 +7,15 @@ var rows := []
 
 func build() -> void:
 	paint($Strip,INK)
-	$Week.pressed.connect(select.bind(true))
-	$All.pressed.connect(select.bind(false))
-	$Challenge.pressed.connect(func(): requested.emit("brief"))
+	$Week.pressed.connect(func():
+		AppState.play_sfx("S03")
+		select(true))
+	$All.pressed.connect(func():
+		AppState.play_sfx("S03")
+		select(false))
+	$Challenge.pressed.connect(func():
+		AppState.play_sfx("S03")
+		requested.emit("brief"))
 	select(true)
 
 
@@ -22,6 +28,7 @@ func select(period: bool) -> void:
 		return
 	if api.scenario == "rank_failure":
 		api.scenario = ""
+		AppState.play_sfx("S18")
 		$Caption.text = "조회 실패"
 		offer("조회 실패","이전 기록을 유지합니다.",{"다시 시도":select.bind(period),"닫기":Callable()})
 		return

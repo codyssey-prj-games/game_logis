@@ -99,12 +99,14 @@ func _equip(id: String) -> void:
 			previous = category
 			refresh()
 		"save":
+			AppState.play_sfx("S18")
 			offer("장비 저장 실패","이전 착용 상태를 유지합니다.",{"다시 시도":_equip.bind(id),"취소":_cancel})
 		"":
 			AppState.apply_player(response.player)
 			pending = ""
 			_select(target[0])
 		_:
+			AppState.play_sfx("S18")
 			notify_user("교체 불가","다른 장비를 선택해 주세요.")
 
 

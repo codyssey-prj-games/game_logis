@@ -38,6 +38,7 @@ func _ready() -> void:
 	title.sound_requested.connect(_sound)
 	lobby.sound_requested.connect(_sound)
 	lobby.requested.connect(_route)
+	lobby.pose_changed.connect(art.set_room_pose)
 	modal.confirmed.connect(_confirm)
 	modal.cancelled.connect(_back)
 	for arg in OS.get_cmdline_user_args():
@@ -75,6 +76,7 @@ func _boot() -> void:
 	title.start(cut, catalog)
 	modal.catalog = catalog
 	AppState.load_settings()
+	AppState.play_bgm("B01")
 	gate.report(Time.get_ticks_msec(), 1, 0, 0)
 	await get_tree().process_frame
 	if gate != attempt:
@@ -112,11 +114,13 @@ func _tick(tapped := false) -> void:
 		return
 	var now := Time.get_ticks_msec()
 	var enter := gate.advance(now,tapped)
-	title.display(gate.percent, gate.stalled(now))
+	title.display(gate.shown_percent(now), gate.stalled(now))
 	if enter:
+		if tapped:
+			AppState.play_sfx("S03")
 		title.hide()
 		catalog.release("title.cut")
-		art.show_room()
+		art.show_room(lobby.evaluate_pose(now) if AppState.player.registered else "lobby.room")
 		lobby.modulate.a = 1.0 if AppState.player.registered else 0.0
 		lobby.show()
 		if AppState.player.registered:
@@ -133,6 +137,8 @@ func _tick(tapped := false) -> void:
 func _lock(mode: String, heading: String, body: String, action: String, tag := "물류왕   /   MOCK") -> void:
 	if page:
 		page.freeze_input(true)
+	if lobby.visible:
+		lobby.suspend_poses()
 	lobby.process_mode = Node.PROCESS_MODE_DISABLED
 	title.process_mode = Node.PROCESS_MODE_DISABLED
 	lobby.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_DISABLED)
@@ -148,6 +154,8 @@ func _unlock() -> void:
 	for screen in [lobby, title]:
 		screen.process_mode = Node.PROCESS_MODE_INHERIT
 		screen.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_INHERITED)
+	if lobby.visible and AppState.player.get("registered", false):
+		lobby.resume_poses()
 
 
 func _confirm(value: String) -> void:
@@ -190,7 +198,7 @@ func _route(id: String) -> void:
 			return
 	if id == "settings":
 		var hp := 29 if AppState.player.health_pct >= 30 else 30
-		_lock("settings","시연 설정","현재 체력  %d%%\n출격 조건을 시험합니다." % AppState.player.health_pct,"체력 %d%%로 변경" % hp)
+		_lock("settings", "설정", "", "[개발용] 체력 %d%%로 변경" % hp)
 		return
 	if id == "brief" and not Rules.can_work(AppState.player.health_pct):
 		_lock("recover", "체력 충전 필요!", "체력이 30% 이상이어야 출격할 수 있어요.\n탕비실에서 체력을 회복해 주세요.", "탕비실로 가기")
@@ -202,6 +210,7 @@ func _route(id: String) -> void:
 		else:
 			page.hide()
 			page.queue_free()
+	lobby.suspend_poses()
 	lobby.process_mode = Node.PROCESS_MODE_DISABLED
 	lobby.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	page = PAGES[id].instantiate()
@@ -227,8 +236,13 @@ func _return_to_parent() -> void:
 
 
 func _sound() -> void:
-	if not modal.visible and not AppState.toggle_sound():
+	if modal.visible:
+		return
+	if not AppState.toggle_sound():
+		AppState.play_sfx("S18")
 		_lock("sound_error", "설정 저장 실패", "소리 설정을 저장하지 못했어요.", "확인")
+	elif not AppState.muted:
+		AppState.play_sfx("S03")
 
 
 func _notification(what: int) -> void:
@@ -236,10 +250,15 @@ func _notification(what: int) -> void:
 		return
 	if what == NOTIFICATION_APPLICATION_PAUSED:
 		paused_at = Time.get_ticks_msec()
+		AppState.set_audio_paused(true)
 	elif what == NOTIFICATION_APPLICATION_RESUMED and paused_at >= 0:
 		paused_at = -1
+		AppState.set_audio_paused(false)
 		if title.visible and not modal.visible:
-			_boot()
+			if gate and gate.state in [Gate.State.LOADING, Gate.State.READY]:
+				_tick()
+			else:
+				_boot()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_back()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:

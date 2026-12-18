@@ -53,12 +53,13 @@ func _ready() -> void:
 	await launch()
 	await get_tree().create_timer(0.42).timeout
 	await shot("title")
-	check(app.title.visible and app.title.get_node("Percent").text == "100%", "ready title")
+	check(app.title.visible and app.gate.percent == 100 and app.gate.shown_percent(Time.get_ticks_msec()) < 100, "ready title")
 	await click(app.title)
 	check(app.title.visible, "early click")
 	await click(app.title.get_node("Sound"))
 	check(AppState.muted and AudioServer.is_bus_mute(0), "title sound")
-	await get_tree().create_timer(1.65).timeout
+	app.gate.started -= 4650
+	await get_tree().create_timer(0.45).timeout
 	var modal = app.modal
 	var lobby = app.lobby
 	var field: LineEdit = modal.get_node("Input")
@@ -102,6 +103,7 @@ func _ready() -> void:
 		if hp > 10:
 			check(lobby.get_node("Battery").modulate.a == 1,"blink cleared")
 		check(lobby.get_node("Battery").value == hp and lobby.get_node("Health").text == "%d%%" % hp, "battery")
+		check(lobby.active_pose == ("lobby.p01" if hp < 30 else "lobby.room"), "pose %d" % hp)
 		await click(lobby.get_node("Depart"))
 		check((app.page != null and app.page.name == "Brief") if hp >= 30 else modal.kind == "recover", "route %d" % hp)
 		if hp < 30:
@@ -115,12 +117,21 @@ func _ready() -> void:
 	await click(app.modal.get_node("Confirm"))
 	await get_tree().process_frame
 	check(app.gate.state == Gate.State.READY, "retry")
-	app.gate.started -= 1550
+	app.gate.started -= 4050
 	await click(app.title)
 	check(app.lobby.visible and not app.modal.visible and AppState.player.name == "유잭맨", "restore")
 	check(AppState.muted and AudioServer.is_bus_mute(AudioServer.get_bus_index("SFX")), "restore mute")
 	await click(app.lobby.get_node("Sound"))
 	check(not AppState.muted and not AudioServer.is_bus_mute(AudioServer.get_bus_index("BGM")), "unmute")
+	check(app.lobby.trigger_celebration("run-1", 100000) and app.lobby.active_pose == "lobby.p02", "celebration pose")
+	check(not app.lobby.trigger_celebration("run-1", 100500), "celebration once per id")
+	check(app.lobby.evaluate_pose(103000) == "lobby.room", "celebration ends")
+	app.lobby.last_input_at = 100000
+	app.lobby.next_idle_at = 0
+	check(app.lobby.evaluate_pose(110000) == "lobby.p03", "idle pose triggers")
+	check(app.lobby.evaluate_pose(114000) == "lobby.room", "idle pose ends")
+	app.lobby.last_input_at = 114000
+	check(app.lobby.evaluate_pose(124000) == "lobby.room", "idle cooldown respected")
 	await launch("update")
 	check(app.modal.kind == "update" and not app.lobby.visible, "update priority")
 	await launch("timeout")

@@ -87,9 +87,10 @@ func _ready() -> void:
 	await click(modal.get_node("Confirm"))
 	for i in 3:
 		await get_tree().process_frame
-	app.gate.started -= 2100
+	app.gate.started -= 5100
 	await snap("name")
 	pair(modal.get_node("Confirm"), "title.confirm")
+	check(modal.get_node("Confirm").text.is_empty(), "labeled confirm no duplicate text")
 	check(lobby.modulate.a == 0 and modal.kind == "name", "registration backdrop")
 	modal.get_node("Input").text = "유잭맨"
 	await click(modal.get_node("Confirm"))
@@ -117,15 +118,18 @@ func _ready() -> void:
 	await get_tree().process_frame
 	check(app.catalog.textures.has("lobby.room") and app.catalog.textures.keys().filter(
 			func(id): return id.begins_with("title.cut")).is_empty(), "one background")
-	for id in ["Locker", "Pantry", "Help"]:
+	for id in ["Locker", "Pantry"]:
 		pair(lobby.get_node(id), "lobby." + id.to_lower())
+		check(lobby.get_node(id).text.is_empty(), "labeled tag " + id)
+	check(not lobby.get_node("Help").visible, "lobby help removed v1.9")
+	check(lobby.get_node("Depart").text.is_empty(), "labeled depart")
 	for id in ["Badge", "Sound", "Ranking", "Settings", "Locker", "Pantry", "Depart", "Bubble"]:
 		var rect: Rect2 = lobby.get_node(id).get_global_rect()
 		check(Rect2(Vector2.ZERO, app.size).encloses(rect), "safe " + id)
 	check(lobby.get_node("Bubble").mouse_filter == Control.MOUSE_FILTER_IGNORE, "nonblocking")
 	lobby.get_node("Bubble").hide()
 	await snap("ready")
-	await click(lobby.get_node("Help"))
+	await click(lobby.get_node("Badge"))
 	var badge: Control = app.page
 	check(badge.name == "Badge" and badge.get_node("Card").get_theme_stylebox("panel").texture == app.catalog.texture("badge.panel"), "badge")
 	pair(badge.get_node("Close"), "badge.close")
@@ -137,6 +141,9 @@ func _ready() -> void:
 	await click(badge.get_node("Enlarge"))
 	await snap("qr")
 	check(not badge.get_node("Close").visible and badge.get_node("Options/Card/Icon").texture == app.catalog.texture("badge.qr"), "sample and single close")
+	await click(badge.get_node("Options/Card/Option0"))
+	await click(badge.get_node("PickPhoto"))
+	await snap("photo_picker")
 	await click(badge.get_node("Options/Card/Option0"))
 	await click(badge.get_node("Edit"))
 	pair(modal.get_node("Cancel"), "badge.cancel")
@@ -171,7 +178,8 @@ func _ready() -> void:
 	long_name.name = "가나다라마바사아"
 	long_name.rank = preload("res://data/mock_catalog.gd").RANKS[3]
 	long_name.level = 4
-	long_name.avatar_asset_id = "profile.lv4"
+	long_name.photo_id = "4A"
+	long_name.avatar_asset_id = "profile.4A"
 	long_name.health_pct = 29
 	AppState.apply_player(long_name)
 	await snap("long")

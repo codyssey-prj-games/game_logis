@@ -13,7 +13,9 @@ func build() -> void:
 	paint($Case,Color("234753"))
 	paint($Outlet,INK,18)
 	Style.button($Rest,TEAL,true)
-	$Rest.pressed.connect(_rest_options)
+	$Rest.pressed.connect(func():
+		AppState.play_sfx("S03")
+		_rest_options())
 	$Mark.draw.connect(Art.render.bind($Mark,"snack-2"))
 	$Drop.draw.connect(func():
 		if drop_id:
@@ -87,6 +89,7 @@ func _purchase(id: String) -> void:
 	if response.has("error"):
 		busy = false
 		freeze_input(false)
+		AppState.play_sfx("S18")
 		$Status.text = "구매 실패  ·  잔고와 체력이 유지됩니다."
 		offer("구매 실패","간식을 구매하지 못했어요.",{"다시 시도":_purchase.bind(id),"취소":Callable()})
 		return
@@ -97,11 +100,13 @@ func _purchase(id: String) -> void:
 	$Drop.queue_redraw()
 	$Drop.position.y = 1090
 	$Drop.modulate.a = 0
+	AppState.play_sfx("S28")
 	var drop := create_tween().set_parallel()
 	drop.tween_property($Drop,"position:y",1155.0,0.36).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	drop.tween_property($Drop,"modulate:a",1.0,0.17)
 	await drop.finished
 	busy = false
+	AppState.play_sfx("S29")
 	_show_result(response)
 
 
@@ -152,9 +157,11 @@ func _finish_rest(amount: int, outcome: String) -> void:
 	busy = false
 	freeze_input(false)
 	if response.has("error"):
+		AppState.play_sfx("S18")
 		$Status.text = "광고 중단 · 회복 없음" if outcome == "cancel" else "휴식 실패 · 회복 없음"
 		return
 	AppState.apply_player(response.player)
+	AppState.play_sfx("S29")
 	refresh()
 	$Status.text = "휴식 완료  ·  체력 +%d%%" % (response.player.health_pct - response.before)
 

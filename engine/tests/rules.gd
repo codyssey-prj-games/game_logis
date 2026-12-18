@@ -8,6 +8,7 @@ const Mock := preload("res://scripts/mock_api.gd")
 const Data := preload("res://data/mock_catalog.gd")
 const Gear := preload("res://scripts/equipment.gd")
 const Ranking := preload("res://scripts/rankings.gd")
+const HangulIme := preload("res://ui/hangul_ime.gd")
 var total := 0
 var errors := 0
 
@@ -38,10 +39,12 @@ func _initialize() -> void:
 	check(not gate.advance(6300, true), "one transition")
 	for tap in [true,false]:
 		gate = Gate.new(0)
-		gate.report(1200,1,1,1)
-		var limit := 1500 if tap else 2000
+		gate.report(3000,1,1,1)
+		var limit := 4000 if tap else 5000
+		check(gate.shown_percent(2000) == 50, "paced fill 50")
+		check(gate.shown_percent(4000) == 100, "paced fill 100 at 4s")
 		check(not gate.advance(limit-1,tap), "before gate")
-		check(gate.advance(limit,tap), "at gate")
+		check(gate.advance(limit,tap) and gate.shown_percent(limit) == 100, "at gate 100")
 	gate = Gate.new(0)
 	gate.advance(14999)
 	check(gate.state == Gate.State.LOADING, "before timeout")
@@ -57,6 +60,12 @@ func _initialize() -> void:
 		var expected := "ed4839" if health <= 10 else ("ff8822" if health < 30 else "24b99b")
 		check(Rules.battery_color(health) == Color(expected), "health palette")
 	check(Rules.won(0) == "₩0" and Rules.won(1234567) == "₩1,234,567", "balance")
+	check(Rules.valid_photo("1A", 1) and not Rules.valid_photo("1B", 1) and not Rules.valid_photo("2A", 1), "photo level gate")
+	check(Rules.valid_photo("2C", 2) and Rules.valid_photo("6C", 6) and not Rules.valid_photo("1D", 6) and not Rules.valid_photo("0A", 6), "photo format")
+	check(Rules.lobby_pose(29, 5000, 5000, 1000) == "lobby.p01", "pose p01 priority")
+	check(Rules.lobby_pose(30, 5000, 5000, 1000) == "lobby.p02", "pose p02 priority")
+	check(Rules.lobby_pose(30, 0, 5000, 1000) == "lobby.p03", "pose p03 idle")
+	check(Rules.lobby_pose(30, 0, 1000, 1000) == "lobby.room", "pose default")
 	var assets := Catalog.new()
 	assets.prepare()
 	check(assets.missing.has("lobby.hero") and assets.texture("lobby.hero") == null, "missing")
@@ -80,6 +89,8 @@ func _initialize() -> void:
 	_gear()
 	_transactions(store)
 	_ranking()
+	_hangul_ime()
+	_audio_assets()
 	print("RULES: %d/%d passed" % [total-errors,total])
 	quit(1 if errors else 0)
 
@@ -129,6 +140,13 @@ func _transactions(store: RefCounted) -> void:
 	check(api.rest(10,"success","5").has("error"),"sixth blocked")
 	var saved: Dictionary = api.bootstrap().player
 	check(saved.rests == 5 and saved.health_pct == 55 and saved.balance_krw == 19,"persist state")
+	check(api.select_photo("1B").has("error") and api.select_photo("2A").has("error"), "photo locked")
+	api.level = 2
+	api.profile.level = 2
+	api.scenario = "photo_failure"
+	check(api.select_photo("2B").has("error") and api.profile.photo_id == "1A", "photo save failure")
+	var picked := api.select_photo("2C")
+	check(picked.player.photo_id == "2C" and api.bootstrap().player.photo_id == "2C", "photo persist")
 	DirAccess.remove_absolute(store.path)
 
 
@@ -144,3 +162,55 @@ func _ranking() -> void:
 	var weekly := Ranking.snapshot(runs,true,monday+100)
 	check(weekly.size() == 3 and weekly[0].id == 3 and weekly[1].id == 2,"eligible tie break")
 	check(weekly[2].delivered == 15 and Ranking.snapshot(runs,false,monday+100)[0].delivered == 50,"best by period")
+
+
+func _hangul_ime() -> void:
+	# Replays '안녕하새야' composition sequence when OS drops committed syllables.
+	var seq := ["ㅇ", "아", "안", "ㄴ", "녀", "녕", "ㅎ", "하", "ㅅ", "새", "생", "야", ""]
+	var out := ""
+	var prev := ""
+	for curr: String in seq:
+		out += HangulIme.infer_commit(prev, curr, false)
+		prev = curr
+	check(out == "안녕하새야", "hangul replay 안녕하새야")
+	# Compound jongseong split: '닭' + 'ㅣ' -> '달' + '기'
+	check(HangulIme.infer_commit("닭", "기", false) == "달", "compound jong split 달기")
+	check(HangulIme.infer_commit("않", "하", false) == "안", "compound jong split 안하")
+	# Compound vowel stays in same syllable
+	check(HangulIme.infer_commit("오", "와", false) == "", "compound vowel forward")
+	check(HangulIme.infer_commit("와", "오", true) == "", "compound vowel backspace")
+	# Same-syllable backspace vs double-consonant start ('따따')
+	check(HangulIme.infer_commit("따", "ㄸ", true) == "", "backspace to cho")
+	check(HangulIme.infer_commit("따", "ㄸ", false) == "따", "double consonant commit 따따")
+	check(HangulIme.infer_commit("ㅇ", "", true) == "", "backspace clears jamo")
+	check(HangulIme.infer_commit("안", "", false) == "안", "finalize syllable")
+	# Replays '뭐야이제잘' with Windows 11 empty-update between jongseong split pairs.
+	var seq2 := ["ㅁ", "무", "뭐", "뭥", "", "야", "양", "", "이", "잊", "", "제", "젲", "", "자", "잘", ""]
+	var out2 := ""
+	var prev2 := ""
+	var ended2 := ""
+	for curr: String in seq2:
+		if not ended2.is_empty():
+			if curr.is_empty():
+				continue
+			out2 += HangulIme.infer_commit(ended2, curr, false)
+			ended2 = ""
+			prev2 = curr
+			continue
+		if curr.is_empty():
+			ended2 = prev2
+			prev2 = ""
+			continue
+		out2 += HangulIme.infer_commit(prev2, curr, false)
+		prev2 = curr
+	if not ended2.is_empty():
+		out2 += HangulIme.infer_commit(ended2, "", false)
+	check(out2 == "뭐야이제잘", "hangul replay 뭐야이제잘 with empty separator")
+
+
+func _audio_assets() -> void:
+	var bgm_res: Resource = ResourceLoader.load("res://assets/audio/bgm/B01.ogg")
+	check(bgm_res is AudioStreamOggVorbis and (bgm_res as AudioStreamOggVorbis).loop, "B01 ogg loop")
+	for sfx_id: String in ["S03", "S13", "S14", "S16", "S17", "S18", "S21", "S28", "S29", "S32"]:
+		var res: Resource = ResourceLoader.load("res://assets/audio/sfx/%s.wav" % sfx_id)
+		check(res is AudioStreamWAV and (res as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_DISABLED, "sfx " + sfx_id)

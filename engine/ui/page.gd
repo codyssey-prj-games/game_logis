@@ -25,10 +25,14 @@ func _ready() -> void:
 		if child is Panel:
 			paint(child, PAPER)
 	if has_node("Back"):
-		$Back.pressed.connect(back)
+		$Back.pressed.connect(func():
+			AppState.play_sfx("S03")
+			back())
 	if has_node("Close"):
 		Style.button($Close, INK, true)
-		$Close.pressed.connect(back)
+		$Close.pressed.connect(func():
+			AppState.play_sfx("S03")
+			back())
 		$Backdrop.gui_input.connect(_outside)
 	build()
 
@@ -87,7 +91,9 @@ func action(parent: Node, id: String, box: Rect2, value: String, callback: Calla
 	node.text = value
 	node.add_theme_font_size_override("font_size",font_size)
 	Style.button(node,fill,fill == TEAL or fill == INK)
-	node.pressed.connect(callback)
+	node.pressed.connect(func():
+		AppState.play_sfx("S03")
+		callback.call())
 	put(parent,node,id,box)
 	return node
 

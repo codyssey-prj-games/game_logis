@@ -2,15 +2,27 @@ extends Control
 
 signal requested(id: String)
 signal sound_requested
+signal pose_changed(pose_id: String)
 const UiStyle := preload("res://ui/skin.gd")
 const Icons := preload("res://ui/icons.gd")
 const Rules := preload("res://scripts/rules.gd")
 const Copy := preload("res://data/copy.gd")
 const Data := preload("res://data/mock_catalog.gd")
+const CELEBRATE_MS := 3000
+const IDLE_TRIGGER_MS := 10000
+const IDLE_POSE_MS := 4000
+const IDLE_COOLDOWN_MS := 30000
 var catalog: RefCounted
 var blink: Tween
 var bubble_time: Timer
 var styled := false
+var active_pose := "lobby.room"
+var pose_suspended := false
+var celebrated_ids := {}
+var celebrate_until := 0
+var last_input_at := 0
+var idle_pose_until := 0
+var next_idle_at := 0
 
 
 func _ready() -> void:
@@ -20,23 +32,21 @@ func _ready() -> void:
 	UiStyle.button($Depart)
 	for button in [$Sound, $Ranking, $Settings]:
 		UiStyle.button(button, UiStyle.CREAM)
-	$Help.pressed.connect(requested.emit.bind("badge"))
+	$Help.visible = false
+	$Help.disabled = true
 	$Photo.draw.connect(_photo)
 	$Coin.draw.connect(func(): UiStyle.picture($Coin, catalog.texture("lobby.won")))
 	$Sound.draw.connect(func():
 		if not $Sound.get_theme_stylebox("normal") is StyleBoxTexture:
 			Icons.sound($Sound, AppState.muted))
-	$Pantry.tooltip_text = "탕비실 · 간식·휴식"
 	$Sound.pressed.connect(sound_requested.emit)
-	$Sound.tooltip_text = "소리"
-	$Ranking.tooltip_text = "랭킹"
-	$Settings.tooltip_text = "설정"
-	$Badge.pressed.connect(requested.emit.bind("badge"))
-	$Ranking.pressed.connect(requested.emit.bind("ranking"))
-	$Settings.pressed.connect(requested.emit.bind("settings"))
-	$Locker.pressed.connect(requested.emit.bind("locker"))
-	$Pantry.pressed.connect(requested.emit.bind("pantry"))
-	$Depart.pressed.connect(requested.emit.bind("brief"))
+	for pair: Array in [[$Badge, "badge"], [$Ranking, "ranking"], [$Settings, "settings"],
+			[$Locker, "locker"], [$Pantry, "pantry"], [$Depart, "brief"]]:
+		var btn: Button = pair[0]
+		var route_id: String = pair[1]
+		btn.pressed.connect(func():
+			AppState.play_sfx("S03")
+			requested.emit(route_id))
 	$Bubble.add_theme_stylebox_override("normal", UiStyle.panel(UiStyle.CREAM, 24, 5, 4))
 
 	bubble_time = Timer.new()
@@ -51,7 +61,8 @@ func _ready() -> void:
 func _photo() -> void:
 	if not catalog or AppState.player.is_empty():
 		return
-	Icons.portrait($Photo, catalog, AppState.player.avatar_asset_id, "lobby.ring")
+	var photo_id: String = AppState.player.get("photo_id", "1A")
+	Icons.photo_preview($Photo, catalog, photo_id, "lobby.ring", false)
 
 
 func fit(inset: Vector2) -> void:
@@ -63,7 +74,7 @@ func fit(inset: Vector2) -> void:
 		var offset := Vector2(-inset.x, -inset.y)
 		if node in [$Sound, $Ranking, $Settings, $Pantry]:
 			offset.x = inset.x
-		elif node in [$Depart, $Mock]:
+		elif node == $Depart:
 			offset = Vector2(0, inset.y)
 		elif node == $Bubble:
 			offset = Vector2(0, -inset.y * 0.45)
@@ -82,8 +93,6 @@ func _sound() -> void:
 func _style() -> void:
 	styled = true
 	UiStyle.image_button($Badge, catalog, "lobby.badge", false)
-	if UiStyle.image_button($Help, catalog, "lobby.help", true, Vector2(29, 27.5)):
-		$Help.text = ""
 	_sound()
 	if not UiStyle.image_button($Ranking, catalog, "lobby.trophy", false, Vector2(17, 17)):
 		$Ranking.draw.connect(func(): Icons.trophy($Ranking))
@@ -91,10 +100,7 @@ func _style() -> void:
 		$Settings.draw.connect(func(): Icons.gear($Settings))
 	for tag in [$Locker, $Pantry]:
 		if UiStyle.image_button(tag, catalog, "lobby.locker" if tag == $Locker else "lobby.pantry"):
-			for state in ["normal", "pressed", "disabled"]:
-				var box: StyleBox = tag.get_theme_stylebox(state)
-				box.content_margin_left = 61
-				box.content_margin_bottom = 27
+			tag.text = ""
 	var rank: Texture2D = catalog.texture("lobby.rank")
 	if rank:
 		$Rank.add_theme_stylebox_override("normal", UiStyle.surface(rank))
@@ -108,14 +114,81 @@ func _style() -> void:
 
 
 func enter() -> void:
+	pose_suspended = false
+	last_input_at = Time.get_ticks_msec()
 	refresh()
 	$Bubble.text = Copy.ENTRY.pick_random()
 	$Bubble.show()
 	bubble_time.start(2.0)
 
 
+func trigger_celebration(result_id: String, now := -1) -> bool:
+	if result_id.is_empty() or celebrated_ids.has(result_id):
+		return false
+	celebrated_ids[result_id] = true
+	if AppState.player.is_empty() or not Rules.can_work(AppState.player.health_pct):
+		return false
+	var t := Time.get_ticks_msec() if now < 0 else now
+	celebrate_until = t + CELEBRATE_MS
+	last_input_at = celebrate_until
+	idle_pose_until = 0
+	AppState.play_sfx("S29")
+	evaluate_pose(t)
+	return true
+
+
+func suspend_poses() -> void:
+	pose_suspended = true
+	celebrate_until = 0
+	idle_pose_until = 0
+	last_input_at = Time.get_ticks_msec()
+	evaluate_pose(last_input_at)
+
+
+func resume_poses() -> void:
+	pose_suspended = false
+	last_input_at = Time.get_ticks_msec()
+	evaluate_pose(last_input_at)
+
+
+func _input(event: InputEvent) -> void:
+	if not visible or pose_suspended or process_mode == Node.PROCESS_MODE_DISABLED:
+		return
+	var active: bool = (event is InputEventMouseButton or event is InputEventScreenTouch or event is InputEventKey) and event.is_pressed()
+	if active:
+		var now := Time.get_ticks_msec()
+		last_input_at = now
+		if idle_pose_until > now:
+			idle_pose_until = 0
+			evaluate_pose(now)
+
+
+func _process(_delta: float) -> void:
+	if not visible or pose_suspended or AppState.player.is_empty():
+		return
+	evaluate_pose(Time.get_ticks_msec())
+
+
+func evaluate_pose(now: int) -> String:
+	if AppState.player.is_empty():
+		return active_pose
+	var health: int = AppState.player.health_pct
+	if not Rules.can_work(health):
+		celebrate_until = 0
+		idle_pose_until = 0
+	elif not pose_suspended:
+		if celebrate_until <= now and idle_pose_until <= now and now >= next_idle_at and now - last_input_at >= IDLE_TRIGGER_MS:
+			idle_pose_until = now + IDLE_POSE_MS
+			next_idle_at = now + IDLE_COOLDOWN_MS
+	var next := Rules.lobby_pose(health, 0 if pose_suspended else celebrate_until, 0 if pose_suspended else idle_pose_until, now)
+	if next != active_pose:
+		active_pose = next
+		pose_changed.emit(active_pose)
+	return active_pose
+
+
 func refresh() -> void:
-	if not catalog:
+	if not catalog or AppState.player.is_empty():
 		return
 	if not styled:
 		_style()
@@ -123,27 +196,18 @@ func refresh() -> void:
 	var health: int = p.health_pct
 	$Nickname.text = p.name if p.registered else "신입 사원"
 	$Nickname.add_theme_font_size_override("font_size", 23 if $Nickname.text.length() > 6 else 28)
-	$Rank.add_theme_font_size_override("font_size", 14 if p.level == 4 else 16)
+	$Rank.add_theme_font_size_override("font_size", 15 if p.level == 4 else 16)
 	$Rank.text = "Lv.%d %s" % [p.level, p.rank]
 	$Balance.text = Rules.won(p.balance_krw)
 	$Photo.queue_redraw()
 	$Health.text = "%d%%" % health
 	$Battery.value = health
 	UiStyle.gauge($Battery, catalog, "lobby", health)
-	$Depart.text = "형님 출격  ›" if Rules.can_work(health) else "체력 충전 필요!"
-	UiStyle.image_button($Depart, catalog, "lobby.start" if Rules.can_work(health) else "lobby.charge",
-			true, Vector2.ZERO, UiStyle.INK if Rules.can_work(health) else Color.WHITE)
-	var worn := PackedStringArray()
-	for id in p.equipped_ids:
-		worn.append(Data.GEAR[id])
-	$Mock.tooltip_text = " / ".join(worn)
-	$Mock.visible = p.equipped_ids != ["G00"]
-	$Mock.text = " / ".join(worn)
-	$Mock.add_theme_constant_override("outline_size", 5)
-	$Mock.add_theme_color_override("font_outline_color", UiStyle.INK)
-	$Mock.add_theme_color_override("font_color", Color.WHITE)
-	$Mock.add_theme_font_size_override("font_size",16 if $Mock.text.length() > 42 else 18)
-	$Mock.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	if UiStyle.image_button($Depart, catalog, "lobby.start" if Rules.can_work(health) else "lobby.charge",
+			true, Vector2.ZERO, UiStyle.INK if Rules.can_work(health) else Color.WHITE):
+		$Depart.text = ""
+	else:
+		$Depart.text = "형님 출격  ›" if Rules.can_work(health) else "체력 충전 필요!"
 	if blink:
 		blink.kill()
 	$Health.modulate = Color.WHITE
@@ -155,3 +219,4 @@ func refresh() -> void:
 		blink.parallel().tween_property($Battery,"modulate:a",0.35,0.45)
 		blink.tween_property($Health, "modulate:a", 1.0, 0.45)
 		blink.parallel().tween_property($Battery,"modulate:a",1.0,0.45)
+	evaluate_pose(Time.get_ticks_msec())

@@ -49,13 +49,13 @@ btn_confirm confirm Modal/Confirm 460×97
 """)
 for i, name in enumerate(["00_default_backview", "01_p01_squatting", "02_p02_triumph", "03_p03_humming"]):
     slot("Lobby", "bg_lobby_" + name, f"lobby.p0{i}" if i else "lobby.room",
-         "Art", "cover", "포즈조건대기" if i else "적용", "bg")
+         "Art", "cover", "적용", "bg")
 ui("Lobby", "lobby", """
 ui_badge_mini_panel badge Badge 336×244
 avatar_lv1_default profile.lv1 Photo 82×82
 ui_avatar_circle_frame ring Photo 82×82
 ui_rank_pill_bg rank Rank 182×35
-btn_rank_help help Help 38×41
+btn_rank_help help Help 38×41 v1.9미사용
 ui_hp_track track Battery 216×25
 ui_hp_fill_normal normal Battery 216×25
 ui_hp_fill_warning warning Battery 216×25
@@ -134,8 +134,10 @@ def digest(path):
 
 
 def build():
-    paths = {p.relative_to(SOURCE).as_posix() for p in SOURCE.rglob("*") if p.is_file()}
-    expected = set(SLOTS) | {"README.md"}
+    scenes = {p.split("/", 1)[0] for p in SLOTS}
+    paths = {p.relative_to(SOURCE).as_posix() for p in SOURCE.rglob("*")
+             if p.is_file() and p.relative_to(SOURCE).parts[0] in scenes}
+    expected = set(SLOTS)
     if paths != expected or git("status", "--porcelain", "--", "Design") or any(
             p.is_symlink() for p in SOURCE.rglob("*")):
         raise SystemExit(f"Review changed Design tree first: {paths ^ expected}")

@@ -94,9 +94,52 @@ static func logo(c: Control, texture: Texture2D) -> void:
 	c.draw_line(Vector2(-20,14),Vector2(-4,14),INK,4)
 
 
+const PHOTO_PALETTES := [
+	Color("7fcec0"), Color("f4b860"), Color("9ab8f5"),
+	Color("e9967a"), Color("b79ced"), Color("ffd233"),
+]
+
+
+static func photo_preview(node: Control, catalog: RefCounted, photo_id: String, ring_id := "", high_res := false) -> void:
+	var avatar_id := ("badge.avatar" if high_res else "profile.lv1") if photo_id == "1A" else "profile." + photo_id
+	var avatar: Texture2D = catalog.texture(avatar_id) if catalog else null
+	if avatar:
+		UiStyle.picture(node, avatar)
+	else:
+		var lv := clampi(photo_id[0].to_int(), 1, 6) if photo_id.length() >= 1 else 1
+		var variant := photo_id[1] if photo_id.length() >= 2 else "A"
+		var radius := minf(node.size.x, node.size.y) * 0.48
+		var center := node.size / 2.0
+		var fill: Color = PHOTO_PALETTES[lv - 1]
+		if variant == "B":
+			fill = fill.lightened(0.14)
+		elif variant == "C":
+			fill = fill.darkened(0.12)
+		node.draw_circle(center, radius, fill)
+		node.draw_circle(center - Vector2(0, radius * 0.12), radius * 0.34, Color("eb965f"))
+		node.draw_circle(center + Vector2(-radius * 0.12, -radius * 0.14), radius * 0.06, INK)
+		node.draw_circle(center + Vector2(radius * 0.12, -radius * 0.14), radius * 0.06, INK)
+		if variant == "C":
+			node.draw_arc(center - Vector2(0, radius * 0.04), radius * 0.16, 0.2, PI - 0.2, 12, INK, 2.5, true)
+		else:
+			node.draw_line(center + Vector2(-radius * 0.12, radius * 0.02), center + Vector2(radius * 0.12, radius * 0.02), INK, 2.5, true)
+		var font := node.get_theme_default_font()
+		var font_size := maxi(14, roundi(node.size.x * 0.24))
+		node.draw_string_outline(font, Vector2(0, node.size.y * 0.86), photo_id,
+				HORIZONTAL_ALIGNMENT_CENTER, node.size.x, font_size, 5, INK)
+		node.draw_string(font, Vector2(0, node.size.y * 0.86), photo_id,
+				HORIZONTAL_ALIGNMENT_CENTER, node.size.x, font_size, Color.WHITE)
+	var ring: Texture2D = catalog.texture(ring_id) if catalog and not ring_id.is_empty() else null
+	if ring:
+		node.draw_texture_rect(ring, Rect2(Vector2.ZERO, ring.get_size() * node.size.x / ring.get_width()), false)
+
+
 static func portrait(node: Control, catalog: RefCounted, avatar_id: String, ring_id: String) -> void:
 	var avatar: Texture2D = catalog.texture(avatar_id)
 	if not avatar:
+		if avatar_id.begins_with("profile.") and avatar_id.length() == 10:
+			photo_preview(node, catalog, avatar_id.trim_prefix("profile."), ring_id)
+			return
 		node.draw_set_transform(Vector2.ZERO, 0, node.size / Vector2(100, 102))
 		profile(node)
 		return

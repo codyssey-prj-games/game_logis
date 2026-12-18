@@ -31,6 +31,10 @@ func bootstrap() -> Dictionary:
 	profile.balance_krw = _number(local,"balance_krw",1200,1200)
 	if local.get("rest_day") == profile.rest_day:
 		profile.rests = _number(local,"rests",0,5)
+	var saved_photo: Variant = local.get("photo_id", "1A")
+	if saved_photo is String and Rules.valid_photo(saved_photo, level):
+		profile.photo_id = saved_photo
+		profile.avatar_asset_id = _avatar_id(saved_photo)
 	return {"player":profile.duplicate(true)}
 
 
@@ -61,11 +65,27 @@ func register(nickname: String) -> Dictionary:
 	return _commit(next)
 
 
+func _avatar_id(photo_id: String) -> String:
+	return "profile.lv1" if photo_id == "1A" else "profile." + photo_id
+
+
+func select_photo(photo_id: String) -> Dictionary:
+	if not Rules.valid_photo(photo_id, profile.get("level", level)):
+		return {"error": "invalid"}
+	if scenario == "photo_failure":
+		scenario = ""
+		return {"error": "save"}
+	var next := profile.duplicate(true)
+	next.photo_id = photo_id
+	next.avatar_asset_id = _avatar_id(photo_id)
+	return _commit(next)
+
+
 func _snapshot(nickname: String) -> Dictionary:
 	return {
 		"registered": not nickname.is_empty(), "name": nickname,
 		"level":level, "rank":Data.RANKS[level - 1], "health_pct":75 if health < 0 else clampi(health, 0, 100),
-		"balance_krw":1200, "equipped_ids":["G00"], "avatar_asset_id":"profile.lv%d" % level,
+		"balance_krw":1200, "equipped_ids":["G00"], "photo_id":"1A", "avatar_asset_id":"profile.lv1",
 		"owned_ids": ["G00"] if scenario == "empty_gear" else Data.GEAR.keys(),
 		"rests":0, "rest_day":Time.get_date_string_from_system()
 	}
@@ -74,7 +94,8 @@ func _snapshot(nickname: String) -> Dictionary:
 func _commit(next: Dictionary) -> Dictionary:
 	var saved := {"name":next.name, "equipped_ids":next.equipped_ids,
 			"health_pct":next.health_pct, "balance_krw":next.balance_krw,
-			"rests":next.rests, "rest_day":next.rest_day}
+			"rests":next.rests, "rest_day":next.rest_day,
+			"photo_id":next.get("photo_id", "1A")}
 	if not store.write_data(saved):
 		return {"error":"save"}
 	profile = next

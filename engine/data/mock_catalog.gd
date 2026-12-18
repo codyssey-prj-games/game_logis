@@ -1,6 +1,15 @@
 extends RefCounted
 ## 검토용 데이터. 수치 미정인 항목은 null을 유지한다.
 const RANKS := ["물류 인턴 아조씨", "일당 털린 전설", "돋보기 낀 독사", "C구역 노련한 아조씨", "양띠 물류 고인물", "물류왕"]
+const PROMOTIONS := [
+	{"level": 1, "target": 0, "slots": 2, "unlock": "장착 2개"},
+	{"level": 2, "target": 25, "slots": 2, "unlock": "프로필 3종 추가"},
+	{"level": 3, "target": 100, "slots": 3, "unlock": "장착 3개 · 프로필 3종"},
+	{"level": 4, "target": 250, "slots": 3, "unlock": "프로필 3종 추가"},
+	{"level": 5, "target": 500, "slots": 4, "unlock": "장착 4개 · 프로필 3종"},
+	{"level": 6, "target": 1000, "slots": 4, "unlock": "왕관 프로필 3종 · 최고 직급", "extra": "고정 C구역 기록 60개 초과"},
+]
+const PHOTO_VARIANTS := ["A", "B", "C"]
 const TYPES := {"H":"모자", "F":"얼굴", "G":"장갑", "S":"신발", "T":"도구"}
 const EFFECTS := {"H":"시간 연장", "F":"시간 연장", "G":"체력 소모 감소", "S":"체력 소모 감소", "T":"적재량 증가"}
 const GEAR := {

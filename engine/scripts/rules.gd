@@ -27,3 +27,26 @@ static func won(amount: int) -> String:
 		digits = digits.insert(index, ",")
 		index -= 3
 	return "₩" + digits
+
+
+static func valid_photo(photo_id: String, level: int) -> bool:
+	if photo_id.length() != 2:
+		return false
+	var lv := photo_id[0].to_int()
+	if photo_id[0] < "1" or photo_id[0] > "6":
+		return false
+	if lv > clampi(level, 1, 6):
+		return false
+	if lv == 1:
+		return photo_id[1] == "A"
+	return photo_id[1] in ["A", "B", "C"]
+
+
+static func lobby_pose(health: int, celebrate_until: int, idle_pose_until: int, now: int) -> String:
+	if not can_work(health):
+		return "lobby.p01"
+	if celebrate_until > now:
+		return "lobby.p02"
+	if idle_pose_until > now:
+		return "lobby.p03"
+	return "lobby.room"
