@@ -119,7 +119,7 @@ S01–S20은 기획서의 20상품, S21–S50은 추가 제안입니다. 가격�
 
 ### 1. `GrowthTree/` — `#3 물류대통` (`GROWTH-03 v1.3` · 30 PNG)
 - `bg/bg_growth_route_3x4.png` (`1920×2560` RGB): 크림 물류 노선도 격자 배경
-- `icons/` (6종 · `256×256` RGBA): `icon_stat_stamina`, `icon_stat_time`, `icon_stat_capacity`, `icon_node_check`, `icon_node_lock`, `icon_rank_crown`
+- `icons/` (6종 · `512×512` RGBA · 유잭맨 화풍 핸드잉크 일러스트): `icon_stat_stamina`, `icon_stat_time`, `icon_stat_capacity`, `icon_node_check`, `icon_node_lock`, `icon_rank_crown`
 - `ui/` (23종 · RGBA): `ui_growth_header_bar`(`물류대통`), `btn_back_{default,pressed}`, `ui_effect_summary_panel`(장착 장비 효과 3열 읽기 전용), `ui_route_line_{done,locked}`, `ui_station_node_{past,current,future,selected_ring}`, `ui_station_lv_badge_{done,current,locked}`, `ui_station_label_pill_{done,current,locked}`, `ui_detail_sheet_panel`(강화 비용·버튼 없음), `ui_status_pill_{achieved,current,locked}`(`달성 완료`/`현재 직급`/`미달성`), `ui_condition_box`(`승급 조건`), `ui_unlock_slot_chip`(`장비 장착 한도`), `ui_unlock_profile_chip`(`해금 프로필`)
 
 ### 2. `Ranking/` — `#2-6 랭킹` (`RANK-02-6 v1.9` · 60 PNG)
