@@ -35,11 +35,7 @@ static func valid_photo(photo_id: String, level: int) -> bool:
 	var lv := photo_id[0].to_int()
 	if photo_id[0] < "1" or photo_id[0] > "6":
 		return false
-	if lv > clampi(level, 1, 6):
-		return false
-	if lv == 1:
-		return photo_id[1] == "A"
-	return photo_id[1] in ["A", "B", "C"]
+	return lv <= clampi(level, 1, 6) and photo_id[1] in ["A", "B", "C"]
 
 
 static func lobby_pose(health: int, celebrate_until: int, idle_pose_until: int, now: int) -> String:

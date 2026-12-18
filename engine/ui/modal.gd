@@ -8,6 +8,9 @@ var kind := ""
 var busy := false
 var catalog: RefCounted
 var settings_box: Control
+var sound_row: Panel
+var vibration_row: Panel
+var version_row: Panel
 var sound_toggle: Button
 var vibration_toggle: Button
 var version_label: Label
@@ -29,10 +32,10 @@ func _ready() -> void:
 	UiStyle.button($Confirm)
 	UiStyle.button($Cancel,UiStyle.CREAM)
 	$Cancel.pressed.connect(func():
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S05")
 		cancelled.emit())
 	$Close.pressed.connect(func():
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S05")
 		cancelled.emit())
 	$Dim.gui_input.connect(_on_dim_input)
 	$Alert.draw.connect(func(): UiStyle.picture($Alert, catalog.texture("title.alert")))
@@ -45,51 +48,78 @@ func _ready() -> void:
 	AppState.settings_changed.connect(_sync_settings)
 
 
+func _make_setting_row(row_name: String, title: String) -> Panel:
+	var row := Panel.new()
+	row.name = row_name
+	row.mouse_filter = MOUSE_FILTER_PASS
+	settings_box.add_child(row)
+	var lbl := Label.new()
+	lbl.name = "Label"
+	lbl.text = title
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.mouse_filter = MOUSE_FILTER_IGNORE
+	lbl.add_theme_font_size_override("font_size", 25)
+	lbl.add_theme_color_override("font_color", UiStyle.INK)
+	UiStyle.place(lbl, 26, 0, 220, 78)
+	row.add_child(lbl)
+	return row
+
+
 func _build_settings() -> void:
 	settings_box = Control.new()
 	settings_box.name = "SettingsBox"
 	settings_box.visible = false
 	settings_box.mouse_filter = MOUSE_FILTER_PASS
 	add_child(settings_box)
+	sound_row = _make_setting_row("SoundRow", "소리")
 	sound_toggle = Button.new()
 	sound_toggle.name = "SoundToggle"
-	sound_toggle.add_theme_font_size_override("font_size", 26)
+	sound_toggle.add_theme_font_size_override("font_size", 22)
 	sound_toggle.pressed.connect(func():
 		if not AppState.toggle_sound():
 			AppState.play_sfx("S18")
 			$Message.text = "소리 설정을 저장하지 못했어요."
 			$Message.visible = true
 		elif not AppState.muted:
-			AppState.play_sfx("S03"))
-	settings_box.add_child(sound_toggle)
+			AppState.play_sfx("S06"))
+	sound_row.add_child(sound_toggle)
+	vibration_row = _make_setting_row("VibrationRow", "진동")
 	vibration_toggle = Button.new()
 	vibration_toggle.name = "VibrationToggle"
-	vibration_toggle.add_theme_font_size_override("font_size", 26)
+	vibration_toggle.add_theme_font_size_override("font_size", 22)
 	vibration_toggle.pressed.connect(func():
 		if not AppState.toggle_vibration():
 			AppState.play_sfx("S18")
 			$Message.text = "진동 설정을 저장하지 못했어요."
 			$Message.visible = true
 		else:
-			AppState.play_sfx("S03"))
-	settings_box.add_child(vibration_toggle)
+			AppState.play_sfx("S06"))
+	vibration_row.add_child(vibration_toggle)
+	version_row = _make_setting_row("VersionRow", "앱 버전")
 	version_label = Label.new()
 	version_label.name = "VersionLabel"
-	version_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	version_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	version_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	version_label.add_theme_font_size_override("font_size", 21)
+	version_label.mouse_filter = MOUSE_FILTER_IGNORE
+	version_label.add_theme_font_size_override("font_size", 22)
 	version_label.add_theme_color_override("font_color", UiStyle.TEAL)
-	settings_box.add_child(version_label)
+	version_row.add_child(version_label)
+
+
+func _style_toggle(btn: Button, is_on: bool) -> void:
+	if catalog and UiStyle.image_button(btn, catalog, "lobby.toggle_on" if is_on else "lobby.toggle_off", false):
+		btn.text = ""
+	else:
+		btn.text = "ON" if is_on else "OFF"
+		UiStyle.button(btn, UiStyle.GOLD if is_on else UiStyle.CREAM)
 
 
 func _sync_settings() -> void:
 	if not sound_toggle:
 		return
-	sound_toggle.text = "소리   ·   %s" % ("꺼짐" if AppState.muted else "켜짐")
-	UiStyle.button(sound_toggle, UiStyle.CREAM if AppState.muted else UiStyle.GOLD)
-	vibration_toggle.text = "진동   ·   %s" % ("켜짐" if AppState.vibration else "꺼짐")
-	UiStyle.button(vibration_toggle, UiStyle.GOLD if AppState.vibration else UiStyle.CREAM)
-	version_label.text = "앱 버전   ·   v%s" % ProjectSettings.get_setting("application/config/version")
+	_style_toggle(sound_toggle, not AppState.muted)
+	_style_toggle(vibration_toggle, AppState.vibration)
+	version_label.text = "v%s" % ProjectSettings.get_setting("application/config/version")
 
 
 func _on_dim_input(event: InputEvent) -> void:
@@ -299,29 +329,43 @@ func _layout() -> void:
 	$Dim.color = catalog.dim("badge.dim" if rename else "title.dim" if intro else "lobby.dim")
 	$Alert.visible = intro and not $Input.visible
 	$Close.visible = rename or settings
+	$Heading.visible = true
 	$Kicker.visible = rename or (not intro and not settings)
 	settings_box.visible = settings
 	if settings:
-		$Card.add_theme_stylebox_override("panel", UiStyle.panel(UiStyle.CREAM, 32, 8, 12))
+		var settings_tex: Texture2D = catalog.texture("lobby.settings_panel")
+		var row_tex: Texture2D = catalog.texture("lobby.settings_row")
+		if settings_tex:
+			$Card.add_theme_stylebox_override("panel", UiStyle.surface(settings_tex))
+			$Heading.visible = false
+		else:
+			$Card.add_theme_stylebox_override("panel", UiStyle.panel(UiStyle.CREAM, 32, 8, 12))
 		var show_vib := OS.has_feature("mobile") or OS.is_debug_build()
-		var card_h := 560 if OS.is_debug_build() else 450
-		var card_y := 640 - card_h * 0.5
+		var card_h := 574.0 if settings_tex else (560.0 if OS.is_debug_build() else 450.0)
+		var card_y := 640.0 - card_h * 0.5
 		UiStyle.place($Card, 58, card_y, 604, card_h)
-		UiStyle.place($Heading, 80, card_y + 32, 560, 62)
-		UiStyle.place($Close, 594, card_y - 22, 96, 96)
-		if UiStyle.image_button($Close, catalog, "badge.close", true, Vector2(14, 12.5)):
+		UiStyle.place($Heading, 80, card_y + 24, 560, 62)
+		UiStyle.place($Close, 578, card_y + 10, 76, 76)
+		if UiStyle.image_button($Close, catalog, "lobby.settings_close", true, Vector2(8, 8)):
+			$Close.text = ""
+		elif UiStyle.image_button($Close, catalog, "badge.close", true, Vector2(10, 9)):
 			$Close.text = ""
 		else:
 			UiStyle.button($Close, UiStyle.INK, true)
 			$Close.text = "×"
-		UiStyle.place(settings_box, 108, card_y + 112, 504, 300)
-		UiStyle.place(sound_toggle, 0, 0, 504, 84)
-		vibration_toggle.visible = show_vib
-		UiStyle.place(vibration_toggle, 0, 102, 504, 84)
-		UiStyle.place(version_label, 0, 206 if show_vib else 112, 504, 48)
-		UiStyle.place($Message, 100, card_y + 370, 520, 44)
-		$Message.add_theme_font_size_override("font_size", 20)
-		UiStyle.place($Confirm, 108, card_y + card_h - 108, 504, 78)
+		UiStyle.place(settings_box, 98, card_y + 124, 524, 300)
+		for row: Panel in [sound_row, vibration_row, version_row]:
+			row.add_theme_stylebox_override("panel", UiStyle.surface(row_tex) if row_tex else UiStyle.panel(Color.WHITE, 14, 3))
+		UiStyle.place(sound_row, 0, 0, 524, 78)
+		UiStyle.place(sound_toggle, 378, 12, 126, 54)
+		vibration_row.visible = show_vib
+		UiStyle.place(vibration_row, 0, 92, 524, 78)
+		UiStyle.place(vibration_toggle, 378, 12, 126, 54)
+		UiStyle.place(version_row, 0, 184 if show_vib else 92, 524, 78)
+		UiStyle.place(version_label, 240, 0, 260, 78)
+		UiStyle.place($Message, 98, card_y + 402, 524, 40)
+		$Message.add_theme_font_size_override("font_size", 19)
+		UiStyle.place($Confirm, 98, card_y + card_h - 102, 524, 72)
 		UiStyle.button($Confirm, UiStyle.CREAM)
 		_sync_settings()
 		return
@@ -394,8 +438,9 @@ func _submit() -> void:
 	busy = true
 	$Confirm.disabled = true
 	$Input.editable = false
-	AppState.play_sfx("S03")
 	confirmed.emit($Input.text)
+	if busy or not visible:
+		AppState.play_sfx("S04")
 
 
 func set_nickname(value: String) -> void:

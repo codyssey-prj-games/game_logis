@@ -30,7 +30,7 @@ func build() -> void:
 	var i := 0
 	for id in Data.PRODUCTS:
 		var product: Dictionary = Data.PRODUCTS[id]
-		var card := action(stock,id,Rect2(5 + (i%2)*316,6 + floori(i/2.0)*241,306,220),"",_purchase.bind(id),PAPER)
+		var card := action(stock,id,Rect2(5 + (i%2)*316,6 + floori(i/2.0)*241,306,220),"",_purchase.bind(id),PAPER,26,"")
 		product_cards[id] = card
 		illustration(card,Rect2(103,9,100,100),id)
 		caption(card,"Product",Rect2(6,108,294,48),product.name,25)
@@ -73,9 +73,11 @@ func _purchase(id: String) -> void:
 	if busy or popup or result_view or product_cards[id].disabled:
 		return
 	if Data.PRODUCTS[id].group == "술":
+		AppState.play_sfx("S03")
 		offer("주류 구매 주의","다음 근무에서 첫 오분류 시 즉시 게임오버\n가격과 회복량은 미정입니다.",
 				{"구매 결과 미리보기":_preview.bind(id),"취소":Callable()},id)
 		return
+	AppState.play_sfx("S04")
 	busy = true
 	freeze_input(true)
 	$Status.text = "구매 확인 중…"

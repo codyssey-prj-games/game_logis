@@ -116,8 +116,7 @@ func _tick(tapped := false) -> void:
 	var enter := gate.advance(now,tapped)
 	title.display(gate.shown_percent(now), gate.stalled(now))
 	if enter:
-		if tapped:
-			AppState.play_sfx("S03")
+		# 무음 규칙: 타이틀 4초 이후 화면 진입 탭은 무음.
 		title.hide()
 		catalog.release("title.cut")
 		art.show_room(lobby.evaluate_pose(now) if AppState.player.registered else "lobby.room")
@@ -242,7 +241,7 @@ func _sound() -> void:
 		AppState.play_sfx("S18")
 		_lock("sound_error", "설정 저장 실패", "소리 설정을 저장하지 못했어요.", "확인")
 	elif not AppState.muted:
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S06")
 
 
 func _notification(what: int) -> void:

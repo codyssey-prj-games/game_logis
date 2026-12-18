@@ -24,7 +24,7 @@ func pair(node: Button, id: String) -> void:
 func validate_files() -> void:
 	var catalog := Catalog.new()
 	catalog.prepare()
-	check(catalog.paths.size() == 81 and catalog.textures.is_empty(), "lazy registration")
+	check(catalog.paths.size() == 114 and catalog.textures.is_empty(), "lazy registration")
 	check(catalog.missing == ["lobby.hero"], "only legacy standalone character omitted")
 	for entry in JSON.parse_string(FileAccess.get_file_as_string(Catalog.MANIFEST)).assets:
 		if not entry.local_path:
@@ -129,6 +129,9 @@ func _ready() -> void:
 	check(lobby.get_node("Bubble").mouse_filter == Control.MOUSE_FILTER_IGNORE, "nonblocking")
 	lobby.get_node("Bubble").hide()
 	await snap("ready")
+	await click(lobby.get_node("Settings"))
+	await snap("settings")
+	await click(modal.get_node("Close"))
 	await click(lobby.get_node("Badge"))
 	var badge: Control = app.page
 	check(badge.name == "Badge" and badge.get_node("Card").get_theme_stylebox("panel").texture == app.catalog.texture("badge.panel"), "badge")

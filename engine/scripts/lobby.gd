@@ -40,12 +40,13 @@ func _ready() -> void:
 		if not $Sound.get_theme_stylebox("normal") is StyleBoxTexture:
 			Icons.sound($Sound, AppState.muted))
 	$Sound.pressed.connect(sound_requested.emit)
-	for pair: Array in [[$Badge, "badge"], [$Ranking, "ranking"], [$Settings, "settings"],
-			[$Locker, "locker"], [$Pantry, "pantry"], [$Depart, "brief"]]:
+	for pair: Array in [[$Badge, "badge", "S03"], [$Ranking, "ranking", "S03"], [$Settings, "settings", "S03"],
+			[$Locker, "locker", "S03"], [$Pantry, "pantry", "S03"], [$Depart, "brief", "S04"]]:
 		var btn: Button = pair[0]
 		var route_id: String = pair[1]
+		var sfx_id: String = pair[2]
 		btn.pressed.connect(func():
-			AppState.play_sfx("S03")
+			AppState.play_sfx(sfx_id)
 			requested.emit(route_id))
 	$Bubble.add_theme_stylebox_override("normal", UiStyle.panel(UiStyle.CREAM, 24, 5, 4))
 

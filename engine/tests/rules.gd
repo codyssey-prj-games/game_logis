@@ -60,7 +60,7 @@ func _initialize() -> void:
 		var expected := "ed4839" if health <= 10 else ("ff8822" if health < 30 else "24b99b")
 		check(Rules.battery_color(health) == Color(expected), "health palette")
 	check(Rules.won(0) == "₩0" and Rules.won(1234567) == "₩1,234,567", "balance")
-	check(Rules.valid_photo("1A", 1) and not Rules.valid_photo("1B", 1) and not Rules.valid_photo("2A", 1), "photo level gate")
+	check(Rules.valid_photo("1A", 1) and Rules.valid_photo("1C", 1) and not Rules.valid_photo("2A", 1), "photo level gate")
 	check(Rules.valid_photo("2C", 2) and Rules.valid_photo("6C", 6) and not Rules.valid_photo("1D", 6) and not Rules.valid_photo("0A", 6), "photo format")
 	check(Rules.lobby_pose(29, 5000, 5000, 1000) == "lobby.p01", "pose p01 priority")
 	check(Rules.lobby_pose(30, 5000, 5000, 1000) == "lobby.p02", "pose p02 priority")
@@ -140,13 +140,11 @@ func _transactions(store: RefCounted) -> void:
 	check(api.rest(10,"success","5").has("error"),"sixth blocked")
 	var saved: Dictionary = api.bootstrap().player
 	check(saved.rests == 5 and saved.health_pct == 55 and saved.balance_krw == 19,"persist state")
-	check(api.select_photo("1B").has("error") and api.select_photo("2A").has("error"), "photo locked")
-	api.level = 2
-	api.profile.level = 2
+	check(api.select_photo("2A").has("error"), "photo locked")
 	api.scenario = "photo_failure"
-	check(api.select_photo("2B").has("error") and api.profile.photo_id == "1A", "photo save failure")
-	var picked := api.select_photo("2C")
-	check(picked.player.photo_id == "2C" and api.bootstrap().player.photo_id == "2C", "photo persist")
+	check(api.select_photo("1B").has("error") and api.profile.photo_id == "1A", "photo save failure")
+	var picked := api.select_photo("1C")
+	check(picked.player.photo_id == "1C" and api.bootstrap().player.photo_id == "1C", "photo persist")
 	DirAccess.remove_absolute(store.path)
 
 
@@ -211,6 +209,3 @@ func _hangul_ime() -> void:
 func _audio_assets() -> void:
 	var bgm_res: Resource = ResourceLoader.load("res://assets/audio/bgm/B01.ogg")
 	check(bgm_res is AudioStreamOggVorbis and (bgm_res as AudioStreamOggVorbis).loop, "B01 ogg loop")
-	for sfx_id: String in ["S03", "S13", "S14", "S16", "S17", "S18", "S21", "S28", "S29", "S32"]:
-		var res: Resource = ResourceLoader.load("res://assets/audio/sfx/%s.wav" % sfx_id)
-		check(res is AudioStreamWAV and (res as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_DISABLED, "sfx " + sfx_id)

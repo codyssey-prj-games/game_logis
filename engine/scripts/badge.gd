@@ -5,7 +5,7 @@ var picker_preview: Control
 var picker_caption: Label
 var picker_error: Label
 var picker_apply: Button
-var picker_buttons := {}
+var picker_thumbs := {}
 
 
 func build() -> void:
@@ -36,13 +36,11 @@ func build() -> void:
 	$PickPhoto.text = ""
 	if Style.image_button($Help, catalog, "badge.help", true, Vector2(12, 20)):
 		$Help.text = ""
-	# The pencil and help have distinct hit areas.
 	$Help.pressed.connect(func():
 		AppState.play_sfx("S03")
 		_promotion())
-	$Edit.pressed.connect(func():
-		AppState.play_sfx("S03")
-		requested.emit("rename"))
+	# 무음 규칙: 사원증 이름 수정 연필 아이콘은 클릭음 없음 (키보드/모달이 피드백).
+	$Edit.pressed.connect(func(): requested.emit("rename"))
 	$Enlarge.pressed.connect(func():
 		AppState.play_sfx("S03")
 		_zoom())
@@ -53,9 +51,11 @@ func build() -> void:
 func _portrait() -> void:
 	var photo_id: String = AppState.player.get("photo_id", "1A")
 	Icons.photo_preview($Photo, catalog, photo_id, "badge.ring", true)
-	var lens: Texture2D = catalog.texture("badge.magnifier")
+	var lens: Texture2D = catalog.texture("badge.photo_picker_default")
+	if not lens:
+		lens = catalog.texture("badge.magnifier")
 	if lens:
-		$Photo.draw_texture_rect(lens, Rect2(102, 100, 44, 47), false)
+		$Photo.draw_texture_rect(lens, Rect2(100, 98, 46, 46), false)
 
 
 func _qr() -> void:
@@ -115,79 +115,101 @@ func _open_photo_picker() -> void:
 	dismiss()
 	freeze_input(true)
 	var player := AppState.player
-	var level: int = player.level
+	var level: int = clampi(player.level, 1, 6)
 	var saved: String = player.get("photo_id", "1A")
 	picker_pending = saved
-	picker_buttons = {}
+	picker_thumbs = {}
+
 	popup = ColorRect.new()
 	popup.color = catalog.dim("badge.dim")
 	popup.mouse_behavior_recursive = MOUSE_BEHAVIOR_ENABLED
 	popup.focus_behavior_recursive = FOCUS_BEHAVIOR_ENABLED
+	# 무음 규칙: 모달 바깥 어두운 배경 탭 닫기는 무음.
+	popup.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			popup.accept_event()
+			dismiss())
 	put(self, popup, "Options", Rect2(-1200, -1400, 3120, 4080))
-	var unlocked_ids: Array[String] = ["1A"]
-	for lv in range(2, level + 1):
-		for variant: String in Data.PHOTO_VARIANTS:
-			unlocked_ids.append("%d%s" % [lv, variant])
-	var rows := ceili(float(unlocked_ids.size()) / 3.0)
-	var grid_h := mini(rows * 150 + 12, 392)
-	var card_h := 290 + grid_h + 168
+
 	var card := Panel.new()
-	paint(card, PAPER)
-	put(popup, card, "Card", Rect2(1245, 2040 - card_h * 0.5, 630, card_h))
-	caption(card, "Title", Rect2(20, 22, 590, 54), "증명사진 고르기", 30)
-	var note := caption(card, "Note", Rect2(28, 74, 574, 58),
-			"현재 레벨까지 해금된 사진을 선택해 주세요.\n승급해도 기존 사진은 유지됩니다.", 18, TEAL)
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var close_btn := action(card, "Option0", Rect2(551, -19, 96, 96), "×", dismiss, INK, 36)
+	var picker_tex: Texture2D = catalog.texture("badge.picker_panel")
+	if picker_tex:
+		card.add_theme_stylebox_override("panel", Style.surface(picker_tex))
+	else:
+		paint(card, PAPER)
+	var card_w := 630.0
+	var card_h := 764.0
+	put(popup, card, "Card", Rect2(1245, 2040 - card_h * 0.5, card_w, card_h))
+	if not picker_tex:
+		caption(card, "Title", Rect2(20, 16, 590, 48), "증명사진 고르기", 28)
+
+	var close_btn := action(card, "Option0", Rect2(548, 2, 96, 96), "×", dismiss, INK, 36, "S05")
 	_close_button(close_btn)
 
 	picker_preview = Control.new()
 	picker_preview.mouse_filter = MOUSE_FILTER_IGNORE
-	put(card, picker_preview, "Preview", Rect2(263, 140, 104, 104))
+	put(card, picker_preview, "Preview", Rect2(259, 86, 112, 112))
 	picker_preview.draw.connect(func():
 		Icons.photo_preview(picker_preview, catalog, picker_pending, "badge.ring", true))
-	picker_caption = caption(card, "PreviewCaption", Rect2(30, 248, 570, 34), "", 20, INK)
+	picker_caption = caption(card, "PreviewCaption", Rect2(36, 202, 558, 32), "", 20, INK)
 
 	var scroll := ScrollContainer.new()
 	scroll.name = "GridScroll"
-	put(card, scroll, "GridScroll", Rect2(32, 290, 566, grid_h))
+	put(card, scroll, "GridScroll", Rect2(36, 240, 558, 372))
 	var content := Control.new()
 	content.name = "GridContent"
-	content.custom_minimum_size = Vector2(548, rows * 150 + 12)
+	var row_stride := 204
+	content.custom_minimum_size = Vector2(540, level * row_stride + 12)
 	scroll.add_child(content)
 
-	for idx in range(unlocked_ids.size()):
-		var photo_id: String = unlocked_ids[idx]
-		var col := idx % 3
-		@warning_ignore("integer_division")
-		var row := idx / 3
-		var x := 188 if unlocked_ids.size() == 1 else col * 184 + 4
-		var y := row * 150 + 6
-		var btn := action(content, "Photo_" + photo_id, Rect2(x, y, 172, 138), "", _pick_photo.bind(photo_id), PAPER, 18)
-		var thumb := Control.new()
-		thumb.mouse_filter = MOUSE_FILTER_IGNORE
-		put(btn, thumb, "Thumb", Rect2(44, 10, 84, 84))
-		thumb.draw.connect(Icons.photo_preview.bind(thumb, catalog, photo_id, "badge.ring", false))
-		caption(btn, "Tag", Rect2(4, 96, 164, 34), photo_id, 18, INK)
-		var check_lbl := caption(btn, "Check", Rect2(130, 6, 34, 34), "✓", 22, Color.WHITE)
-		check_lbl.add_theme_stylebox_override("normal", Style.panel(TEAL, 17, 0))
-		check_lbl.visible = photo_id == saved
-		picker_buttons[photo_id] = btn
+	var pill_tex: Texture2D = catalog.texture("badge.lv_pill")
+	for lv in range(1, level + 1):
+		var base_y := (lv - 1) * row_stride + 4
+		var lv_lbl := caption(content, "Level_%d" % lv, Rect2(8, base_y, 260, 38),
+				"Lv.%d %s" % [lv, Data.RANKS[lv - 1]], 16, Color.WHITE)
+		if pill_tex:
+			lv_lbl.add_theme_stylebox_override("normal", Style.surface(pill_tex))
+		else:
+			lv_lbl.add_theme_stylebox_override("normal", Style.panel(TEAL, 18, 3))
+		for v_idx in range(3):
+			var photo_id := "%d%s" % [lv, Data.PHOTO_VARIANTS[v_idx]]
+			var x := 14 + v_idx * 176
+			var y := base_y + 46
+			var btn := action(content, "Photo_" + photo_id, Rect2(x, y, 160, 148), "",
+					_pick_photo.bind(photo_id), PAPER, 18, "")
+			for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+				btn.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+			var thumb := Control.new()
+			thumb.mouse_filter = MOUSE_FILTER_IGNORE
+			put(btn, thumb, "Thumb", Rect2(13, 2, 134, 134))
+			thumb.draw.connect(_draw_picker_slot.bind(thumb, photo_id))
+			picker_thumbs[photo_id] = thumb
 
-	var bottom_y := 290 + grid_h
-	picker_error = caption(card, "Error", Rect2(32, bottom_y + 6, 566, 38), "", 18, Color("b73827"))
-	var cancel_btn := action(card, "Cancel", Rect2(64, bottom_y + 52, 226, 91), "취소", dismiss, PAPER, 26)
+	picker_error = caption(card, "Error", Rect2(36, 616, 558, 28), "", 17, Color("b73827"))
+	var cancel_btn := action(card, "Cancel", Rect2(64, 650, 226, 91), "취소", dismiss, PAPER, 26, "S05")
 	if Style.image_button(cancel_btn, catalog, "badge.cancel"):
 		cancel_btn.text = ""
-	picker_apply = action(card, "Apply", Rect2(340, bottom_y + 52, 226, 91), "적용", _apply_photo, GOLD, 26)
-	if Style.image_button(picker_apply, catalog, "badge.save"):
+	picker_apply = action(card, "Apply", Rect2(340, 650, 226, 91), "적용", _apply_photo, GOLD, 26, "")
+	if Style.image_button(picker_apply, catalog, "badge.apply"):
+		picker_apply.text = ""
+	elif Style.image_button(picker_apply, catalog, "badge.save"):
 		picker_apply.text = ""
 	_refresh_picker()
+
+
+func _draw_picker_slot(thumb: Control, photo_id: String) -> void:
+	var selected: bool = photo_id == picker_pending
+	var ring_key := "badge.slot_selected" if selected else "badge.slot_default"
+	Icons.photo_preview(thumb, catalog, photo_id, ring_key, false)
 
 
 func _pick_photo(photo_id: String) -> void:
 	if not Rules.valid_photo(photo_id, AppState.player.level):
 		return
+	# 무음 규칙: 이미 선택된 슬롯 재터치는 무음.
+	if picker_pending == photo_id:
+		return
+	AppState.play_sfx("S03")
 	picker_pending = photo_id
 	picker_error.text = ""
 	_refresh_picker()
@@ -198,7 +220,7 @@ func dismiss() -> void:
 	picker_caption = null
 	picker_error = null
 	picker_apply = null
-	picker_buttons = {}
+	picker_thumbs = {}
 	super.dismiss()
 
 
@@ -210,15 +232,9 @@ func _refresh_picker() -> void:
 		picker_caption.text = "미리보기 %s%s" % [picker_pending, "  ·  현재 사진" if picker_pending == saved else ""]
 	if picker_apply:
 		picker_apply.disabled = not Rules.valid_photo(picker_pending, AppState.player.level)
-	for id in picker_buttons:
-		var btn: Button = picker_buttons[id]
-		var selected: bool = id == picker_pending
-		var style := Style.panel(Color("d6f5ec") if selected else PAPER, 14, 5 if selected else 3, 2)
-		style.border_color = TEAL if selected else Color("b9ab91")
-		for state in ["normal", "hover", "pressed"]:
-			btn.add_theme_stylebox_override(state, style)
-		var check_lbl: Label = btn.get_node("Check")
-		check_lbl.visible = id == saved
+	for id: String in picker_thumbs:
+		var thumb: Control = picker_thumbs[id]
+		thumb.queue_redraw()
 
 
 func _apply_photo() -> void:
@@ -229,6 +245,7 @@ func _apply_photo() -> void:
 		AppState.play_sfx("S18")
 		picker_error.text = "사진을 저장하지 못했어요. 다시 적용해 주세요."
 		return
+	AppState.play_sfx("S04")
 	AppState.apply_player(response.player)
 	dismiss()
 

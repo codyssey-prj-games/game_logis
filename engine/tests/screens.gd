@@ -41,10 +41,10 @@ func _ready() -> void:
 	check(app.page.popup == null and app.page.name == "Badge","QR close")
 	await press("PickPhoto")
 	var grid_content: Control = app.page.popup.get_node("Card/GridScroll/GridContent")
-	check(grid_content.get_child_count() == 1 and grid_content.has_node("Photo_1A") and not grid_content.has_node("Photo_1B"), "lv1 only 1A photo card shown")
-	await click(grid_content.get_node("Photo_1A"))
+	check(grid_content.has_node("Photo_1A") and grid_content.has_node("Photo_1B") and grid_content.has_node("Photo_1C") and not grid_content.has_node("Photo_2A"), "lv1 3 unlocked photo cards shown")
+	await click(grid_content.get_node("Photo_1B"))
 	await click(app.page.popup.get_node("Card/Apply"))
-	check(app.page.popup == null and AppState.player.photo_id == "1A", "photo picker apply")
+	check(app.page.popup == null and AppState.player.photo_id == "1B", "photo picker apply")
 	await press("Edit")
 	app.modal.get_node("Input").text = "김반장"
 	await click(app.modal.get_node("Confirm"))

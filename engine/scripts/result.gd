@@ -8,7 +8,7 @@ func build() -> void:
 	$Product.text = Data.PRODUCTS[id].name
 	$Snack.draw.connect(Art.render.bind($Snack,id))
 	$Confirm.pressed.connect(func():
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S05")
 		back())
 	if receipt.get("preview",false):
 		$Title.text = "구매 결과 미리보기"

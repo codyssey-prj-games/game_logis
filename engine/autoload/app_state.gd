@@ -10,20 +10,24 @@ const SFX_DIR := "res://assets/audio/sfx/"
 const BGM_BUS_DB := -9.0
 const SFX_BUS_DB := -1.0
 const SFX_POOL_SIZE := 4
+const UI_CLICK_IDS := ["S03", "S04", "S05", "S06"]
 const BGM_VOLUMES := {
 	"B01": 0.0,
 }
 const SFX_VOLUMES := {
-	"S03": -3.0, # UI 버튼·탭·장비 착탈 딸깍
+	"S03": -2.5, # 일반 버튼 · 탭 전환 (우드 키캡 똑)
+	"S04": -2.5, # 주요 CTA · 확인 · 저장 (칼림바·마림바 또롱)
+	"S05": -2.5, # 취소 · 뒤로가기 · 닫기 X (펠트 우드 통)
+	"S06": -1.5, # 락커룸 장비 착탈 · 설정 토글 (기계식 버클 찰-칵)
 	"S13": -1.0, # 근무브리핑 카운트다운 똑 (3·2·1)
-	"S14": 0.0,  # 근무 시작 철문 열림 드르륵
+	"S14": -0.5, # 근무 시작 철문 열림 드르르륵
 	"S16": -4.0, # 박스 집기·회전 사각
 	"S17": -2.5, # 정상 분류 착
-	"S18": -2.0, # 오분류·실수·거절 뿅
+	"S18": -2.5, # 오분류·실수·거절 뿅
 	"S21": -2.0, # 적재 성공·운반 착지 툭
-	"S28": 0.0,  # 탕비실 자판기 상품 배출 덜컹
+	"S28": -0.5, # 탕비실 자판기 상품 배출 덜컹
 	"S29": -2.0, # 체력 회복·승급·최고 기록 띠링
-	"S32": -1.0, # 일당 정산·화폐 보상 짤랑
+	"S32": -1.5, # 일당 정산·화폐 보상 짤랑
 }
 
 var settings := Store.new("user://settings.json")
@@ -34,7 +38,7 @@ var bgm_player: AudioStreamPlayer
 var sfx_players: Array[AudioStreamPlayer] = []
 var sfx_cache: Dictionary = {}
 var sfx_cursor := 0
-var last_click_ms := -1000
+var last_ui_sfx_ms := -1000
 var last_priority_sfx_ms := -1000
 var current_bgm := ""
 var audio_paused := false
@@ -120,16 +124,16 @@ func play_bgm(id: String) -> bool:
 
 
 func play_sfx(id: String, pitch := 1.0) -> bool:
-	if sfx_players.is_empty():
+	if id.is_empty() or sfx_players.is_empty():
 		return false
 	var stream := _load_sfx(id)
 	if not stream:
 		return false
 	var now := Time.get_ticks_msec()
-	if id == "S03":
-		if now - last_priority_sfx_ms < 80 or now - last_click_ms < 35:
+	if id in UI_CLICK_IDS:
+		if now - last_priority_sfx_ms < 80 or now - last_ui_sfx_ms < 35:
 			return true
-		last_click_ms = now
+		last_ui_sfx_ms = now
 	else:
 		last_priority_sfx_ms = now
 	if muted or audio_paused or OS.has_feature("headless"):

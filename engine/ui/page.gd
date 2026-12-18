@@ -26,12 +26,12 @@ func _ready() -> void:
 			paint(child, PAPER)
 	if has_node("Back"):
 		$Back.pressed.connect(func():
-			AppState.play_sfx("S03")
+			AppState.play_sfx("S05")
 			back())
 	if has_node("Close"):
 		Style.button($Close, INK, true)
 		$Close.pressed.connect(func():
-			AppState.play_sfx("S03")
+			AppState.play_sfx("S05")
 			back())
 		$Backdrop.gui_input.connect(_outside)
 	build()
@@ -86,13 +86,15 @@ func caption(parent: Node, id: String, box: Rect2, value: String, font_size := 2
 	return node
 
 
-func action(parent: Node, id: String, box: Rect2, value: String, callback: Callable, fill := GOLD, font_size := 26) -> Button:
+func action(parent: Node, id: String, box: Rect2, value: String, callback: Callable,
+		fill := GOLD, font_size := 26, sfx := "S03") -> Button:
 	var node := Button.new()
 	node.text = value
 	node.add_theme_font_size_override("font_size",font_size)
 	Style.button(node,fill,fill == TEAL or fill == INK)
 	node.pressed.connect(func():
-		AppState.play_sfx("S03")
+		if not sfx.is_empty():
+			AppState.play_sfx(sfx)
 		callback.call())
 	put(parent,node,id,box)
 	return node
@@ -141,8 +143,11 @@ func offer(title: String, message: String, options: Dictionary, icon := "") -> v
 	var i := 0
 	for label in options:
 		var handler: Callable = options[label]
+		var opt_sfx := "S05" if label in ["닫기", "취소", "로비로 돌아가기", "중단"] else (
+				"S04" if label in ["확인", "다시 시도", "구매 결과 미리보기"] else (
+				"" if label == "시청 완료" else "S03"))
 		var btn := action(card,"Option%d" % i,Rect2(56,267 + extra + i*106,508,89),
-				label,_choose.bind(handler),GOLD if i == 0 else PAPER,28)
+				label,_choose.bind(handler),GOLD if i == 0 else PAPER,28,opt_sfx)
 		if i == 0:
 			btn.grab_focus()
 		i += 1

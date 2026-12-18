@@ -45,7 +45,8 @@ func refresh() -> void:
 		var x := i * 136
 		var badge := caption($Tabs,key+"Count",Rect2(x+37,0,54,42),str(count),23,INK)
 		badge.add_theme_stylebox_override("normal",Style.panel(GOLD if count else PAPER,18,2))
-		action($Tabs,key,Rect2(x,48,126,86),Data.TYPES[key],_select.bind(key),GOLD if category == key else PAPER)
+		action($Tabs,key,Rect2(x,48,126,86),Data.TYPES[key],_select_tab.bind(key),
+				GOLD if category == key else PAPER,26,"")
 		i += 1
 	i = 0
 	for id in player.owned_ids:
@@ -53,7 +54,7 @@ func refresh() -> void:
 			continue
 		var worn := ids.has(id)
 		var can_replace := worn and category != "G"
-		var card := action($Grid,id,Rect2((i%2)*340,floori(i/2.0)*211,331,191),"",_equip.bind(id),PAPER)
+		var card := action($Grid,id,Rect2((i%2)*340,floori(i/2.0)*211,331,191),"",_equip.bind(id),PAPER,26,"")
 		if worn:
 			for state in ["normal","hover","pressed"]:
 				var style := Style.panel(Color("c9f3dd"),20,7,4)
@@ -77,6 +78,14 @@ func _info(id: String) -> void:
 	offer(Data.GEAR[id],"%s   ·   %s\n효과 수치 미정" % [Data.TYPES[id[0]],Data.EFFECTS[id[0]]],{"닫기":Callable()},id)
 
 
+func _select_tab(key: String) -> void:
+	# 무음 규칙: 이미 선택된 탭 재터치는 무음.
+	if category == key:
+		return
+	AppState.play_sfx("S03")
+	_select(key)
+
+
 func _select(key: String) -> void:
 	category = key
 	refresh()
@@ -88,6 +97,7 @@ func _equip(id: String) -> void:
 	var replacement := id if pending else ""
 	var target := pending if pending else id
 	if target == "G00" and AppState.player.equipped_ids.has("G00"):
+		AppState.play_sfx("S18")
 		notify_user("기본 장갑","항상 장갑 한 켤레를 착용해야 합니다.")
 		return
 	busy = true
@@ -95,6 +105,7 @@ func _equip(id: String) -> void:
 	busy = false
 	match response.get("error",""):
 		"limit":
+			AppState.play_sfx("S03")
 			pending = target
 			previous = category
 			refresh()
@@ -102,6 +113,7 @@ func _equip(id: String) -> void:
 			AppState.play_sfx("S18")
 			offer("장비 저장 실패","이전 착용 상태를 유지합니다.",{"다시 시도":_equip.bind(id),"취소":_cancel})
 		"":
+			AppState.play_sfx("S06")
 			AppState.apply_player(response.player)
 			pending = ""
 			_select(target[0])

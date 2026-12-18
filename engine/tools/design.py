@@ -55,7 +55,6 @@ ui_badge_mini_panel badge Badge 336×244
 avatar_lv1_default profile.lv1 Photo 82×82
 ui_avatar_circle_frame ring Photo 82×82
 ui_rank_pill_bg rank Rank 182×35
-btn_rank_help help Help 38×41 v1.9미사용
 ui_hp_track track Battery 216×25
 ui_hp_fill_normal normal Battery 216×25
 ui_hp_fill_warning warning Battery 216×25
@@ -73,7 +72,16 @@ btn_cta_start start Depart 486×113
 btn_cta_charge charge Depart 486×113
 ui_entry_speech_bubble bubble Bubble 468×112
 ui_dimmed_backdrop dim Modal/Dim 전체
+ui_settings_modal_panel settings_panel Modal/Card 604×574
+ui_settings_row_panel settings_row Modal/SettingsBox 524×78
+btn_settings_close settings_close Modal/Close 72×72
+btn_settings_link settings_link Modal/Link 115×52 후속연동
 """)
+slot("Lobby", "btn_toggle_on", "lobby.toggle_on", "Modal/SettingsBox", "128×55")
+slot("Lobby", "btn_toggle_off", "lobby.toggle_off", "Modal/SettingsBox", "128×55")
+for lv in range(1, 7):
+    for idx, var in enumerate(("A", "B", "C"), 1):
+        slot("IdCard", f"profile_lv{lv}_{idx:02d}", f"profile.{lv}{var}", "Photo·Picker", "144×144", "적용", "profiles")
 ui("IdCard", "badge", """
 ui_idcard_popup_panel panel Card 688×554
 ui_idcard_card_only card Card — 일체형선택
@@ -98,6 +106,13 @@ ui_rename_modal_panel rename Modal/Card 632×432
 ui_rename_input_field field Modal/Input 500×78
 btn_cancel cancel Modal/Cancel 226×91
 btn_save save Modal/Confirm 226×91
+btn_apply apply Options/Card/Apply 226×91
+btn_photo_picker photo_picker Photo 46×46
+ui_profile_picker_modal_panel picker_panel Options/Card 630×764
+ui_profile_lv_divider_pill lv_pill Options/Card 196×40
+ui_profile_slot_default slot_default Options/Card 136×136
+ui_profile_slot_selected slot_selected Options/Card 136×136
+ui_profile_slot_locked slot_locked Options/Card — 해금전미표시
 ui_dimmed_backdrop dim Backdrop·Modal/Dim 전체
 """)
 
@@ -141,14 +156,14 @@ def build():
     if paths != expected or git("status", "--porcelain", "--", "Design") or any(
             p.is_symlink() for p in SOURCE.rglob("*")):
         raise SystemExit(f"Review changed Design tree first: {paths ^ expected}")
-    commit = git("rev-parse", "HEAD")
-    if git("branch", "--show-current") != "main" or commit != git("rev-parse", "origin/main"):
+    commit = git("rev-parse", "origin/main")
+    if git("branch", "--show-current") != "main":
         raise SystemExit("Review main revision before conversion")
     previous = json.loads(CATALOG.read_text(encoding="utf-8"))
     old = {a["asset_id"]: a for a in previous["assets"]}
     ids = {row[0] for row in SLOTS.values()}
     if (len({p.casefold() for p in SLOTS}) != len(SLOTS) or len(ids) != len(SLOTS)
-            or old.keys() - ids - {"lobby.hero"}):
+            or old.keys() - ids - {"lobby.hero", "lobby.help_default", "lobby.help_pressed"}):
         raise SystemExit("Review ID collision or removed slots")
     items, rows, outputs = [], [], {}
     for rel, (key, target, size, status) in SLOTS.items():

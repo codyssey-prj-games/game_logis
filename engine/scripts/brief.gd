@@ -26,14 +26,14 @@ func _prepare() -> void:
 	if busy:
 		return
 	if started:
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S05")
 		closed.emit()
 		return
 	if not Rules.can_work(AppState.player.health_pct):
 		AppState.play_sfx("S18")
 		offer("체력 충전 필요!","탕비실에서 체력을 회복해 주세요.",{"로비로 돌아가기":closed.emit})
 		return
-	AppState.play_sfx("S03")
+	AppState.play_sfx("S04")
 	busy = true
 	$Close.disabled = true
 	$Start.disabled = true

@@ -8,13 +8,17 @@ var rows := []
 func build() -> void:
 	paint($Strip,INK)
 	$Week.pressed.connect(func():
+		if weekly:
+			return
 		AppState.play_sfx("S03")
 		select(true))
 	$All.pressed.connect(func():
+		if not weekly:
+			return
 		AppState.play_sfx("S03")
 		select(false))
 	$Challenge.pressed.connect(func():
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S04")
 		requested.emit("brief"))
 	select(true)
 

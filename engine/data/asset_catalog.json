@@ -495,17 +495,17 @@
       "asset_id": "profile.lv1",
       "local_path": "res://assets/Lobby/ui/avatar_lv1_default.webp",
       "source": "Lobby/ui/avatar_lv1_default.png",
-      "commit": "964b0b5c47ad167d50e23987d7ce74322d1b3e2e",
-      "source_sha256": "bd7dd405df93f13df3d0a8625b8460d99dd9801e5ed600d146eb02ce8107539d",
-      "sha256": "6512ef8606680983ef803df4703d13964ee95b147c4537eb383e530899e4cbb1",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "1b2cfc201dc8e21718720f49b3e42ae62ac1bdd9eeb25319e9b25803bc27910e",
+      "sha256": "c5ce9cdd3776d22cdab2370baab78d7f0b0592addfee5a895adcd24385eded10",
       "compression": "lossless-exact-m5-libwebp1.6.0",
       "pixel_size": [
         232,
         232
       ],
       "alpha": true,
-      "bytes_in": 83327,
-      "bytes_out": 54174,
+      "bytes_in": 101206,
+      "bytes_out": 65134,
       "alpha_out": true
     },
     {
@@ -540,40 +540,6 @@
       "alpha": true,
       "bytes_in": 7280,
       "bytes_out": 4212,
-      "alpha_out": true
-    },
-    {
-      "asset_id": "lobby.help_default",
-      "local_path": "res://assets/Lobby/ui/btn_rank_help_default.webp",
-      "source": "Lobby/ui/btn_rank_help_default.png",
-      "commit": "964b0b5c47ad167d50e23987d7ce74322d1b3e2e",
-      "source_sha256": "8ac945fd6e23605cc6e7e11cb1aa48540969dfc053775ce77129a439d9813d28",
-      "sha256": "763691fbc76a70319f90359034709658f6c95d8ceb6bbe9ef441f041fe97c2eb",
-      "compression": "lossless-exact-m5-libwebp1.6.0",
-      "pixel_size": [
-        112,
-        120
-      ],
-      "alpha": true,
-      "bytes_in": 8781,
-      "bytes_out": 5362,
-      "alpha_out": true
-    },
-    {
-      "asset_id": "lobby.help_pressed",
-      "local_path": "res://assets/Lobby/ui/btn_rank_help_pressed.webp",
-      "source": "Lobby/ui/btn_rank_help_pressed.png",
-      "commit": "964b0b5c47ad167d50e23987d7ce74322d1b3e2e",
-      "source_sha256": "d7587b17c532e7821952d3fb2af962b58925ee02ed3da88451b8e8371dc95abe",
-      "sha256": "474ef6c7cb0c8db3a6ae94a7597a5a575ebe9fb9a3ec2dbc57945684a4fb7cf5",
-      "compression": "lossless-exact-m5-libwebp1.6.0",
-      "pixel_size": [
-        112,
-        120
-      ],
-      "alpha": true,
-      "bytes_in": 8758,
-      "bytes_out": 5098,
       "alpha_out": true
     },
     {
@@ -935,6 +901,448 @@
       "alpha_out": true
     },
     {
+      "asset_id": "lobby.settings_panel",
+      "local_path": "res://assets/Lobby/ui/ui_settings_modal_panel.webp",
+      "source": "Lobby/ui/ui_settings_modal_panel.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "e47dfa2c435ae57b3606364fb3b940365f29fa430b43297b522ebdab040734c8",
+      "sha256": "e4ac9b0b6303421c94b2368037861e705403be22c1a2ff17f101c86810fd38b2",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        968,
+        920
+      ],
+      "alpha": true,
+      "bytes_in": 9388,
+      "bytes_out": 2460,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "lobby.settings_row",
+      "local_path": "res://assets/Lobby/ui/ui_settings_row_panel.webp",
+      "source": "Lobby/ui/ui_settings_row_panel.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "8cf97973f0620e84d47434d66fadf8130949768d59266ad09bf5c097db587fc8",
+      "sha256": "308164950612bd1f200d1c96fa06deb91d9d9b4b11e4ede178bdfcc7d4118449",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        840,
+        124
+      ],
+      "alpha": true,
+      "bytes_in": 1135,
+      "bytes_out": 398,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "lobby.settings_close_default",
+      "local_path": "res://assets/Lobby/ui/btn_settings_close_default.webp",
+      "source": "Lobby/ui/btn_settings_close_default.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "871c5ae6fbc20c2d4c8ed03d4d62d4257f98bf995be1c7c97513a69684f7227e",
+      "sha256": "3cd85370ee57a81a1e578520f2e0bb4f3907f8a8e67abcc96df4ab9e4ccd5dc6",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        128,
+        128
+      ],
+      "alpha": true,
+      "bytes_in": 11312,
+      "bytes_out": 6322,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "lobby.settings_close_pressed",
+      "local_path": "res://assets/Lobby/ui/btn_settings_close_pressed.webp",
+      "source": "Lobby/ui/btn_settings_close_pressed.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "d39f8c3b78cc7feacc9c3d9ee8d585598fe91f019e75f2749d05c882931f7de0",
+      "sha256": "bc6fbbe6f03df527d359bb7bdc0abf02ea5c2bb1d66365fb6e3fca9be2e040d4",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        128,
+        128
+      ],
+      "alpha": true,
+      "bytes_in": 10903,
+      "bytes_out": 6032,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "lobby.settings_link_default",
+      "local_path": "res://assets/Lobby/ui/btn_settings_link_default.webp",
+      "source": "Lobby/ui/btn_settings_link_default.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "2db516f3732c068b85414d4bc37a28d7e3d55f8dc502eab66973753fe43e4149",
+      "sha256": "7c706feacdc650ce0e51978772edccbb5561bc2fce3e841cbfcee02139138dcd",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        184,
+        84
+      ],
+      "alpha": true,
+      "bytes_in": 1957,
+      "bytes_out": 1088,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "lobby.settings_link_pressed",
+      "local_path": "res://assets/Lobby/ui/btn_settings_link_pressed.webp",
+      "source": "Lobby/ui/btn_settings_link_pressed.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "b3573499a4bc220c6b755ecdf42e9ba10bd65977d1af127be5a41f875721a780",
+      "sha256": "00ca145e51f1b0f339623d665275e1798d713f1586a896d1060edd090bb761a4",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        184,
+        84
+      ],
+      "alpha": true,
+      "bytes_in": 1777,
+      "bytes_out": 986,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "lobby.toggle_on",
+      "local_path": "res://assets/Lobby/ui/btn_toggle_on.webp",
+      "source": "Lobby/ui/btn_toggle_on.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "4270d7747fc396e887c91b6c8174c8e6dc7a0f224271de511bec1cd3fca9d3b6",
+      "sha256": "fbd6b3de0559eb5e3f3a92b9bd41794c59a0bf0c850a38f253f6140e57aa692c",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        204,
+        88
+      ],
+      "alpha": true,
+      "bytes_in": 10414,
+      "bytes_out": 7114,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "lobby.toggle_off",
+      "local_path": "res://assets/Lobby/ui/btn_toggle_off.webp",
+      "source": "Lobby/ui/btn_toggle_off.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "1c3900eef2986f07c2538d46f7baf4c069ce0ef66be76d02bcbddc25284306f3",
+      "sha256": "82e109ff7ca6adc6cbc8420ddc7b0df4b5ebc4a2993218a563b2822e7c278eac",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        204,
+        88
+      ],
+      "alpha": true,
+      "bytes_in": 10616,
+      "bytes_out": 6242,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "profile.1A",
+      "local_path": "res://assets/IdCard/profiles/profile_lv1_01.webp",
+      "source": "IdCard/profiles/profile_lv1_01.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "d59e347d232735f84255b23bed2b2725eff9db17bb56f2a7d3dd0c9b55955734",
+      "sha256": "d55b99ac7c8cc9305f00587298ae3d78de32d678cdb3284d145b2e42304233b4",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 387344,
+      "bytes_out": 237354,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "profile.1B",
+      "local_path": "res://assets/IdCard/profiles/profile_lv1_02.webp",
+      "source": "IdCard/profiles/profile_lv1_02.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "272e48cd10748c7cd99702f8f9a0d34cf735a0e339831d5ff829573cb6baa6c0",
+      "sha256": "4ea5a309d3913d7e1eb049eb99426ccf13b2a980e17eeb8d120aaca474107a71",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 401096,
+      "bytes_out": 240460,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "profile.1C",
+      "local_path": "res://assets/IdCard/profiles/profile_lv1_03.webp",
+      "source": "IdCard/profiles/profile_lv1_03.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "657d76c36a808caad6b9baa13642880072d66d5387230e5c783435f09e53e947",
+      "sha256": "75cc72a8317a12f092ccc63b79946a8c6f5371505888411acf9af0283bc1b99a",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 380725,
+      "bytes_out": 230670,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "profile.2A",
+      "local_path": "res://assets/IdCard/profiles/profile_lv2_01.webp",
+      "source": "IdCard/profiles/profile_lv2_01.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "6dba8fc656382560997d01cc963b4d7ef98448574b5ffce8c44b1df6d131c487",
+      "sha256": "31120097c745047e54880161becc942fa866f7c07642ce180961d894085f5082",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 362639,
+      "bytes_out": 218830,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "profile.2B",
+      "local_path": "res://assets/IdCard/profiles/profile_lv2_02.webp",
+      "source": "IdCard/profiles/profile_lv2_02.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "744d6b5b8b46864d7f22ab5486f3d810802c23d68b3b7fab3dcf6d2f70dc2b3b",
+      "sha256": "9a7f8f958c87def8ad6fe6479474463bbf4a6736c99cdd907a3d2767acd93432",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 389294,
+      "bytes_out": 233492,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "profile.2C",
+      "local_path": "res://assets/IdCard/profiles/profile_lv2_03.webp",
+      "source": "IdCard/profiles/profile_lv2_03.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "7b7fb5feda125fdb10cd05a387db409394b3e593372e2ae05032708481513da9",
+      "sha256": "85982b5b8785b5a0c109881d74072126ab4dcabfda7f2d4171ad2a095385cb67",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 390357,
+      "bytes_out": 232310,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "profile.3A",
+      "local_path": "res://assets/IdCard/profiles/profile_lv3_01.webp",
+      "source": "IdCard/profiles/profile_lv3_01.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "f188cd06fdef9dc1bb4c9dd13b747beafd1d1455ad96d55731581e16faf510b9",
+      "sha256": "72b808a3fb8252fd3e19c84af9acb14add39b8f095384a26a5bad7f0d2fb9313",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 358577,
+      "bytes_out": 218340,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "profile.3B",
+      "local_path": "res://assets/IdCard/profiles/profile_lv3_02.webp",
+      "source": "IdCard/profiles/profile_lv3_02.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "014edb95b1f314854c3de16edab74293fc8bd4309bd06e53c053e983902a9323",
+      "sha256": "8ae34fb5fc9554e9f5972920142525896f175bc9d97e43d5b814269c32a7bbff",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 379602,
+      "bytes_out": 231172,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "profile.3C",
+      "local_path": "res://assets/IdCard/profiles/profile_lv3_03.webp",
+      "source": "IdCard/profiles/profile_lv3_03.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "87a549c21629ee4ee9ef673f9a3aedfe9fe77793fe8575de2f05cf0d13f29e1d",
+      "sha256": "07356b928d9483573b47996bc92546a92c698f4b5fa725842752765a0dfffb57",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 415592,
+      "bytes_out": 245224,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "profile.4A",
+      "local_path": "res://assets/IdCard/profiles/profile_lv4_01.webp",
+      "source": "IdCard/profiles/profile_lv4_01.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "05bd07df98873a0644146b716ca84070ef4d65b0e50ade0c9b34e872bd613c65",
+      "sha256": "4b4b7407005841370b0e6156759aba4db56d1adf3cbc609fe34800604192f09d",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 398416,
+      "bytes_out": 240588,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "profile.4B",
+      "local_path": "res://assets/IdCard/profiles/profile_lv4_02.webp",
+      "source": "IdCard/profiles/profile_lv4_02.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "56d3b7852aedbb69ed5621b338a8d1528d0379a0b99701366b1391ca4c484583",
+      "sha256": "27c4527a30aad5efc811e5ece03a21f8ecc64596a541ffff568555bcc056f049",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 392317,
+      "bytes_out": 235764,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "profile.4C",
+      "local_path": "res://assets/IdCard/profiles/profile_lv4_03.webp",
+      "source": "IdCard/profiles/profile_lv4_03.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "8642464698d6bf9b1b204499fe2b5056687e008db1fa5caf7b9ce88b3a799bc8",
+      "sha256": "a1b3de2ceb66416df4557153e5325cd836827b3b442683aa780615ed08a0fd21",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 408088,
+      "bytes_out": 244642,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "profile.5A",
+      "local_path": "res://assets/IdCard/profiles/profile_lv5_01.webp",
+      "source": "IdCard/profiles/profile_lv5_01.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "81283eb43eacafc04eb46d0a566fef7ce6670c914eb9979f5352245d7cb2eb57",
+      "sha256": "0d03d20c982ce5b1cede835d9733853c7a16c922dcfb8ea5956dd165315ca3fe",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 391036,
+      "bytes_out": 235626,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "profile.5B",
+      "local_path": "res://assets/IdCard/profiles/profile_lv5_02.webp",
+      "source": "IdCard/profiles/profile_lv5_02.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "f3638b2421364e91946e8e2fbf16979e134565d36fe86821dcd76c66c0d2a09a",
+      "sha256": "2f8ea26f463c6782bacf5bf0425fc9fd8a5008a8de97dcc5de7bbb66e6bd5dec",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 402507,
+      "bytes_out": 240198,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "profile.5C",
+      "local_path": "res://assets/IdCard/profiles/profile_lv5_03.webp",
+      "source": "IdCard/profiles/profile_lv5_03.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "4efd56232c3b35719af544301c6ac6ff67c9e615ce6f0dcccafb9a1a32bc5736",
+      "sha256": "4e2783d39d03ea9283b3f82dac305e246c982398bbcdf5ed57c90a88b27c8fcc",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 391815,
+      "bytes_out": 233794,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "profile.6A",
+      "local_path": "res://assets/IdCard/profiles/profile_lv6_01.webp",
+      "source": "IdCard/profiles/profile_lv6_01.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "c85620b89b35cf3b4a5d639d5fe36c6a9a57a4a81757b7aa9a56743d8196bee5",
+      "sha256": "f1c748027c9e356274c6738365fb4905942b36a81b593ac8765b94a935c99aed",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 409392,
+      "bytes_out": 246856,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "profile.6B",
+      "local_path": "res://assets/IdCard/profiles/profile_lv6_02.webp",
+      "source": "IdCard/profiles/profile_lv6_02.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "2f97a269313e0d8c109f5f3372df302c2bd6f66874dee5652f80dc89af53c945",
+      "sha256": "3208a915a0af0fb890b7771dff91e12ce613f3888810e322e87880c640be4aab",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 421185,
+      "bytes_out": 250510,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "profile.6C",
+      "local_path": "res://assets/IdCard/profiles/profile_lv6_03.webp",
+      "source": "IdCard/profiles/profile_lv6_03.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "7d09931a2f6fcb2e89fa6869c18e1567d7dfae139b370db133627a8246f84d1e",
+      "sha256": "f91d33e3b9c3fb31b9f1e09e6580b2418a134c4a6da24ad4641a23ef82b78bd5",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 422134,
+      "bytes_out": 250548,
+      "alpha_out": true
+    },
+    {
       "asset_id": "badge.panel",
       "local_path": "res://assets/IdCard/ui/ui_idcard_popup_panel.webp",
       "source": "IdCard/ui/ui_idcard_popup_panel.png",
@@ -1040,17 +1448,17 @@
       "asset_id": "badge.avatar",
       "local_path": "res://assets/IdCard/ui/avatar_lv1_default.webp",
       "source": "IdCard/ui/avatar_lv1_default.png",
-      "commit": "964b0b5c47ad167d50e23987d7ce74322d1b3e2e",
-      "source_sha256": "fe5e7725d1c3a6a52e8ff70da6e3e230a9522ace7bea70622453485095c26184",
-      "sha256": "270ccdedfa7b7b76f0cd113ab31c8e6994d4567f84dd12661c6ef2447b0f77a1",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "c6b50458ffcdff9214d4bd08e26c12b70e7d7805940aa3a1ff494d62a9fce972",
+      "sha256": "465ae35edc1e5eed24b076b4209741b5cfc83b5ce4a5874cf9f062e45bf40b5b",
       "compression": "lossless-exact-m5-libwebp1.6.0",
       "pixel_size": [
         418,
         418
       ],
       "alpha": true,
-      "bytes_in": 236567,
-      "bytes_out": 148814,
+      "bytes_in": 278909,
+      "bytes_out": 173414,
       "alpha_out": true
     },
     {
@@ -1391,6 +1799,159 @@
       "alpha": true,
       "bytes_in": 7134,
       "bytes_out": 6074,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "badge.apply_default",
+      "local_path": "res://assets/IdCard/ui/btn_apply_default.webp",
+      "source": "IdCard/ui/btn_apply_default.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "82b71a6d93b6c1856d795706107acf4692b00bf5f601cce45643bc930ab5cdfe",
+      "sha256": "81513f7494c1911ffa3c42df433341f0a47f5e2d8458db40d406b3b81c46ce2b",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        372,
+        150
+      ],
+      "alpha": true,
+      "bytes_in": 3995,
+      "bytes_out": 2478,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "badge.apply_pressed",
+      "local_path": "res://assets/IdCard/ui/btn_apply_pressed.webp",
+      "source": "IdCard/ui/btn_apply_pressed.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "291e66d08e482a29c320899ea8060727b75c2532f8d69c6fe2784d6360113fac",
+      "sha256": "db5d2c6c5977ff16541ad706b54cd76aa5dfd20f258befd65f95adef4e82e3ef",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        372,
+        150
+      ],
+      "alpha": true,
+      "bytes_in": 3554,
+      "bytes_out": 1852,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "badge.photo_picker_default",
+      "local_path": "res://assets/IdCard/ui/btn_photo_picker_default.webp",
+      "source": "IdCard/ui/btn_photo_picker_default.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "4b93317ad0f75db1bdbe655c75e29d427d98d080cda1665ab9ddca9bae69bea2",
+      "sha256": "97c92f3d1633ead180c505c01e87844614bc4f883a93e2efb7c6bd38de42f961",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        128,
+        128
+      ],
+      "alpha": true,
+      "bytes_in": 12472,
+      "bytes_out": 8704,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "badge.photo_picker_pressed",
+      "local_path": "res://assets/IdCard/ui/btn_photo_picker_pressed.webp",
+      "source": "IdCard/ui/btn_photo_picker_pressed.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "298ad996d9133e0db4bdffd9e08e9c041331c6661a4fa10022d06fbec04ba8e2",
+      "sha256": "8ba0ad52e04abc205ff76999ab0e3134de37c16e3d6af1eea3db94f865661e69",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        128,
+        128
+      ],
+      "alpha": true,
+      "bytes_in": 11082,
+      "bytes_out": 7360,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "badge.picker_panel",
+      "local_path": "res://assets/IdCard/ui/ui_profile_picker_modal_panel.webp",
+      "source": "IdCard/ui/ui_profile_picker_modal_panel.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "f01a4627bafe1521030f3f95ac82f4fbb0eb36384ff81d693aaacf1f3b6447eb",
+      "sha256": "1d96d0327906c276148c5c8b49a3c22ea13a77fe68ffc3ec4069ac305da09e9b",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        1040,
+        1260
+      ],
+      "alpha": true,
+      "bytes_in": 16642,
+      "bytes_out": 6460,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "badge.lv_pill",
+      "local_path": "res://assets/IdCard/ui/ui_profile_lv_divider_pill.webp",
+      "source": "IdCard/ui/ui_profile_lv_divider_pill.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "26709366e1c3dcb725a3e478641c50f6fbaffdbca581484df908a4b62a760914",
+      "sha256": "664714fbceee66baaea4dac5442c64e067034b25b536bb3e2ea92f602b77499c",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        260,
+        64
+      ],
+      "alpha": true,
+      "bytes_in": 702,
+      "bytes_out": 318,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "badge.slot_default",
+      "local_path": "res://assets/IdCard/ui/ui_profile_slot_default.webp",
+      "source": "IdCard/ui/ui_profile_slot_default.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "b9d7c09ac348c30534b5bc2b8a035f7a9fa1118ccaba6d0a04b2157cf6bea6de",
+      "sha256": "bce46c891ac07081d8c0443ca0a9ff57d6dd254fc6f3391f56fce812e4616f85",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        264,
+        264
+      ],
+      "alpha": true,
+      "bytes_in": 15777,
+      "bytes_out": 6798,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "badge.slot_selected",
+      "local_path": "res://assets/IdCard/ui/ui_profile_slot_selected.webp",
+      "source": "IdCard/ui/ui_profile_slot_selected.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "002558a538b2e9a6cd9f786bec2963e691aa1b6273ddbf6801a2e8b98d4da685",
+      "sha256": "b8a204024fae3dff4483a7b897ce453039ae0222cc3b69df809ccd0268e3487b",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        264,
+        264
+      ],
+      "alpha": true,
+      "bytes_in": 27212,
+      "bytes_out": 17520,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "badge.slot_locked",
+      "local_path": "res://assets/IdCard/ui/ui_profile_slot_locked.webp",
+      "source": "IdCard/ui/ui_profile_slot_locked.png",
+      "commit": "9b92cb99292aaa626f1c27424b440d980f0dcf8d",
+      "source_sha256": "93eb8ee0315966292bfa55ba153a9822251f481f687de68d8cff7f5d3ea4034a",
+      "sha256": "612ea588ba1f3f1d794079f39df5f97630eeb6a79cc6949788b2658049afc1ab",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        264,
+        264
+      ],
+      "alpha": true,
+      "bytes_in": 30504,
+      "bytes_out": 20180,
       "alpha_out": true
     },
     {

@@ -100,11 +100,23 @@ const PHOTO_PALETTES := [
 ]
 
 
+const RING_INSETS := {
+	"badge.ring": 0.028,
+	"lobby.ring": 0.039,
+	"badge.slot_default": 0.042,
+	"badge.slot_selected": 0.042,
+}
+
+
 static func photo_preview(node: Control, catalog: RefCounted, photo_id: String, ring_id := "", high_res := false) -> void:
-	var avatar_id := ("badge.avatar" if high_res else "profile.lv1") if photo_id == "1A" else "profile." + photo_id
-	var avatar: Texture2D = catalog.texture(avatar_id) if catalog else null
+	var avatar: Texture2D = catalog.texture("profile." + photo_id) if catalog else null
+	if not avatar and photo_id == "1A" and catalog:
+		avatar = catalog.texture("badge.avatar" if high_res else "profile.lv1")
+	var inset_ratio: float = float(RING_INSETS.get(ring_id, 0.0))
+	var pad: float = node.size.x * inset_ratio
+	var avatar_rect := Rect2(Vector2(pad, pad), Vector2(node.size.x - pad * 2.0, node.size.x - pad * 2.0))
 	if avatar:
-		UiStyle.picture(node, avatar)
+		node.draw_texture_rect(avatar, avatar_rect, false)
 	else:
 		var lv := clampi(photo_id[0].to_int(), 1, 6) if photo_id.length() >= 1 else 1
 		var variant := photo_id[1] if photo_id.length() >= 2 else "A"
