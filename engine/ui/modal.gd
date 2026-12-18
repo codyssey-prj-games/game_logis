@@ -187,8 +187,10 @@ func _input(event: InputEvent) -> void:
 		if event.keycode in [KEY_BACKSPACE, KEY_ESCAPE, KEY_DELETE]:
 			ime_cancel_ms = Time.get_ticks_msec()
 			ime_last_auto.clear()
-		elif event.keycode in [KEY_LEFT, KEY_RIGHT, KEY_HOME, KEY_END, KEY_SPACE]:
-			ime_last_auto.clear()
+		else:
+			ime_cancel_ms = -1000
+			if event.keycode in [KEY_LEFT, KEY_RIGHT, KEY_HOME, KEY_END, KEY_SPACE]:
+				ime_last_auto.clear()
 
 
 func _notification(what: int) -> void:

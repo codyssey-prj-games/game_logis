@@ -204,6 +204,30 @@ func _hangul_ime() -> void:
 	if not ended2.is_empty():
 		out2 += HangulIme.infer_commit(ended2, "", false)
 	check(out2 == "뭐야이제잘", "hangul replay 뭐야이제잘 with empty separator")
+	# Repeated identical syllable: '나나나나나' ('난' + 'ㅏ' -> '나' + '나') vs Backspace ('난' + BS -> '나')
+	var seq3 := ["ㄴ", "나", "난", "", "나", "난", "", "나", "난", "", "나", "난", "", "나", ""]
+	var out3 := ""
+	var prev3 := ""
+	var ended3 := ""
+	for curr: String in seq3:
+		if not ended3.is_empty():
+			if curr.is_empty():
+				continue
+			out3 += HangulIme.infer_commit(ended3, curr, false)
+			ended3 = ""
+			prev3 = curr
+			continue
+		if curr.is_empty():
+			ended3 = prev3
+			prev3 = ""
+			continue
+		out3 += HangulIme.infer_commit(prev3, curr, false)
+		prev3 = curr
+	if not ended3.is_empty():
+		out3 += HangulIme.infer_commit(ended3, "", false)
+	check(out3 == "나나나나나", "hangul replay 나나나나나")
+	check(HangulIme.infer_commit("난", "나", true) == "", "backspace 난->나 does not commit")
+	check(HangulIme.infer_commit("하", "핳", false) == "" and HangulIme.infer_commit("핳", "하", false) == "하", "repeated 하하")
 
 
 func _audio_assets() -> void:

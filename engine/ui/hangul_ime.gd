@@ -129,12 +129,12 @@ static func infer_commit(prev: String, curr: String, cancelled := false) -> Stri
 	# Both prev and curr are Hangul syllables.
 	var p := decompose(prev)
 	var c := decompose(curr)
+	if p.z > 0 and c.z == 0 and not cancelled and JONG_SPLIT.has(p.z):
+		var split: Array = JONG_SPLIT[p.z]
+		if c.x == split[1]:
+			return compose(p.x, p.y, split[0])
 	if p.x == c.x and p.y == c.y:
 		return ""
 	if p.x == c.x and p.z == 0 and c.z == 0 and _compound_jung_pair(p.y, c.y):
 		return ""
-	if p.z > 0 and c.z == 0 and JONG_SPLIT.has(p.z):
-		var split: Array = JONG_SPLIT[p.z]
-		if c.x == split[1]:
-			return compose(p.x, p.y, split[0])
 	return prev
