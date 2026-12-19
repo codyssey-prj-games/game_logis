@@ -1,6 +1,6 @@
 # 물류왕 — Design 에셋 가이드
 
-기준: 2026-12-17 통합기획안 v2.2, 42페이지 및 2026-12-18 사용자 확정 지시. 이 폴더는 엔진용 이미지 원본 납품 경로입니다. 설명·번호·파일명은 **이 README 하나로 관리**하며, 하위 폴더에는 이미지 파일만 저장합니다.
+기준: 2026-12-18 통합기획안 v2.4 (`Plan/index.html` 커밋 `9b92cb9`) 및 2026-12-20 사용자 확정 지시. 이 폴더는 엔진용 이미지 원본 납품 경로입니다. 설명·번호·파일명은 **이 README 하나로 관리**하며, 하위 폴더에는 이미지 파일만 저장합니다.
 
 ## 폴더와 수량
 
@@ -9,12 +9,12 @@
 |`Intro/bg/`, `Intro/ui/`|22|인트로 배경6 + UI16 (고정 텍스트 버튼 완성체 반영)|
 |`Lobby/bg/`, `Lobby/ui/`|37|로비 배경4 + UI33 (고정 텍스트 버튼 + **v2.4 설정 팝업 UI 8종 추가**, 미사용 `?` 2종 정리)|
 |`IdCard/profiles/`, `IdCard/ui/`|55|**레벨별 원형 프로필 18종(`Lv.1~6 × 3종`, 512×512 RGBA)** + 사원증 UI 37종(**`증명사진 고르기` 팝업 UI 9종 추가**)|
-|`Locker/bg/`, `Locker/icons/`, `Locker/ui/`|112|라커 배경1 + 장비 54종(`T12·T14·T15·T16·T18` 마감) + UI 57종(5부위 완성 탭 + v2.2 미보유 구매 확인 UI 12종)|
+|`Locker/bg/`, `Locker/icons/`, `Locker/ui/`|117|라커 배경1 + 장비 54종(`T12·T14·T15·T16·T18` 마감) + UI 62종(5부위 완성 탭 + 미보유 구매 UI 12종 + **상세 팝업 `착용하기·해제하기·기본 착용 중` 버튼 5종 추가**)|
 |`Briefing/portraits/`, `Briefing/ui/`|26|확정 상사 A안 6종 + B안 현장 클립보드 UI 20종|
 |`Pantry/bg/`, `Pantry/snacks/`, `Pantry/ui/`|96|B안 빨간 주유소 자판기 배경1(`1920×2560`) + S01–S50 간식 50종 + `#2-4` 자판기·술경고·휴식AD UI 45종 *(삭제된 구 `#2-5` 팝업·토스트 9종 제거 완료)*|
 |`Ranking/bg/`, `Ranking/fx/`, `Ranking/ui/`|60|C안 축제 전광판 배경1 + 축하 FX 10종 + UI 49종(v2.4 5카테고리 완성 탭 `물류왕·분류왕·체력왕·구매왕·정산왕`·`역대 수집 기록`·우상단 왕관 14종 포함)|
-|`GrowthTree/bg/`, `GrowthTree/icons/`, `GrowthTree/ui/`|30|v2.2 `#3 물류대통` Lv.1~6 6역 노선도 배경1 + 유잭맨 화풍 심볼 6종(`512×512`) + UI 23종|
-|합계|**438**|앞단 8개 메뉴 화면(`#1`~`#3`) 에셋 100% 완비 · 불필요 11종 제거 완료 · 하위 `.md` 0개|
+|`GrowthTree/bg/`, `GrowthTree/icons/`, `GrowthTree/ui/`|47|`#3 물류대통` 배경1 + 유잭맨 화풍 심볼 6종(`512×512`) + UI 40종(기존 v1.3 23종 + **최신 `GROWTH-03 v1.4` C구역 4갈래 노선도 UI 17종 추가**)|
+|합계|**460**|앞단 8개 메뉴 화면(`#1`~`#3`) 최신 v2.4(`9b92cb9`) 반영 완료 · 하위 `.md` 0개|
 
 ## 적용 규칙
 
@@ -117,10 +117,11 @@ S01–S20은 기획서의 20상품, S21–S50은 추가 제안입니다. 가격�
 
 아래 5개 장면 에셋은 `물류왕_화면기획_통합기획안.pdf` v2.2 (2026-12-17) 기준으로 제작 및 시각 QA 검수를 마치고 본 저장소 `Design/`에 통합 반영했습니다. (장면 하위 폴더 `.md` 문서 **0개** 유지)
 
-### 1. `GrowthTree/` — `#3 물류대통` (`GROWTH-03 v1.3` · 30 PNG)
+### 1. `GrowthTree/` — `#3 물류대통` (`GROWTH-03 v1.3` + **`v1.4` 4갈래 노선도** · 47 PNG)
 - `bg/bg_growth_route_3x4.png` (`1920×2560` RGB): 크림 물류 노선도 격자 배경
 - `icons/` (6종 · `512×512` RGBA · 유잭맨 화풍 핸드잉크 일러스트): `icon_stat_stamina`, `icon_stat_time`, `icon_stat_capacity`, `icon_node_check`, `icon_node_lock`, `icon_rank_crown`
-- `ui/` (23종 · RGBA): `ui_growth_header_bar`(`물류대통`), `btn_back_{default,pressed}`, `ui_effect_summary_panel`(장착 장비 효과 3열 읽기 전용), `ui_route_line_{done,locked}`, `ui_station_node_{past,current,future,selected_ring}`, `ui_station_lv_badge_{done,current,locked}`, `ui_station_label_pill_{done,current,locked}`, `ui_detail_sheet_panel`(강화 비용·버튼 없음), `ui_status_pill_{achieved,current,locked}`(`달성 완료`/`현재 직급`/`미달성`), `ui_condition_box`(`승급 조건`), `ui_unlock_slot_chip`(`장비 장착 한도`), `ui_unlock_profile_chip`(`해금 프로필`)
+- `ui/` 기존 v1.3 (23종 · RGBA): `ui_growth_header_bar`(`물류대통`), `btn_back_{default,pressed}`, `ui_effect_summary_panel`, `ui_route_line_{done,locked}`, `ui_station_node_{past,current,future,selected_ring}`, `ui_station_lv_badge_{done,current,locked}`, `ui_station_label_pill_{done,current,locked}`, `ui_detail_sheet_panel`, `ui_status_pill_{achieved,current,locked}`, `ui_condition_box`, `ui_unlock_slot_chip`, `ui_unlock_profile_chip`
+- `ui/` **v1.4 4갈래 노선도 신규 추가 (17종 · 4x 슈퍼샘플링 · 광택 돌출 0%)**: `ui_hub_czone`(`C구역` `208×208`), `ui_stat_chip_{stamina,income,speed,accuracy}`(`310×132`), `ui_node_done_{stamina,income,speed,accuracy}`(`136×136`), `ui_node_active_{stamina,income,speed,accuracy}`(`136×136`), `ui_node_locked_v14`(`136×136`), `ui_node_selected_ring_v14`(`168×168`), `ui_goal_detail_bar`(`1340×184`), `ui_promotion_status_bar`(`1340×184`)
 
 ### 2. `Ranking/` — `#2-5 랭킹` (`RANK-02-5 v2.1` · 60 PNG)
 - `bg/bg_ranking_festive_3x4.png` (`1920×2560` RGB): C안 축제 전광판 배경
@@ -133,10 +134,10 @@ S01–S20은 기획서의 20상품, S21–S50은 추가 제안입니다. 가격�
 - `ui/` `#2-4` 팝업·거래복구 (15종): `ui_dimmed_backdrop_full`, `ui_alcohol_modal_panel`(`술 구매 전 안내`), `btn_alcohol_buy_{default,pressed}`(`그래도 구매`), `btn_alcohol_cancel_{default,pressed}`(`취소`), `ui_rest_ad_modal_panel`(`휴식 (광고 보상)`), `btn_rest_short_{default,pressed}`(`+10%`), `btn_rest_long_{default,pressed}`(`+30%`), `btn_modal_close_{default,pressed}`(`닫기`), `btn_check_purchase_{default,pressed}`(`구매 결과 확인`)
 - *(v2.4 삭제 반영: 구 `#2-5` 간식 보충 완료 팝업 8종 및 토스트 패널 1종 제거 완료 · 회복 안내 토스트는 엔진 자체 UI 사용)*
 
-### 4. `Locker/` — `#2-2 락커룸` (`ITEM-02-2 v1.5` · 112 PNG)
+### 4. `Locker/` — `#2-2 락커룸` (`ITEM-02-2 v1.5` · 117 PNG)
 - `bg/bg_locker_interior.png` (`1920×2560` RGB): 열린 청록 라커 내부 배경
 - `icons/` (54종 · `512×512` RGBA): 장갑 8 + 모자 10 + 얼굴 10 + 신발 8 + 도구 18(`T12` 마트 미니카트 · `T14` 4단 은색 철가방 · `T15` 문어발 집게봉 · `T16` 부적 핸드파렛트 · `T18` 파란 2륜 리어카 포함)
-- `ui/` (57종 · RGBA): 안 1 상단 딤드·효과바·5부위 완성 탭(`모자·얼굴·장갑·신발·도구`)·장비 카드/배지/상세 팝오버 + **4x HD `btn_info_*`/`icon_check_*`** + **v2.2 미보유 구매 UI 12종**(`ui_balance_pill`, `ui_card_gear_unowned_{default,pressed}`, `ui_price_tag_{affordable,shortage}`, `ui_badge_unowned_lock`, `ui_purchase_modal_panel`, `btn_purchase_confirm_{default,pressed,disabled}`, `btn_purchase_cancel_{default,pressed}`)
+- `ui/` (62종 · RGBA): 안 1 상단 딤드·효과바·5부위 완성 탭(`모자·얼굴·장갑·신발·도구`)·장비 카드/배지/상세 팝오버 + **4x HD `btn_info_*`/`icon_check_*`** + **v2.2 미보유 구매 UI 12종** + **v1.5 상세 팝업 액션 버튼 5종(`440×136` · 광택 돌출 0%)**: `btn_equip_{default,pressed}`(`착용하기`), `btn_unequip_{default,pressed}`(`해제하기`), `btn_basic_equipped_disabled`(`기본 착용 중`)
 
 ### 5. `Briefing/ui/` — `#2-3 근무 브리핑` (`BRIEF-02-3 v1.4` · 20 PNG + 기존 `portraits/` 6 PNG = 26 PNG)
 - `ui/` (20종 · RGBA): `ui_dimmed_backdrop`, `ui_briefing_clipboard_panel`(`오늘의 근무 브리핑`), `ui_boss_portrait_frame`, `ui_boss_speech_bubble`, `ui_postit_{goal,time}_card`(유잭맨 화풍 박스·스톱워치 적용), `btn_work_start_{default,pressed,disabled}`(`작업 시작!`), `btn_close_x_{default,pressed}`, `ui_countdown_badge_{3,2,1}`, `ui_countdown_go`(`드르륵!`), `ui_error_modal_panel`, `btn_retry_{default,pressed}`, `btn_back_lobby_{default,pressed}`
