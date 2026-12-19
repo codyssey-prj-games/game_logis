@@ -111,35 +111,26 @@ func _ready() -> void:
 	await press("Stock/Products/snack-4")
 	app._back()
 	check(app.page.busy,"locked during purchase")
-	await get_tree().create_timer(1.7).timeout
-	check(app.api.query_count == 1 and app.page.result_view != null,"query same transaction")
-	check(AppState.player.health_pct == 49 and AppState.player.balance_krw == 1170,"receipt")
-	await take("result")
-	await press("Result/Confirm")
-	check(app.page.result_view != null,"result input guard")
-	await get_tree().create_timer(0.55).timeout
-	await press("Back")
-	check(app.page.result_view != null,"outside tap keeps receipt")
-	await press("Result/Confirm")
-	check(not app.page.result_view and AppState.player.balance_krw == 1170,"result once")
+	await get_tree().create_timer(1.5).timeout
+	check(app.api.query_count == 1 and app.page.get_node("Toast").visible,"query same transaction with inline toast")
+	check(AppState.player.health_pct == 54 and AppState.player.balance_krw == 0,"pantry v1.5 chocolate bar receipt")
+	await take("pantry_toast")
 	await press("Rest")
 	await option(1)
 	await option(1)
 	await get_tree().create_timer(0.6).timeout
-	check(AppState.player.health_pct == 49 and AppState.player.rests == 0,"rest failure")
+	check(AppState.player.health_pct == 54 and AppState.player.rests == 0,"rest failure")
 	await press("Rest")
 	await option(1)
 	await option()
 	await get_tree().create_timer(0.6).timeout
-	check(AppState.player.health_pct == 79 and AppState.player.rests == 1,"rest mock")
-	app.page.get_node("Stock").scroll_vertical = 1140
+	check(AppState.player.health_pct == 84 and AppState.player.rests == 1,"rest mock")
+	app.page.get_node("Stock").scroll_vertical = 1280
 	await get_tree().process_frame
 	await press("Stock/Products/snack-11")
-	await option()
-	check(app.page.result_view != null and AppState.player.balance_krw == 1170,"risk preview")
-	await get_tree().create_timer(0.6).timeout
-	app._back()
-	check(app.page.result_view == null,"system back closes result")
+	check(app.page.popup != null and app.page.popup.get_node("Card/Option1").disabled,"alcohol warning shortage disabled")
+	await option(0)
+	check(app.page.popup == null,"alcohol warning closed")
 	await press("Back")
 	check(app.page.name == "Ranking" and not app.page.weekly,"return to ranking")
 	await press("Challenge")
@@ -157,13 +148,13 @@ func _ready() -> void:
 	app._back()
 	check(app.page.busy and not app.page.started,"countdown lock")
 	await get_tree().create_timer(3.4).timeout
-	check(app.page.started and AppState.player.health_pct == 79,"preview started")
+	check(app.page.started and AppState.player.health_pct == 84,"preview started")
 	await press("Start")
 	check(app.page == null and lobby.can_process(),"return lobby")
 	await take("lobby_equipped")
 	var restored = app.api.bootstrap().player
 	check(restored.name == "야간조장" and restored.equipped_ids == ["G00","T01"],"reload")
-	check(restored.health_pct == 79 and restored.balance_krw == 1170 and restored.rests == 1,"reload pantry")
+	check(restored.health_pct == 84 and restored.balance_krw == 0 and restored.rests == 1,"reload pantry")
 	await launch("slow")
 	await get_tree().create_timer(6.5).timeout
 	check(app.lobby.visible and not app.title.visible and not app.title.get_node("Delay").visible,"slow transition")

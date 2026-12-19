@@ -24,7 +24,7 @@ func pair(node: Button, id: String) -> void:
 func validate_files() -> void:
 	var catalog := Catalog.new()
 	catalog.prepare()
-	check(catalog.paths.size() == 252 and catalog.textures.is_empty(), "lazy registration")
+	check(catalog.paths.size() == 348 and catalog.textures.is_empty(), "lazy registration")
 	check(catalog.missing == ["lobby.hero"], "only legacy standalone character omitted")
 	for entry in JSON.parse_string(FileAccess.get_file_as_string(Catalog.MANIFEST)).assets:
 		if not entry.local_path:
@@ -224,6 +224,27 @@ func _ready() -> void:
 	await snap("brief_done")
 	await click(app.page.get_node("Start"))
 	check(app.page == null, "close brief")
+	# Pantry v1.5 captures (Design vending UI + chute toast + alcohol & rest modals)
+	app.api.profile.health_pct = 25
+	app.api.profile.balance_krw = 25000
+	AppState.apply_player(app.api.profile)
+	await click(lobby.get_node("Pantry"))
+	check(app.page != null and app.page.name == "Pantry", "open pantry")
+	await snap("pantry")
+	await click(app.page.get_node("Stock/Products/snack-4"))
+	await get_tree().create_timer(0.65).timeout
+	check(app.page.get_node("Toast").visible and AppState.player.health_pct == 50, "pantry toast recovery")
+	await snap("pantry_toast")
+	await click(app.page.get_node("Rest"))
+	await snap("pantry_rest")
+	await click(app.page.get_node("Options/Card/Option2"))
+	app.page.get_node("Stock").scroll_vertical = 1280
+	await get_tree().process_frame
+	await click(app.page.get_node("Stock/Products/snack-11"))
+	await snap("pantry_alcohol")
+	await click(app.page.get_node("Options/Card/Option0"))
+	await click(app.page.get_node("Back"))
+	check(app.page == null, "close pantry")
 	if detailed:
 		validate_files()
 	print("GRAPHICS: %d/%d passed" % [checks-failed, checks])

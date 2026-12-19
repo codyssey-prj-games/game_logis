@@ -120,31 +120,39 @@ func _transactions(store: RefCounted) -> void:
 	api.bootstrap()
 	api.register("검사계정")
 	check(Data.PRODUCTS.size() == 20,"product count")
-	var count := 0
-	for id in Data.PRODUCTS:
-		if Data.PRODUCTS[id].price == null:
-			count += 1
-			check(api.purchase(id,id).has("error"),"unknown price")
-	check(count == 16,"unknown count")
+	var priced := 0
+	for id: String in Data.PRODUCTS:
+		if Data.PRODUCTS[id].price != null:
+			priced += 1
+	check(priced == 20,"all 20 trial snacks priced")
 	api.profile.health_pct = 95
-	api.profile.balance_krw = 30
+	api.profile.balance_krw = 1200
 	api.scenario = "purchase_failure"
-	check(api.purchase("snack-4","a").has("error") and api.profile.balance_krw == 30,"atomic failure")
+	check(api.purchase("snack-4","a").has("error") and api.profile.balance_krw == 1200,"atomic failure")
 	var receipt := api.purchase("snack-4","b")
 	check(receipt.player.health_pct == 100 and receipt.player.balance_krw == 0,"cap and exact price")
 	check(api.purchase("snack-4","b") == receipt,"idempotent")
-	check(api.purchase("snack-1","c").has("error"),"full free blocked")
+	check(api.purchase("snack-1","c").has("error"),"full free water blocked")
+	api.profile.health_pct = 30
+	check(api.purchase("snack-1","c2").has("error"),"water blocked at 30%")
 	api.profile.health_pct = 0
-	api.profile.balance_krw = 19
+	api.profile.balance_krw = 499
 	check(api.purchase("snack-2","d").has("error"),"insufficient")
-	check(api.purchase("snack-1","e").player.health_pct == 5,"free at zero")
+	check(api.purchase("snack-1","e").player.health_pct == 30,"free water fills 0->30")
+	api.profile.health_pct = 28
+	check(api.purchase("snack-1","e2").player.health_pct == 30,"free water fills 28->30")
+	api.profile.balance_krw = 2500
+	var alc := api.purchase("snack-11","alc1")
+	check(alc.has("player") and alc.player.health_pct == 100 and alc.player.alcohol_risk,"alcohol purchase risk")
+	api.profile.health_pct = 5
+	api.profile.balance_krw = 19
 	check(api.rest(10,"cancel","f").has("error") and api.profile.rests == 0,"cancel ad")
 	for i in 5:
 		check(api.rest(10,"success",str(i)).player.rests == i+1,"reward")
 	check(api.rest(10,"success","4").player.rests == 5,"duplicate reward")
 	check(api.rest(10,"success","5").has("error"),"sixth blocked")
 	var saved: Dictionary = api.bootstrap().player
-	check(saved.rests == 5 and saved.health_pct == 55 and saved.balance_krw == 19,"persist state")
+	check(saved.rests == 5 and saved.health_pct == 55 and saved.balance_krw == 19 and saved.alcohol_risk,"persist state")
 	check(api.select_photo("2A").has("error"), "photo locked")
 	api.scenario = "photo_failure"
 	check(api.select_photo("1B").has("error") and api.profile.photo_id == "1A", "photo save failure")

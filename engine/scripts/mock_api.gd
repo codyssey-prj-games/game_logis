@@ -53,6 +53,7 @@ func bootstrap() -> Dictionary:
 	if saved_photo is String and Rules.valid_photo(saved_photo, level):
 		profile.photo_id = saved_photo
 		profile.avatar_asset_id = _avatar_id(saved_photo)
+	profile.alcohol_risk = bool(local.get("alcohol_risk", false))
 	return {"player":profile.duplicate(true)}
 
 
@@ -116,6 +117,7 @@ func _snapshot(nickname: String) -> Dictionary:
 		"balance_krw":1200 if balance < 0 else maxi(0, balance), "equipped_ids":["G00"], "photo_id":"1A", "avatar_asset_id":"profile.lv1",
 		"owned_ids": _default_owned(),
 		"first_shift": first_shift,
+		"alcohol_risk": false,
 		"rests":0, "rest_day":Time.get_date_string_from_system()
 	}
 
@@ -125,6 +127,7 @@ func _commit(next: Dictionary) -> Dictionary:
 			"owned_ids":next.get("owned_ids", ["G00"]),
 			"health_pct":next.health_pct, "balance_krw":next.balance_krw,
 			"rests":next.rests, "rest_day":next.rest_day,
+			"alcohol_risk":bool(next.get("alcohol_risk", false)),
 			"photo_id":next.get("photo_id", "1A")}
 	if not store.write_data(saved):
 		return {"error":"save"}
@@ -175,19 +178,28 @@ func purchase(id: String, key: String) -> Dictionary:
 	if receipts.has(key):
 		return receipts[key]
 	var product: Dictionary = Data.PRODUCTS.get(id, {})
-	if product.get("price") == null or profile.health_pct >= 100 or profile.balance_krw < product.price:
+	if product.is_empty() or product.get("price") == null:
+		return {"error":"unavailable"}
+	var before: int = int(profile.health_pct)
+	var is_water: bool = bool(product.get("water", false))
+	if is_water:
+		if before >= 30:
+			return {"error":"unavailable"}
+	elif before >= 100 or int(profile.balance_krw) < int(product.price):
 		return {"error":"unavailable"}
 	if scenario == "purchase_failure":
 		scenario = ""
 		return {"error":"save"}
-	var before: int = profile.health_pct
 	var next := profile.duplicate(true)
-	next.health_pct = mini(100, before + product.recovery)
-	next.balance_krw -= product.price
+	next.health_pct = 30 if is_water else mini(100, before + int(product.recovery))
+	next.balance_krw = int(next.balance_krw) - int(product.price)
+	if product.get("group") == "술":
+		next.alcohol_risk = true
 	var saved := _commit(next)
 	if saved.has("error"):
 		return saved
-	receipts[key] = {"product":id, "before":before, "spent":product.price, "player":saved.player}
+	receipts[key] = {"product":id, "before":before, "after":int(next.health_pct),
+			"spent":int(product.price), "alcohol":product.get("group") == "술", "player":saved.player}
 	if scenario == "purchase_delay":
 		scenario = ""
 		return {"pending":true}

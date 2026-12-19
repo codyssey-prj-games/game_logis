@@ -4324,6 +4324,1642 @@
       "alpha_out": true
     },
     {
+      "asset_id": "pantry.bg",
+      "local_path": "res://assets/Pantry/bg/bg_pantry_red_vending_3x4.webp",
+      "source": "Pantry/bg/bg_pantry_red_vending_3x4.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "2bb597fd7f0aac004cbcff8aadb2515e3b466825d11e5c39584afcd53a7011ac",
+      "sha256": "783964fd9f4658aaa0b9bcfd3708f98c7f0506919e4c12acb2d37aace47c9d78",
+      "compression": "q90-m5-libwebp1.6.0",
+      "pixel_size": [
+        1920,
+        2560
+      ],
+      "alpha": false,
+      "bytes_in": 2737562,
+      "bytes_out": 147848,
+      "alpha_out": false,
+      "psnr": 45.02,
+      "q82_bytes": 81958,
+      "q82_psnr": 43.02
+    },
+    {
+      "asset_id": "snack.s01",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s01_water.webp",
+      "source": "Pantry/snacks/icon_snack_s01_water.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "0250568dc13c5c744e365824380c7adddd8726444d4a09939c4eed8b1f1c5a3e",
+      "sha256": "a7ed089ba9d6f5e042ade0d3f5b74e257839e6771cfc95be722a13322b22ade2",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 148422,
+      "bytes_out": 100862,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s02",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s02_instant_coffee.webp",
+      "source": "Pantry/snacks/icon_snack_s02_instant_coffee.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "c141ba096ea9b1478da8c8954cd3be641375dec8bb80e3f47e234fc2a14ac61c",
+      "sha256": "7a82f896a8cfe8d325cdf7725576b80bebdfa807bc04ff902bcc9e42951af879",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 163421,
+      "bytes_out": 111720,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s03",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s03_banana_milk.webp",
+      "source": "Pantry/snacks/icon_snack_s03_banana_milk.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "4a55b1de67cb8cef7481585d983bf34ad90331df71a95d13062ad068573b2dc7",
+      "sha256": "d112e3edf3f1bc27a407e7bf977efa14c4032c70aa391eac2438aa38ed65550b",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 148739,
+      "bytes_out": 104104,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s04",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s04_chocolate_bar.webp",
+      "source": "Pantry/snacks/icon_snack_s04_chocolate_bar.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "894771a5efa65fab6f5785c2dde9407ddf1ebccb65baef494fd84874c8ce1a4c",
+      "sha256": "cb644a860707a3de5585f4a3fc4ff86e52a1ac4afe31d1407cde62a1807a25ad",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 170013,
+      "bytes_out": 112652,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s05",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s05_cream_bun.webp",
+      "source": "Pantry/snacks/icon_snack_s05_cream_bun.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "580b97b565e341b6c006e191131f1d7047fdb84118af56e99161fa92a3d7ff3a",
+      "sha256": "1409c56741b548e9020487e7c59d5ec81241a2b3f3eee578886a07469d5d22af",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 153408,
+      "bytes_out": 108486,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s06",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s06_cup_noodles.webp",
+      "source": "Pantry/snacks/icon_snack_s06_cup_noodles.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "4e1507572785cfaf038c6b9c9725742e70fe7daf02f0cb267869422795836ffb",
+      "sha256": "5ea8156ddecb51b862b4d5f55332ca777440cdd38933df55f10bbb3491c71d2e",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 199620,
+      "bytes_out": 137564,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s07",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s07_chicken_breast.webp",
+      "source": "Pantry/snacks/icon_snack_s07_chicken_breast.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "af2507dbef7009e5a3b6a9a7785aca22570b3e242238056dc33f2edf31cdc306",
+      "sha256": "65551a65c0b8f9ec6bae74af2cee250d32af00a9ff9b9d7be05fa9371346dbc8",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 233538,
+      "bytes_out": 161060,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s08",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s08_king_sausage.webp",
+      "source": "Pantry/snacks/icon_snack_s08_king_sausage.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "823d0b95dfd0871aa52c4a4058d14374934610478c5058f7436b3ca46afef714",
+      "sha256": "d5aa31843b5eb451c251696708d6878271677272477492f603c3fdeff294e06a",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 168653,
+      "bytes_out": 115188,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s09",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s09_protein_bar.webp",
+      "source": "Pantry/snacks/icon_snack_s09_protein_bar.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "05acff4503e47facd4647efa5f31e4b998d47afb9a89f602ac8b6282cd4dd1bb",
+      "sha256": "a400f6ebaf4a4ca5973efa3be07d143d5d1d33c85f8cb4a4808b31168df4795f",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 195969,
+      "bytes_out": 136336,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s10",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s10_energy_drink.webp",
+      "source": "Pantry/snacks/icon_snack_s10_energy_drink.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "68017cdb3d4315bf5868d6fa44e9fee71d6fe7f06b5640fecf6c4af875576cb7",
+      "sha256": "13b6af9c9bd719935ea6075e799b99ac62f6a8ddafb3281c42ddb17cbd6792d2",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 171470,
+      "bytes_out": 116096,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s11",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s11_soju.webp",
+      "source": "Pantry/snacks/icon_snack_s11_soju.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "a5deff5c461292d7cc2fefa804af4905500d007003042181d83287a8d1b69035",
+      "sha256": "3adff252ba124ed4da022e8451dba61e46b2a31a6d8027947bb5d2092c9cfeeb",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 128546,
+      "bytes_out": 85070,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s12",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s12_beer.webp",
+      "source": "Pantry/snacks/icon_snack_s12_beer.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "4bb4d64821a6d4e086bee4dc37e3d72950b5e1928fd90aa3922493f3c200612e",
+      "sha256": "e59437393955e3a9a1cdee4c2fdd7d380585936d544dc582ced2d077b49a5d8d",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 150300,
+      "bytes_out": 101114,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s13",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s13_dried_squid.webp",
+      "source": "Pantry/snacks/icon_snack_s13_dried_squid.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "2038de6d829fa9531bce4e4ae4073a5809bf5f59469c59312264796e2a5cbe93",
+      "sha256": "3360942cae77b234b96ec0347bac48870ff7e19b720e215e93fcb1d72487faee",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 219012,
+      "bytes_out": 147354,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s14",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s14_beef_jerky.webp",
+      "source": "Pantry/snacks/icon_snack_s14_beef_jerky.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "930de4da372d0675e8806377fcd91edccd3623a101e35e69a3520ac8730b5b49",
+      "sha256": "ee22d361adbbb2985e2130681803fe2fd28482574b72e56f4a9d69de500f1c30",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 193748,
+      "bytes_out": 136014,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s15",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s15_spicy_chicken_feet.webp",
+      "source": "Pantry/snacks/icon_snack_s15_spicy_chicken_feet.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "4651ab47f2d724b5649d83763492cd58d5d8315cb48c30b586664a40db3da125",
+      "sha256": "2f26481b05dcca10a4cb13c3b9126b85647a6418d39cf8779b922ed7b4db66ea",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 175766,
+      "bytes_out": 121846,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s16",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s16_bubble_wrap_jelly.webp",
+      "source": "Pantry/snacks/icon_snack_s16_bubble_wrap_jelly.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "ddc5fd747f78395527247a0d01cb63833c9f515883defa065dd62d19ab71811a",
+      "sha256": "fbddb3da7e81bf615e706972d9c01797ba0db0c9e18ba8020dcc11e3ca65758c",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 173557,
+      "bytes_out": 115152,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s17",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s17_parcel_box_cake.webp",
+      "source": "Pantry/snacks/icon_snack_s17_parcel_box_cake.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "ddfadf7397163c0577e12e058accd0a332a51e1f5ada213477a75d4fe59f33c4",
+      "sha256": "ea4d6e372f3098a6174b881f30a009895091f71fc266cbf69a0561f0fe0578fa",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 153562,
+      "bytes_out": 101460,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s18",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s18_safety_helmet_pudding.webp",
+      "source": "Pantry/snacks/icon_snack_s18_safety_helmet_pudding.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "130eb20f2604f647151f63467f67389f780f0b43e4239e15dd5f6869a185dd8d",
+      "sha256": "a6734037defd9e9996ffd647ce6a33c09b991d3c791ee109463907a2ad5c0958",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 224335,
+      "bytes_out": 158780,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s19",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s19_fist_rice_ball.webp",
+      "source": "Pantry/snacks/icon_snack_s19_fist_rice_ball.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "d77436679599296f59c7c37d096553731d1fde91ab9689a8b161aa0b09f6dd47",
+      "sha256": "21195463a54692afa3891d0d87db078991d75b39dbaad5ff58f000ee1b2884ea",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 151484,
+      "bytes_out": 99278,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s20",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s20_foreman_anger_gum.webp",
+      "source": "Pantry/snacks/icon_snack_s20_foreman_anger_gum.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "80f5eb2fb8267145fc33474499d5ef462bd37431d74d4e267efb064ed2f52ca0",
+      "sha256": "3146a154df1b0c9153dc98168f344d9d724e29eea780b132fcc9cb58ad68d278",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 162531,
+      "bytes_out": 113318,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s21",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s21_triangle_gimbap.webp",
+      "source": "Pantry/snacks/icon_snack_s21_triangle_gimbap.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "773f71a90797bf66941795bed9a84a8dfa431df4132e55386d976b5801367a54",
+      "sha256": "f21cd77286160e25af06bcc1c409dc09b5f42b59bfb39658ce5eaf035c80bcd6",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 161557,
+      "bytes_out": 103870,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s22",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s22_roasted_sweet_potato.webp",
+      "source": "Pantry/snacks/icon_snack_s22_roasted_sweet_potato.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "f9ea6487b7835821dd07c0cec6ed06938c501817801621f9330597d5624074d1",
+      "sha256": "1826924f2559491100ead017df83e6fb349370178d780c9fb933ed4a91836f9c",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 153664,
+      "bytes_out": 106274,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s23",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s23_boiled_egg.webp",
+      "source": "Pantry/snacks/icon_snack_s23_boiled_egg.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "2e64ae0eca0bd8b7b359f88560dd2a3cb757e7490440fa64d3eb552745997b60",
+      "sha256": "cdacafb7f6669d7de53e769f6cd23187a1c171b2492046d1d95f84ea4888e8e1",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 127626,
+      "bytes_out": 84248,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s24",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s24_potato_chips.webp",
+      "source": "Pantry/snacks/icon_snack_s24_potato_chips.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "b656069611cbfdce2b940e4297a996c50b6e25b406a6d205eb81156643b1cade",
+      "sha256": "cafaff13848957a8051c1f9c6ca5b23dec19c76a400a3b02c7013d6b4acca22a",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 178721,
+      "bytes_out": 126906,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s25",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s25_caramel_popcorn.webp",
+      "source": "Pantry/snacks/icon_snack_s25_caramel_popcorn.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "6c2d13376512d84d4bb80a1e551a128f908eb161b83b460fed189086182cbd1b",
+      "sha256": "9f82eb45131a06d4a9e070d19c973802f773aed24b280744d2c268289ec4793d",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 162722,
+      "bytes_out": 111410,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s26",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s26_mochi.webp",
+      "source": "Pantry/snacks/icon_snack_s26_mochi.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "6aaa8f4e797d9752be132be4d0ae42c1bf3ef743eacf9d806d7ba4926cc14194",
+      "sha256": "8c0005dc3c8f5c39a8c80ae4df5abb85e2721bd2b25dd3cbfea77ee011a4841a",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 159230,
+      "bytes_out": 103572,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s27",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s27_donut.webp",
+      "source": "Pantry/snacks/icon_snack_s27_donut.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "b0002bfba18efc62efc4ee5e2134152681ec253ea74f92161a6d5f89196d762b",
+      "sha256": "cb1456971777a9ed8f60fd15ee58a15e6eb01cd8b204b394af530ca7fc6bf5bb",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 166763,
+      "bytes_out": 115246,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s28",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s28_strawberry_milk.webp",
+      "source": "Pantry/snacks/icon_snack_s28_strawberry_milk.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "f26549fef32fe49f89130a75c292fc92a4dcff4e7aba24534d09096680306f8f",
+      "sha256": "353b7cd50ee03f1c873a0ea74e3d45875a24b6b58492041caac94bc1b13878ff",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 177090,
+      "bytes_out": 118918,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s29",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s29_yogurt_drink.webp",
+      "source": "Pantry/snacks/icon_snack_s29_yogurt_drink.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "248f9dc1efe1d12286e8ed04df933dcc9802087e7ad80b655fccdd35bbe030b8",
+      "sha256": "1e44a0758844c81c676224c2590768a534408966a63d179eafe7619f989be9b6",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 144642,
+      "bytes_out": 97076,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s30",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s30_sikhye.webp",
+      "source": "Pantry/snacks/icon_snack_s30_sikhye.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "43cbfec9395fbba88efbd945c50d82cfc6972fa2dd608b5b19a785ada5bf63f6",
+      "sha256": "414be97dbdf854b9d2c974676e4ec5bfca9561e3c032f2f420469494061567c2",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 178831,
+      "bytes_out": 117888,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s31",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s31_moai_chocolate.webp",
+      "source": "Pantry/snacks/icon_snack_s31_moai_chocolate.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "44005389289615b124b316938a4f91ca62d81d2164e9a64bc4f6d1b2baffa691",
+      "sha256": "a748a5a177eb59160f503552126e6750afbd16827cc6b6c05567d2a76a94481b",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 159888,
+      "bytes_out": 104096,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s32",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s32_rubber_chicken_jelly.webp",
+      "source": "Pantry/snacks/icon_snack_s32_rubber_chicken_jelly.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "765b330e85e0b1413047edfd961aea52a856c4bdeb1caedd16390325ebbd6423",
+      "sha256": "0dcd181dc9de72349e04a6184f7d333cea2bb2c2e62dee658805d9d9dfffa28b",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 130801,
+      "bytes_out": 95386,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s33",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s33_conveyor_roll_cake.webp",
+      "source": "Pantry/snacks/icon_snack_s33_conveyor_roll_cake.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "29f53a20dab38b9f23e70eb6d235075e878b2485e9473a225fe261eaa4d51b3a",
+      "sha256": "be4d6a986312ff32a13a722f74f0aacf5427758c5c585f031baffa7175aee69e",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 173367,
+      "bytes_out": 115094,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s34",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s34_waybill_seaweed.webp",
+      "source": "Pantry/snacks/icon_snack_s34_waybill_seaweed.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "e3ab6c324ac41cfdf46648b7cd5d357acd021b6d6f68f816184b7688bc6ef779",
+      "sha256": "d12912def91c53bec23565fde634db74d432de3dff5ec92642a27deb11984483",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 205708,
+      "bytes_out": 140054,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s35",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s35_return_label_cookie.webp",
+      "source": "Pantry/snacks/icon_snack_s35_return_label_cookie.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "f084aae0c9bb7226f124778ab860fd2cc2add49e60832b6e5e7b017924740ec2",
+      "sha256": "1324d18fad7ae35e021beefe6db49fd8ccfa0a9ea6eaaa6687a3d98990a94bee",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 164438,
+      "bytes_out": 116126,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s36",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s36_safety_boot_marshmallow.webp",
+      "source": "Pantry/snacks/icon_snack_s36_safety_boot_marshmallow.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "f2df6491b135dde2db9007c5d62c2d08a797e230e8faf441f9cbd4d6ee491c0d",
+      "sha256": "e2c7d60e5a9af754b6378159d2a299682954741048722086f5367b6efd4c56fb",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 163987,
+      "bytes_out": 110994,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s37",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s37_work_glove_bread.webp",
+      "source": "Pantry/snacks/icon_snack_s37_work_glove_bread.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "53e86b1102394453c45b988daedf7d62a61af4867776578a592f47a95499fad5",
+      "sha256": "b5ba3909ffaca4c4ef88c1886155342820f37bec13a1ef627dae04a6eccf983f",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 173212,
+      "bytes_out": 121534,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s38",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s38_nut_bolt_pretzel.webp",
+      "source": "Pantry/snacks/icon_snack_s38_nut_bolt_pretzel.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "5d042f1573616ff8c3e399eeea8ef6c3d87616d97b0e5ec81844a8f07c5df5fe",
+      "sha256": "d585d7c04b1b3d6d0337419ae8ca0c9b276f3e7b655181352488caf4507e46ab",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 162623,
+      "bytes_out": 114106,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s39",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s39_pallet_wafer.webp",
+      "source": "Pantry/snacks/icon_snack_s39_pallet_wafer.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "47ab2ca2a8da71b28e56d521120ba684ad0cc03af13489458ec4c3cdfbfe81b7",
+      "sha256": "0cd6fe5283b4d5c9ebb55051ea92205ddf2b9c4fe742b7ea1e343b47d11de7a2",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 137139,
+      "bytes_out": 93064,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s40",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s40_forklift_taiyaki.webp",
+      "source": "Pantry/snacks/icon_snack_s40_forklift_taiyaki.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "892462c66dbee34403ce8b457f8aa3ae667573d9156062bb6dd98cec98b46eaa",
+      "sha256": "2fe48d3e040775aeff851b59ff562dcb2d5f00d06315baa263a3331a241b5659",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 176549,
+      "bytes_out": 124810,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s41",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s41_pay_envelope_chocolate.webp",
+      "source": "Pantry/snacks/icon_snack_s41_pay_envelope_chocolate.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "9166eabd1ae5510362a9c0b6d5dcc2e101fe5bccb1db56abfa10521ee0051816",
+      "sha256": "daab4c506c13d6ac63a2d38e2321f2052c749100ec130ffa9469764bb9e928b9",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 186970,
+      "bytes_out": 130784,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s42",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s42_overtime_energy_gel.webp",
+      "source": "Pantry/snacks/icon_snack_s42_overtime_energy_gel.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "546391a8363706af6018497bdd2a1dcd4abfe64f30f02c5afe12bddd39c5e297",
+      "sha256": "79725622ec545173dcf32b5fc9b5bd36df57834a8c16824a47fabed7dc3090af",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 196583,
+      "bytes_out": 140572,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s43",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s43_rebar_choco_sticks.webp",
+      "source": "Pantry/snacks/icon_snack_s43_rebar_choco_sticks.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "e2e34ad8d62e9855b0409477643c1495084f05978b60e597e632c9c0d98043c3",
+      "sha256": "40f172e07ea335880c667dfdeeef05c3770d8a0cf3f279493a1892801ce1c5a2",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 153813,
+      "bytes_out": 102170,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s44",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s44_extinguisher_strawberry_smoothie.webp",
+      "source": "Pantry/snacks/icon_snack_s44_extinguisher_strawberry_smoothie.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "f88396d8d20d7986d3d41cae61634da378c1e6da2103cd24de56e03eb60db620",
+      "sha256": "fdd8b2f1acd9755e41eaaae17e076c4a24c86e0121d3bf2bd10b14432bca6f22",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 149415,
+      "bytes_out": 105368,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s45",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s45_cloud_noodle_cotton_candy.webp",
+      "source": "Pantry/snacks/icon_snack_s45_cloud_noodle_cotton_candy.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "951e6adf53abd59a5ae55f6eaca50159031af97426a7f7eb3d78156a6aa6489b",
+      "sha256": "05b8e404d7df42586c2e12082126d5c454ff6896a839ad7e4df3880592b61216",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 183428,
+      "bytes_out": 125494,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s46",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s46_glow_pickle_jelly.webp",
+      "source": "Pantry/snacks/icon_snack_s46_glow_pickle_jelly.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "acf40d4b9c511d2779f8a521e8513d5c2723938a31593d1568414e85f4993da2",
+      "sha256": "1739e9a98360e9b40315c3b90dd092bc5a48632eccab0b7e19a149a40a566898",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 189027,
+      "bytes_out": 131066,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s47",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s47_brain_pudding.webp",
+      "source": "Pantry/snacks/icon_snack_s47_brain_pudding.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "c5b76d5ad4beb671b9b114684dbaa19a6571ff50d7eef1be4cff1514800691d4",
+      "sha256": "1ba036be46725c727ac2ecc5b002abb004db013ccee8f6be8820a453a4bdd897",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 175583,
+      "bytes_out": 120494,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s48",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s48_ufo_macaron.webp",
+      "source": "Pantry/snacks/icon_snack_s48_ufo_macaron.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "f8a0d986552bb4c7fff14466ae5579d8ecbc8bee37e3bb9a9793e0ea278398e9",
+      "sha256": "388801d9cbf9f170a199b9ba564b8586283c37cdd5164468dc3accaa172fa191",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 139247,
+      "bytes_out": 97492,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s49",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s49_black_hole_donut.webp",
+      "source": "Pantry/snacks/icon_snack_s49_black_hole_donut.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "90c9fbd78ac7cf5e732e38f9acdd7c8736880613a5945575fa531ddaf0e4ee6d",
+      "sha256": "266faf19ec81787b38c03883cfb7dbe3f3787ecddca323c85f38581fd4cae042",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 164660,
+      "bytes_out": 114134,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "snack.s50",
+      "local_path": "res://assets/Pantry/snacks/icon_snack_s50_gold_brick_castella.webp",
+      "source": "Pantry/snacks/icon_snack_s50_gold_brick_castella.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "94500958529322ed36ffc681f50f826d19d8c344f3c73b06ed40a840de83283f",
+      "sha256": "f58285f7633620d317f95bb0edff2e820b4c0c6b85065a3ca83beb0f400062a5",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 157176,
+      "bytes_out": 108846,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.alcohol_buy_default",
+      "local_path": "res://assets/Pantry/ui/btn_alcohol_buy_default.webp",
+      "source": "Pantry/ui/btn_alcohol_buy_default.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "336c86fff9f72a886163f6cb094e2658b5dde57ce297333c43b1e761c5bc2465",
+      "sha256": "1d7dc00b8c0aaabe2ac2dc3c428dcd0a86a737b00e34610dab000d1f9731d785",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        440,
+        136
+      ],
+      "alpha": true,
+      "bytes_in": 3081,
+      "bytes_out": 2342,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.alcohol_buy_pressed",
+      "local_path": "res://assets/Pantry/ui/btn_alcohol_buy_pressed.webp",
+      "source": "Pantry/ui/btn_alcohol_buy_pressed.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "25f91f901e389b2c2d489e396b8a35deffd6126f3befed5c9381d699dad8ae8d",
+      "sha256": "cfc92a75c53440b0533768a05015604185548946f1c3e79f1b5efd5c72350136",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        440,
+        136
+      ],
+      "alpha": true,
+      "bytes_in": 2397,
+      "bytes_out": 1368,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.alcohol_cancel_default",
+      "local_path": "res://assets/Pantry/ui/btn_alcohol_cancel_default.webp",
+      "source": "Pantry/ui/btn_alcohol_cancel_default.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "cb5c79e3a8f0a3b699241be243d06ec37f7b42bc4191e9fe246b7d1ce059851d",
+      "sha256": "00ad416d627ed609891e517f0ace2d862e88303a90f68b370c74cc80eba9ebc6",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        440,
+        136
+      ],
+      "alpha": true,
+      "bytes_in": 3093,
+      "bytes_out": 1526,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.alcohol_cancel_pressed",
+      "local_path": "res://assets/Pantry/ui/btn_alcohol_cancel_pressed.webp",
+      "source": "Pantry/ui/btn_alcohol_cancel_pressed.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "9d9f4f1ab73e93a13c70e5012e4b784e45c2f964421d259d8e9bfe5825738930",
+      "sha256": "d719f96bf088b789083d16951cefe5d11152c307958f26744c29e15c40cf71f9",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        440,
+        136
+      ],
+      "alpha": true,
+      "bytes_in": 2888,
+      "bytes_out": 1278,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.back_default",
+      "local_path": "res://assets/Pantry/ui/btn_back_default.webp",
+      "source": "Pantry/ui/btn_back_default.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "e7f5b7ea6aca1ace0693bf059b4ea5fd242c2f6c4194352db48596a59007774d",
+      "sha256": "2e60b39d997775826c410c92711442aacc24e1260db1d8076790e0edf0f0ffb0",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        116,
+        118
+      ],
+      "alpha": true,
+      "bytes_in": 1065,
+      "bytes_out": 536,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.back_pressed",
+      "local_path": "res://assets/Pantry/ui/btn_back_pressed.webp",
+      "source": "Pantry/ui/btn_back_pressed.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "0463005715c66a45deb4cf6b5e62da97edb41f9956c8f3386c6cb443ea735410",
+      "sha256": "3247fda56b912c2bd22112719ca65ea1ceb8ea1dfafe8ac49e8edac28985da57",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        116,
+        118
+      ],
+      "alpha": true,
+      "bytes_in": 1050,
+      "bytes_out": 532,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.buy_alcohol_default",
+      "local_path": "res://assets/Pantry/ui/btn_buy_alcohol_default.webp",
+      "source": "Pantry/ui/btn_buy_alcohol_default.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "6e06996598df2729c68a64cfd03484cce4cf5da9f81d3accf4e282b38fc78c7c",
+      "sha256": "8330d4acc458f0234fef16cf8fff5f5271d3bcedc5ec0d07df1724fcb4af3116",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        520,
+        104
+      ],
+      "alpha": true,
+      "bytes_in": 4778,
+      "bytes_out": 3382,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.buy_alcohol_pressed",
+      "local_path": "res://assets/Pantry/ui/btn_buy_alcohol_pressed.webp",
+      "source": "Pantry/ui/btn_buy_alcohol_pressed.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "d985c0bdaeb2007d2560724b1f1cbd54a528ec852e4bf4b8b41c569b647d1853",
+      "sha256": "c9b641215bfd7d4c62036a527578b20ac81e39bdece58f004e606473468212c0",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        520,
+        104
+      ],
+      "alpha": true,
+      "bytes_in": 4207,
+      "bytes_out": 2496,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.buy_price_default",
+      "local_path": "res://assets/Pantry/ui/btn_buy_price_default.webp",
+      "source": "Pantry/ui/btn_buy_price_default.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "685c375d59390b16e297e34a74e3294edbc68a932c68db63d1c018c26e13081c",
+      "sha256": "c00b29b8e79b1be6e4ebc49b5ed365540eb75c8b4877e6e4c87d7d4a1b77df5e",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        520,
+        104
+      ],
+      "alpha": true,
+      "bytes_in": 1208,
+      "bytes_out": 518,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.buy_price_pressed",
+      "local_path": "res://assets/Pantry/ui/btn_buy_price_pressed.webp",
+      "source": "Pantry/ui/btn_buy_price_pressed.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "c46b34478d97c01efea9a78c5c608e09d72a9fd070f6feb9e674a8923b6cd121",
+      "sha256": "8aa54f063bd3316fbc8d77ed87cfceccb581059cceafb5ec679495abf0007ce7",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        520,
+        104
+      ],
+      "alpha": true,
+      "bytes_in": 1031,
+      "bytes_out": 452,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.check_purchase_default",
+      "local_path": "res://assets/Pantry/ui/btn_check_purchase_default.webp",
+      "source": "Pantry/ui/btn_check_purchase_default.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "32b75a0942a18d67255f08f95a2c355cbd0aaca0df326927039a2f35b94d681b",
+      "sha256": "fdbdb34fd31d20987284664e5976dfad093e3bf0ce1e1c6d26c226fac25601e3",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        540,
+        120
+      ],
+      "alpha": true,
+      "bytes_in": 5009,
+      "bytes_out": 3872,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.check_purchase_pressed",
+      "local_path": "res://assets/Pantry/ui/btn_check_purchase_pressed.webp",
+      "source": "Pantry/ui/btn_check_purchase_pressed.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "8168308e590ab6c7e809a6c67902dbf1cdb62b66673c9234449c596426b86352",
+      "sha256": "d136912a462bef4df56367a7aad00fe53f6de8ec91e48f1056bebbed0b878218",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        540,
+        120
+      ],
+      "alpha": true,
+      "bytes_in": 4305,
+      "bytes_out": 2624,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.modal_close_default",
+      "local_path": "res://assets/Pantry/ui/btn_modal_close_default.webp",
+      "source": "Pantry/ui/btn_modal_close_default.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "f5bba8cfb451757f8cf809490ce70b6bfbfcac45f225e73959916363c014959f",
+      "sha256": "651e0fefdd7c08b2566aca103ee075841069e3fe07bcdc413eb686353ea61eec",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        460,
+        126
+      ],
+      "alpha": true,
+      "bytes_in": 2361,
+      "bytes_out": 1348,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.modal_close_pressed",
+      "local_path": "res://assets/Pantry/ui/btn_modal_close_pressed.webp",
+      "source": "Pantry/ui/btn_modal_close_pressed.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "8295e3adf083dad670ddb58fcdd45979080a2364b853a1b6925f497b9d26f590",
+      "sha256": "7be4b2f9583612d088d7fc72f0804c7d2b3e6bc10d1501f87f824cc4c6792f09",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        460,
+        126
+      ],
+      "alpha": true,
+      "bytes_in": 2062,
+      "bytes_out": 1052,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.rest_bar_default",
+      "local_path": "res://assets/Pantry/ui/btn_rest_ad_bar_default.webp",
+      "source": "Pantry/ui/btn_rest_ad_bar_default.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "b8918b22b94e63d149586abb7588b7c7d84a880f75508ebdf3794f5725b2022f",
+      "sha256": "83bdc8a0e35b2bdd6c12a1ff8ad73e203de4e96d63b1425dbde9d484134b8d7c",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        1280,
+        124
+      ],
+      "alpha": true,
+      "bytes_in": 1823,
+      "bytes_out": 580,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.rest_bar_pressed",
+      "local_path": "res://assets/Pantry/ui/btn_rest_ad_bar_pressed.webp",
+      "source": "Pantry/ui/btn_rest_ad_bar_pressed.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "bcd251492292f19e97b369f8d925119ff63577e7ca6ffc8e29888d9c179234a9",
+      "sha256": "9f6dba08b162447a7032442c6e8f7ade95cd469c3f321d0b829ded8f02212f97",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        1280,
+        124
+      ],
+      "alpha": true,
+      "bytes_in": 1593,
+      "bytes_out": 502,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.rest_chip_default",
+      "local_path": "res://assets/Pantry/ui/btn_rest_ad_chip_default.webp",
+      "source": "Pantry/ui/btn_rest_ad_chip_default.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "0bf6802b7e6cbd9083b09572812b6b760374fde898da1e19054ba56c96b6bcea",
+      "sha256": "ff8ec3510895d083d7907c2e75e9d1455b0ac290601488b23a64559b5b010c0b",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        260,
+        96
+      ],
+      "alpha": true,
+      "bytes_in": 3594,
+      "bytes_out": 2150,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.rest_chip_pressed",
+      "local_path": "res://assets/Pantry/ui/btn_rest_ad_chip_pressed.webp",
+      "source": "Pantry/ui/btn_rest_ad_chip_pressed.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "0d1fa4164052e8ad16c2a2c9df8541459949ea78855b23779d109503b0fa985a",
+      "sha256": "56ad7bd3b99bc5919c4bbb20045d958bcaf701473a030d3674b324c123fd23b8",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        260,
+        96
+      ],
+      "alpha": true,
+      "bytes_in": 3359,
+      "bytes_out": 1918,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.rest_long_default",
+      "local_path": "res://assets/Pantry/ui/btn_rest_long_default.webp",
+      "source": "Pantry/ui/btn_rest_long_default.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "e115c3f439cee1d08489a6be6f78d7f4db62430df7825f3c0bec84963a1ce1a4",
+      "sha256": "8335d5c0030db7ea6dac8277d0cccb71f9a941196f1fe55ea4fdaec8d51d7575",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        900,
+        144
+      ],
+      "alpha": true,
+      "bytes_in": 11223,
+      "bytes_out": 5738,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.rest_long_pressed",
+      "local_path": "res://assets/Pantry/ui/btn_rest_long_pressed.webp",
+      "source": "Pantry/ui/btn_rest_long_pressed.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "3888ff5d2372e6aec2843e1e15ebf23d68cc3c15b32f595586069b8054e45cc9",
+      "sha256": "7d99fbbcfae41189d00173b3b8bf0bc07d8baeb964a6335b452dc8aa126f8949",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        900,
+        144
+      ],
+      "alpha": true,
+      "bytes_in": 10619,
+      "bytes_out": 4958,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.rest_short_default",
+      "local_path": "res://assets/Pantry/ui/btn_rest_short_default.webp",
+      "source": "Pantry/ui/btn_rest_short_default.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "171b6b8020389b6673df6d15664014653c331c318f1c8a9a13c23eddcb43c534",
+      "sha256": "fe4382da8c3eeb89c67fce834da5fa13bcc522c2fec1c0790a026c836c124358",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        900,
+        144
+      ],
+      "alpha": true,
+      "bytes_in": 11374,
+      "bytes_out": 6738,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.rest_short_pressed",
+      "local_path": "res://assets/Pantry/ui/btn_rest_short_pressed.webp",
+      "source": "Pantry/ui/btn_rest_short_pressed.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "282ea628f3dc1a2d2010fd8ea0225a4b12fced5c1fc059de387b95d22c4f21c3",
+      "sha256": "1a5d8da47ee99c5b4fddd922c6bd6cf6bbcfbd8d635f730193a6d69e128e8d67",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        900,
+        144
+      ],
+      "alpha": true,
+      "bytes_in": 10176,
+      "bytes_out": 4920,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.won",
+      "local_path": "res://assets/Pantry/ui/icon_currency_won.webp",
+      "source": "Pantry/ui/icon_currency_won.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "e6b0c7395ff74a855bed25b594ceb1c9ebcbc70df79a31ea7dbfe726a5f89c49",
+      "sha256": "857b67c9b220795908207434a50a15317e09dac9c240efe5276d96a45f7b4f5f",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        96,
+        96
+      ],
+      "alpha": true,
+      "bytes_in": 2896,
+      "bytes_out": 1658,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.alcohol_panel",
+      "local_path": "res://assets/Pantry/ui/ui_alcohol_modal_panel.webp",
+      "source": "Pantry/ui/ui_alcohol_modal_panel.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "ddecee4d70d07b1a7d4c8b32342cb1c900d37cf4222cbc6bfabbede9eda82f7c",
+      "sha256": "41399ecbd2d85f0cd24b035dad0d0a05d89ad2c2ca320ec54da95d044e1f4a9c",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        1060,
+        900
+      ],
+      "alpha": true,
+      "bytes_in": 11497,
+      "bytes_out": 4856,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.badge_alcohol",
+      "local_path": "res://assets/Pantry/ui/ui_badge_alcohol_warn.webp",
+      "source": "Pantry/ui/ui_badge_alcohol_warn.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "230ec884c57edb8f56d7b2d33b1b240f41bf25eedfc8207f1acbe4f1e912fdd2",
+      "sha256": "1d2886d32c5182f0b987650625e6208a23cf66b161859e1020b8d8725b10307b",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        196,
+        56
+      ],
+      "alpha": true,
+      "bytes_in": 2127,
+      "bytes_out": 1280,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.badge_comedy",
+      "local_path": "res://assets/Pantry/ui/ui_badge_comedy.webp",
+      "source": "Pantry/ui/ui_badge_comedy.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "b17df2978305d86fcc08ba2a8be4bb08d60f6dd55114a72a484854e86e3d0ce5",
+      "sha256": "d8c15e500e49ec9d1c7bd3fb3b3093c91542861fcb50c22d161b3918ee8b1cd7",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        148,
+        56
+      ],
+      "alpha": true,
+      "bytes_in": 1666,
+      "bytes_out": 1014,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.badge_water",
+      "local_path": "res://assets/Pantry/ui/ui_badge_free_water.webp",
+      "source": "Pantry/ui/ui_badge_free_water.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "f63fdcf7237a3c6e59c061f47ebf30f5f986a349e4c2630afdf31ceea51c074d",
+      "sha256": "abba380ff377f539ce4cbe66b11887b725800e45faa7f9d8d682ef48fb9e045e",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        204,
+        56
+      ],
+      "alpha": true,
+      "bytes_in": 2801,
+      "bytes_out": 1598,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.dim",
+      "local_path": "res://assets/Pantry/ui/ui_dimmed_backdrop_full.webp",
+      "source": "Pantry/ui/ui_dimmed_backdrop_full.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "694c8cc322eab53b225d621d41ac74763007c18044953840db4ab0d267ad97a8",
+      "sha256": "524bb3b46e7c3b80f9b3fcc90fd03b273b098ed724ca777b2ffd56d958719fd4",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        1536,
+        2048
+      ],
+      "alpha": true,
+      "bytes_in": 15790,
+      "bytes_out": 176,
+      "alpha_out": true,
+      "rgba": "100c0aa8"
+    },
+    {
+      "asset_id": "pantry.chute",
+      "local_path": "res://assets/Pantry/ui/ui_dispenser_chute_overlay.webp",
+      "source": "Pantry/ui/ui_dispenser_chute_overlay.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "fcf16a69178e0e985eb81fcb3b986e9f93385397f3d2b4d9d7a3a3cffbf91a94",
+      "sha256": "ba352a2de71f5a3683325206e5080a93ef9272c2d6502ecabe08f604daead893",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        1280,
+        210
+      ],
+      "alpha": true,
+      "bytes_in": 2988,
+      "bytes_out": 908,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.critical",
+      "local_path": "res://assets/Pantry/ui/ui_hp_fill_critical.webp",
+      "source": "Pantry/ui/ui_hp_fill_critical.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "ba64489f9fdcf72aa39a7921174575b7a3b8ee6e28610240c0abdd8e52a66ff5",
+      "sha256": "410d63e5f3814e8a60fdbce2a084777712cb063329ddccfd4010a463485193db",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        440,
+        52
+      ],
+      "alpha": true,
+      "bytes_in": 639,
+      "bytes_out": 274,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.normal",
+      "local_path": "res://assets/Pantry/ui/ui_hp_fill_normal.webp",
+      "source": "Pantry/ui/ui_hp_fill_normal.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "b083668ffaac04f5996ccb3a61c608bbdb1c512fa3827195c8e6ab7d7f15d672",
+      "sha256": "4bc3bfe5b5be8f5a00f5ea22d9447e18cf79d727b562225ed3b262538ffc06b3",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        440,
+        52
+      ],
+      "alpha": true,
+      "bytes_in": 668,
+      "bytes_out": 272,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.warning",
+      "local_path": "res://assets/Pantry/ui/ui_hp_fill_warning.webp",
+      "source": "Pantry/ui/ui_hp_fill_warning.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "b03a14c13f14c188c2863999e08c61b90dc1620b9859945226b9140260aac1ed",
+      "sha256": "7ed3512fdc08f844b5104b9bcf8c214a0107aef4249f977de9c669c17a8abd1c",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        440,
+        52
+      ],
+      "alpha": true,
+      "bytes_in": 653,
+      "bytes_out": 276,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.track",
+      "local_path": "res://assets/Pantry/ui/ui_hp_track.webp",
+      "source": "Pantry/ui/ui_hp_track.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "309506ef835704e1682f00ee70583f2a1f4e50ca6ceaef5a997712e4e3b64adb",
+      "sha256": "2b04304d821be131dbdb37ec4f4bc595c39938d8a83b0ffe9af0ca84eb4de2bd",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        440,
+        52
+      ],
+      "alpha": true,
+      "bytes_in": 692,
+      "bytes_out": 290,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.sign",
+      "local_path": "res://assets/Pantry/ui/ui_marquee_sign_panel.webp",
+      "source": "Pantry/ui/ui_marquee_sign_panel.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "981fa848aade18fec49ee40c7fa54fba1e280b02ddefe4f60dd80b9b74196ec0",
+      "sha256": "052b7bc1606a8540bf645347b2469ffcc371f4202ce839b9e329000518a45359",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        1340,
+        156
+      ],
+      "alpha": true,
+      "bytes_in": 2465,
+      "bytes_out": 900,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.hud",
+      "local_path": "res://assets/Pantry/ui/ui_pantry_hud_strip.webp",
+      "source": "Pantry/ui/ui_pantry_hud_strip.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "9b724c7210a7621c4fb95cb0b3a85bb256d8341753d5436278c6366d816ae574",
+      "sha256": "88bc0a41ddbed5b02e36bddcd73fbb7d4e07416f671d4ad3f7eed3ec6edce8c2",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        1340,
+        124
+      ],
+      "alpha": true,
+      "bytes_in": 4588,
+      "bytes_out": 2168,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.rest_panel",
+      "local_path": "res://assets/Pantry/ui/ui_rest_ad_modal_panel.webp",
+      "source": "Pantry/ui/ui_rest_ad_modal_panel.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "ab771715e87627cce060412f0e1509247b6aadd0d1c26383ea2714071d949f61",
+      "sha256": "19335b4cda5f98840523dde8e54735f8d35be33e812281347f4b0c753f6feab9",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        1060,
+        840
+      ],
+      "alpha": true,
+      "bytes_in": 13191,
+      "bytes_out": 4998,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.shelf",
+      "local_path": "res://assets/Pantry/ui/ui_shelf_divider_bar.webp",
+      "source": "Pantry/ui/ui_shelf_divider_bar.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "2b3048bb4a6ba607d5da9853eea372569fe7ab538a99324f313378fc7eadf84b",
+      "sha256": "e9a3d4ac6ca44cf360422885a979c3be8abf7f146e27bee14783d3caeaa7f5f5",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        1260,
+        36
+      ],
+      "alpha": true,
+      "bytes_in": 585,
+      "bytes_out": 214,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.card_alcohol",
+      "local_path": "res://assets/Pantry/ui/ui_snack_card_alcohol.webp",
+      "source": "Pantry/ui/ui_snack_card_alcohol.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "f3afe94d4cece35cce50982674e19cdf986b50ee480c2a8de4f6e40c615bfc52",
+      "sha256": "1107ad327415d5de357a7867cd609c90815df6d58bc969152ab5b06b70d3a8cf",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        600,
+        470
+      ],
+      "alpha": true,
+      "bytes_in": 3107,
+      "bytes_out": 1002,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.card_alcohol_pressed",
+      "local_path": "res://assets/Pantry/ui/ui_snack_card_alcohol_pressed.webp",
+      "source": "Pantry/ui/ui_snack_card_alcohol_pressed.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "fb748bb4d79cae92e139cc88d76272ff78a40a56a9cdb5adbb0dad099319a3ec",
+      "sha256": "5b5093206c3dde52e3b31dd3e85e95bfed6490b6c7ade717a218e2f056d06f00",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        600,
+        470
+      ],
+      "alpha": true,
+      "bytes_in": 3100,
+      "bytes_out": 988,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.card_default",
+      "local_path": "res://assets/Pantry/ui/ui_snack_card_default.webp",
+      "source": "Pantry/ui/ui_snack_card_default.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "a6d198c1989780839d6dd59f399c7e7a5506fc09556161d332a0078ea4bd6260",
+      "sha256": "40ee2bd05985c5d557d21de70de119c2eaf7308ac505c987e910e3454b2793e2",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        600,
+        470
+      ],
+      "alpha": true,
+      "bytes_in": 3181,
+      "bytes_out": 1118,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.card_disabled",
+      "local_path": "res://assets/Pantry/ui/ui_snack_card_disabled.webp",
+      "source": "Pantry/ui/ui_snack_card_disabled.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "c5e325d5e8835b5acfafd9d11ddc3ed2bfed13969dd0be8a360291d476d51892",
+      "sha256": "7805399cf850dd893e59aa60200826a454889a54bd839926812cc4810e38a1f7",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        600,
+        470
+      ],
+      "alpha": true,
+      "bytes_in": 2866,
+      "bytes_out": 710,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.card_pressed",
+      "local_path": "res://assets/Pantry/ui/ui_snack_card_pressed.webp",
+      "source": "Pantry/ui/ui_snack_card_pressed.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "45c9df9be035c8dcfd8632bbf2033f80dd71fe5d0b35b9dc26abe9a9274db308",
+      "sha256": "31821afe1c067a75a822eacb69c5e315efea8bff68c5986e2260f404625016f6",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        600,
+        470
+      ],
+      "alpha": true,
+      "bytes_in": 3038,
+      "bytes_out": 916,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.buy_price_disabled",
+      "local_path": "res://assets/Pantry/ui/btn_buy_price_disabled.webp",
+      "source": "Pantry/ui/btn_buy_price_disabled.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "10b2462a8c8fbbb625920d89dd4cc50442306853fc1cfe97a8e378fa6b2e9d44",
+      "sha256": "e15218963a8feaca1b07a7eea47250248f86b486e64dba9e335354c921f5c0fc",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        520,
+        104
+      ],
+      "alpha": true,
+      "bytes_in": 789,
+      "bytes_out": 272,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.rest_bar_disabled",
+      "local_path": "res://assets/Pantry/ui/btn_rest_ad_bar_disabled.webp",
+      "source": "Pantry/ui/btn_rest_ad_bar_disabled.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "fff71ae6dbf33a273f1c4820a4dc21fd11ec2d3e4f7920c5189b2bc18747cefe",
+      "sha256": "fe2caab1ed7b80295a57bcb23a1e3d8a3d00458b754665914011dfc6f325d87f",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        1280,
+        124
+      ],
+      "alpha": true,
+      "bytes_in": 1353,
+      "bytes_out": 330,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.rest_chip_disabled",
+      "local_path": "res://assets/Pantry/ui/btn_rest_ad_chip_disabled.webp",
+      "source": "Pantry/ui/btn_rest_ad_chip_disabled.png",
+      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
+      "source_sha256": "d5ac4efb810718363e3ea2efece141fe8d150b3bf819b0eec263cc835b875049",
+      "sha256": "02071789986f773b1fe6f6c455c423c9528254cdc10748c6c0c3588e90399b7a",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        260,
+        96
+      ],
+      "alpha": true,
+      "bytes_in": 2819,
+      "bytes_out": 1192,
+      "alpha_out": true
+    },
+    {
       "asset_id": "lobby.hero",
       "local_path": null
     }

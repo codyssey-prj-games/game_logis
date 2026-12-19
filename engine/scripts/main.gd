@@ -233,6 +233,9 @@ func _return_to_parent() -> void:
 		catalog.release("gear.")
 	elif page.name == "Brief":
 		catalog.release("brief.")
+	elif page.name == "Pantry":
+		catalog.release("pantry.")
+		catalog.release("snack.")
 	page.hide()
 	page.queue_free()
 	page = suspended

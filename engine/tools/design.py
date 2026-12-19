@@ -184,6 +184,49 @@ ui_postit_goal_card postit_goal GoalBox 264×214
 ui_postit_time_card postit_time TimeBox 264×214
 """)
 slot("Briefing", "btn_work_start_disabled", "brief.start_disabled", "Start", "460×106")
+slot("Pantry", "bg_pantry_red_vending_3x4", "pantry.bg", "Backdrop", "cover", "적용", "bg")
+for snack_path in sorted((SOURCE / "Pantry/snacks").glob("icon_snack_*.png")):
+    stem = snack_path.stem
+    sid = stem.split("_")[2]
+    num = int(sid[1:])
+    slot("Pantry", stem, f"snack.{sid}", "Stock/Products", "124×124",
+         "적용" if num <= 20 else "대기", "snacks")
+ui("Pantry", "pantry", """
+btn_alcohol_buy alcohol_buy Options/Card 220×68
+btn_alcohol_cancel alcohol_cancel Options/Card 220×68
+btn_back back Back 64×65
+btn_buy_alcohol buy_alcohol Card 256×51
+btn_buy_price buy_price Card 256×51
+btn_check_purchase check_purchase Options/Card 260×58
+btn_modal_close modal_close Options/Card 230×63
+btn_rest_ad_bar rest_bar Rest 640×62
+btn_rest_ad_chip rest_chip Rest 130×48
+btn_rest_long rest_long Options/Card 450×72
+btn_rest_short rest_short Options/Card 450×72
+icon_currency_won won Hud 32×32
+ui_alcohol_modal_panel alcohol_panel Options/Card 560×475
+ui_badge_alcohol_warn badge_alcohol Card 98×28
+ui_badge_comedy badge_comedy Card 74×28
+ui_badge_free_water badge_water Card 102×28
+ui_dimmed_backdrop_full dim Options 전체
+ui_dispenser_chute_overlay chute Outlet 640×105
+ui_hp_fill_critical critical Battery 200×24
+ui_hp_fill_normal normal Battery 200×24
+ui_hp_fill_warning warning Battery 200×24
+ui_hp_track track Battery 200×24
+ui_marquee_sign_panel sign Sign 664×78
+ui_pantry_hud_strip hud Hud 664×62
+ui_rest_ad_modal_panel rest_panel Options/Card 560×444
+ui_shelf_divider_bar shelf Stock 630×18
+ui_snack_card_alcohol card_alcohol Card 304×238
+ui_snack_card_alcohol_pressed card_alcohol_pressed Card 304×238
+ui_snack_card_default card_default Card 304×238
+ui_snack_card_disabled card_disabled Card 304×238
+ui_snack_card_pressed card_pressed Card 304×238
+""")
+slot("Pantry", "btn_buy_price_disabled", "pantry.buy_price_disabled", "Card", "256×51")
+slot("Pantry", "btn_rest_ad_bar_disabled", "pantry.rest_bar_disabled", "Rest", "640×62")
+slot("Pantry", "btn_rest_ad_chip_disabled", "pantry.rest_chip_disabled", "Rest", "130×48")
 
 
 def git(*args):
@@ -293,7 +336,7 @@ def build():
 """
     save(TABLE, (header + table + "\n".join(rows) + "\n").encode())
     print(f"Converted {converted}, unchanged {len(rows)-converted}")
-    for part in ("Intro", "Lobby", "IdCard", "Locker", "Briefing", ""):
+    for part in ("Intro", "Lobby", "IdCard", "Locker", "Briefing", "Pantry", ""):
         batch = [a for a in items if a.get("source", "").startswith(part) and a["local_path"]]
         print(part or "all", len(batch), *(sum(a.get(k, 0) for a in batch)
                                           for k in ["bytes_in", "bytes_out", "q82_bytes"]))
