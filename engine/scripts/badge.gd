@@ -24,7 +24,7 @@ func build() -> void:
 	$PickPhoto.pressed.connect(func():
 		AppState.play_sfx("S03")
 		_open_photo_picker())
-	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		var edit := StyleBoxEmpty.new()
 		edit.content_margin_right = 54
 		$Edit.add_theme_stylebox_override(state, edit)
@@ -158,12 +158,13 @@ func _open_photo_picker() -> void:
 	put(card, scroll, "GridScroll", Rect2(36, 240, 558, 372))
 	var content := Control.new()
 	content.name = "GridContent"
-	var row_stride := 204
-	content.custom_minimum_size = Vector2(540, level * row_stride + 12)
+	var row_stride := 218
+	content.custom_minimum_size = Vector2(540, 6 * row_stride + 16)
 	scroll.add_child(content)
 
 	var pill_tex: Texture2D = catalog.texture("badge.lv_pill")
-	for lv in range(1, level + 1):
+	for lv in range(1, 7):
+		var locked_lv: bool = lv > level
 		var base_y := (lv - 1) * row_stride + 4
 		var lv_lbl := caption(content, "Level_%d" % lv, Rect2(8, base_y, 260, 38),
 				"Lv.%d %s" % [lv, Data.RANKS[lv - 1]], 16, Color.WHITE)
@@ -171,18 +172,26 @@ func _open_photo_picker() -> void:
 			lv_lbl.add_theme_stylebox_override("normal", Style.surface(pill_tex))
 		else:
 			lv_lbl.add_theme_stylebox_override("normal", Style.panel(TEAL, 18, 3))
+		if locked_lv:
+			lv_lbl.modulate = Color(1, 1, 1, 0.55)
 		for v_idx in range(3):
 			var photo_id := "%d%s" % [lv, Data.PHOTO_VARIANTS[v_idx]]
 			var x := 14 + v_idx * 176
-			var y := base_y + 46
-			var btn := action(content, "Photo_" + photo_id, Rect2(x, y, 160, 148), "",
+			var y := base_y + 44
+			var btn := action(content, "Photo_" + photo_id, Rect2(x, y, 160, 164), "",
 					_pick_photo.bind(photo_id), PAPER, 18, "")
-			for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+			for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 				btn.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+			btn.disabled = locked_lv
 			var thumb := Control.new()
 			thumb.mouse_filter = MOUSE_FILTER_IGNORE
-			put(btn, thumb, "Thumb", Rect2(13, 2, 134, 134))
+			put(btn, thumb, "Thumb", Rect2(13, 0, 134, 134))
+			if locked_lv:
+				thumb.modulate = Color(1, 1, 1, 0.36)
 			thumb.draw.connect(_draw_picker_slot.bind(thumb, photo_id))
+			var slot_text := "%s · Lv.%d 잠금" % [photo_id, lv] if locked_lv else photo_id
+			caption(btn, "Label", Rect2(0, 136, 160, 26), slot_text,
+					15 if locked_lv else 17, Color("7d7265") if locked_lv else INK)
 			picker_thumbs[photo_id] = thumb
 
 	picker_error = caption(card, "Error", Rect2(36, 616, 558, 28), "", 17, Color("b73827"))
@@ -275,7 +284,7 @@ func _promotion() -> void:
 			cond = "누적 %s개 + C구역 60개 초과" % _comma(next_info.target)
 		body_text = "%s → %s\n승급 · %s\n해금 · %s" % [Data.RANKS[level - 1], Data.RANKS[level], cond, next_info.unlock]
 	offer("직급 안내", body_text, {"닫기": Callable()})
-	var card := _detail_panel("badge.guide", Rect2(133, 374, 532, 256))
+	var card := _detail_panel("badge.guide", Rect2(94, 512, 532, 256))
 	var title: Label = card.get_node("Title")
 	title.add_theme_font_size_override("font_size", 25)
 	Style.place(title, 20, 4, 492, 59)

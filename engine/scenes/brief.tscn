@@ -16,188 +16,271 @@ offset_left = -1200.0
 offset_top = -1400.0
 offset_right = 1920.0
 offset_bottom = 2680.0
-color = Color(0.0000, 0.0000, 0.0000, 0.6510)
+color = Color(0.0863, 0.0588, 0.0431, 0.6510)
 
 [node name="Card" type="Panel" parent="."]
 layout_mode = 0
 offset_left = 26.0
-offset_top = 195.0
+offset_top = 264.0
 offset_right = 694.0
-offset_bottom = 1081.0
+offset_bottom = 944.0
 mouse_filter = 0
 
 [node name="Title" type="Label" parent="."]
 layout_mode = 0
-offset_left = 45.0
-offset_top = 230.0
-offset_right = 566.0
-offset_bottom = 320.0
+offset_left = 68.0
+offset_top = 340.0
+offset_right = 560.0
+offset_bottom = 392.0
 mouse_filter = 2
-horizontal_alignment = 1
 vertical_alignment = 1
 text = "오늘의 근무 브리핑"
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 34
 theme_override_colors/font_color = Color(0.0706, 0.1686, 0.2118, 1)
-
 
 [node name="Close" type="Button" parent="."]
 layout_mode = 0
-offset_left = 568.0
-offset_top = 222.0
-offset_right = 665.0
-offset_bottom = 318.0
+offset_left = 602.0
+offset_top = 334.0
+offset_right = 656.0
+offset_bottom = 390.0
 text = "×"
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 32
 
 [node name="Manager" type="Control" parent="."]
 layout_mode = 0
-offset_left = 82.0
-offset_top = 352.0
+offset_left = 72.0
+offset_top = 408.0
 offset_right = 194.0
-offset_bottom = 464.0
+offset_bottom = 530.0
 mouse_filter = 2
 
 [node name="Name" type="Label" parent="."]
 layout_mode = 0
-offset_left = 42.0
-offset_top = 465.0
-offset_right = 232.0
-offset_bottom = 512.0
+offset_left = 56.0
+offset_top = 532.0
+offset_right = 210.0
+offset_bottom = 560.0
 mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 text = "김반장"
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.0706, 0.1686, 0.2118, 1)
-
 
 [node name="Job" type="Label" parent="."]
 layout_mode = 0
-offset_left = 35.0
-offset_top = 513.0
-offset_right = 239.0
-offset_bottom = 556.0
+offset_left = 50.0
+offset_top = 558.0
+offset_right = 216.0
+offset_bottom = 582.0
 mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 text = "현장 관리 책임자"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.0784, 0.4078, 0.4275, 1)
-
 
 [node name="Speech" type="Panel" parent="."]
 layout_mode = 0
-offset_left = 235.0
-offset_top = 349.0
-offset_right = 660.0
-offset_bottom = 542.0
-mouse_filter = 0
+offset_left = 206.0
+offset_top = 412.0
+offset_right = 652.0
+offset_bottom = 550.0
+mouse_filter = 2
 
 [node name="Line" type="Label" parent="."]
 layout_mode = 0
-offset_left = 258.0
-offset_top = 356.0
-offset_right = 638.0
-offset_bottom = 532.0
+offset_left = 238.0
+offset_top = 420.0
+offset_right = 640.0
+offset_bottom = 542.0
 mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 text = ""
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.0706, 0.1686, 0.2118, 1)
 autowrap_mode = 2
 
 [node name="GoalBox" type="Panel" parent="."]
 layout_mode = 0
-offset_left = 102.0
-offset_top = 581.0
-offset_right = 334.0
-offset_bottom = 813.0
-mouse_filter = 0
+offset_left = 92.0
+offset_top = 594.0
+offset_right = 340.0
+offset_bottom = 794.0
+mouse_filter = 2
 
 [node name="TimeBox" type="Panel" parent="."]
 layout_mode = 0
-offset_left = 386.0
-offset_top = 581.0
-offset_right = 618.0
-offset_bottom = 813.0
-mouse_filter = 0
+offset_left = 380.0
+offset_top = 594.0
+offset_right = 628.0
+offset_bottom = 794.0
+mouse_filter = 2
 
 [node name="GoalTitle" type="Label" parent="."]
 layout_mode = 0
-offset_left = 102.0
-offset_top = 602.0
-offset_right = 334.0
-offset_bottom = 670.0
+offset_left = 100.0
+offset_top = 676.0
+offset_right = 332.0
+offset_bottom = 712.0
 mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 text = "오늘 목표"
-theme_override_font_sizes/font_size = 29
-theme_override_colors/font_color = Color(0.5882, 0.8863, 0.8235, 1)
-
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.3529, 0.2745, 0.2196, 1)
 
 [node name="TimeTitle" type="Label" parent="."]
 layout_mode = 0
-offset_left = 386.0
-offset_top = 602.0
-offset_right = 618.0
-offset_bottom = 670.0
+offset_left = 388.0
+offset_top = 676.0
+offset_right = 620.0
+offset_bottom = 712.0
 mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 text = "제한 시간"
-theme_override_font_sizes/font_size = 29
-theme_override_colors/font_color = Color(0.5882, 0.8863, 0.8235, 1)
-
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.3529, 0.2745, 0.2196, 1)
 
 [node name="Target" type="Label" parent="."]
 layout_mode = 0
-offset_left = 102.0
-offset_top = 663.0
-offset_right = 334.0
-offset_bottom = 775.0
+offset_left = 100.0
+offset_top = 714.0
+offset_right = 332.0
+offset_bottom = 764.0
 mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
-text = ""
-theme_override_font_sizes/font_size = 49
-theme_override_colors/font_color = Color(1.0000, 0.9451, 0.7922, 1)
-
+text = "물건 80개"
+theme_override_font_sizes/font_size = 31
+theme_override_colors/font_color = Color(0.0706, 0.1686, 0.2118, 1)
 
 [node name="Duration" type="Label" parent="."]
 layout_mode = 0
-offset_left = 386.0
-offset_top = 663.0
-offset_right = 618.0
-offset_bottom = 775.0
+offset_left = 388.0
+offset_top = 708.0
+offset_right = 620.0
+offset_bottom = 754.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "120초"
+theme_override_font_sizes/font_size = 31
+theme_override_colors/font_color = Color(0.0706, 0.1686, 0.2118, 1)
+
+[node name="TimeBonus" type="Label" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 388.0
+offset_top = 752.0
+offset_right = 620.0
+offset_bottom = 778.0
 mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 text = ""
-theme_override_font_sizes/font_size = 49
-theme_override_colors/font_color = Color(1.0000, 0.9451, 0.7922, 1)
-
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.0784, 0.4471, 0.4196, 1)
 
 [node name="Note" type="Label" parent="."]
+visible = false
 layout_mode = 0
-offset_left = 53.0
-offset_top = 832.0
-offset_right = 667.0
-offset_bottom = 899.0
+offset_left = 68.0
+offset_top = 954.0
+offset_right = 652.0
+offset_bottom = 992.0
 mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
-text = "MOCK  ·  예시 근무 조건"
-theme_override_font_sizes/font_size = 23
-theme_override_colors/font_color = Color(0.0784, 0.4078, 0.4275, 1)
-
+text = ""
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1.0000, 0.9451, 0.7922, 1)
+theme_override_colors/font_outline_color = Color(0.0706, 0.1686, 0.2118, 1)
+theme_override_constants/outline_size = 5
 
 [node name="Start" type="Button" parent="."]
 layout_mode = 0
-offset_left = 147.0
-offset_top = 911.0
-offset_right = 573.0
-offset_bottom = 1028.0
+offset_left = 166.0
+offset_top = 808.0
+offset_right = 554.0
+offset_bottom = 897.0
 text = "작업 시작!"
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 34
+
+[node name="FailBox" type="Control" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 72.0
+offset_top = 798.0
+offset_right = 648.0
+offset_bottom = 902.0
+mouse_filter = 2
+
+[node name="FailMsg" type="Label" parent="FailBox"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 576.0
+offset_bottom = 26.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "작업장을 준비하지 못했어요."
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.7137, 0.1961, 0.1333, 1)
+
+[node name="Retry" type="Button" parent="FailBox"]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 28.0
+offset_right = 274.0
+offset_bottom = 102.0
+text = "다시 시도"
+theme_override_font_sizes/font_size = 22
+
+[node name="BackLobby" type="Button" parent="FailBox"]
+layout_mode = 0
+offset_left = 302.0
+offset_top = 28.0
+offset_right = 532.0
+offset_bottom = 102.0
+text = "로비로 돌아가기"
+theme_override_font_sizes/font_size = 22
+
+[node name="Countdown" type="Control" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 720.0
+offset_bottom = 1280.0
+mouse_filter = 0
+
+[node name="Dim" type="ColorRect" parent="Countdown"]
+layout_mode = 0
+offset_left = -1200.0
+offset_top = -1400.0
+offset_right = 1920.0
+offset_bottom = 2680.0
+color = Color(0.0863, 0.0588, 0.0431, 0.45)
+
+[node name="BadgeWrap" type="Panel" parent="Countdown"]
+layout_mode = 0
+offset_left = 270.0
+offset_top = 510.0
+offset_right = 450.0
+offset_bottom = 690.0
+mouse_filter = 2
+
+[node name="Badge" type="TextureRect" parent="Countdown/BadgeWrap"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 180.0
+offset_bottom = 180.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5

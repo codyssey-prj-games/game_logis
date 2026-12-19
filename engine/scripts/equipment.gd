@@ -45,10 +45,89 @@ static func change(ids: Array, level: int, id: String, replace := "") -> Diction
 
 static func totals(ids: Array, amounts: Dictionary) -> Dictionary:
 	var out := {}
-	for id in ids:
-		var effect: String = Data.EFFECTS[id[0]]
-		if amounts.get(id) == null or out.get(effect, 0) == null:
+	for id: Variant in ids:
+		var sid := str(id)
+		var effect: String = Data.EFFECTS[sid[0]]
+		if amounts.get(sid) == null or out.get(effect, 0) == null:
 			out[effect] = null
 		else:
-			out[effect] = out.get(effect, 0) + amounts[id]
+			out[effect] = out.get(effect, 0) + int(amounts[sid])
+	return out
+
+
+static func summary_totals(ids: Array) -> Dictionary:
+	var time := 0
+	var stamina := 0
+	var capacity := 0
+	var has_time_unknown := false
+	var has_stamina_unknown := false
+	var has_capacity_unknown := false
+	for id: Variant in ids:
+		var sid := str(id)
+		if not Data.GEAR.has(sid):
+			continue
+		var amt: Variant = Data.gear_amount(sid)
+		var cat: String = sid[0]
+		if cat in ["H", "F"]:
+			if amt == null:
+				has_time_unknown = true
+			else:
+				time += int(amt)
+		elif cat in ["G", "S"]:
+			if amt == null:
+				has_stamina_unknown = true
+			else:
+				stamina += int(amt)
+		elif cat == "T":
+			if amt == null:
+				has_capacity_unknown = true
+			else:
+				capacity += int(amt)
+	return {
+		"time": mini(12, time),
+		"stamina": mini(24, stamina),
+		"capacity": mini(6, capacity),
+		"time_unknown": has_time_unknown,
+		"stamina_unknown": has_stamina_unknown,
+		"capacity_unknown": has_capacity_unknown,
+	}
+
+
+static func time_bonus(ids: Array) -> int:
+	return int(summary_totals(ids).time)
+
+
+static func stamina_bonus(ids: Array) -> int:
+	return int(summary_totals(ids).stamina)
+
+
+static func capacity_bonus(ids: Array) -> int:
+	return int(summary_totals(ids).capacity)
+
+
+static func effect_text(id: String) -> String:
+	if id == "G00":
+		return "기본 착장"
+	var amt: Variant = Data.gear_amount(id)
+	if amt == null:
+		return "효과 협의 중"
+	match id[0]:
+		"H", "F":
+			return "시간 +%d초" % int(amt)
+		"G", "S":
+			return "체력 소모 %d%% 감소" % int(amt)
+		"T":
+			return "한 번에 +%d개" % int(amt)
+		_:
+			return "효과 협의 중"
+
+
+static func contributors(ids: Array, effect_key: String) -> Array:
+	var cats: Array = ["H", "F"] if effect_key == "time" else (
+			["G", "S"] if effect_key == "stamina" else ["T"])
+	var out := []
+	for id: Variant in ids:
+		var sid := str(id)
+		if sid.length() >= 1 and sid[0] in cats:
+			out.append(sid)
 	return out

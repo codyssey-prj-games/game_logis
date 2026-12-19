@@ -1,81 +1,599 @@
 extends "res://ui/page.gd"
 
 const Gear := preload("res://scripts/equipment.gd")
+const TAB_KEYS := {"H": "hat", "F": "face", "G": "glove", "S": "shoe", "T": "tool"}
+const EFFECT_META := [
+	{"key": "time", "title": "시간 연장", "desc": "모자·얼굴 장비 합산 (최대 +12초)"},
+	{"key": "stamina", "title": "체력 소모 감소", "desc": "장갑·신발 장비 합산 (최대 -24%)"},
+	{"key": "capacity", "title": "적재량 증가", "desc": "도구 장비 합산 (기본 6개 + 최대 +6개)"},
+]
 var category := "G"
 var pending := ""
 var previous := ""
+var status_token := 0
+var toast_token := 0
+var _toast_retry_cb: Callable = Callable()
 
 
 func build() -> void:
 	$Tabs.mouse_filter = MOUSE_FILTER_PASS
-	$Grid.mouse_filter = MOUSE_FILTER_PASS
+	$Scroll/Grid.mouse_filter = MOUSE_FILTER_PASS
+	$BgArt.draw.connect(_draw_bg)
+	_apply_chrome()
+	$Level.pressed.connect(_open_level_guide)
+	$ReplaceBanner/ReplaceCancel.pressed.connect(func():
+		AppState.play_sfx("S05")
+		_cancel())
+	$Toast/ToastRetry.pressed.connect(func():
+		AppState.play_sfx("S04")
+		$Toast.hide()
+		if _toast_retry_cb.is_valid():
+			_toast_retry_cb.call())
 	refresh()
+
+
+func _draw_bg() -> void:
+	var tex: Texture2D = catalog.texture("locker.bg") if catalog else null
+	if not tex:
+		return
+	var area: Vector2 = $BgArt.size
+	var scale_f := maxf(area.x / tex.get_width(), area.y / tex.get_height())
+	var drawn := tex.get_size() * scale_f
+	$BgArt.draw_texture_rect(tex, Rect2((area - drawn) * 0.5, drawn), false)
+
+
+func _apply_chrome() -> void:
+	if not catalog:
+		return
+	var scrim: Texture2D = catalog.texture("locker.scrim_top")
+	if scrim:
+		$ScrimTop.texture = scrim
+	if Style.image_button($Back, catalog, "locker.back"):
+		$Back.text = ""
+	var bal_tex: Texture2D = catalog.texture("locker.balance_pill")
+	if bal_tex:
+		$BalancePill.add_theme_stylebox_override("panel", Style.surface(bal_tex))
+	Style.image_button($Level, catalog, "locker.level_pill", false)
+	var strip_tex: Texture2D = catalog.texture("locker.effects_strip")
+	if strip_tex:
+		$Summary.add_theme_stylebox_override("panel", Style.surface(strip_tex))
+	var rep_tex: Texture2D = catalog.texture("locker.replace_banner")
+	if rep_tex:
+		$ReplaceBanner.add_theme_stylebox_override("panel", Style.surface(rep_tex))
+	if Style.image_button($ReplaceBanner/ReplaceCancel, catalog, "locker.replace_cancel"):
+		$ReplaceBanner/ReplaceCancel.text = ""
+	var toast_tex: Texture2D = catalog.texture("locker.toast_panel")
+	if toast_tex:
+		$Toast.add_theme_stylebox_override("panel", Style.surface(toast_tex))
+	if Style.image_button($Toast/ToastRetry, catalog, "locker.toast_retry"):
+		$Toast/ToastRetry.text = ""
+
+
+func _set_save_status(text: String, is_error := false) -> void:
+	status_token += 1
+	var token := status_token
+	$SaveStatus.text = text
+	$SaveStatus.add_theme_color_override("font_color",
+			Color("ff8674") if is_error else Color("99ebd9"))
+	if not text.is_empty():
+		get_tree().create_timer(2.4).timeout.connect(func():
+			if is_inside_tree() and status_token == token:
+				$SaveStatus.text = "")
+
+
+func _show_toast(msg: String, retry_cb := Callable()) -> void:
+	toast_token += 1
+	var token := toast_token
+	_toast_retry_cb = retry_cb
+	$Toast/ToastMsg.text = msg
+	$Toast/ToastRetry.visible = retry_cb.is_valid()
+	$Toast/ToastMsg.size.x = 462.0 if retry_cb.is_valid() else 572.0
+	$Toast.show()
+	get_tree().create_timer(4.2 if retry_cb.is_valid() else 2.6).timeout.connect(func():
+		if is_inside_tree() and toast_token == token:
+			$Toast.hide())
+
+
+func _effect_display(totals: Dictionary, key: String) -> String:
+	var val: int = int(totals[key])
+	if val > 0:
+		match key:
+			"time":
+				return "+%d초" % val
+			"stamina":
+				return "-%d%%" % val
+			"capacity":
+				return "+%d개" % val
+	return "—"
 
 
 func refresh() -> void:
 	var player := AppState.player
 	var ids: Array = player.equipped_ids
+	var owned: Array = player.owned_ids
 	var limit := Gear.limit(player.level)
-	$Level.text = "Lv.%d   /   MOCK" % player.level
-	var next := "최대 한도" if limit == 4 else "다음 확장  Lv.%d" % (limit * 2 - 1)
-	$Slots.text = "남은 칸  %d / %d       ·       %s" % [limit - ids.size(),limit,next]
-	var amounts := Gear.totals(ids,{})
-	var effects := PackedStringArray()
-	for key in ["시간 연장","체력 소모 감소","적재량 증가"]:
-		var value: Variant = amounts.get(key)
-		effects.append(key + "\n" + ("—" if value == null else str(value)))
-	for i in effects.size():
-		var field := $Summary.get_node_or_null("Effect%d" % i) as Label
-		if not field:
-			field = caption($Summary,"Effect%d" % i,Rect2(11 + i*216,10,216,125),"",23)
-		field.text = effects[i]
-	$Hint.text = "장비를 눌러 착용하거나 해제하세요.  ·  효과 수치 미정"
-	$Back.text = "←  내 장비"
+	$BalancePill/BalanceValue.text = Rules.won(int(player.balance_krw))
+	$Level.text = "Lv.%d" % player.level
+	var next := "최대 한도" if limit == 4 else "다음 확장 Lv.%d" % (limit * 2 - 1)
+	$Slots.text = "남은 칸 %d / %d  ·  %s" % [limit - ids.size(), limit, next]
+	var totals := Gear.summary_totals(ids)
+	clear_list($Summary)
+	for idx: int in EFFECT_META.size():
+		var meta: Dictionary = EFFECT_META[idx]
+		var key: String = meta.key
+		var cell := Control.new()
+		cell.mouse_filter = MOUSE_FILTER_IGNORE
+		put($Summary, cell, "Effect%d" % idx, Rect2(2 + idx * 220, 2, 220, 78))
+		caption(cell, "Name", Rect2(6, 8, 208, 28), meta.title, 18, Color("5a4638"))
+		var val_text := _effect_display(totals, key)
+		var val_color := TEAL if val_text != "—" else INK
+		caption(cell, "Value", Rect2(6, 36, 208, 36), val_text, 24, val_color)
+	$MetaRow.visible = pending.is_empty()
+	$ReplaceBanner.visible = not pending.is_empty()
 	if not pending.is_empty():
-		$Hint.text = "%s 교체\n탭에서 장갑 외 착용 중인 장비를 고르세요." % Data.GEAR[pending]
-		$Back.text = "←  교체 취소"
+		$ReplaceBanner/ReplaceText.text = "%s 교체 · 장갑 외 착용 장비 선택" % Data.GEAR[pending]
+	var cat_items: Array = Data.GEAR_ORDER.get(category, [])
+	var cat_owned := 0
+	var cat_equipped := 0
+	for cid: String in cat_items:
+		if owned.has(cid):
+			cat_owned += 1
+		if ids.has(cid):
+			cat_equipped += 1
+	$MetaRow/MetaLeft.text = "%s 보유 %d / %d종 · 착용 %d개" % [
+			Data.TYPES[category], cat_owned, cat_items.size(), cat_equipped]
 	clear_list($Tabs)
-	clear_list($Grid)
-	var i := 0
-	for key in Data.TYPES:
+	var ti := 0
+	for key: String in Data.TYPES:
 		var count := 0
-		for item in ids:
-			if item[0] == key:
+		for item: Variant in ids:
+			if str(item)[0] == key:
 				count += 1
-		var x := i * 136
-		var badge := caption($Tabs,key+"Count",Rect2(x+37,0,54,42),str(count),23,INK)
-		badge.add_theme_stylebox_override("normal",Style.panel(GOLD if count else PAPER,18,2))
-		action($Tabs,key,Rect2(x,48,126,86),Data.TYPES[key],_select_tab.bind(key),
-				GOLD if category == key else PAPER,26,"")
-		i += 1
-	i = 0
-	for id in player.owned_ids:
-		if id[0] != category:
-			continue
+		var x := ti * 134
+		var tab_btn := Button.new()
+		tab_btn.name = key
+		tab_btn.text = Data.TYPES[key]
+		var tab_slug: String = TAB_KEYS[key]
+		var active_tex: Texture2D = catalog.texture("locker.tab_%s_active" % tab_slug) if catalog else null
+		var default_tex: Texture2D = catalog.texture("locker.tab_%s_default" % tab_slug) if catalog else null
+		var chosen: Texture2D = active_tex if category == key else default_tex
+		if chosen:
+			tab_btn.text = ""
+			var s := Style.surface(chosen)
+			for st: String in ["normal", "hover", "pressed", "hover_pressed"]:
+				tab_btn.add_theme_stylebox_override(st, s)
+			tab_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		else:
+			Style.button(tab_btn, GOLD if category == key else PAPER)
+			tab_btn.add_theme_font_size_override("font_size", 24)
+		tab_btn.pressed.connect(_select_tab.bind(key))
+		put($Tabs, tab_btn, key, Rect2(x, 16, 128, 66))
+		if count > 0:
+			var badge := Panel.new()
+			badge.mouse_filter = MOUSE_FILTER_IGNORE
+			var btex: Texture2D = catalog.texture("locker.tab_bubble") if catalog else null
+			if btex:
+				badge.add_theme_stylebox_override("panel", Style.surface(btex))
+			else:
+				badge.add_theme_stylebox_override("panel", Style.panel(Color("f26b3a"), 16, 2))
+			put($Tabs, badge, key + "Count", Rect2(x + 92, 0, 36, 38))
+			caption(badge, "Num", Rect2(0, 0, 36, 34), str(count), 17, Color.WHITE)
+		ti += 1
+	var grid: Control = $Scroll/Grid
+	clear_list(grid)
+	var is_empty_locker: bool = api != null and str(api.get("scenario")) == "empty_gear" and owned.size() <= 1 and category != "G"
+	if is_empty_locker:
+		grid.custom_minimum_size = Vector2(660, 420)
+		var empty_box := Panel.new()
+		var etex: Texture2D = catalog.texture("locker.empty_panel") if catalog else null
+		if etex:
+			empty_box.add_theme_stylebox_override("panel", Style.surface(etex))
+		else:
+			paint(empty_box, PAPER)
+		put(grid, empty_box, "Empty", Rect2(40, 96, 580, 228))
+		caption(empty_box, "Title", Rect2(24, 54, 532, 46), "라커가 비어 있습니다.", 28, INK)
+		caption(empty_box, "Sub", Rect2(24, 114, 532, 44), "근무를 완수해 새 장비를 채워보세요!", 22, TEAL)
+		return
+	var rows := ceili(cat_items.size() / 2.0)
+	grid.custom_minimum_size = Vector2(660, maxi(420, rows * 286 + 24))
+	var balance := int(player.balance_krw)
+	for idx: int in cat_items.size():
+		var id: String = cat_items[idx]
+		var is_owned := owned.has(id)
 		var worn := ids.has(id)
 		var can_replace := worn and category != "G"
-		var card := action($Grid,id,Rect2((i%2)*340,floori(i/2.0)*211,331,191),"",_equip.bind(id),PAPER,26,"")
+		var price: Variant = Data.gear_price(id)
+		var card := Button.new()
+		card.name = id
+		card.text = ""
+		card.pressed.connect(_on_card_pressed.bind(id))
+		_style_card(card, is_owned, worn, not pending.is_empty() and can_replace)
+		var col := idx % 2
+		var row := idx / 2
+		put(grid, card, id, Rect2(col * 338, row * 286, 322, 274))
+		# Gear icon inside upper art area (rounded clip)
+		_gear_thumb(card, id, Rect2(95, 22, 132, 132), 16, not is_owned)
+		# Top-left status icon (check / replace check / unowned lock)
 		if worn:
-			for state in ["normal","hover","pressed"]:
-				var style := Style.panel(Color("c9f3dd"),20,7,4)
-				style.border_color = Color("17bca6")
-				card.add_theme_stylebox_override(state,style)
-		illustration(card,Rect2(105,12,115,108),id)
-		if worn:
-			caption(card,"Check",Rect2(10,12,104,48),"✓ 착용",22,TEAL)
-		var name_label := caption(card,"Name",Rect2(13,122,305,56),Data.GEAR[id],24)
+			var chk_id := "locker.check_replace" if not pending.is_empty() and can_replace else "locker.check_equipped"
+			var chk_tex: Texture2D = catalog.texture(chk_id) if catalog else null
+			if chk_tex:
+				var chk := TextureRect.new()
+				chk.texture = chk_tex
+				chk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				chk.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				chk.mouse_filter = MOUSE_FILTER_IGNORE
+				put(card, chk, "Check", Rect2(14, 14, 44, 44))
+			else:
+				caption(card, "Check", Rect2(10, 12, 92, 40), "✓ 착용", 20, TEAL)
+		elif not is_owned:
+			var lock_tex: Texture2D = catalog.texture("locker.unowned_lock") if catalog else null
+			if lock_tex:
+				var lk := TextureRect.new()
+				lk.texture = lock_tex
+				lk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				lk.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				lk.mouse_filter = MOUSE_FILTER_IGNORE
+				put(card, lk, "Lock", Rect2(16, 16, 40, 40))
+		# Bottom-left pill inside art box ("기본" or "교체 대상")
+		if id == "G00":
+			var basic_tex: Texture2D = catalog.texture("locker.basic_pill") if catalog else null
+			if basic_tex:
+				var bp := TextureRect.new()
+				bp.texture = basic_tex
+				bp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				bp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				bp.mouse_filter = MOUSE_FILTER_IGNORE
+				put(card, bp, "Basic", Rect2(16, 120, 68, 32))
+		elif not pending.is_empty() and can_replace:
+			var rp := Panel.new()
+			rp.mouse_filter = MOUSE_FILTER_IGNORE
+			var rp_tex: Texture2D = catalog.texture("locker.replace_pill") if catalog else null
+			if rp_tex:
+				rp.add_theme_stylebox_override("panel", Style.surface(rp_tex))
+			else:
+				rp.add_theme_stylebox_override("panel", Style.panel(Color("e85d45"), 12, 0))
+			put(card, rp, "ReplaceTag", Rect2(16, 122, 96, 30))
+			caption(rp, "Text", Rect2(0, 0, 96, 30), "교체 대상", 15, Color.WHITE)
+		# Top-right ⓘ Info button
+		var info_btn := Button.new()
+		info_btn.name = "Info"
+		info_btn.text = "ⓘ"
+		var info_id := "locker.info_equipped" if worn else "locker.info"
+		if catalog and Style.image_button(info_btn, catalog, info_id):
+			info_btn.text = ""
+		else:
+			Style.button(info_btn, INK, true)
+			info_btn.add_theme_font_size_override("font_size", 24)
+		info_btn.pressed.connect(func():
+			AppState.play_sfx("S03")
+			_info(id))
+		put(card, info_btn, "Info", Rect2(256, 14, 52, 52))
+		# Lower section: Name + Effect/Price pill
+		var name_label := caption(card, "Name", Rect2(14, 170, 294, 34), Data.GEAR[id], 20,
+				INK if is_owned else Color("5c554d"))
 		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		action(card,"Info",Rect2(236,13,82,82),"ⓘ",_info.bind(id),INK,30)
+		var tag_panel := Panel.new()
+		tag_panel.mouse_filter = MOUSE_FILTER_IGNORE
+		var tag_text := ""
+		var tag_color := INK
+		var tag_tex_id := "locker.effect_tag"
+		if is_owned:
+			tag_text = Gear.effect_text(id)
+			tag_tex_id = "locker.effect_tag_equipped" if worn else "locker.effect_tag"
+			tag_color = TEAL if worn else Color("5a4638")
+		else:
+			if price != null:
+				var affordable := balance >= int(price)
+				tag_text = Rules.won(int(price))
+				tag_tex_id = "locker.price_ok" if affordable else "locker.price_low"
+				tag_color = INK if affordable else Color("a32b1c")
+			else:
+				tag_text = "획득 경로 협의 중"
+				tag_tex_id = "locker.effect_tag"
+				tag_color = Color("6b6258")
+		var tag_tex: Texture2D = catalog.texture(tag_tex_id) if catalog else null
+		if tag_tex:
+			tag_panel.add_theme_stylebox_override("panel", Style.surface(tag_tex))
+		else:
+			tag_panel.add_theme_stylebox_override("panel", Style.panel(GOLD if not is_owned else Color("ece1c4"), 12, 2))
+		put(card, tag_panel, "Tag", Rect2(52, 212, 218, 42))
+		caption(tag_panel, "Val", Rect2(8, 0, 202, 42), tag_text, 18, tag_color)
 		if not pending.is_empty() and not can_replace:
-			card.modulate = Color("899d9e")
+			card.modulate = Color(0.68, 0.72, 0.74, 0.72)
 			card.disabled = true
-		i += 1
-	if i == 0:
-		caption($Grid,"Empty",Rect2(0,154,672,120),"보유한 장비가 없습니다.",28,PAPER)
+
+
+func _gear_thumb(parent: Node, id: String, box: Rect2, radius := 16, dim_unowned := false) -> void:
+	var icon_tex: Texture2D = catalog.texture("gear." + id) if catalog else null
+	if icon_tex:
+		var clip := Panel.new()
+		clip.mouse_filter = MOUSE_FILTER_IGNORE
+		clip.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+		var mask := StyleBoxFlat.new()
+		mask.bg_color = Color.WHITE
+		mask.set_corner_radius_all(radius)
+		clip.add_theme_stylebox_override("panel", mask)
+		put(parent, clip, "Art", box)
+		var icon := TextureRect.new()
+		icon.texture = icon_tex
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = MOUSE_FILTER_IGNORE
+		if dim_unowned:
+			icon.modulate = Color(0.88, 0.88, 0.88, 0.74)
+		put(clip, icon, "Img", Rect2(Vector2.ZERO, box.size))
+	else:
+		illustration(parent, box, id)
+
+
+func _style_card(card: Button, is_owned: bool, worn: bool, is_replace_target: bool) -> void:
+	if catalog:
+		var normal_id := "locker.card_replace" if is_replace_target else (
+				"locker.card_equipped" if worn else (
+				"locker.card_default" if is_owned else "locker.card_unowned"))
+		var pressed_id := "locker.card_replace" if is_replace_target else (
+				"locker.card_equipped" if worn else (
+				"locker.card_pressed" if is_owned else "locker.card_unowned_pressed"))
+		var normal_tex: Texture2D = catalog.texture(normal_id)
+		var pressed_tex: Texture2D = catalog.texture(pressed_id)
+		if normal_tex:
+			var base := Style.surface(normal_tex)
+			var down := Style.surface(pressed_tex if pressed_tex else normal_tex,
+					Color.WHITE if pressed_tex else Color("dcdcdc"))
+			for st: String in ["normal", "hover"]:
+				card.add_theme_stylebox_override(st, base)
+			for st: String in ["pressed", "hover_pressed"]:
+				card.add_theme_stylebox_override(st, down)
+			card.add_theme_stylebox_override("disabled", Style.surface(normal_tex, Color("b0b0b0")))
+			card.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+			return
+	Style.button(card, Color("c9f3dd") if worn else PAPER)
+
+
+func _open_popup_shell(card_size: Vector2, panel_tex_id := "") -> Panel:
+	dismiss()
+	freeze_input(true)
+	popup = ColorRect.new()
+	popup.color = catalog.dim("locker.dim") if catalog else Color(0, 0, 0, 0.65)
+	popup.mouse_behavior_recursive = MOUSE_BEHAVIOR_ENABLED
+	popup.focus_behavior_recursive = FOCUS_BEHAVIOR_ENABLED
+	popup.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			popup.accept_event()
+			dismiss())
+	put(self, popup, "Options", Rect2(-1200, -1400, 3120, 4080))
+	var card := Panel.new()
+	card.mouse_filter = MOUSE_FILTER_STOP
+	var tex: Texture2D = catalog.texture(panel_tex_id) if catalog and not panel_tex_id.is_empty() else null
+	if tex:
+		card.add_theme_stylebox_override("panel", Style.surface(tex))
+	else:
+		paint(card, PAPER)
+	put(popup, card, "Card", Rect2(1560.0 - card_size.x * 0.5, 2040.0 - card_size.y * 0.5, card_size.x, card_size.y))
+	return card
+
+
+func _locker_pill_style(fill: Color, radius := 16, rim := 3, depth := 0) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = fill
+	box.border_color = Color("2b1e17")
+	box.set_border_width_all(rim)
+	box.set_corner_radius_all(radius)
+	box.shadow_color = Color("2b1e17")
+	box.shadow_offset = Vector2(0, depth)
+	box.shadow_size = 0
+	return box
+
+
+func _locker_button_style(btn: Button, fill: Color, light_text := false) -> void:
+	btn.add_theme_stylebox_override("normal", _locker_pill_style(fill, 15, 3, 5))
+	btn.add_theme_stylebox_override("hover", _locker_pill_style(fill.lightened(0.08), 15, 3, 5))
+	btn.add_theme_stylebox_override("pressed", _locker_pill_style(fill.darkened(0.1), 15, 3, 2))
+	btn.add_theme_stylebox_override("disabled", _locker_pill_style(Color("b6b0a6"), 15, 3, 2))
+	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var fg := Color.WHITE if light_text else Color("2b1e17")
+	for st: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		btn.add_theme_color_override(st, fg)
 
 
 func _info(id: String) -> void:
-	offer(Data.GEAR[id],"%s   ·   %s\n효과 수치 미정" % [Data.TYPES[id[0]],Data.EFFECTS[id[0]]],{"닫기":Callable()},id)
+	var player := AppState.player
+	var is_owned: bool = player.owned_ids.has(id)
+	var worn: bool = player.equipped_ids.has(id)
+	var price: Variant = Data.gear_price(id)
+	var card := _open_popup_shell(Vector2(560, 500), "locker.detail_panel")
+	# Top pills: category + tag
+	var cat_pill := Panel.new()
+	var cat_tex: Texture2D = catalog.texture("locker.detail_cat") if catalog else null
+	if cat_tex:
+		cat_pill.add_theme_stylebox_override("panel", Style.surface(cat_tex))
+	else:
+		cat_pill.add_theme_stylebox_override("panel", _locker_pill_style(TEAL, 16, 3, 2))
+	put(card, cat_pill, "CatPill", Rect2(124, 24, 150, 42))
+	caption(cat_pill, "Text", Rect2(0, 0, 150, 42), "%s 장비" % Data.TYPES[id[0]], 19, Color.WHITE)
+	var tag_pill := Panel.new()
+	tag_pill.add_theme_stylebox_override("panel", _locker_pill_style(Color("f5ebd2"), 16, 3, 2))
+	put(card, tag_pill, "TagPill", Rect2(286, 24, 150, 42))
+	caption(tag_pill, "Text", Rect2(4, 0, 142, 42), Data.gear_tag(id), 18, Color("2b1e17"))
+	# Icon inside panel's baked rounded box (x: 32.5%..67.5%, y: 15.5%..56.5%)
+	_gear_thumb(card, id, Rect2(204, 102, 152, 152), 18, false)
+	caption(card, "Title", Rect2(28, 296, 504, 42), Data.GEAR[id], 27, INK)
+	var raw_eff := Gear.effect_text(id)
+	var eff_line := "%s  ·  %s" % [Data.EFFECTS[id[0]], raw_eff] if raw_eff in ["기본 착장", "효과 협의 중"] else raw_eff
+	if not is_owned and price != null:
+		eff_line += "  ·  %s" % Rules.won(int(price))
+	caption(card, "Body", Rect2(28, 342, 504, 40), eff_line, 21, TEAL)
+	var can_act := not (id == "G00" and worn) and (is_owned or price != null)
+	var close_rect := Rect2(46, 404, 224, 68) if can_act else Rect2(168, 404, 224, 68)
+	var close_btn := Button.new()
+	close_btn.name = "Option0"
+	close_btn.text = "닫기"
+	if catalog and Style.image_button(close_btn, catalog, "locker.detail_close"):
+		close_btn.text = ""
+	else:
+		_locker_button_style(close_btn, GOLD, false)
+	close_btn.pressed.connect(func():
+		AppState.play_sfx("S05")
+		dismiss())
+	put(card, close_btn, "Option0", close_rect)
+	if can_act:
+		var act_btn := Button.new()
+		act_btn.name = "Option1"
+		act_btn.add_theme_font_size_override("font_size", 24)
+		if not is_owned:
+			act_btn.text = "구매하기"
+			if catalog and Style.image_button(act_btn, catalog, "locker.purchase_confirm"):
+				act_btn.text = ""
+			else:
+				_locker_button_style(act_btn, GOLD, false)
+			act_btn.pressed.connect(func():
+				AppState.play_sfx("S04")
+				dismiss()
+				_open_purchase(id))
+		else:
+			act_btn.text = "해제하기" if worn else "착용하기"
+			_locker_button_style(act_btn, TEAL, true)
+			act_btn.pressed.connect(func():
+				AppState.play_sfx("S03")
+				dismiss()
+				_equip(id))
+		put(card, act_btn, "Option1", Rect2(290, 404, 224, 68))
+
+
+func _open_purchase(id: String) -> void:
+	var price: Variant = Data.gear_price(id)
+	if price == null:
+		_info(id)
+		return
+	var cost := int(price)
+	var balance := int(AppState.player.balance_krw)
+	var affordable := balance >= cost
+	var card := _open_popup_shell(Vector2(580, 512), "locker.purchase_panel")
+	# Icon + name + effect
+	_gear_thumb(card, id, Rect2(220, 74, 140, 140), 18, false)
+	caption(card, "Title", Rect2(32, 220, 516, 40), Data.GEAR[id], 26, INK)
+	caption(card, "Effect", Rect2(32, 260, 516, 34), "%s  ·  %s" % [Data.TYPES[id[0]], Gear.effect_text(id)], 20, TEAL)
+	var summary_box := Panel.new()
+	summary_box.add_theme_stylebox_override("panel", Style.panel(Color("f5e8c8"), 16, 2))
+	put(card, summary_box, "Summary", Rect2(56, 304, 468, 92))
+	caption(summary_box, "PriceRow", Rect2(18, 10, 432, 34), "가격  %s" % Rules.won(cost), 22, INK)
+	var bal_line := "잔고  %s  →  %s" % [Rules.won(balance), Rules.won(balance - cost)] if affordable else (
+			"잔고가 %s 부족해요. (보유 %s)" % [Rules.won(cost - balance), Rules.won(balance)])
+	caption(summary_box, "BalRow", Rect2(18, 48, 432, 34), bal_line, 19,
+			TEAL if affordable else Color("b63222"))
+	var cancel_btn := Button.new()
+	cancel_btn.name = "Option0"
+	cancel_btn.text = "취소"
+	if catalog and Style.image_button(cancel_btn, catalog, "locker.purchase_cancel"):
+		cancel_btn.text = ""
+	else:
+		Style.button(cancel_btn, PAPER)
+	cancel_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	cancel_btn.pressed.connect(func():
+		AppState.play_sfx("S05")
+		dismiss())
+	put(card, cancel_btn, "Option0", Rect2(52, 414, 224, 70))
+	var buy_btn := Button.new()
+	buy_btn.name = "Option1"
+	buy_btn.text = "구매하기"
+	if catalog and Style.image_button(buy_btn, catalog, "locker.purchase_confirm"):
+		buy_btn.text = ""
+		var dis_tex: Texture2D = catalog.texture("locker.purchase_confirm_disabled")
+		if dis_tex:
+			buy_btn.add_theme_stylebox_override("disabled", Style.surface(dis_tex))
+	else:
+		Style.button(buy_btn, GOLD)
+	buy_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	buy_btn.disabled = not affordable
+	buy_btn.pressed.connect(_confirm_purchase.bind(id))
+	put(card, buy_btn, "Option1", Rect2(304, 414, 224, 70))
+
+
+func _confirm_purchase(id: String) -> void:
+	if busy:
+		return
+	busy = true
+	var res: Dictionary = api.buy_gear(id)
+	busy = false
+	dismiss()
+	if res.has("error"):
+		AppState.play_sfx("S18")
+		_set_save_status("구매 실패", true)
+		if res.error == "save":
+			offer("구매 저장 실패", "장비 구매를 완료하지 못했어요.\n잔고는 차감되지 않았습니다.",
+					{"다시 시도": _confirm_purchase.bind(id), "취소": Callable()})
+		else:
+			_show_toast("구매할 수 없는 장비예요.")
+		return
+	AppState.play_sfx("S04")
+	AppState.apply_player(res.player)
+	_set_save_status("구매 완료 ✓")
+	_show_toast("%s 구매 완료! 탭하여 착용하세요." % Data.GEAR[id])
+	refresh()
+
+
+func _open_level_guide() -> void:
+	if busy or popup:
+		return
+	AppState.play_sfx("S03")
+	var lv: int = int(AppState.player.level)
+	var card := _open_popup_shell(Vector2(560, 420), "")
+	caption(card, "Title", Rect2(28, 30, 504, 48), "레벨별 장착 한도 안내", 30, INK)
+	var body_lines := [
+		"기본 장갑 1개를 포함해 직급 레벨에 따라",
+		"동시에 착용할 수 있는 장비 수가 늘어납니다.",
+		"",
+		"• Lv.1~2  :  최대 2개%s" % ("   ← 현재" if lv <= 2 else ""),
+		"• Lv.3~4  :  최대 3개%s" % ("   ← 현재" if lv in [3, 4] else ""),
+		"• Lv.5~6  :  최대 4개%s" % ("   ← 현재" if lv >= 5 else ""),
+	]
+	var body := caption(card, "Body", Rect2(44, 92, 472, 210), "\n".join(body_lines), 22, TEAL)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var close_btn := Button.new()
+	close_btn.name = "Option0"
+	close_btn.text = "닫기"
+	if catalog and Style.image_button(close_btn, catalog, "locker.detail_close"):
+		close_btn.text = ""
+	else:
+		Style.button(close_btn, GOLD)
+	close_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	close_btn.pressed.connect(func():
+		AppState.play_sfx("S05")
+		dismiss())
+	put(card, close_btn, "Option0", Rect2(168, 324, 224, 68))
+
+
+func _open_effect_guide(idx: int) -> void:
+	if busy or popup:
+		return
+	AppState.play_sfx("S03")
+	var meta: Dictionary = EFFECT_META[idx]
+	var key: String = meta.key
+	var ids: Array = AppState.player.equipped_ids
+	var contrib := Gear.contributors(ids, key)
+	var lines := PackedStringArray([meta.desc, ""])
+	if contrib.is_empty():
+		lines.append("현재 착용 중인 해당 효과 장비가 없어요.")
+	else:
+		for cid: String in contrib:
+			lines.append("• %s  —  %s" % [Data.GEAR[cid], Gear.effect_text(cid)])
+	var card := _open_popup_shell(Vector2(560, 420), "")
+	caption(card, "Title", Rect2(28, 30, 504, 48), "%s 상세" % meta.title, 30, INK)
+	var body := caption(card, "Body", Rect2(40, 96, 480, 206), "\n".join(lines), 22, TEAL)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var close_btn := Button.new()
+	close_btn.name = "Option0"
+	close_btn.text = "닫기"
+	if catalog and Style.image_button(close_btn, catalog, "locker.detail_close"):
+		close_btn.text = ""
+	else:
+		Style.button(close_btn, GOLD)
+	close_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	close_btn.pressed.connect(func():
+		AppState.play_sfx("S05")
+		dismiss())
+	put(card, close_btn, "Option0", Rect2(168, 324, 224, 68))
 
 
 func _select_tab(key: String) -> void:
@@ -88,7 +606,18 @@ func _select_tab(key: String) -> void:
 
 func _select(key: String) -> void:
 	category = key
+	$Scroll.scroll_vertical = 0
 	refresh()
+
+
+func _on_card_pressed(id: String) -> void:
+	if busy or popup:
+		return
+	if pending.is_empty() and not AppState.player.owned_ids.has(id):
+		AppState.play_sfx("S03")
+		_open_purchase(id)
+		return
+	_equip(id)
 
 
 func _equip(id: String) -> void:
@@ -98,12 +627,12 @@ func _equip(id: String) -> void:
 	var target := pending if pending else id
 	if target == "G00" and AppState.player.equipped_ids.has("G00"):
 		AppState.play_sfx("S18")
-		notify_user("기본 장갑","항상 장갑 한 켤레를 착용해야 합니다.")
+		_show_toast("장갑은 항상 착용해요.")
 		return
 	busy = true
-	var response: Dictionary = api.equip(target,replacement)
+	var response: Dictionary = api.equip(target, replacement)
 	busy = false
-	match response.get("error",""):
+	match response.get("error", ""):
 		"limit":
 			AppState.play_sfx("S03")
 			pending = target
@@ -111,15 +640,18 @@ func _equip(id: String) -> void:
 			refresh()
 		"save":
 			AppState.play_sfx("S18")
-			offer("장비 저장 실패","이전 착용 상태를 유지합니다.",{"다시 시도":_equip.bind(id),"취소":_cancel})
+			_set_save_status("저장 실패", true)
+			offer("장비 저장 실패", "이전 착용 상태를 유지합니다.\n다시 시도해 주세요.",
+					{"다시 시도": _equip.bind(id), "취소": _cancel})
 		"":
 			AppState.play_sfx("S06")
 			AppState.apply_player(response.player)
 			pending = ""
+			_set_save_status("저장됨 ✓")
 			_select(target[0])
 		_:
 			AppState.play_sfx("S18")
-			notify_user("교체 불가","다른 장비를 선택해 주세요.")
+			_show_toast("다른 장비를 선택해 주세요.")
 
 
 func _cancel() -> void:

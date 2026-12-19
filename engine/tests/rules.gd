@@ -96,7 +96,7 @@ func _initialize() -> void:
 
 
 func _gear() -> void:
-	check(Data.GEAR.size() == 26 and Data.TYPES.size() == 5,"catalog")
+	check(Data.GEAR.size() == 49 and Data.TYPES.size() == 5 and Data.GEAR_TRIAL.size() == 26,"catalog 49 items")
 	for level in range(1,7):
 		check(Gear.limit(level) == [2,2,3,3,4,4][level-1],"level limit")
 	check(not Gear.valid(["F01"],2),"mandatory gloves")
@@ -106,6 +106,11 @@ func _gear() -> void:
 	check(Gear.change(["G00","T01"],3,"T02").ids.size() == 3,"two tools")
 	check(Gear.totals(["T01","T02"],{"T01":2,"T02":1})["적재량 증가"] == 3,"aggregate")
 	check(Gear.totals(["T01","T02"],{"T01":2})["적재량 증가"] == null,"unknown amount")
+	check(Gear.time_bonus(["G00", "H01", "F02"]) == 4,"time bonus sum")
+	check(Gear.stamina_bonus(["G05", "S05"]) == 24,"stamina bonus cap 24")
+	check(Gear.capacity_bonus(["G00", "T04", "T05"]) == 6,"capacity bonus cap 6")
+	check(Data.SHIFT.target == 80 and Data.SHIFT.duration == 120,"shift default 80/120")
+	check(Data.SHIFT.first_target == 20 and Data.SHIFT.first_duration == 30,"shift first 20/30")
 	check(Data.LINES.size() == 18,"brief lines")
 
 
@@ -145,6 +150,15 @@ func _transactions(store: RefCounted) -> void:
 	check(api.select_photo("1B").has("error") and api.profile.photo_id == "1A", "photo save failure")
 	var picked := api.select_photo("1C")
 	check(picked.player.photo_id == "1C" and api.bootstrap().player.photo_id == "1C", "photo persist")
+	# Gear purchase rules (v1.5)
+	check(api.buy_gear("G02").error == "insufficient", "gear insufficient balance")
+	check(api.buy_gear("G00").error == "owned", "gear already owned")
+	api.profile.balance_krw = 25000
+	api.scenario = "gear_buy_failure"
+	check(api.buy_gear("G02").error == "save" and api.profile.balance_krw == 25000 and not api.profile.owned_ids.has("G02"), "gear buy rollback")
+	var bought := api.buy_gear("G02")
+	check(bought.has("player") and bought.player.balance_krw == 2000 and bought.player.owned_ids.has("G02"), "gear buy success")
+	check(api.bootstrap().player.owned_ids.has("G02"), "gear buy persist")
 	DirAccess.remove_absolute(store.path)
 
 

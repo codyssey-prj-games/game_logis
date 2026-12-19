@@ -115,6 +115,75 @@ ui_profile_slot_selected slot_selected Options/Card 136×136
 ui_profile_slot_locked slot_locked Options/Card — 해금전미표시
 ui_dimmed_backdrop dim Backdrop·Modal/Dim 전체
 """)
+slot("Locker", "bg_locker_interior", "locker.bg", "Backdrop", "cover", "적용", "bg")
+for icon_path in sorted((SOURCE / "Locker/icons").glob("icon_gear_*.png")):
+    stem = icon_path.stem
+    gear_id = stem.split("_")[2]
+    slot("Locker", stem, f"gear.{gear_id}", "Grid/Card", "140×140", "적용", "icons")
+ui("Locker", "locker", """
+btn_back back Back 64×68
+btn_detail_close detail_close Options/Card 220×67
+btn_info info Card/Info 56×56
+btn_info_equipped info_equipped Card/Info 56×56
+btn_purchase_cancel purchase_cancel Options/Card 220×68
+btn_purchase_confirm purchase_confirm Options/Card 220×68
+btn_replace_cancel replace_cancel ReplaceBanner 98×42
+btn_toast_retry toast_retry Toast 108×52
+icon_check_equipped check_equipped Card 48×48
+icon_check_replace check_replace Card 48×48
+ui_badge_basic_pill basic_pill Card 72×34
+ui_badge_unowned_lock unowned_lock Card 44×44
+ui_balance_pill balance_pill Header 175×46
+ui_card_gear_default card_default Grid/Card 324×282
+ui_card_gear_equipped card_equipped Grid/Card 324×282
+ui_card_gear_pressed card_pressed Grid/Card 324×282
+ui_card_gear_replace_target card_replace Grid/Card 324×282
+ui_card_gear_unowned_default card_unowned Grid/Card 324×282
+ui_card_gear_unowned_pressed card_unowned_pressed Grid/Card 324×282
+ui_detail_category_pill detail_cat Options/Card 140×44
+ui_detail_modal_panel detail_panel Options/Card 560×476
+ui_dimmed_backdrop dim Options 전체
+ui_effect_tag_default effect_tag Grid/Card 170×38
+ui_effect_tag_equipped effect_tag_equipped Grid/Card 170×38
+ui_effects_strip_panel effects_strip Summary 664×79
+ui_empty_state_panel empty_panel Grid 580×228
+ui_level_pill_bg level_pill Level 112×56
+ui_price_tag_affordable price_ok Grid/Card 170×40
+ui_price_tag_shortage price_low Grid/Card 170×40
+ui_purchase_modal_panel purchase_panel Options/Card 580×492
+ui_replace_banner_panel replace_banner ReplaceBanner 664×52
+ui_replace_tag_pill replace_pill Grid/Card 100×32
+ui_scrim_top_locker scrim_top Scrim 폭전체
+ui_tab_count_bubble tab_bubble Tabs 44×46
+ui_toast_fail_panel toast_panel Toast 620×80
+""")
+slot("Locker", "btn_purchase_confirm_disabled", "locker.purchase_confirm_disabled", "Options/Card", "220×68")
+for tab_key in ("hat", "face", "glove", "shoe", "tool"):
+    slot("Locker", f"btn_tab_{tab_key}_active", f"locker.tab_{tab_key}_active", "Tabs", "126×66")
+    slot("Locker", f"btn_tab_{tab_key}_default", f"locker.tab_{tab_key}_default", "Tabs", "126×63")
+for generic_tab in ("active", "default", "pressed"):
+    slot("Locker", f"btn_tab_{generic_tab}", f"locker.tab_{generic_tab}", "Tabs", "126×63", "공용백업")
+for lv, boss_stem in enumerate(("kim", "park", "choi", "jung", "oh", "hwang"), 1):
+    slot("Briefing", f"boss_lv{lv}_{boss_stem}", f"brief.boss_lv{lv}", "Manager", "130×130",
+         "적용" if lv == 1 else "대기", "portraits")
+ui("Briefing", "brief", """
+btn_back_lobby back_lobby FailBox 240×79
+btn_close_x close Close 68×72
+btn_retry retry FailBox 240×79
+btn_work_start start Start 460×106
+ui_boss_portrait_frame portrait_frame Manager 134×134
+ui_boss_speech_bubble speech_bubble Speech 416×140
+ui_briefing_clipboard_panel clipboard Card 668×680
+ui_countdown_badge_1 cd1 Countdown 180×180
+ui_countdown_badge_2 cd2 Countdown 180×180
+ui_countdown_badge_3 cd3 Countdown 180×180
+ui_countdown_go cd_go Countdown 336×156
+ui_dimmed_backdrop dim Backdrop 전체
+ui_error_modal_panel error_panel Options/Card 560×362
+ui_postit_goal_card postit_goal GoalBox 264×214
+ui_postit_time_card postit_time TimeBox 264×214
+""")
+slot("Briefing", "btn_work_start_disabled", "brief.start_disabled", "Start", "460×106")
 
 
 def git(*args):
@@ -224,7 +293,7 @@ def build():
 """
     save(TABLE, (header + table + "\n".join(rows) + "\n").encode())
     print(f"Converted {converted}, unchanged {len(rows)-converted}")
-    for part in ("Intro", "Lobby", "IdCard", ""):
+    for part in ("Intro", "Lobby", "IdCard", "Locker", "Briefing", ""):
         batch = [a for a in items if a.get("source", "").startswith(part) and a["local_path"]]
         print(part or "all", len(batch), *(sum(a.get(k, 0) for a in batch)
                                           for k in ["bytes_in", "bytes_out", "q82_bytes"]))

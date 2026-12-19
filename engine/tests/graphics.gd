@@ -24,7 +24,7 @@ func pair(node: Button, id: String) -> void:
 func validate_files() -> void:
 	var catalog := Catalog.new()
 	catalog.prepare()
-	check(catalog.paths.size() == 114 and catalog.textures.is_empty(), "lazy registration")
+	check(catalog.paths.size() == 252 and catalog.textures.is_empty(), "lazy registration")
 	check(catalog.missing == ["lobby.hero"], "only legacy standalone character omitted")
 	for entry in JSON.parse_string(FileAccess.get_file_as_string(Catalog.MANIFEST)).assets:
 		if not entry.local_path:
@@ -188,6 +188,42 @@ func _ready() -> void:
 	await snap("long")
 	await click(lobby.get_node("Badge"))
 	await snap("long_badge")
+	await click(app.page.get_node("Close"))
+	# Locker & Briefing captures (v1.5 / v1.4)
+	var rich := AppState.player.duplicate(true)
+	rich.health_pct = 80
+	rich.balance_krw = 25000
+	rich.equipped_ids = ["G00", "H01"]
+	AppState.apply_player(rich)
+	await click(lobby.get_node("Locker"))
+	check(app.page != null and app.page.name == "Locker", "open locker")
+	await snap("locker")
+	await click(app.page.get_node("Scroll/Grid/G01/Info"))
+	await snap("locker_detail")
+	await click(app.page.get_node("Options/Card/Option0"))
+	await click(app.page.get_node("Scroll/Grid/G02/Info"))
+	await snap("locker_detail_buy")
+	await click(app.page.get_node("Options/Card/Option0"))
+	await click(app.page.get_node("Scroll/Grid/G02"))
+	await snap("locker_buy")
+	await click(app.page.get_node("Options/Card/Option0"))
+	await click(app.page.get_node("Back"))
+	check(app.page == null, "close locker")
+	await click(lobby.get_node("Depart"))
+	check(app.page != null and app.page.name == "Brief", "open brief")
+	check(app.page.get_node("Duration").text == "122초" and app.page.get_node("TimeBonus").visible, "brief equipment bonus")
+	await snap("brief")
+	app.api.scenario = "prepare_failure"
+	await click(app.page.get_node("Start"))
+	await get_tree().create_timer(0.55).timeout
+	await snap("brief_fail")
+	await click(app.page.get_node("FailBox/Retry"))
+	await get_tree().create_timer(0.6).timeout
+	await snap("brief_cd")
+	await get_tree().create_timer(3.2).timeout
+	await snap("brief_done")
+	await click(app.page.get_node("Start"))
+	check(app.page == null, "close brief")
 	if detailed:
 		validate_files()
 	print("GRAPHICS: %d/%d passed" % [checks-failed, checks])

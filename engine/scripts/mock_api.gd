@@ -11,6 +11,8 @@ var store := Store.new("user://mock_player.json")
 var scenario := ""
 var health := -1
 var level := 1
+var balance := -1
+var first_shift := false
 var profile := {}
 var receipts := {}
 var query_count := 0
@@ -23,12 +25,28 @@ func bootstrap() -> Dictionary:
 	var saved: Variant = local.get("name", "")
 	var nickname: String = saved if saved is String and Rules.valid_name(saved) else ""
 	profile = _snapshot(nickname)
+	var saved_owned: Variant = local.get("owned_ids", null)
+	if scenario != "empty_gear" and saved_owned is Array and not saved_owned.is_empty():
+		var clean_owned: Array = []
+		for oid: Variant in saved_owned:
+			if oid is String and Data.GEAR.has(oid) and not clean_owned.has(oid):
+				clean_owned.append(oid)
+		if not clean_owned.has("G00"):
+			clean_owned.push_front("G00")
+		profile.owned_ids = clean_owned
 	var equipped: Variant = local.get("equipped_ids", [])
 	if equipped is Array and Gear.valid(equipped, level):
-		profile.equipped_ids = equipped
+		var all_owned := true
+		for eid: Variant in equipped:
+			if not profile.owned_ids.has(eid):
+				all_owned = false
+				break
+		if all_owned:
+			profile.equipped_ids = equipped
 	if health < 0:
 		profile.health_pct = _number(local,"health_pct",75,100)
-	profile.balance_krw = _number(local,"balance_krw",1200,1200)
+	if balance < 0:
+		profile.balance_krw = _number(local,"balance_krw",1200,99999999)
 	if local.get("rest_day") == profile.rest_day:
 		profile.rests = _number(local,"rests",0,5)
 	var saved_photo: Variant = local.get("photo_id", "1A")
@@ -81,18 +99,30 @@ func select_photo(photo_id: String) -> Dictionary:
 	return _commit(next)
 
 
+func _default_owned() -> Array:
+	if scenario == "empty_gear":
+		return ["G00"]
+	var owned: Array = ["G00", "G01", "H01", "T01"]
+	for id: String in Data.GEAR:
+		if Data.gear_price(id) == null and not owned.has(id):
+			owned.append(id)
+	return owned
+
+
 func _snapshot(nickname: String) -> Dictionary:
 	return {
 		"registered": not nickname.is_empty(), "name": nickname,
 		"level":level, "rank":Data.RANKS[level - 1], "health_pct":75 if health < 0 else clampi(health, 0, 100),
-		"balance_krw":1200, "equipped_ids":["G00"], "photo_id":"1A", "avatar_asset_id":"profile.lv1",
-		"owned_ids": ["G00"] if scenario == "empty_gear" else Data.GEAR.keys(),
+		"balance_krw":1200 if balance < 0 else maxi(0, balance), "equipped_ids":["G00"], "photo_id":"1A", "avatar_asset_id":"profile.lv1",
+		"owned_ids": _default_owned(),
+		"first_shift": first_shift,
 		"rests":0, "rest_day":Time.get_date_string_from_system()
 	}
 
 
 func _commit(next: Dictionary) -> Dictionary:
 	var saved := {"name":next.name, "equipped_ids":next.equipped_ids,
+			"owned_ids":next.get("owned_ids", ["G00"]),
 			"health_pct":next.health_pct, "balance_krw":next.balance_krw,
 			"rests":next.rests, "rest_day":next.rest_day,
 			"photo_id":next.get("photo_id", "1A")}
@@ -100,6 +130,31 @@ func _commit(next: Dictionary) -> Dictionary:
 		return {"error":"save"}
 	profile = next
 	return {"player":profile.duplicate(true)}
+
+
+func buy_gear(id: String) -> Dictionary:
+	if not Data.GEAR.has(id):
+		return {"error":"invalid"}
+	if profile.owned_ids.has(id):
+		return {"error":"owned"}
+	var price: Variant = Data.gear_price(id)
+	if price == null:
+		return {"error":"unavailable"}
+	var cost := int(price)
+	if int(profile.balance_krw) < cost:
+		return {"error":"insufficient"}
+	if scenario == "gear_buy_failure":
+		scenario = ""
+		return {"error":"save"}
+	var next := profile.duplicate(true)
+	next.balance_krw = int(next.balance_krw) - cost
+	var next_owned: Array = next.owned_ids.duplicate()
+	next_owned.append(id)
+	next.owned_ids = next_owned
+	var saved := _commit(next)
+	if saved.has("error"):
+		return saved
+	return {"id":id, "spent":cost, "player":saved.player}
 
 
 func equip(id: String, replace := "") -> Dictionary:

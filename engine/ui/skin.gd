@@ -23,6 +23,7 @@ static func button(node: Button, fill := GOLD, light_text := false) -> void:
 	node.add_theme_stylebox_override("hover", panel(fill.lightened(0.1), 22, 6, 8))
 	node.add_theme_stylebox_override("pressed", panel(fill.darkened(0.13), 22, 6, 1))
 	node.add_theme_stylebox_override("disabled", panel(Color("a4b6b6"), 22, 6))
+	node.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	if light_text:
 		for state in ["font_color", "font_pressed_color", "font_hover_color", "font_focus_color"]:
 			node.add_theme_color_override(state, CREAM)
@@ -54,10 +55,7 @@ static func image_button(node: Button, catalog: RefCounted, id: String, paired :
 	var base := surface(normal, Color.WHITE, inset)
 	var pressed := surface(down if down else normal, Color.WHITE if down else Color("cccccc"), inset)
 	node.flat = false
-	var focus := panel(Color.TRANSPARENT, 48 if node.size.x <= 100 else 20, 3)
-	focus.draw_center = false
-	focus.border_color = Color("28b8bb")
-	node.add_theme_stylebox_override("focus", focus)
+	node.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	for state in ["normal", "hover"]:
 		node.add_theme_stylebox_override(state, base)
 	for state in ["pressed", "hover_pressed"]:

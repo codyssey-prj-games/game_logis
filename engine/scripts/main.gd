@@ -48,6 +48,10 @@ func _ready() -> void:
 			api.health = clampi(arg.trim_prefix("--health=").to_int(),0,100)
 		if arg.begins_with("--level="):
 			api.level = clampi(arg.trim_prefix("--level=").to_int(),1,6)
+		if arg.begins_with("--balance="):
+			api.balance = maxi(0, arg.trim_prefix("--balance=").to_int())
+		if arg == "--first-shift":
+			api.first_shift = true
 	_boot()
 
 
@@ -224,6 +228,11 @@ func _route(id: String) -> void:
 func _return_to_parent() -> void:
 	if page.name == "Badge":
 		catalog.release("badge.")
+	elif page.name == "Locker":
+		catalog.release("locker.")
+		catalog.release("gear.")
+	elif page.name == "Brief":
+		catalog.release("brief.")
 	page.hide()
 	page.queue_free()
 	page = suspended
