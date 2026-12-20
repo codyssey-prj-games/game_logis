@@ -59,13 +59,97 @@ const BRANCH_PROGRESS := {
 var selected_key := "stamina"
 var selected_step := 2
 var _progress: Dictionary = {}
+var _tall_phone := false
 
 
 func build() -> void:
+	var vp := get_viewport_rect().size
+	_tall_phone = (vp.x / maxf(1.0, vp.y)) < 0.52
 	$BgArt.draw.connect(_draw_bg)
 	$RouteMap/Lines.draw.connect(_draw_lines)
+	_apply_responsive_layout()
 	_apply_chrome()
 	refresh()
+
+
+func _apply_responsive_layout() -> void:
+	if not _tall_phone:
+		$StatBar.position = Vector2(25, 142)
+		$StatBar.size = Vector2(670, 76)
+		$RouteMap.position = Vector2(25, 228)
+		$RouteMap.size = Vector2(670, 804)
+		$RouteMap/Lines.size = Vector2(670, 804)
+		$RouteMap/Nodes.size = Vector2(670, 804)
+		$RouteMap/Hub.position = Vector2(335 - 52, 402 - 52)
+		$GoalDetail.position = Vector2(25, 1046)
+		$GoalDetail.size = Vector2(670, 92)
+		$GoalDetail/StatePill.position = Vector2(512, 13)
+		$GoalDetail/StatePill.size = Vector2(134, 34)
+		$GoalDetail/StatePill/GoalState.size = Vector2(134, 34)
+		$GoalDetail/StatePill/GoalState.add_theme_font_size_override("font_size", 19)
+		$GoalDetail/GoalCond.add_theme_font_size_override("font_size", 20)
+		$Promotion.position = Vector2(25, 1152)
+		$Promotion.size = Vector2(670, 92)
+		$Promotion/NextRank.add_theme_font_size_override("font_size", 23)
+		$Promotion/Progress.add_theme_font_size_override("font_size", 20)
+		return
+	$Header.position = Vector2(25, -142)
+	$Header.size = Vector2(670, 92)
+	$Back.position = Vector2(36, -132)
+	$Back.size = Vector2(72, 73)
+	$Title.position = Vector2(120, -138)
+	$Title.size = Vector2(480, 84)
+	$Title.add_theme_font_size_override("font_size", 42)
+	$CurrentRank.position = Vector2(25, -42)
+	$CurrentRank.size = Vector2(670, 44)
+	$CurrentRank.add_theme_font_size_override("font_size", 34)
+	$StatBar.position = Vector2(25, 4)
+	$StatBar.size = Vector2(670, 92)
+	$RouteMap.position = Vector2(25, 110)
+	$RouteMap.size = Vector2(670, 1018)
+	$RouteMap/Lines.size = Vector2(670, 1018)
+	$RouteMap/Nodes.size = Vector2(670, 1018)
+	$RouteMap/Hub.size = Vector2(128, 128)
+	$RouteMap/Hub.position = Vector2(335 - 64, 509 - 64)
+	$RouteMap/SelectedRing.size = Vector2(104, 104)
+	$GoalDetail.position = Vector2(25, 1142)
+	$GoalDetail.size = Vector2(670, 128)
+	$GoalDetail/GoalTitle.position = Vector2(24, 16)
+	$GoalDetail/GoalTitle.size = Vector2(452, 46)
+	$GoalDetail/GoalTitle.add_theme_font_size_override("font_size", 34)
+	$GoalDetail/StatePill.position = Vector2(480, 18)
+	$GoalDetail/StatePill.size = Vector2(168, 44)
+	$GoalDetail/StatePill/GoalState.size = Vector2(168, 44)
+	$GoalDetail/StatePill/GoalState.add_theme_font_size_override("font_size", 26)
+	$GoalDetail/GoalCond.position = Vector2(24, 68)
+	$GoalDetail/GoalCond.size = Vector2(622, 46)
+	$GoalDetail/GoalCond.add_theme_font_size_override("font_size", 28)
+	$Promotion.position = Vector2(25, 1284)
+	$Promotion.size = Vector2(670, 128)
+	$Promotion/NextRank.position = Vector2(24, 16)
+	$Promotion/NextRank.size = Vector2(622, 46)
+	$Promotion/NextRank.add_theme_font_size_override("font_size", 32)
+	$Promotion/Progress.position = Vector2(24, 68)
+	$Promotion/Progress.size = Vector2(622, 46)
+	$Promotion/Progress.add_theme_font_size_override("font_size", 28)
+	$Promotion/TopRank.position = Vector2(24, 22)
+	$Promotion/TopRank.size = Vector2(622, 84)
+	$Promotion/TopRank.add_theme_font_size_override("font_size", 34)
+
+
+func _draw_vertical_3slice(ctrl: Control, tex: Texture2D, top_src: float, bot_src: float) -> void:
+	var sz := ctrl.size
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	var s := sz.x / maxf(1.0, tw)
+	var top_dst := minf(top_src * s, sz.y * 0.45)
+	var bot_dst := minf(bot_src * s, sz.y * 0.45)
+	var mid_dst := maxf(0.0, sz.y - top_dst - bot_dst)
+	var mid_src := maxf(1.0, th - top_src - bot_src)
+	ctrl.draw_texture_rect_region(tex, Rect2(0, 0, sz.x, top_dst), Rect2(0, 0, tw, top_src))
+	if mid_dst > 0.0:
+		ctrl.draw_texture_rect_region(tex, Rect2(0, top_dst, sz.x, mid_dst), Rect2(0, top_src, tw, mid_src))
+	ctrl.draw_texture_rect_region(tex, Rect2(0, sz.y - bot_dst, sz.x, bot_dst), Rect2(0, th - bot_src, tw, bot_src))
 
 
 func _draw_bg() -> void:
@@ -79,9 +163,15 @@ func _apply_chrome() -> void:
 		paint($Promotion, Color("edf4e6"))
 		return
 	var hdr: Texture2D = catalog.texture("growth.header_bar")
-	if hdr:
+	if hdr and not _tall_phone:
 		$Header.add_theme_stylebox_override("panel", Style.surface(hdr))
 		$Title.hide()
+	else:
+		var hbox := Style.panel(Color("1c5d58"), 18, 3)
+		hbox.border_color = INK
+		hbox.border_width_bottom = 6
+		$Header.add_theme_stylebox_override("panel", hbox)
+		$Title.show()
 	if Style.image_button($Back, catalog, "growth.back"):
 		$Back.text = ""
 	var hub_tex: Texture2D = catalog.texture("growth.hub_czone")
@@ -92,12 +182,24 @@ func _apply_chrome() -> void:
 		$RouteMap/SelectedRing.texture = ring_tex
 	var gd_tex: Texture2D = catalog.texture("growth.goal_detail_bar")
 	if gd_tex:
-		$GoalDetail.add_theme_stylebox_override("panel", Style.surface(gd_tex))
+		if _tall_phone:
+			$GoalDetail.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+			if not $GoalDetail.draw.is_connected(_draw_vertical_3slice):
+				$GoalDetail.draw.connect(_draw_vertical_3slice.bind($GoalDetail, gd_tex, 48.0, 48.0))
+			$GoalDetail.queue_redraw()
+		else:
+			$GoalDetail.add_theme_stylebox_override("panel", Style.surface(gd_tex))
 	else:
 		paint($GoalDetail, PAPER)
 	var promo_tex: Texture2D = catalog.texture("growth.promotion_status_bar")
 	if promo_tex:
-		$Promotion.add_theme_stylebox_override("panel", Style.surface(promo_tex))
+		if _tall_phone:
+			$Promotion.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+			if not $Promotion.draw.is_connected(_draw_vertical_3slice):
+				$Promotion.draw.connect(_draw_vertical_3slice.bind($Promotion, promo_tex, 48.0, 48.0))
+			$Promotion.queue_redraw()
+		else:
+			$Promotion.add_theme_stylebox_override("panel", Style.surface(promo_tex))
 	else:
 		paint($Promotion, Color("edf4e6"))
 
@@ -133,29 +235,34 @@ func refresh() -> void:
 	var lv := clampi(int(player.get("level", 1)), 1, 6)
 	_progress = BRANCH_PROGRESS.get(lv, BRANCH_PROGRESS[1])
 	$CurrentRank.text = "Lv.%d  %s" % [lv, str(player.get("rank", Data.RANKS[lv - 1]))]
-	# Stat chips (체력·수익·속도·정확도)
+	# Stat chips (체력·수익·속도·정확도) — crisp code card so labels stay large & readable across all 3 resolutions
 	clear_list($StatBar)
+	var chip_h: float = 92.0 if _tall_phone else 76.0
 	for idx: int in BRANCHES.size():
 		var branch: Dictionary = BRANCHES[idx]
 		var key: String = branch.key
 		var blv := int(_progress.get(key, 0))
 		var chip := Panel.new()
 		chip.mouse_filter = MOUSE_FILTER_IGNORE
-		var chip_tex: Texture2D = catalog.texture("growth.chip_" + key) if catalog else null
-		if chip_tex:
-			chip.add_theme_stylebox_override("panel", Style.surface(chip_tex))
-		else:
-			chip.add_theme_stylebox_override("panel", Style.panel(branch.wash, 14, 2))
-		put($StatBar, chip, "Chip_" + key, Rect2(idx * 170.6, 0, 158, 66))
-		if not chip_tex:
-			caption(chip, "Name", Rect2(4, 6, 150, 24), branch.name, 16, branch.tone)
-		caption(chip, "Level", Rect2(4, 32, 150, 30), "Lv.%d" % blv, 22, INK)
+		var cbox := Style.panel(branch.wash, 14, 3)
+		cbox.border_color = INK
+		cbox.border_width_bottom = 6
+		chip.add_theme_stylebox_override("panel", cbox)
+		put($StatBar, chip, "Chip_" + key, Rect2(idx * 171.67, 0, 155, chip_h))
+		caption(chip, "Name", Rect2(4, 8 if _tall_phone else 6, 147, 34 if _tall_phone else 28),
+				"● " + branch.name, 25 if _tall_phone else 20, branch.tone)
+		caption(chip, "Level", Rect2(4, 44 if _tall_phone else 36, 147, 40 if _tall_phone else 34),
+				"Lv.%d" % blv, 32 if _tall_phone else 26, INK)
 	# Default selected node: first active node on stamina branch (or 4th if max)
 	var default_stamina_step := mini(4, int(_progress.get("stamina", 0)) + 1)
 	selected_key = "stamina"
 	selected_step = default_stamina_step
 	# Route nodes & branch labels
 	clear_list($RouteMap/Nodes)
+	var tag_w: float = 154.0 if _tall_phone else 132.0
+	var tag_h: float = 54.0 if _tall_phone else 46.0
+	var node_sz: float = 86.0 if _tall_phone else 68.0
+	var node_r: float = node_sz * 0.5
 	for branch: Dictionary in BRANCHES:
 		var key: String = branch.key
 		var done_lv := int(_progress.get(key, 0))
@@ -163,11 +270,11 @@ func refresh() -> void:
 		var lbl_pt := _map_pt(branch.label_pos)
 		var tag := Panel.new()
 		tag.mouse_filter = MOUSE_FILTER_IGNORE
-		var tag_box := Style.panel(branch.wash, 14, 2)
+		var tag_box := Style.panel(branch.wash, 22, 3)
 		tag_box.border_color = tone
 		tag.add_theme_stylebox_override("panel", tag_box)
-		put($RouteMap/Nodes, tag, "Label_" + key, Rect2(lbl_pt.x - 42, lbl_pt.y - 16, 84, 32))
-		caption(tag, "Text", Rect2(0, 0, 84, 32), branch.name, 17, tone)
+		put($RouteMap/Nodes, tag, "Label_" + key, Rect2(lbl_pt.x - tag_w * 0.5, lbl_pt.y - tag_h * 0.5, tag_w, tag_h))
+		caption(tag, "Text", Rect2(0, 0, tag_w, tag_h), branch.name, 30 if _tall_phone else 25, tone)
 		var nodes: Array = branch.nodes
 		for i: int in nodes.size():
 			var step := i + 1
@@ -191,11 +298,12 @@ func refresh() -> void:
 			else:
 				btn.text = str(step)
 				var num_col: Color = tone if is_active else Color("7e776d")
-				btn.add_theme_font_size_override("font_size", 24 if is_active else 22)
+				var num_sz: int = (34 if is_active else 32) if _tall_phone else (24 if is_active else 22)
+				btn.add_theme_font_size_override("font_size", num_sz)
 				for col_st: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 					btn.add_theme_color_override(col_st, num_col)
 			btn.pressed.connect(_select_node.bind(key, step))
-			put($RouteMap/Nodes, btn, btn.name, Rect2(pt.x - 34, pt.y - 34, 68, 68))
+			put($RouteMap/Nodes, btn, btn.name, Rect2(pt.x - node_r, pt.y - node_r, node_sz, node_sz))
 	$RouteMap/Lines.queue_redraw()
 	_sync_selection()
 	_sync_promotion(lv)
@@ -217,7 +325,8 @@ func _sync_selection() -> void:
 		var done_lv := int(_progress.get(selected_key, 0))
 		var info: Dictionary = branch.nodes[selected_step - 1]
 		var pt := _map_pt(info.pos)
-		$RouteMap/SelectedRing.position = Vector2(pt.x - 42, pt.y - 42)
+		var ring_r: float = $RouteMap/SelectedRing.size.x * 0.5
+		$RouteMap/SelectedRing.position = Vector2(pt.x - ring_r, pt.y - ring_r)
 		$RouteMap/SelectedRing.show()
 		var state_text := "달성 완료" if selected_step <= done_lv else (
 				"진행 중" if selected_step == done_lv + 1 else "미달성")

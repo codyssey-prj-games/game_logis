@@ -266,6 +266,16 @@ func _ready() -> void:
 	check(app.page.get_node("GoalDetail/GoalTitle").text == "근지구력", "growth node select")
 	await click(app.page.get_node("Back"))
 	check(app.page != null and app.page.name == "Ranking" and app.page.category == "collection", "growth return restores ranking")
+	var prev_hp := int(AppState.player.get("health_pct", 100))
+	AppState.player.health_pct = 20
+	AppState.player_changed.emit()
+	await click(app.page.get_node("Challenge"))
+	var low_hp: Control = app.page.get_node_or_null("LowHpModal")
+	check(low_hp != null and low_hp.visible, "ranking low hp modal")
+	await snap("ranking_low_hp")
+	await click(low_hp.get_node("Card/Close"))
+	AppState.player.health_pct = prev_hp
+	AppState.player_changed.emit()
 	await click(app.page.get_node("Back"))
 	check(app.page == null, "close ranking")
 	if detailed:
