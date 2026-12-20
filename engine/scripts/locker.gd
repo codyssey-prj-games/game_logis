@@ -49,20 +49,62 @@ func _apply_responsive_layout() -> void:
 	var canvas := stage_canvas()
 	var aspect := canvas.size.x / maxf(1.0, canvas.size.y)
 	if aspect < 0.52:
-		# 630x1400 (tall phone): BG fixed, widen locker opening to top menu width, exact 3-row viewport above floor
+		# 630x1400 (tall phone): BG fixed, widen locker opening to top menu width, enlarge header within 24..692
 		_content_x = 24.0
 		_content_w = 668.0
 		_scroll_bottom = minf(canvas.end.y - 160.0, 1248.0)
+		$Back.position = Vector2(24.0, 6.0)
+		$Back.size = Vector2(72.0, 76.0)
+		$Back.add_theme_font_size_override("font_size", 34)
+		$Title.position = Vector2(108.0, 8.0)
+		$Title.size = Vector2(204.0, 72.0)
+		$Title.add_theme_font_size_override("font_size", 42)
+		$BalancePill.position = Vector2(324.0, 14.0)
+		$BalancePill.size = Vector2(224.0, 60.0)
+		$BalancePill/BalanceValue.position = Vector2(56.0, 2.0)
+		$BalancePill/BalanceValue.size = Vector2(152.0, 56.0)
+		$BalancePill/BalanceValue.add_theme_font_size_override("font_size", 25)
+		$Level.position = Vector2(560.0, 11.0)
+		$Level.size = Vector2(132.0, 66.0)
+		$Level.add_theme_font_size_override("font_size", 29)
 	elif aspect > 0.64:
 		# 960x1280 (tablet): top menu fixed (24..692), widen BG & locker opening, exact 3-row viewport with zero bottom slice
 		_content_x = 24.0
 		_content_w = 668.0
 		_scroll_bottom = 1248.0
+		$Back.position = Vector2(24.0, 20.0)
+		$Back.size = Vector2(62.0, 64.0)
+		$Back.add_theme_font_size_override("font_size", 28)
+		$Title.position = Vector2(98.0, 22.0)
+		$Title.size = Vector2(212.0, 60.0)
+		$Title.add_theme_font_size_override("font_size", 34)
+		$BalancePill.position = Vector2(374.0, 28.0)
+		$BalancePill.size = Vector2(192.0, 50.0)
+		$BalancePill/BalanceValue.position = Vector2(46.0, 2.0)
+		$BalancePill/BalanceValue.size = Vector2(134.0, 46.0)
+		$BalancePill/BalanceValue.add_theme_font_size_override("font_size", 20)
+		$Level.position = Vector2(578.0, 24.0)
+		$Level.size = Vector2(114.0, 56.0)
+		$Level.add_theme_font_size_override("font_size", 23)
 	else:
-		# 720x1280 (9:16 default): BG fixed, exact 3-row viewport right above locker floor
+		# 720x1280 (9:16 default): BG fixed, align top header to locker inner content width (68..652)
 		_content_x = 68.0
 		_content_w = 584.0
 		_scroll_bottom = 1188.0
+		$Back.position = Vector2(68.0, 22.0)
+		$Back.size = Vector2(58.0, 60.0)
+		$Back.add_theme_font_size_override("font_size", 28)
+		$Title.position = Vector2(136.0, 22.0)
+		$Title.size = Vector2(186.0, 60.0)
+		$Title.add_theme_font_size_override("font_size", 34)
+		$BalancePill.position = Vector2(334.0, 27.0)
+		$BalancePill.size = Vector2(192.0, 50.0)
+		$BalancePill/BalanceValue.position = Vector2(46.0, 2.0)
+		$BalancePill/BalanceValue.size = Vector2(134.0, 46.0)
+		$BalancePill/BalanceValue.add_theme_font_size_override("font_size", 20)
+		$Level.position = Vector2(538.0, 24.0)
+		$Level.size = Vector2(114.0, 56.0)
+		$Level.add_theme_font_size_override("font_size", 23)
 	$Slots.position.x = _content_x
 	$Slots.size.x = _content_w - 170.0
 	$SaveStatus.position.x = _content_x + _content_w - 170.0
@@ -73,9 +115,9 @@ func _apply_responsive_layout() -> void:
 	$Tabs.size.x = _content_w
 	$MetaRow.position.x = _content_x
 	$MetaRow.size.x = _content_w
-	$MetaRow/MetaLeft.size.x = _content_w - 214.0
-	$MetaRow/MetaRight.position.x = _content_w - 212.0
-	$MetaRow/MetaRight.size.x = 208.0
+	$MetaRow/MetaLeft.size.x = _content_w - 240.0
+	$MetaRow/MetaRight.position.x = _content_w - 236.0
+	$MetaRow/MetaRight.size.x = 232.0
 	$ReplaceBanner.position.x = _content_x
 	$ReplaceBanner.size.x = _content_w
 	$ReplaceBanner/ReplaceText.size.x = _content_w - 112.0
@@ -117,6 +159,10 @@ func _apply_chrome() -> void:
 	if bal_tex:
 		$BalancePill.add_theme_stylebox_override("panel", Style.surface(bal_tex))
 	Style.image_button($Level, catalog, "locker.level_pill", false)
+	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var lsb: StyleBox = $Level.get_theme_stylebox(st)
+		if lsb:
+			lsb.content_margin_bottom = 7.0
 	var strip_tex: Texture2D = catalog.texture("locker.effects_strip")
 	if strip_tex:
 		$Summary.add_theme_stylebox_override("panel", Style.surface(strip_tex))
@@ -188,10 +234,10 @@ func refresh() -> void:
 		var cell := Control.new()
 		cell.mouse_filter = MOUSE_FILTER_IGNORE
 		put($Summary, cell, "Effect%d" % idx, Rect2(2.0 + idx * cell_w, 2.0, cell_w, 66.0))
-		caption(cell, "Name", Rect2(4.0, 5.0, cell_w - 8.0, 24.0), meta.title, 16, Color("5a4638"))
+		caption(cell, "Name", Rect2(4.0, 3.0, cell_w - 8.0, 26.0), meta.title, 18, Color("5a4638"))
 		var val_text := _effect_display(totals, key)
 		var val_color := TEAL if val_text != "—" else INK
-		caption(cell, "Value", Rect2(4.0, 29.0, cell_w - 8.0, 32.0), val_text, 21, val_color)
+		caption(cell, "Value", Rect2(4.0, 30.0, cell_w - 8.0, 32.0), val_text, 21, val_color)
 	$MetaRow.visible = pending.is_empty()
 	$ReplaceBanner.visible = not pending.is_empty()
 	if not pending.is_empty():
@@ -220,16 +266,24 @@ func refresh() -> void:
 		var tab_btn := Button.new()
 		tab_btn.name = key
 		tab_btn.text = Data.TYPES[key]
-		var tab_slug: String = TAB_KEYS[key]
-		var active_tex: Texture2D = catalog.texture("locker.tab_%s_active" % tab_slug) if catalog else null
-		var default_tex: Texture2D = catalog.texture("locker.tab_%s_default" % tab_slug) if catalog else null
+		var active_tex: Texture2D = catalog.texture("locker.tab_active") if catalog else null
+		var default_tex: Texture2D = catalog.texture("locker.tab_default") if catalog else null
+		var pressed_tex: Texture2D = catalog.texture("locker.tab_pressed") if catalog else null
 		var chosen: Texture2D = active_tex if category == key else default_tex
 		if chosen:
-			tab_btn.text = ""
 			var s := Style.surface(chosen)
-			for st: String in ["normal", "hover", "pressed", "hover_pressed"]:
+			s.content_margin_bottom = 4.0
+			var sp := Style.surface(pressed_tex if pressed_tex else chosen)
+			sp.content_margin_bottom = 2.0
+			for st: String in ["normal", "hover"]:
 				tab_btn.add_theme_stylebox_override(st, s)
+			for st: String in ["pressed", "hover_pressed"]:
+				tab_btn.add_theme_stylebox_override(st, sp)
 			tab_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+			tab_btn.add_theme_font_size_override("font_size", 22 if _content_w >= 640.0 else 21)
+			var ink_col := Color("2b1e17")
+			for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+				tab_btn.add_theme_color_override(c, ink_col)
 		else:
 			Style.button(tab_btn, GOLD if category == key else PAPER)
 			tab_btn.add_theme_font_size_override("font_size", 21)
@@ -242,9 +296,9 @@ func refresh() -> void:
 			if btex:
 				badge.add_theme_stylebox_override("panel", Style.surface(btex))
 			else:
-				badge.add_theme_stylebox_override("panel", Style.panel(Color("f26b3a"), 16, 2))
-			put($Tabs, badge, key + "Count", Rect2(x + tab_w - 32.0, 0.0, 32.0, 34.0))
-			caption(badge, "Num", Rect2(0, 0, 32, 30), str(count), 15, Color.WHITE)
+				badge.add_theme_stylebox_override("panel", Style.panel(Color("f26b3a"), 18, 2))
+			put($Tabs, badge, key + "Count", Rect2(x + tab_w - 30.0, -2.0, 36.0, 38.0))
+			caption(badge, "Num", Rect2(0, 0, 36, 34), str(count), 18, Color.WHITE)
 		ti += 1
 	var grid: Control = $Scroll/Grid
 	clear_list(grid)
@@ -313,27 +367,18 @@ func refresh() -> void:
 				lk.mouse_filter = MOUSE_FILTER_IGNORE
 				var ls := 36.0 if wide else 32.0
 				put(card, lk, "Lock", Rect2(18, 22, ls, ls))
-		# Bottom-left pill inside art box ("기본" or "교체 대상")
-		var pill_y := 140.0 if wide else 130.0
-		if id == "G00":
-			var basic_tex: Texture2D = catalog.texture("locker.basic_pill") if catalog else null
-			if basic_tex:
-				var bp := TextureRect.new()
-				bp.texture = basic_tex
-				bp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				bp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				bp.mouse_filter = MOUSE_FILTER_IGNORE
-				put(card, bp, "Basic", Rect2(18.0, pill_y, 64.0 if wide else 60.0, 30.0 if wide else 28.0))
-		elif not pending.is_empty() and can_replace:
+		# Bottom-left pill inside art box ("교체 대상" only; "기본" badge omitted as duplicate & <18px)
+		var pill_y := 136.0 if wide else 126.0
+		if not pending.is_empty() and can_replace:
 			var rp := Panel.new()
 			rp.mouse_filter = MOUSE_FILTER_IGNORE
 			var rp_tex: Texture2D = catalog.texture("locker.replace_pill") if catalog else null
 			if rp_tex:
 				rp.add_theme_stylebox_override("panel", Style.surface(rp_tex))
 			else:
-				rp.add_theme_stylebox_override("panel", Style.panel(Color("e85d45"), 12, 0))
-			put(card, rp, "ReplaceTag", Rect2(18.0, pill_y, 90.0, 28.0))
-			caption(rp, "Text", Rect2(0, 0, 90, 28), "교체 대상", 14, Color.WHITE)
+				rp.add_theme_stylebox_override("panel", Style.panel(Color("e85d45"), 14, 0))
+			put(card, rp, "ReplaceTag", Rect2(18.0, pill_y, 108.0, 34.0))
+			caption(rp, "Text", Rect2(0, 0, 108, 34), "교체 대상", 18, Color.WHITE)
 		# Top-right ⓘ Info button inside inner box
 		var info_btn := Button.new()
 		info_btn.name = "Info"
@@ -354,7 +399,7 @@ func refresh() -> void:
 		var name_box_w := card_w - 20.0
 		var name_label := caption(card, "Name", Rect2(10.0, name_y, name_box_w, 38.0), Data.GEAR[id],
 				24 if wide else 22, INK if is_owned else Color("5c554d"))
-		_fit_single_line(name_label, name_box_w - 4.0, 24 if wide else 22, 17)
+		_fit_single_line(name_label, name_box_w - 4.0, 24 if wide else 22, 18)
 		var tag_panel := Panel.new()
 		tag_panel.mouse_filter = MOUSE_FILTER_IGNORE
 		var tag_text := ""
@@ -379,12 +424,12 @@ func refresh() -> void:
 			tag_panel.add_theme_stylebox_override("panel", Style.surface(tag_tex))
 		else:
 			tag_panel.add_theme_stylebox_override("panel", Style.panel(GOLD if not is_owned else Color("ece1c4"), 12, 2))
-		var tag_w := card_w - 52.0
+		var tag_w := card_w - 36.0
 		var tag_h := 44.0 if wide else 40.0
 		var tag_y := 231.0 if wide else 216.0
 		put(card, tag_panel, "Tag", Rect2((card_w - tag_w) * 0.5, tag_y, tag_w, tag_h))
 		var val_lbl := caption(tag_panel, "Val", Rect2(6.0, 0.0, tag_w - 12.0, tag_h), tag_text, 19 if wide else 18, tag_color)
-		_fit_single_line(val_lbl, tag_w - 16.0, 19 if wide else 18, 14)
+		_fit_single_line(val_lbl, tag_w - 14.0, 19 if wide else 18, 18)
 		if not pending.is_empty() and not can_replace:
 			card.modulate = Color(0.68, 0.72, 0.74, 0.72)
 			card.disabled = true
