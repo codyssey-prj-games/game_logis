@@ -96,7 +96,13 @@ func _initialize() -> void:
 
 
 func _gear() -> void:
-	check(Data.GEAR.size() == 49 and Data.TYPES.size() == 5 and Data.GEAR_TRIAL.size() == 26,"catalog 49 items")
+	check(Data.GEAR.size() == 54 and Data.TYPES.size() == 5 and Data.GEAR_TRIAL.size() == 26,"catalog 54 items")
+	var ordered_count := 0
+	for t: String in Data.GEAR_ORDER:
+		ordered_count += Data.GEAR_ORDER[t].size()
+	check(ordered_count == 54 and Data.GEAR_ORDER["T"].size() == 18,"gear order 54 items / 18 tools")
+	for tid: String in ["T12", "T14", "T15", "T16", "T18"]:
+		check(Data.GEAR.has(tid) and Data.gear_price(tid) == null,"extra tool " + tid)
 	for level in range(1,7):
 		check(Gear.limit(level) == [2,2,3,3,4,4][level-1],"level limit")
 	check(not Gear.valid(["F01"],2),"mandatory gloves")
@@ -111,6 +117,14 @@ func _gear() -> void:
 	check(Gear.capacity_bonus(["G00", "T04", "T05"]) == 6,"capacity bonus cap 6")
 	check(Data.SHIFT.target == 80 and Data.SHIFT.duration == 120,"shift default 80/120")
 	check(Data.SHIFT.first_target == 20 and Data.SHIFT.first_duration == 30,"shift first 20/30")
+	check(Data.SHIFT.second_target == 20 and Data.SHIFT.second_duration == 30,"shift second 20/30")
+	var s1 := Data.shift_plan({"first_shift": true})
+	var s2 := Data.shift_plan({"first_shift": false, "completed_shifts": 1})
+	var s3 := Data.shift_plan({"first_shift": false, "completed_shifts": 2})
+	check(s1.stage == 1 and s1.mode == "분류왕" and s1.target == 20 and s1.duration == 30,"shift stage 1")
+	check(s2.stage == 2 and s2.mode == "물류왕" and s2.target == 20 and s2.duration == 30,"shift stage 2")
+	check(s3.stage == 3 and s3.mode == "통합 근무" and s3.target == 80 and s3.duration == 120,"shift stage 3")
+	check(Data.BOSSES.size() == 6 and Data.boss_for_level(1).name == "김반장" and Data.boss_for_level(4).name == "정과장" and Data.boss_for_level(6).name == "황회장","6 bosses")
 	check(Data.LINES.size() == 18,"brief lines")
 
 

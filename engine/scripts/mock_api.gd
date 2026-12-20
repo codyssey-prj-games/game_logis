@@ -13,6 +13,7 @@ var health := -1
 var level := 1
 var balance := -1
 var first_shift := false
+var completed_shifts := -1
 var profile := {}
 var receipts := {}
 var query_count := 0
@@ -54,6 +55,8 @@ func bootstrap() -> Dictionary:
 		profile.photo_id = saved_photo
 		profile.avatar_asset_id = _avatar_id(saved_photo)
 	profile.alcohol_risk = bool(local.get("alcohol_risk", false))
+	if not first_shift and completed_shifts < 0 and local.has("completed_shifts"):
+		profile.completed_shifts = _number(local, "completed_shifts", 2, 999999)
 	return {"player":profile.duplicate(true)}
 
 
@@ -111,12 +114,14 @@ func _default_owned() -> Array:
 
 
 func _snapshot(nickname: String) -> Dictionary:
+	var shifts := 0 if first_shift else (completed_shifts if completed_shifts >= 0 else 2)
 	return {
 		"registered": not nickname.is_empty(), "name": nickname,
 		"level":level, "rank":Data.RANKS[level - 1], "health_pct":75 if health < 0 else clampi(health, 0, 100),
 		"balance_krw":1200 if balance < 0 else maxi(0, balance), "equipped_ids":["G00"], "photo_id":"1A", "avatar_asset_id":"profile.lv1",
 		"owned_ids": _default_owned(),
-		"first_shift": first_shift,
+		"first_shift": shifts == 0,
+		"completed_shifts": shifts,
 		"alcohol_risk": false,
 		"rests":0, "rest_day":Time.get_date_string_from_system()
 	}
@@ -127,6 +132,7 @@ func _commit(next: Dictionary) -> Dictionary:
 			"owned_ids":next.get("owned_ids", ["G00"]),
 			"health_pct":next.health_pct, "balance_krw":next.balance_krw,
 			"rests":next.rests, "rest_day":next.rest_day,
+			"completed_shifts":int(next.get("completed_shifts", 2)),
 			"alcohol_risk":bool(next.get("alcohol_risk", false)),
 			"photo_id":next.get("photo_id", "1A")}
 	if not store.write_data(saved):

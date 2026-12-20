@@ -53,6 +53,10 @@ func _ready() -> void:
 			api.balance = maxi(0, arg.trim_prefix("--balance=").to_int())
 		if arg == "--first-shift":
 			api.first_shift = true
+		if arg == "--second-shift":
+			api.completed_shifts = 1
+		if arg.begins_with("--completed-shifts="):
+			api.completed_shifts = maxi(0, arg.trim_prefix("--completed-shifts=").to_int())
 	_boot()
 
 

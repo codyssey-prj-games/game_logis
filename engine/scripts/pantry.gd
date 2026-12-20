@@ -14,6 +14,8 @@ var _chute_y := 1082.0
 var _chute_h := 122.0
 var _card_h := 300.0
 var _row_stride := 312.0
+var _tall_phone := false
+var _wide_tablet := false
 
 
 func build() -> void:
@@ -86,7 +88,10 @@ func _apply_responsive_layout() -> void:
 	# Top marquee: balanced horizontal inset inside cream bezel; align Back visible left edge to '체력' start
 	$Sign.hide()
 	var canvas := stage_canvas()
-	var compact := (canvas.size.x / maxf(1.0, canvas.size.y)) < 0.52
+	var aspect := canvas.size.x / maxf(1.0, canvas.size.y)
+	var compact := aspect < 0.52
+	_tall_phone = compact
+	_wide_tablet = aspect > 0.64
 	var hdr_pad := 14.0 if compact else 18.0
 	var hdr_x := _inner_x + hdr_pad
 	var hdr_w := _inner_w - hdr_pad * 2.0
@@ -610,7 +615,10 @@ func _open_alcohol_warning(id: String) -> void:
 	var balance: int = int(AppState.player.balance_krw)
 	var gain: int = mini(int(product.recovery), 100 - hp)
 	var can_buy: bool = hp < 100 and balance >= cost
-	var card := _open_popup_shell(Vector2(560, 480), "pantry.alcohol_panel")
+	var big := _tall_phone or _wide_tablet
+	var cw := 672.0 if big else 560.0
+	var ch := 572.0 if big else 480.0
+	var card := _open_popup_shell(Vector2(cw, ch), "pantry.alcohol_panel")
 	var icon_tex: Texture2D = catalog.texture(product.get("icon", "")) if catalog else null
 	if icon_tex:
 		var icon := TextureRect.new()
@@ -618,8 +626,13 @@ func _open_alcohol_warning(id: String) -> void:
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.mouse_filter = MOUSE_FILTER_IGNORE
-		put(card, icon, "Icon", Rect2(226, 72, 108, 108))
-	caption(card, "Title", Rect2(28, 182, 504, 36), "%s  ·  %s  ·  체력 +%d%%" % [product.name, Rules.won(cost), gain], 23, Color("2b1e17"))
+		var icon_sz := 164.0 if big else 108.0
+		var icon_y := 58.0 if big else 72.0
+		put(card, icon, "Icon", Rect2((cw - icon_sz) * 0.5, icon_y, icon_sz, icon_sz))
+	var title_lbl := caption(card, "Title",
+			Rect2(24.0 if big else 28.0, 216.0 if big else 182.0, cw - (48.0 if big else 56.0), 42.0 if big else 36.0),
+			"%s  ·  %s  ·  체력 +%d%%" % [product.name, Rules.won(cost), gain], 31 if big else 23, Color("2b1e17"))
+	_fit_single_line(title_lbl, float(title_lbl.size.x) - 8.0, 31 if big else 23, 24 if big else 18)
 	var warn_box := Panel.new()
 	var wstyle := StyleBoxFlat.new()
 	wstyle.bg_color = Color("fdeae6")
@@ -627,14 +640,26 @@ func _open_alcohol_warning(id: String) -> void:
 	wstyle.set_border_width_all(2)
 	wstyle.set_corner_radius_all(14)
 	warn_box.add_theme_stylebox_override("panel", wstyle)
-	put(card, warn_box, "WarnBox", Rect2(40, 228, 480, 140))
-	var w1 := caption(warn_box, "W1", Rect2(16, 14, 448, 38), "19  다음 근무 시 첫 오분류 즉시 게임오버!", 20, Color("b62719"))
-	w1.autowrap_mode = TextServer.AUTOWRAP_WORD
-	var w2_text := "다음 실제 근무 1회에 적용하며 브리핑 취소로 소모하지 않습니다."
+	var wx := 34.0 if big else 40.0
+	var ww := cw - wx * 2.0
+	var wh := 172.0 if big else 140.0
+	put(card, warn_box, "WarnBox", Rect2(wx, 266.0 if big else 228.0, ww, wh))
+	var w1 := caption(warn_box, "W1",
+			Rect2(14.0 if big else 16.0, 14.0, ww - (28.0 if big else 32.0), 44.0 if big else 38.0),
+			"19  다음 근무 시 첫 오분류 즉시 게임오버!", 27 if big else 20, Color("b62719"))
+	_fit_single_line(w1, float(w1.size.x) - 4.0, 27 if big else 20, 22 if big else 18)
+	var w2_text := "다음 실제 근무 1회에 적용하며\n브리핑 취소로 소모하지 않습니다."
 	if not can_buy:
 		w2_text = "잔고가 %s 부족해요. (보유 %s)" % [Rules.won(cost - balance), Rules.won(balance)]
-	var w2 := caption(warn_box, "W2", Rect2(16, 58, 448, 68), w2_text, 18, Color("5a382e"))
-	w2.autowrap_mode = TextServer.AUTOWRAP_WORD
+	var w2 := caption(warn_box, "W2",
+			Rect2(14.0 if big else 16.0, 66.0 if big else 58.0, ww - (28.0 if big else 32.0), 94.0 if big else 68.0),
+			w2_text, 24 if big else 18, Color("5a382e"))
+	w2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var btn_w := 284.0 if big else 224.0
+	var btn_h := 88.0 if big else 68.0
+	var btn_gap := 28.0 if big else 24.0
+	var btn_x0 := (cw - (btn_w * 2.0 + btn_gap)) * 0.5
+	var btn_y := 452.0 if big else 384.0
 	var cancel_btn := Button.new()
 	cancel_btn.name = "Option0"
 	cancel_btn.text = "취소"
@@ -645,7 +670,7 @@ func _open_alcohol_warning(id: String) -> void:
 	cancel_btn.pressed.connect(func():
 		AppState.play_sfx("S05")
 		dismiss())
-	put(card, cancel_btn, "Option0", Rect2(44, 384, 224, 68))
+	put(card, cancel_btn, "Option0", Rect2(btn_x0, btn_y, btn_w, btn_h))
 	var buy_btn := Button.new()
 	buy_btn.name = "Option1"
 	buy_btn.text = "그래도 구매"
@@ -657,7 +682,7 @@ func _open_alcohol_warning(id: String) -> void:
 	buy_btn.pressed.connect(func():
 		dismiss()
 		_execute_purchase(id))
-	put(card, buy_btn, "Option1", Rect2(292, 384, 224, 68))
+	put(card, buy_btn, "Option1", Rect2(btn_x0 + btn_w + btn_gap, btn_y, btn_w, btn_h))
 
 
 func _execute_purchase(id: String) -> void:
@@ -726,9 +751,17 @@ func _rest_options() -> void:
 	if busy or popup:
 		return
 	var rests: int = int(AppState.player.rests)
-	var card := _open_popup_shell(Vector2(560, 444), "pantry.rest_panel")
-	caption(card, "Sub", Rect2(36, 74, 488, 56),
-			"최대 100%%까지 회복 · 오늘 남은 휴식 %d회 / 5회\n광고 시청 완료 시 체력이 즉시 충전됩니다." % (5 - rests), 19, TEAL)
+	var big := _tall_phone or _wide_tablet
+	var cw := 672.0 if big else 560.0
+	var ch := 532.0 if big else 444.0
+	var card := _open_popup_shell(Vector2(cw, ch), "pantry.rest_panel")
+	caption(card, "Sub",
+			Rect2(24.0 if big else 36.0, 78.0 if big else 74.0, cw - (48.0 if big else 72.0), 78.0 if big else 56.0),
+			"최대 100%%까지 회복 · 오늘 남은 휴식 %d회 / 5회\n광고 시청 완료 시 체력이 즉시 충전됩니다." % (5 - rests),
+			25 if big else 19, TEAL)
+	var opt_w := 588.0 if big else 450.0
+	var opt_h := 94.0 if big else 74.0
+	var opt_x := (cw - opt_w) * 0.5
 	var short_btn := Button.new()
 	short_btn.name = "Option0"
 	short_btn.text = "짧은 휴식 (AD) · 체력 +10%"
@@ -740,7 +773,7 @@ func _rest_options() -> void:
 		AppState.play_sfx("S03")
 		dismiss()
 		_simulate(10))
-	put(card, short_btn, "Option0", Rect2(55, 148, 450, 74))
+	put(card, short_btn, "Option0", Rect2(opt_x, 172.0 if big else 148.0, opt_w, opt_h))
 	var long_btn := Button.new()
 	long_btn.name = "Option1"
 	long_btn.text = "든든한 휴식 (AD) · 체력 +30%"
@@ -752,7 +785,9 @@ func _rest_options() -> void:
 		AppState.play_sfx("S03")
 		dismiss()
 		_simulate(30))
-	put(card, long_btn, "Option1", Rect2(55, 240, 450, 74))
+	put(card, long_btn, "Option1", Rect2(opt_x, 282.0 if big else 240.0, opt_w, opt_h))
+	var close_w := 300.0 if big else 230.0
+	var close_h := 82.0 if big else 64.0
 	var close_btn := Button.new()
 	close_btn.name = "Option2"
 	close_btn.text = "닫기"
@@ -763,7 +798,7 @@ func _rest_options() -> void:
 	close_btn.pressed.connect(func():
 		AppState.play_sfx("S05")
 		dismiss())
-	put(card, close_btn, "Option2", Rect2(165, 342, 230, 64))
+	put(card, close_btn, "Option2", Rect2((cw - close_w) * 0.5, 406.0 if big else 342.0, close_w, close_h))
 
 
 func _simulate(amount: int) -> void:

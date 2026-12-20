@@ -61,7 +61,12 @@ const GEAR := {
 	"T09": "효자손 택배 갈고리",
 	"T10": "초대형 빨간 김장 다라이",
 	"T11": "엄마표 등짝 스매싱 파리채",
+	"T12": "마트 미니카트",
+	"T14": "4단 은색 철가방",
+	"T15": "문어발 집게봉",
+	"T16": "부적 핸드파렛트",
 	"T17": "고물상 초대형 말굽자석",
+	"T18": "파란 2륜 리어카",
 }
 ## 시험표 26종 [가격(KRW), 효과 수치]. 나머지 23종은 가격·효과 미정(null).
 const GEAR_TRIAL := {
@@ -84,7 +89,7 @@ const GEAR_ORDER := {
 	"H": ["H00", "H06", "H07", "H08", "H01", "H02", "H03", "H04", "H05", "H09"],
 	"F": ["F00", "F06", "F07", "F08", "F01", "F02", "F03", "F04", "F05", "F09"],
 	"S": ["S00", "S06", "S01", "S02", "S03", "S04", "S05", "S07"],
-	"T": ["T00", "T06", "T07", "T08", "T01", "T02", "T03", "T04", "T05", "T09", "T10", "T11", "T17"],
+	"T": ["T00", "T06", "T07", "T08", "T01", "T02", "T03", "T04", "T05", "T09", "T10", "T11", "T12", "T14", "T15", "T16", "T17", "T18"],
 }
 const PRODUCTS := {
 	"snack-1": {"name":"물", "group":"기본", "price":0, "recovery":30, "water":true, "icon":"snack.s01"},
@@ -108,7 +113,19 @@ const PRODUCTS := {
 	"snack-19": {"name":"왕주먹 주먹밥", "group":"병맛", "price":3200, "recovery":55, "icon":"snack.s19"},
 	"snack-20": {"name":"김반장 분노맛 껌", "group":"병맛", "price":1000, "recovery":20, "icon":"snack.s20"},
 }
-const SHIFT := {"target": 80, "duration": 120, "first_target": 20, "first_duration": 30}
+const SHIFT := {
+	"target": 80, "duration": 120,
+	"first_target": 20, "first_duration": 30,
+	"second_target": 20, "second_duration": 30,
+}
+const BOSSES := [
+	{"level": 1, "name": "김반장", "job": "현장 반장", "portrait": "brief.boss_lv1"},
+	{"level": 2, "name": "박주임", "job": "물류 주임", "portrait": "brief.boss_lv2"},
+	{"level": 3, "name": "최대리", "job": "현장 대리", "portrait": "brief.boss_lv3"},
+	{"level": 4, "name": "정과장", "job": "운영 과장", "portrait": "brief.boss_lv4"},
+	{"level": 5, "name": "오센터장", "job": "물류 센터장", "portrait": "brief.boss_lv5"},
+	{"level": 6, "name": "황회장", "job": "그룹 회장", "portrait": "brief.boss_lv6"},
+]
 const LINES := [
 	"형님, 팔뚝에 ‘王’ 자 떼고 송장 숫자부터 봅시다!",
 	"눈 찡그리셔도 숫자 안 커집니다. 60초 안에 눈 뜨십쇼!",
@@ -148,6 +165,34 @@ static func gear_amounts_map() -> Dictionary:
 	for id: String in GEAR_TRIAL:
 		out[id] = GEAR_TRIAL[id][1]
 	return out
+
+
+static func boss_for_level(level: int) -> Dictionary:
+	return BOSSES[clampi(level, 1, BOSSES.size()) - 1]
+
+
+static func shift_plan(player: Dictionary) -> Dictionary:
+	var completed: int
+	if bool(player.get("first_shift", false)):
+		completed = 0
+	elif player.has("completed_shifts"):
+		completed = maxi(0, int(player.get("completed_shifts", 2)))
+	else:
+		completed = 2
+	if completed == 0:
+		return {
+			"stage": 1, "mode": "분류왕", "label": "첫 근무 · 분류왕",
+			"target": SHIFT.first_target, "duration": SHIFT.first_duration,
+		}
+	if completed == 1:
+		return {
+			"stage": 2, "mode": "물류왕", "label": "두 번째 · 물류왕",
+			"target": SHIFT.second_target, "duration": SHIFT.second_duration,
+		}
+	return {
+		"stage": 3, "mode": "통합 근무", "label": "통합 · 분류→출고",
+		"target": SHIFT.target, "duration": SHIFT.duration,
+	}
 
 
 static func manager_line(level: int, equipped: Array) -> String:

@@ -215,6 +215,7 @@ func _ready() -> void:
 	check(app.page == null, "close locker")
 	await click(lobby.get_node("Depart"))
 	check(app.page != null and app.page.name == "Brief", "open brief")
+	check(app.page.get_node("Name").text == "정과장" and app.page.get_node("ShiftMode").text == "통합 · 분류→출고", "brief lv4 boss and shift mode")
 	check(app.page.get_node("Duration").text == "122초" and app.page.get_node("TimeBonus").visible, "brief equipment bonus")
 	await snap("brief")
 	app.api.scenario = "prepare_failure"
