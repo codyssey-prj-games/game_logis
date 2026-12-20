@@ -16,6 +16,7 @@ var catalog: RefCounted
 var blink: Tween
 var bubble_time: Timer
 var styled := false
+var _tall_phone := false
 var active_pose := "lobby.room"
 var pose_suspended := false
 var celebrated_ids := {}
@@ -67,27 +68,105 @@ func _photo() -> void:
 
 
 func fit(inset: Vector2) -> void:
+	var was_tall := _tall_phone
+	_tall_phone = inset.y > 40.0
 	for node in get_children():
 		if not node is Control:
 			continue
 		if not node.has_meta("origin"):
 			node.set_meta("origin", node.position)
-		var offset := Vector2(-inset.x, -inset.y)
-		if node in [$Sound, $Ranking, $Settings, $Pantry]:
-			offset.x = inset.x
-		elif node == $Depart:
-			offset = Vector2(0, inset.y)
-		elif node == $Bubble:
-			offset = Vector2(0, -inset.y * 0.45)
-		if node in [$Locker, $Pantry]:
-			offset.y = -inset.y * 0.45
-		node.position = node.get_meta("origin") + offset
+			node.set_meta("origin_size", node.size)
+	if _tall_phone:
+		# 630x1400 (tall phone): enlarge all lobby frames & buttons in exact 1:1 aspect ratio
+		var k := 1.24
+		var badge_orig: Vector2 = $Badge.get_meta("origin")
+		var badge_anchor := Vector2(16.0 - inset.x, 15.0 - inset.y)
+		for node in [$Badge, $Photo, $Nickname, $Rank, $Battery, $Health, $Coin, $Balance]:
+			var orig_p: Vector2 = node.get_meta("origin")
+			var orig_s: Vector2 = node.get_meta("origin_size")
+			node.position = badge_anchor + (orig_p - badge_orig) * k
+			node.size = orig_s * k
+		var icon_sz := 112.0
+		var icon_x := 708.0 + inset.x - icon_sz
+		$Sound.position = Vector2(icon_x, 8.0 - inset.y)
+		$Sound.size = Vector2(icon_sz, icon_sz)
+		$Ranking.position = Vector2(icon_x, 114.0 - inset.y)
+		$Ranking.size = Vector2(icon_sz, icon_sz)
+		$Settings.position = Vector2(icon_x, 220.0 - inset.y)
+		$Settings.size = Vector2(icon_sz, icon_sz)
+		var bub_w := 580.0
+		var bub_h := 139.0
+		$Bubble.position = Vector2((720.0 - bub_w) * 0.5, 180.0)
+		$Bubble.size = Vector2(bub_w, bub_h)
+		var tag_w := 250.0
+		var tag_h := 129.0
+		$Locker.position = Vector2(18.0 - inset.x, 326.0)
+		$Locker.size = Vector2(tag_w, tag_h)
+		$Pantry.position = Vector2(702.0 + inset.x - tag_w, 326.0)
+		$Pantry.size = Vector2(tag_w, tag_h)
+		var dep_w := 604.0
+		var dep_h := 141.0
+		$Depart.position = Vector2((720.0 - dep_w) * 0.5, 1280.0 + inset.y - 38.0 - dep_h)
+		$Depart.size = Vector2(dep_w, dep_h)
+		$Help.position = $Help.get_meta("origin") + Vector2(-inset.x, -inset.y)
+		$Help.size = $Help.get_meta("origin_size")
+	else:
+		for node in get_children():
+			if not node is Control:
+				continue
+			node.size = node.get_meta("origin_size")
+			var offset := Vector2(-inset.x, -inset.y)
+			if node in [$Sound, $Ranking, $Settings, $Pantry]:
+				offset.x = inset.x
+			elif node == $Depart:
+				offset = Vector2(0, inset.y)
+			elif node == $Bubble:
+				offset = Vector2(0, -inset.y * 0.45)
+			if node in [$Locker, $Pantry]:
+				offset.y = -inset.y * 0.45
+			node.position = node.get_meta("origin") + offset
+	_apply_responsive_fonts()
+	if styled and was_tall != _tall_phone:
+		_apply_chrome_scale()
+	$Photo.queue_redraw()
+	$Coin.queue_redraw()
+
+
+func _icon_inset() -> Vector2:
+	return Vector2(11, 11) if _tall_phone else Vector2(17, 17)
+
+
+func _apply_responsive_fonts() -> void:
+	var big := _tall_phone
+	var nick_len: int = $Nickname.text.length()
+	$Nickname.add_theme_font_size_override("font_size", (29 if nick_len > 6 else 35) if big else (23 if nick_len > 6 else 28))
+	var lv := int(AppState.player.get("level", 1)) if not AppState.player.is_empty() else 1
+	$Rank.add_theme_font_size_override("font_size", (19 if lv == 4 else 20) if big else (15 if lv == 4 else 16))
+	$Health.add_theme_font_size_override("font_size", 29 if big else 23)
+	$Balance.add_theme_font_size_override("font_size", 31 if big else 25)
+	$Bubble.add_theme_font_size_override("font_size", 26 if big else 21)
+
+
+func _apply_chrome_scale() -> void:
+	if not catalog:
+		return
+	var pad := _icon_inset()
+	_sound()
+	UiStyle.image_button($Ranking, catalog, "lobby.trophy", false, pad)
+	UiStyle.image_button($Settings, catalog, "lobby.gear", false, pad)
+	var bubble: Texture2D = catalog.texture("lobby.bubble")
+	if bubble:
+		var style := UiStyle.surface(bubble)
+		style.content_margin_bottom = 27 if _tall_phone else 22
+		style.content_margin_left = 21 if _tall_phone else 17
+		style.content_margin_right = 21 if _tall_phone else 17
+		$Bubble.add_theme_stylebox_override("normal", style)
 
 
 func _sound() -> void:
 	if catalog:
 		UiStyle.image_button($Sound, catalog, "lobby.sound_off" if AppState.muted else "lobby.sound_on",
-				false, Vector2(17, 17))
+				false, _icon_inset())
 	$Sound.queue_redraw()
 
 
@@ -95,9 +174,9 @@ func _style() -> void:
 	styled = true
 	UiStyle.image_button($Badge, catalog, "lobby.badge", false)
 	_sound()
-	if not UiStyle.image_button($Ranking, catalog, "lobby.trophy", false, Vector2(17, 17)):
+	if not UiStyle.image_button($Ranking, catalog, "lobby.trophy", false, _icon_inset()):
 		$Ranking.draw.connect(func(): Icons.trophy($Ranking))
-	if not UiStyle.image_button($Settings, catalog, "lobby.gear", false, Vector2(17, 17)):
+	if not UiStyle.image_button($Settings, catalog, "lobby.gear", false, _icon_inset()):
 		$Settings.draw.connect(func(): Icons.gear($Settings))
 	for tag in [$Locker, $Pantry]:
 		if UiStyle.image_button(tag, catalog, "lobby.locker" if tag == $Locker else "lobby.pantry"):
@@ -105,13 +184,7 @@ func _style() -> void:
 	var rank: Texture2D = catalog.texture("lobby.rank")
 	if rank:
 		$Rank.add_theme_stylebox_override("normal", UiStyle.surface(rank))
-	var bubble: Texture2D = catalog.texture("lobby.bubble")
-	if bubble:
-		var style := UiStyle.surface(bubble)
-		style.content_margin_bottom = 22
-		style.content_margin_left = 17
-		style.content_margin_right = 17
-		$Bubble.add_theme_stylebox_override("normal", style)
+	_apply_chrome_scale()
 
 
 func enter() -> void:
@@ -196,9 +269,8 @@ func refresh() -> void:
 	var p := AppState.player
 	var health: int = p.health_pct
 	$Nickname.text = p.name if p.registered else "신입 사원"
-	$Nickname.add_theme_font_size_override("font_size", 23 if $Nickname.text.length() > 6 else 28)
-	$Rank.add_theme_font_size_override("font_size", 15 if p.level == 4 else 16)
 	$Rank.text = "Lv.%d %s" % [p.level, p.rank]
+	_apply_responsive_fonts()
 	$Balance.text = Rules.won(p.balance_krw)
 	$Photo.queue_redraw()
 	$Health.text = "%d%%" % health

@@ -24,7 +24,7 @@ func pair(node: Button, id: String) -> void:
 func validate_files() -> void:
 	var catalog := Catalog.new()
 	catalog.prepare()
-	check(catalog.paths.size() == 348 and catalog.textures.is_empty(), "lazy registration")
+	check(catalog.paths.size() == 460 and catalog.textures.is_empty(), "lazy registration")
 	check(catalog.missing == ["lobby.hero"], "only legacy standalone character omitted")
 	for entry in JSON.parse_string(FileAccess.get_file_as_string(Catalog.MANIFEST)).assets:
 		if not entry.local_path:
@@ -198,6 +198,10 @@ func _ready() -> void:
 	await click(lobby.get_node("Locker"))
 	check(app.page != null and app.page.name == "Locker", "open locker")
 	await snap("locker")
+	await click(app.page.get_node("Scroll/Grid/G00/Info"))
+	check(app.page.popup.get_node("Card/Option1").disabled, "locker G00 basic equipped disabled")
+	await snap("locker_detail_basic")
+	await click(app.page.get_node("Options/Card/Option0"))
 	await click(app.page.get_node("Scroll/Grid/G01/Info"))
 	await snap("locker_detail")
 	await click(app.page.get_node("Options/Card/Option0"))
@@ -211,6 +215,7 @@ func _ready() -> void:
 	check(app.page == null, "close locker")
 	await click(lobby.get_node("Depart"))
 	check(app.page != null and app.page.name == "Brief", "open brief")
+	check(app.page.get_node("Name").text == "정과장" and app.page.get_node("ShiftMode").text == "통합 · 분류→출고", "brief lv4 boss and shift mode")
 	check(app.page.get_node("Duration").text == "122초" and app.page.get_node("TimeBonus").visible, "brief equipment bonus")
 	await snap("brief")
 	app.api.scenario = "prepare_failure"
@@ -232,19 +237,47 @@ func _ready() -> void:
 	check(app.page != null and app.page.name == "Pantry", "open pantry")
 	await snap("pantry")
 	await click(app.page.get_node("Stock/Products/snack-4"))
-	await get_tree().create_timer(0.65).timeout
+	await get_tree().create_timer(0.85).timeout
 	check(app.page.get_node("Toast").visible and AppState.player.health_pct == 50, "pantry toast recovery")
 	await snap("pantry_toast")
 	await click(app.page.get_node("Rest"))
 	await snap("pantry_rest")
 	await click(app.page.get_node("Options/Card/Option2"))
-	app.page.get_node("Stock").scroll_vertical = 1280
+	app.page.get_node("Stock").scroll_vertical = int(app.page.get_node("Stock/Products/snack-11").position.y)
 	await get_tree().process_frame
 	await click(app.page.get_node("Stock/Products/snack-11"))
 	await snap("pantry_alcohol")
 	await click(app.page.get_node("Options/Card/Option0"))
 	await click(app.page.get_node("Back"))
 	check(app.page == null, "close pantry")
+	# Ranking v2.1 & GrowthTree v1.4 captures
+	await click(lobby.get_node("Ranking"))
+	await get_tree().create_timer(0.25).timeout
+	check(app.page != null and app.page.name == "Ranking", "open ranking")
+	await snap("ranking")
+	await click(app.page.get_node("CatTabs/collection"))
+	await get_tree().create_timer(0.2).timeout
+	check(app.page.get_node("AllTimeOnly").visible and not app.page.get_node("Week").visible, "ranking collection alltime only")
+	await snap("ranking_buyer")
+	await click(app.page.get_node("Growth"))
+	check(app.page != null and app.page.name == "Growth", "open growth from ranking")
+	await snap("growth")
+	await click(app.page.get_node("RouteMap/Nodes/stamina_3"))
+	check(app.page.get_node("GoalDetail/GoalTitle").text == "근지구력", "growth node select")
+	await click(app.page.get_node("Back"))
+	check(app.page != null and app.page.name == "Ranking" and app.page.category == "collection", "growth return restores ranking")
+	var prev_hp := int(AppState.player.get("health_pct", 100))
+	AppState.player.health_pct = 20
+	AppState.player_changed.emit()
+	await click(app.page.get_node("Challenge"))
+	var low_hp: Control = app.page.get_node_or_null("LowHpModal")
+	check(low_hp != null and low_hp.visible, "ranking low hp modal")
+	await snap("ranking_low_hp")
+	await click(low_hp.get_node("Card/Close"))
+	AppState.player.health_pct = prev_hp
+	AppState.player_changed.emit()
+	await click(app.page.get_node("Back"))
+	check(app.page == null, "close ranking")
 	if detailed:
 		validate_files()
 	print("GRAPHICS: %d/%d passed" % [checks-failed, checks])

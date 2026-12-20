@@ -111,6 +111,45 @@ func _zoom() -> void:
 		illustration(card, box, "qr")
 
 
+func _is_tall_phone() -> bool:
+	var canvas := stage_canvas()
+	return (canvas.size.x / maxf(1.0, canvas.size.y)) < 0.52
+
+
+func _draw_vertical_3slice(ctrl: Control, tex: Texture2D, top_src: float, bot_src: float) -> void:
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	var w := float(ctrl.size.x)
+	var h := float(ctrl.size.y)
+	if tw <= 0.0 or th <= 0.0 or w <= 0.0 or h <= 0.0:
+		return
+	var s := w / tw
+	var top_dst := top_src * s
+	var bot_dst := bot_src * s
+	if top_dst + bot_dst >= h - 2.0:
+		ctrl.draw_texture_rect(tex, Rect2(0.0, 0.0, w, h), false)
+		return
+	var mid_src := th - top_src - bot_src
+	var mid_dst := h - top_dst - bot_dst
+	ctrl.draw_texture_rect_region(tex, Rect2(0.0, 0.0, w, top_dst), Rect2(0.0, 0.0, tw, top_src))
+	ctrl.draw_texture_rect_region(tex, Rect2(0.0, top_dst, w, mid_dst), Rect2(0.0, top_src, tw, mid_src))
+	ctrl.draw_texture_rect_region(tex, Rect2(0.0, top_dst + mid_dst, w, bot_dst), Rect2(0.0, th - bot_src, tw, bot_src))
+
+
+func _draw_horizontal_3slice(ctrl: Control, tex: Texture2D, cap_src: float) -> void:
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	var w := float(ctrl.size.x)
+	var h := float(ctrl.size.y)
+	if tw <= 0.0 or th <= 0.0 or w <= 0.0 or h <= 0.0:
+		return
+	var cap_dst := minf(cap_src * (h / th), w * 0.45)
+	var mid_src := maxf(2.0, tw - cap_src * 2.0)
+	ctrl.draw_texture_rect_region(tex, Rect2(0.0, 0.0, cap_dst, h), Rect2(0.0, 0.0, cap_src, th))
+	ctrl.draw_texture_rect_region(tex, Rect2(cap_dst, 0.0, maxf(0.0, w - cap_dst * 2.0), h), Rect2(cap_src, 0.0, mid_src, th))
+	ctrl.draw_texture_rect_region(tex, Rect2(w - cap_dst, 0.0, cap_dst, h), Rect2(tw - cap_src, 0.0, cap_src, th))
+
+
 func _open_photo_picker() -> void:
 	dismiss()
 	freeze_input(true)
@@ -119,6 +158,7 @@ func _open_photo_picker() -> void:
 	var saved: String = player.get("photo_id", "1A")
 	picker_pending = saved
 	picker_thumbs = {}
+	var big := _is_tall_phone()
 
 	popup = ColorRect.new()
 	popup.color = catalog.dim("badge.dim")
@@ -132,73 +172,112 @@ func _open_photo_picker() -> void:
 	put(self, popup, "Options", Rect2(-1200, -1400, 3120, 4080))
 
 	var card := Panel.new()
+	var card_w := 684.0 if big else 630.0
+	var card_h := 960.0 if big else 764.0
 	var picker_tex: Texture2D = catalog.texture("badge.picker_panel")
 	if picker_tex:
-		card.add_theme_stylebox_override("panel", Style.surface(picker_tex))
+		if big:
+			card.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+			card.draw.connect(_draw_vertical_3slice.bind(card, picker_tex, 180.0, 260.0))
+		else:
+			card.add_theme_stylebox_override("panel", Style.surface(picker_tex))
 	else:
 		paint(card, PAPER)
-	var card_w := 630.0
-	var card_h := 764.0
-	put(popup, card, "Card", Rect2(1245, 2040 - card_h * 0.5, card_w, card_h))
+	put(popup, card, "Card", Rect2(1560.0 - card_w * 0.5, 2040.0 - card_h * 0.5, card_w, card_h))
 	if not picker_tex:
-		caption(card, "Title", Rect2(20, 16, 590, 48), "증명사진 고르기", 28)
+		caption(card, "Title", Rect2(20, 16, card_w - 40.0, 48), "증명사진 고르기", 34 if big else 28)
 
-	var close_btn := action(card, "Option0", Rect2(548, 2, 96, 96), "×", dismiss, INK, 36, "S05")
+	var close_sz := 104.0 if big else 96.0
+	var close_btn := action(card, "Option0", Rect2(card_w - close_sz + 16.0 if big else 548.0, 2.0, close_sz, close_sz), "×", dismiss, INK, 36, "S05")
 	_close_button(close_btn)
 
+	var prev_sz := 156.0 if big else 112.0
+	var prev_y := 92.0 if big else 86.0
 	picker_preview = Control.new()
 	picker_preview.mouse_filter = MOUSE_FILTER_IGNORE
-	put(card, picker_preview, "Preview", Rect2(259, 86, 112, 112))
+	put(card, picker_preview, "Preview", Rect2((card_w - prev_sz) * 0.5, prev_y, prev_sz, prev_sz))
 	picker_preview.draw.connect(func():
 		Icons.photo_preview(picker_preview, catalog, picker_pending, "badge.ring", true))
-	picker_caption = caption(card, "PreviewCaption", Rect2(36, 202, 558, 32), "", 20, INK)
+	picker_caption = caption(card, "PreviewCaption",
+			Rect2(34.0 if big else 36.0, 254.0 if big else 202.0, card_w - (68.0 if big else 72.0), 40.0 if big else 32.0),
+			"", 28 if big else 20, INK)
 
 	var scroll := ScrollContainer.new()
 	scroll.name = "GridScroll"
-	put(card, scroll, "GridScroll", Rect2(36, 240, 558, 372))
+	var scroll_x := 34.0 if big else 36.0
+	var scroll_y := 302.0 if big else 240.0
+	var scroll_w := card_w - scroll_x * 2.0
+	var scroll_h := 496.0 if big else 372.0
+	put(card, scroll, "GridScroll", Rect2(scroll_x, scroll_y, scroll_w, scroll_h))
 	var content := Control.new()
 	content.name = "GridContent"
-	var row_stride := 218
-	content.custom_minimum_size = Vector2(540, 6 * row_stride + 16)
+	var row_stride := 274 if big else 218
+	content.custom_minimum_size = Vector2(scroll_w - 18.0, 6 * row_stride + 16)
 	scroll.add_child(content)
 
 	var pill_tex: Texture2D = catalog.texture("badge.lv_pill")
+	var pill_w := 348.0 if big else 260.0
+	var pill_h := 54.0 if big else 38.0
+	var slot_w := 192.0 if big else 160.0
+	var slot_h := 206.0 if big else 164.0
+	var slot_step := 198.0 if big else 176.0
+	var slot_x0 := 4.0 if big else 14.0
+	var thumb_sz := 164.0 if big else 134.0
 	for lv in range(1, 7):
 		var locked_lv: bool = lv > level
 		var base_y := (lv - 1) * row_stride + 4
-		var lv_lbl := caption(content, "Level_%d" % lv, Rect2(8, base_y, 260, 38),
-				"Lv.%d %s" % [lv, Data.RANKS[lv - 1]], 16, Color.WHITE)
-		if pill_tex:
-			lv_lbl.add_theme_stylebox_override("normal", Style.surface(pill_tex))
+		if big and pill_tex:
+			var pill_bg := Panel.new()
+			pill_bg.mouse_filter = MOUSE_FILTER_IGNORE
+			pill_bg.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+			pill_bg.draw.connect(_draw_horizontal_3slice.bind(pill_bg, pill_tex, 32.0))
+			if locked_lv:
+				pill_bg.modulate = Color(1, 1, 1, 0.55)
+			put(content, pill_bg, "LevelBg_%d" % lv, Rect2(8.0, base_y, pill_w, pill_h))
+			var lv_lbl := caption(pill_bg, "Level_%d" % lv, Rect2(14.0, 0.0, pill_w - 28.0, pill_h - 4.0),
+					"Lv.%d %s" % [lv, Data.RANKS[lv - 1]], 24, Color.WHITE)
+			lv_lbl.clip_text = false
 		else:
-			lv_lbl.add_theme_stylebox_override("normal", Style.panel(TEAL, 18, 3))
-		if locked_lv:
-			lv_lbl.modulate = Color(1, 1, 1, 0.55)
+			var lv_lbl := caption(content, "Level_%d" % lv, Rect2(8.0, base_y, pill_w, pill_h),
+					"Lv.%d %s" % [lv, Data.RANKS[lv - 1]], 16, Color.WHITE)
+			if pill_tex:
+				lv_lbl.add_theme_stylebox_override("normal", Style.surface(pill_tex))
+			else:
+				lv_lbl.add_theme_stylebox_override("normal", Style.panel(TEAL, 18, 3))
+			if locked_lv:
+				lv_lbl.modulate = Color(1, 1, 1, 0.55)
 		for v_idx in range(3):
 			var photo_id := "%d%s" % [lv, Data.PHOTO_VARIANTS[v_idx]]
-			var x := 14 + v_idx * 176
-			var y := base_y + 44
-			var btn := action(content, "Photo_" + photo_id, Rect2(x, y, 160, 164), "",
+			var x := slot_x0 + v_idx * slot_step
+			var y := base_y + pill_h + (8.0 if big else 6.0)
+			var btn := action(content, "Photo_" + photo_id, Rect2(x, y, slot_w, slot_h), "",
 					_pick_photo.bind(photo_id), PAPER, 18, "")
 			for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 				btn.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 			btn.disabled = locked_lv
 			var thumb := Control.new()
 			thumb.mouse_filter = MOUSE_FILTER_IGNORE
-			put(btn, thumb, "Thumb", Rect2(13, 0, 134, 134))
+			put(btn, thumb, "Thumb", Rect2((slot_w - thumb_sz) * 0.5, 0.0, thumb_sz, thumb_sz))
 			if locked_lv:
 				thumb.modulate = Color(1, 1, 1, 0.36)
 			thumb.draw.connect(_draw_picker_slot.bind(thumb, photo_id))
 			var slot_text := "%s · Lv.%d 잠금" % [photo_id, lv] if locked_lv else photo_id
-			caption(btn, "Label", Rect2(0, 136, 160, 26), slot_text,
-					15 if locked_lv else 17, Color("7d7265") if locked_lv else INK)
+			var lbl_sz := (20 if locked_lv else 24) if big else (15 if locked_lv else 17)
+			caption(btn, "Label", Rect2(0.0, thumb_sz + (4.0 if big else 2.0), slot_w, 34.0 if big else 26.0), slot_text,
+					lbl_sz, Color("7d7265") if locked_lv else INK)
 			picker_thumbs[photo_id] = thumb
 
-	picker_error = caption(card, "Error", Rect2(36, 616, 558, 28), "", 17, Color("b73827"))
-	var cancel_btn := action(card, "Cancel", Rect2(64, 650, 226, 91), "취소", dismiss, PAPER, 26, "S05")
+	picker_error = caption(card, "Error",
+			Rect2(scroll_x, 800.0 if big else 616.0, scroll_w, 30.0 if big else 28.0), "", 21 if big else 17, Color("b73827"))
+	var btn_w := 276.0 if big else 226.0
+	var btn_h := 111.0 if big else 91.0
+	var btn_gap := 36.0 if big else 50.0
+	var btn_x0 := (card_w - (btn_w * 2.0 + btn_gap)) * 0.5
+	var btn_y := 832.0 if big else 650.0
+	var cancel_btn := action(card, "Cancel", Rect2(btn_x0, btn_y, btn_w, btn_h), "취소", dismiss, PAPER, 30 if big else 26, "S05")
 	if Style.image_button(cancel_btn, catalog, "badge.cancel"):
 		cancel_btn.text = ""
-	picker_apply = action(card, "Apply", Rect2(340, 650, 226, 91), "적용", _apply_photo, GOLD, 26, "")
+	picker_apply = action(card, "Apply", Rect2(btn_x0 + btn_w + btn_gap, btn_y, btn_w, btn_h), "적용", _apply_photo, GOLD, 30 if big else 26, "")
 	if Style.image_button(picker_apply, catalog, "badge.apply"):
 		picker_apply.text = ""
 	elif Style.image_button(picker_apply, catalog, "badge.save"):
@@ -284,14 +363,34 @@ func _promotion() -> void:
 			cond = "누적 %s개 + C구역 60개 초과" % _comma(next_info.target)
 		body_text = "%s → %s\n승급 · %s\n해금 · %s" % [Data.RANKS[level - 1], Data.RANKS[level], cond, next_info.unlock]
 	offer("직급 안내", body_text, {"닫기": Callable()})
-	var card := _detail_panel("badge.guide", Rect2(94, 512, 532, 256))
+	var big := _is_tall_phone()
+	var card_w := 602.0 if big else 564.0
+	var card_h := 290.0 if big else 271.0
+	var card := _detail_panel("badge.guide", Rect2((720.0 - card_w) * 0.5, (1280.0 - card_h) * 0.5, card_w, card_h))
+	var close_sz := 92.0 if big else 86.0
+	Style.place(card.get_node("Option0"), card_w - close_sz + 18.0, -18.0, close_sz, close_sz)
 	var title: Label = card.get_node("Title")
-	title.add_theme_font_size_override("font_size", 25)
-	Style.place(title, 20, 4, 492, 59)
+	var hdr_h := floorf(card_h * 0.242)
+	title.add_theme_font_size_override("font_size", 37 if big else 34)
+	Style.place(title, 22.0, 4.0, card_w - 44.0, hdr_h - 4.0)
 	var body: Label = card.get_node("Body")
-	body.add_theme_font_size_override("font_size", 19)
-	body.add_theme_constant_override("line_spacing", 11)
-	Style.place(body, 14, 65, 504, 166)
+	var body_w := card_w - 32.0
+	var body_sz := 29 if big else 26
+	var font: Font = body.get_theme_default_font()
+	var lines := body_text.split("\n")
+	while body_sz > 20:
+		var fits := true
+		for ln: String in lines:
+			if font.get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, body_sz).x > body_w - 14.0:
+				fits = false
+				break
+		if fits:
+			break
+		body_sz -= 1
+	body.add_theme_font_size_override("font_size", body_sz)
+	body.add_theme_constant_override("line_spacing", 10)
+	body.autowrap_mode = TextServer.AUTOWRAP_OFF
+	Style.place(body, 16.0, hdr_h + 6.0, body_w, card_h - hdr_h - 24.0)
 
 
 func _comma(value: int) -> String:

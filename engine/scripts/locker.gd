@@ -13,13 +13,20 @@ var previous := ""
 var status_token := 0
 var toast_token := 0
 var _toast_retry_cb: Callable = Callable()
+var _content_x := 68.0
+var _content_w := 584.0
+var _scroll_bottom := 1184.0
+var _tall_phone := false
 
 
 func build() -> void:
 	$Tabs.mouse_filter = MOUSE_FILTER_PASS
 	$Scroll/Grid.mouse_filter = MOUSE_FILTER_PASS
 	$BgArt.draw.connect(_draw_bg)
+	$Summary.draw.connect(_draw_summary_3slice)
+	get_viewport().size_changed.connect(_on_viewport_resized)
 	_apply_chrome()
+	_apply_responsive_layout()
 	$Level.pressed.connect(_open_level_guide)
 	$ReplaceBanner/ReplaceCancel.pressed.connect(func():
 		AppState.play_sfx("S05")
@@ -32,14 +39,193 @@ func build() -> void:
 	refresh()
 
 
+func _on_viewport_resized() -> void:
+	if not is_inside_tree():
+		return
+	_apply_responsive_layout()
+	$BgArt.queue_redraw()
+	$Summary.queue_redraw()
+	refresh()
+
+
+func _apply_responsive_layout() -> void:
+	var canvas := stage_canvas()
+	var aspect := canvas.size.x / maxf(1.0, canvas.size.y)
+	_tall_phone = aspect < 0.52
+	if _tall_phone:
+		# 630x1400 (tall phone): utilize top/bottom headroom to enlarge all text, tabs & 3-row cards like Pantry 630
+		_content_x = 24.0
+		_content_w = 668.0
+		_scroll_bottom = minf(canvas.end.y - 110.0, 1328.0)
+		$ScrimTop.position.y = canvas.position.y
+		$ScrimTop.size.y = 260.0
+		$Back.position = Vector2(24.0, -58.0)
+		$Back.size = Vector2(72.0, 76.0)
+		$Back.add_theme_font_size_override("font_size", 34)
+		$Title.position = Vector2(108.0, -56.0)
+		$Title.size = Vector2(204.0, 72.0)
+		$Title.add_theme_font_size_override("font_size", 42)
+		$BalancePill.position = Vector2(324.0, -50.0)
+		$BalancePill.size = Vector2(224.0, 60.0)
+		$BalancePill/BalanceValue.position = Vector2(56.0, 2.0)
+		$BalancePill/BalanceValue.size = Vector2(152.0, 56.0)
+		$BalancePill/BalanceValue.add_theme_font_size_override("font_size", 25)
+		$Level.position = Vector2(560.0, -53.0)
+		$Level.size = Vector2(132.0, 66.0)
+		$Level.add_theme_font_size_override("font_size", 29)
+		$Slots.position.y = 26.0
+		$Slots.size.y = 36.0
+		$Slots.add_theme_font_size_override("font_size", 25)
+		$SaveStatus.position.y = 26.0
+		$SaveStatus.size.y = 36.0
+		$SaveStatus.add_theme_font_size_override("font_size", 22)
+		$Summary.position.y = 70.0
+		$Summary.size.y = 88.0
+		$Tabs.position.y = 166.0
+		$Tabs.size.y = 90.0
+		$MetaRow.position.y = 264.0
+		$MetaRow.size.y = 46.0
+		$MetaRow/MetaLeft.size.y = 44.0
+		$MetaRow/MetaRight.size.y = 44.0
+		$MetaRow/MetaLeft.add_theme_font_size_override("font_size", 23)
+		$MetaRow/MetaRight.add_theme_font_size_override("font_size", 22)
+		$ReplaceBanner.position.y = 260.0
+		$ReplaceBanner.size.y = 52.0
+		$ReplaceBanner/ReplaceText.size.y = 44.0
+		$ReplaceBanner/ReplaceText.add_theme_font_size_override("font_size", 22)
+		$ReplaceBanner/ReplaceCancel.size.y = 44.0
+		$ReplaceBanner/ReplaceCancel.add_theme_font_size_override("font_size", 22)
+		$Scroll.position.y = 318.0
+	elif aspect > 0.64:
+		# 960x1280 (tablet): top menu fixed (24..692), widen BG & locker opening, exact 3-row viewport with zero bottom slice
+		_content_x = 24.0
+		_content_w = 668.0
+		_scroll_bottom = 1248.0
+		$ScrimTop.position.y = 0.0
+		$ScrimTop.size.y = 170.0
+		$Back.position = Vector2(24.0, 20.0)
+		$Back.size = Vector2(62.0, 64.0)
+		$Back.add_theme_font_size_override("font_size", 28)
+		$Title.position = Vector2(98.0, 22.0)
+		$Title.size = Vector2(212.0, 60.0)
+		$Title.add_theme_font_size_override("font_size", 34)
+		$BalancePill.position = Vector2(374.0, 28.0)
+		$BalancePill.size = Vector2(192.0, 50.0)
+		$BalancePill/BalanceValue.position = Vector2(46.0, 2.0)
+		$BalancePill/BalanceValue.size = Vector2(134.0, 46.0)
+		$BalancePill/BalanceValue.add_theme_font_size_override("font_size", 20)
+		$Level.position = Vector2(578.0, 24.0)
+		$Level.size = Vector2(114.0, 56.0)
+		$Level.add_theme_font_size_override("font_size", 23)
+		$Slots.position.y = 90.0
+		$Slots.size.y = 32.0
+		$Slots.add_theme_font_size_override("font_size", 19)
+		$SaveStatus.position.y = 90.0
+		$SaveStatus.size.y = 32.0
+		$SaveStatus.add_theme_font_size_override("font_size", 18)
+		$Summary.position.y = 130.0
+		$Summary.size.y = 70.0
+		$Tabs.position.y = 208.0
+		$Tabs.size.y = 76.0
+		$MetaRow.position.y = 290.0
+		$MetaRow.size.y = 42.0
+		$MetaRow/MetaLeft.size.y = 38.0
+		$MetaRow/MetaRight.size.y = 38.0
+		$MetaRow/MetaLeft.add_theme_font_size_override("font_size", 18)
+		$MetaRow/MetaRight.add_theme_font_size_override("font_size", 18)
+		$ReplaceBanner.position.y = 288.0
+		$ReplaceBanner.size.y = 46.0
+		$ReplaceBanner/ReplaceText.size.y = 38.0
+		$ReplaceBanner/ReplaceText.add_theme_font_size_override("font_size", 18)
+		$ReplaceBanner/ReplaceCancel.size.y = 38.0
+		$ReplaceBanner/ReplaceCancel.add_theme_font_size_override("font_size", 18)
+		$Scroll.position.y = 338.0
+	else:
+		# 720x1280 (9:16 default): BG fixed, align top header to locker inner content width (68..652)
+		_content_x = 68.0
+		_content_w = 584.0
+		_scroll_bottom = 1188.0
+		$ScrimTop.position.y = 0.0
+		$ScrimTop.size.y = 170.0
+		$Back.position = Vector2(68.0, 22.0)
+		$Back.size = Vector2(58.0, 60.0)
+		$Back.add_theme_font_size_override("font_size", 28)
+		$Title.position = Vector2(136.0, 22.0)
+		$Title.size = Vector2(186.0, 60.0)
+		$Title.add_theme_font_size_override("font_size", 34)
+		$BalancePill.position = Vector2(334.0, 27.0)
+		$BalancePill.size = Vector2(192.0, 50.0)
+		$BalancePill/BalanceValue.position = Vector2(46.0, 2.0)
+		$BalancePill/BalanceValue.size = Vector2(134.0, 46.0)
+		$BalancePill/BalanceValue.add_theme_font_size_override("font_size", 20)
+		$Level.position = Vector2(538.0, 24.0)
+		$Level.size = Vector2(114.0, 56.0)
+		$Level.add_theme_font_size_override("font_size", 23)
+		$Slots.position.y = 90.0
+		$Slots.size.y = 32.0
+		$Slots.add_theme_font_size_override("font_size", 19)
+		$SaveStatus.position.y = 90.0
+		$SaveStatus.size.y = 32.0
+		$SaveStatus.add_theme_font_size_override("font_size", 18)
+		$Summary.position.y = 130.0
+		$Summary.size.y = 70.0
+		$Tabs.position.y = 208.0
+		$Tabs.size.y = 76.0
+		$MetaRow.position.y = 290.0
+		$MetaRow.size.y = 42.0
+		$MetaRow/MetaLeft.size.y = 38.0
+		$MetaRow/MetaRight.size.y = 38.0
+		$MetaRow/MetaLeft.add_theme_font_size_override("font_size", 18)
+		$MetaRow/MetaRight.add_theme_font_size_override("font_size", 18)
+		$ReplaceBanner.position.y = 288.0
+		$ReplaceBanner.size.y = 46.0
+		$ReplaceBanner/ReplaceText.size.y = 38.0
+		$ReplaceBanner/ReplaceText.add_theme_font_size_override("font_size", 18)
+		$ReplaceBanner/ReplaceCancel.size.y = 38.0
+		$ReplaceBanner/ReplaceCancel.add_theme_font_size_override("font_size", 18)
+		$Scroll.position.y = 338.0
+	$Slots.position.x = _content_x
+	$Slots.size.x = _content_w - 170.0
+	$SaveStatus.position.x = _content_x + _content_w - 170.0
+	$SaveStatus.size.x = 170.0
+	$Summary.position.x = _content_x
+	$Summary.size.x = _content_w
+	$Summary.queue_redraw()
+	$Tabs.position.x = _content_x
+	$Tabs.size.x = _content_w
+	$MetaRow.position.x = _content_x
+	$MetaRow.size.x = _content_w
+	var right_w := 284.0 if _tall_phone else 232.0
+	$MetaRow/MetaLeft.size.x = _content_w - right_w - 8.0
+	$MetaRow/MetaRight.position.x = _content_w - right_w - 4.0
+	$MetaRow/MetaRight.size.x = right_w
+	$ReplaceBanner.position.x = _content_x
+	$ReplaceBanner.size.x = _content_w
+	$ReplaceBanner/ReplaceText.size.x = _content_w - 112.0
+	$ReplaceBanner/ReplaceCancel.position.x = _content_w - 104.0
+	$Scroll.position.x = _content_x
+	$Scroll.size.x = _content_w
+	$Scroll.size.y = _scroll_bottom - $Scroll.position.y
+	$Toast.position.x = _content_x
+	$Toast.size.x = _content_w
+	$Toast.position.y = minf(_scroll_bottom + 8.0, canvas.end.y - 84.0)
+	$Toast/ToastRetry.position.x = _content_w - 114.0
+
+
 func _draw_bg() -> void:
 	var tex: Texture2D = catalog.texture("locker.bg") if catalog else null
 	if not tex:
 		return
-	var area: Vector2 = $BgArt.size
-	var scale_f := maxf(area.x / tex.get_width(), area.y / tex.get_height())
-	var drawn := tex.get_size() * scale_f
-	$BgArt.draw_texture_rect(tex, Rect2((area - drawn) * 0.5, drawn), false)
+	var canvas := stage_canvas()
+	var aspect := canvas.size.x / maxf(1.0, canvas.size.y)
+	if aspect > 0.64:
+		# Tablet (960x1280): scale BG so inner locker cavity (~62% width) hugs top menu width (24..692)
+		var target_w := maxf(canvas.size.x, 684.0 / 0.6201)
+		var target_h := target_w * (float(tex.get_height()) / float(tex.get_width()))
+		var rect := Rect2(360.0 - target_w * 0.5, -26.0, target_w, target_h)
+		$BgArt.draw_texture_rect(tex, rect, false)
+	else:
+		draw_bg_cover($BgArt, "locker.bg")
 
 
 func _apply_chrome() -> void:
@@ -54,9 +240,14 @@ func _apply_chrome() -> void:
 	if bal_tex:
 		$BalancePill.add_theme_stylebox_override("panel", Style.surface(bal_tex))
 	Style.image_button($Level, catalog, "locker.level_pill", false)
+	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var lsb: StyleBox = $Level.get_theme_stylebox(st)
+		if lsb:
+			lsb.content_margin_bottom = 7.0
 	var strip_tex: Texture2D = catalog.texture("locker.effects_strip")
 	if strip_tex:
-		$Summary.add_theme_stylebox_override("panel", Style.surface(strip_tex))
+		$Summary.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		$Summary.queue_redraw()
 	var rep_tex: Texture2D = catalog.texture("locker.replace_banner")
 	if rep_tex:
 		$ReplaceBanner.add_theme_stylebox_override("panel", Style.surface(rep_tex))
@@ -87,7 +278,7 @@ func _show_toast(msg: String, retry_cb := Callable()) -> void:
 	_toast_retry_cb = retry_cb
 	$Toast/ToastMsg.text = msg
 	$Toast/ToastRetry.visible = retry_cb.is_valid()
-	$Toast/ToastMsg.size.x = 462.0 if retry_cb.is_valid() else 572.0
+	$Toast/ToastMsg.size.x = (_content_w - 148.0) if retry_cb.is_valid() else (_content_w - 40.0)
 	$Toast.show()
 	get_tree().create_timer(4.2 if retry_cb.is_valid() else 2.6).timeout.connect(func():
 		if is_inside_tree() and toast_token == token:
@@ -118,16 +309,31 @@ func refresh() -> void:
 	$Slots.text = "남은 칸 %d / %d  ·  %s" % [limit - ids.size(), limit, next]
 	var totals := Gear.summary_totals(ids)
 	clear_list($Summary)
+	var sum_h := float($Summary.size.y)
+	var cell_w := (_content_w - 4.0) / 3.0
 	for idx: int in EFFECT_META.size():
 		var meta: Dictionary = EFFECT_META[idx]
 		var key: String = meta.key
 		var cell := Control.new()
 		cell.mouse_filter = MOUSE_FILTER_IGNORE
-		put($Summary, cell, "Effect%d" % idx, Rect2(2 + idx * 220, 2, 220, 78))
-		caption(cell, "Name", Rect2(6, 8, 208, 28), meta.title, 18, Color("5a4638"))
+		put($Summary, cell, "Effect%d" % idx, Rect2(2.0 + idx * cell_w, 2.0, cell_w, sum_h - 4.0))
+		if _tall_phone:
+			caption(cell, "Name", Rect2(4.0, 5.0, cell_w - 8.0, 32.0), meta.title, 24, Color("5a4638"))
+		else:
+			caption(cell, "Name", Rect2(4.0, 3.0, cell_w - 8.0, 26.0), meta.title, 18, Color("5a4638"))
 		var val_text := _effect_display(totals, key)
 		var val_color := TEAL if val_text != "—" else INK
-		caption(cell, "Value", Rect2(6, 36, 208, 36), val_text, 24, val_color)
+		if _tall_phone:
+			caption(cell, "Value", Rect2(4.0, 39.0, cell_w - 8.0, 38.0), val_text, 28, val_color)
+		else:
+			caption(cell, "Value", Rect2(4.0, 30.0, cell_w - 8.0, 32.0), val_text, 21, val_color)
+		if idx > 0:
+			var div := ColorRect.new()
+			div.name = "Div%d" % idx
+			div.color = Color(0.55, 0.48, 0.39, 0.48)
+			div.mouse_filter = MOUSE_FILTER_IGNORE
+			var dh := floorf(sum_h * 0.54)
+			put($Summary, div, "Div%d" % idx, Rect2(2.0 + idx * cell_w - 1.0, (sum_h - dh) * 0.46, 2.0, dh))
 	$MetaRow.visible = pending.is_empty()
 	$ReplaceBanner.visible = not pending.is_empty()
 	if not pending.is_empty():
@@ -143,59 +349,75 @@ func refresh() -> void:
 	$MetaRow/MetaLeft.text = "%s 보유 %d / %d종 · 착용 %d개" % [
 			Data.TYPES[category], cat_owned, cat_items.size(), cat_equipped]
 	clear_list($Tabs)
+	var tab_gap := 6.0
+	var tab_w := (_content_w - tab_gap * 4.0) / 5.0
+	var tab_h := 72.0 if _tall_phone else (62.0 if _content_w >= 640.0 else 58.0)
 	var ti := 0
 	for key: String in Data.TYPES:
 		var count := 0
 		for item: Variant in ids:
 			if str(item)[0] == key:
 				count += 1
-		var x := ti * 134
+		var x := ti * (tab_w + tab_gap)
 		var tab_btn := Button.new()
 		tab_btn.name = key
-		tab_btn.text = Data.TYPES[key]
-		var tab_slug: String = TAB_KEYS[key]
-		var active_tex: Texture2D = catalog.texture("locker.tab_%s_active" % tab_slug) if catalog else null
-		var default_tex: Texture2D = catalog.texture("locker.tab_%s_default" % tab_slug) if catalog else null
+		tab_btn.text = ""
+		var active_tex: Texture2D = catalog.texture("locker.tab_active") if catalog else null
+		var default_tex: Texture2D = catalog.texture("locker.tab_default") if catalog else null
+		var pressed_tex: Texture2D = catalog.texture("locker.tab_pressed") if catalog else null
 		var chosen: Texture2D = active_tex if category == key else default_tex
+		var tab_font_sz := 27 if _tall_phone else (22 if _content_w >= 640.0 else 21)
 		if chosen:
-			tab_btn.text = ""
-			var s := Style.surface(chosen)
-			for st: String in ["normal", "hover", "pressed", "hover_pressed"]:
-				tab_btn.add_theme_stylebox_override(st, s)
-			tab_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+			tab_btn.set_meta("slice_tex_normal", chosen)
+			tab_btn.set_meta("slice_tex_pressed", pressed_tex if pressed_tex else chosen)
+			tab_btn.draw.connect(_draw_tab_3slice.bind(tab_btn))
+			tab_btn.button_down.connect(tab_btn.queue_redraw)
+			tab_btn.button_up.connect(tab_btn.queue_redraw)
+			var empty := StyleBoxEmpty.new()
+			for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+				tab_btn.add_theme_stylebox_override(st, empty)
 		else:
 			Style.button(tab_btn, GOLD if category == key else PAPER)
-			tab_btn.add_theme_font_size_override("font_size", 24)
 		tab_btn.pressed.connect(_select_tab.bind(key))
-		put($Tabs, tab_btn, key, Rect2(x, 16, 128, 66))
+		put($Tabs, tab_btn, key, Rect2(x, 14.0, tab_w, tab_h))
+		caption(tab_btn, "Label", Rect2(4.0, 0.0, tab_w - 8.0, tab_h - 5.0), Data.TYPES[key], tab_font_sz, Color("2b1e17"))
 		if count > 0:
 			var badge := Panel.new()
 			badge.mouse_filter = MOUSE_FILTER_IGNORE
 			var btex: Texture2D = catalog.texture("locker.tab_bubble") if catalog else null
+			var bw := 42.0 if _tall_phone else 36.0
+			var bh := 44.0 if _tall_phone else 38.0
 			if btex:
 				badge.add_theme_stylebox_override("panel", Style.surface(btex))
 			else:
-				badge.add_theme_stylebox_override("panel", Style.panel(Color("f26b3a"), 16, 2))
-			put($Tabs, badge, key + "Count", Rect2(x + 92, 0, 36, 38))
-			caption(badge, "Num", Rect2(0, 0, 36, 34), str(count), 17, Color.WHITE)
+				badge.add_theme_stylebox_override("panel", Style.panel(Color("f26b3a"), 20, 2))
+			put($Tabs, badge, key + "Count", Rect2(x + tab_w - bw + 6.0, -4.0 if _tall_phone else -2.0, bw, bh))
+			caption(badge, "Num", Rect2(0, 0, bw, bh - 4.0), str(count), 22 if _tall_phone else 18, Color.WHITE)
 		ti += 1
 	var grid: Control = $Scroll/Grid
 	clear_list(grid)
+	var wide := _content_w >= 640.0
+	var grid_w := _content_w - 20.0
 	var is_empty_locker: bool = api != null and str(api.get("scenario")) == "empty_gear" and owned.size() <= 1 and category != "G"
 	if is_empty_locker:
-		grid.custom_minimum_size = Vector2(660, 420)
+		grid.custom_minimum_size = Vector2(grid_w, 420.0)
 		var empty_box := Panel.new()
 		var etex: Texture2D = catalog.texture("locker.empty_panel") if catalog else null
 		if etex:
 			empty_box.add_theme_stylebox_override("panel", Style.surface(etex))
 		else:
 			paint(empty_box, PAPER)
-		put(grid, empty_box, "Empty", Rect2(40, 96, 580, 228))
-		caption(empty_box, "Title", Rect2(24, 54, 532, 46), "라커가 비어 있습니다.", 28, INK)
-		caption(empty_box, "Sub", Rect2(24, 114, 532, 44), "근무를 완수해 새 장비를 채워보세요!", 22, TEAL)
+		var ew := minf(560.0, grid_w - 24.0)
+		put(grid, empty_box, "Empty", Rect2((grid_w - ew) * 0.5, 96.0, ew, 216.0))
+		caption(empty_box, "Title", Rect2(20.0, 48.0, ew - 40.0, 44.0), "라커가 비어 있습니다.", 26, INK)
+		caption(empty_box, "Sub", Rect2(20.0, 104.0, ew - 40.0, 42.0), "근무를 완수해 새 장비를 채워보세요!", 20, TEAL)
 		return
+	var card_gap := 12.0
+	var card_w := floorf((grid_w - card_gap) * 0.5)
+	var card_h := 326.0 if _tall_phone else (294.0 if wide else 274.0)
+	var row_stride := card_h + (12.0 if _tall_phone else 10.0)
 	var rows := ceili(cat_items.size() / 2.0)
-	grid.custom_minimum_size = Vector2(660, maxi(420, rows * 286 + 24))
+	grid.custom_minimum_size = Vector2(grid_w, maxf(420.0, rows * row_stride + 6.0))
 	var balance := int(player.balance_krw)
 	for idx: int in cat_items.size():
 		var id: String = cat_items[idx]
@@ -207,13 +429,18 @@ func refresh() -> void:
 		card.name = id
 		card.text = ""
 		card.pressed.connect(_on_card_pressed.bind(id))
+		card.draw.connect(_draw_gear_card.bind(card))
+		card.button_down.connect(card.queue_redraw)
+		card.button_up.connect(card.queue_redraw)
 		_style_card(card, is_owned, worn, not pending.is_empty() and can_replace)
 		var col := idx % 2
 		var row := idx / 2
-		put(grid, card, id, Rect2(col * 338, row * 286, 322, 274))
-		# Gear icon inside upper art area (rounded clip)
-		_gear_thumb(card, id, Rect2(95, 22, 132, 132), 16, not is_owned)
-		# Top-left status icon (check / replace check / unowned lock)
+		put(grid, card, id, Rect2(col * (card_w + card_gap), 4.0 + row * row_stride, card_w, card_h))
+		# Gear icon centered strictly inside the card's 15-sliced inner art box
+		var thumb_sz := 160.0 if _tall_phone else (148.0 if wide else 136.0)
+		var thumb_y := 24.0 if _tall_phone else (26.0 if wide else 25.0)
+		_gear_thumb(card, id, Rect2((card_w - thumb_sz) * 0.5, thumb_y, thumb_sz, thumb_sz), 15, not is_owned)
+		# Top-left status icon (check / replace check / unowned lock) inside inner box
 		if worn:
 			var chk_id := "locker.check_replace" if not pending.is_empty() and can_replace else "locker.check_equipped"
 			var chk_tex: Texture2D = catalog.texture(chk_id) if catalog else null
@@ -223,9 +450,10 @@ func refresh() -> void:
 				chk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				chk.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 				chk.mouse_filter = MOUSE_FILTER_IGNORE
-				put(card, chk, "Check", Rect2(14, 14, 44, 44))
+				var cs := 40.0 if wide else 36.0
+				put(card, chk, "Check", Rect2(18, 22, cs, cs))
 			else:
-				caption(card, "Check", Rect2(10, 12, 92, 40), "✓ 착용", 20, TEAL)
+				caption(card, "Check", Rect2(14, 18, 82, 36), "✓ 착용", 18, TEAL)
 		elif not is_owned:
 			var lock_tex: Texture2D = catalog.texture("locker.unowned_lock") if catalog else null
 			if lock_tex:
@@ -234,28 +462,21 @@ func refresh() -> void:
 				lk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				lk.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 				lk.mouse_filter = MOUSE_FILTER_IGNORE
-				put(card, lk, "Lock", Rect2(16, 16, 40, 40))
-		# Bottom-left pill inside art box ("기본" or "교체 대상")
-		if id == "G00":
-			var basic_tex: Texture2D = catalog.texture("locker.basic_pill") if catalog else null
-			if basic_tex:
-				var bp := TextureRect.new()
-				bp.texture = basic_tex
-				bp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				bp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				bp.mouse_filter = MOUSE_FILTER_IGNORE
-				put(card, bp, "Basic", Rect2(16, 120, 68, 32))
-		elif not pending.is_empty() and can_replace:
+				var ls := 36.0 if wide else 32.0
+				put(card, lk, "Lock", Rect2(18, 22, ls, ls))
+		# Bottom-left pill inside art box ("교체 대상" only; "기본" badge omitted as duplicate & <18px)
+		var pill_y := 136.0 if wide else 126.0
+		if not pending.is_empty() and can_replace:
 			var rp := Panel.new()
 			rp.mouse_filter = MOUSE_FILTER_IGNORE
 			var rp_tex: Texture2D = catalog.texture("locker.replace_pill") if catalog else null
 			if rp_tex:
 				rp.add_theme_stylebox_override("panel", Style.surface(rp_tex))
 			else:
-				rp.add_theme_stylebox_override("panel", Style.panel(Color("e85d45"), 12, 0))
-			put(card, rp, "ReplaceTag", Rect2(16, 122, 96, 30))
-			caption(rp, "Text", Rect2(0, 0, 96, 30), "교체 대상", 15, Color.WHITE)
-		# Top-right ⓘ Info button
+				rp.add_theme_stylebox_override("panel", Style.panel(Color("e85d45"), 14, 0))
+			put(card, rp, "ReplaceTag", Rect2(18.0, pill_y, 108.0, 34.0))
+			caption(rp, "Text", Rect2(0, 0, 108, 34), "교체 대상", 18, Color.WHITE)
+		# Top-right ⓘ Info button inside inner box
 		var info_btn := Button.new()
 		info_btn.name = "Info"
 		info_btn.text = "ⓘ"
@@ -264,17 +485,24 @@ func refresh() -> void:
 			info_btn.text = ""
 		else:
 			Style.button(info_btn, INK, true)
-			info_btn.add_theme_font_size_override("font_size", 24)
+			info_btn.add_theme_font_size_override("font_size", 22)
 		info_btn.pressed.connect(func():
 			AppState.play_sfx("S03")
 			_info(id))
-		put(card, info_btn, "Info", Rect2(256, 14, 52, 52))
-		# Lower section: Name + Effect/Price pill
-		var name_label := caption(card, "Name", Rect2(14, 170, 294, 34), Data.GEAR[id], 20,
-				INK if is_owned else Color("5c554d"))
-		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		var info_sz := 48.0 if wide else 44.0
+		put(card, info_btn, "Info", Rect2(card_w - info_sz - 18.0, 22.0, info_sz, info_sz))
+		# Lower section: Large crisp single-line Name + 3-sliced Effect/Price pill
+		var name_y := 196.0 if _tall_phone else (185.0 if wide else 172.0)
+		var name_h := 44.0 if _tall_phone else 38.0
+		var name_max := 29 if _tall_phone else (24 if wide else 22)
+		var name_pad := 18.0 if _tall_phone else 12.0
+		var name_box_w := card_w - name_pad * 2.0
+		var name_label := caption(card, "Name", Rect2(name_pad, name_y, name_box_w, name_h), Data.GEAR[id],
+				name_max, INK if is_owned else Color("5c554d"))
+		_fit_single_line(name_label, name_box_w - 4.0, name_max, 21 if _tall_phone else 18)
 		var tag_panel := Panel.new()
 		tag_panel.mouse_filter = MOUSE_FILTER_IGNORE
+		tag_panel.draw.connect(_draw_tag_3slice.bind(tag_panel))
 		var tag_text := ""
 		var tag_color := INK
 		var tag_tex_id := "locker.effect_tag"
@@ -294,14 +522,29 @@ func refresh() -> void:
 				tag_color = Color("6b6258")
 		var tag_tex: Texture2D = catalog.texture(tag_tex_id) if catalog else null
 		if tag_tex:
-			tag_panel.add_theme_stylebox_override("panel", Style.surface(tag_tex))
+			tag_panel.set_meta("tag_tex", tag_tex)
+			tag_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		else:
 			tag_panel.add_theme_stylebox_override("panel", Style.panel(GOLD if not is_owned else Color("ece1c4"), 12, 2))
-		put(card, tag_panel, "Tag", Rect2(52, 212, 218, 42))
-		caption(tag_panel, "Val", Rect2(8, 0, 202, 42), tag_text, 18, tag_color)
+		var tag_w := card_w - (30.0 if _tall_phone else 36.0)
+		var tag_h := 56.0 if _tall_phone else (44.0 if wide else 40.0)
+		var tag_y := 250.0 if _tall_phone else (231.0 if wide else 216.0)
+		put(card, tag_panel, "Tag", Rect2((card_w - tag_w) * 0.5, tag_y, tag_w, tag_h))
+		var tag_max := 24 if _tall_phone else (19 if wide else 18)
+		var val_lbl := caption(tag_panel, "Val", Rect2(6.0, 0.0, tag_w - 12.0, tag_h), tag_text, tag_max, tag_color)
+		_fit_single_line(val_lbl, tag_w - 14.0, tag_max, 18)
 		if not pending.is_empty() and not can_replace:
 			card.modulate = Color(0.68, 0.72, 0.74, 0.72)
 			card.disabled = true
+
+
+func _fit_single_line(label: Label, max_w: float, max_size: int, min_size: int) -> void:
+	var font: Font = label.get_theme_default_font()
+	var sz := max_size
+	while sz > min_size and font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > max_w:
+		sz -= 1
+	label.add_theme_font_size_override("font_size", sz)
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 
 func _gear_thumb(parent: Node, id: String, box: Rect2, radius := 16, dim_unowned := false) -> void:
@@ -338,17 +581,101 @@ func _style_card(card: Button, is_owned: bool, worn: bool, is_replace_target: bo
 		var normal_tex: Texture2D = catalog.texture(normal_id)
 		var pressed_tex: Texture2D = catalog.texture(pressed_id)
 		if normal_tex:
-			var base := Style.surface(normal_tex)
-			var down := Style.surface(pressed_tex if pressed_tex else normal_tex,
-					Color.WHITE if pressed_tex else Color("dcdcdc"))
-			for st: String in ["normal", "hover"]:
-				card.add_theme_stylebox_override(st, base)
-			for st: String in ["pressed", "hover_pressed"]:
-				card.add_theme_stylebox_override(st, down)
-			card.add_theme_stylebox_override("disabled", Style.surface(normal_tex, Color("b0b0b0")))
-			card.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+			card.set_meta("card_tex_normal", normal_tex)
+			card.set_meta("card_tex_pressed", pressed_tex if pressed_tex else normal_tex)
+			var empty := StyleBoxEmpty.new()
+			for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+				card.add_theme_stylebox_override(st, empty)
+			card.queue_redraw()
 			return
+	card.remove_meta("card_tex_normal")
 	Style.button(card, Color("c9f3dd") if worn else PAPER)
+
+
+func _draw_summary_3slice() -> void:
+	var tex: Texture2D = catalog.texture("locker.effects_strip") if catalog else null
+	if not tex:
+		return
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	var w := float($Summary.size.x)
+	var h := float($Summary.size.y)
+	if tw <= 0.0 or th <= 0.0 or w <= 0.0 or h <= 0.0:
+		return
+	var cap_src := 44.0
+	var cap_dst := minf(cap_src * (h / th), w * 0.35)
+	$Summary.draw_texture_rect_region(tex, Rect2(0.0, 0.0, cap_dst, h), Rect2(0.0, 0.0, cap_src, th))
+	$Summary.draw_texture_rect_region(tex, Rect2(cap_dst, 0.0, maxf(0.0, w - cap_dst * 2.0), h), Rect2(120.0, 0.0, 220.0, th))
+	$Summary.draw_texture_rect_region(tex, Rect2(w - cap_dst, 0.0, cap_dst, h), Rect2(tw - cap_src, 0.0, cap_src, th))
+
+
+func _draw_tab_3slice(btn: Button) -> void:
+	if not btn.has_meta("slice_tex_normal"):
+		return
+	var tex: Texture2D = btn.get_meta("slice_tex_pressed") if btn.button_pressed else btn.get_meta("slice_tex_normal")
+	_draw_3slice_ctrl(btn, tex, 30.0)
+
+
+func _draw_tag_3slice(panel: Panel) -> void:
+	if not panel.has_meta("tag_tex"):
+		return
+	var tex: Texture2D = panel.get_meta("tag_tex")
+	_draw_3slice_ctrl(panel, tex, 24.0)
+
+
+func _draw_3slice_ctrl(ctrl: Control, tex: Texture2D, cap_src: float) -> void:
+	if not tex:
+		return
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	var w := float(ctrl.size.x)
+	var h := float(ctrl.size.y)
+	if tw <= 0.0 or th <= 0.0 or w <= 0.0 or h <= 0.0:
+		return
+	var csrc := minf(cap_src, tw * 0.35)
+	var cdst := minf(csrc * (h / th), w * 0.42)
+	var mid_src_w := maxf(4.0, tw - csrc * 2.0)
+	ctrl.draw_texture_rect_region(tex, Rect2(0.0, 0.0, cdst, h), Rect2(0.0, 0.0, csrc, th))
+	ctrl.draw_texture_rect_region(tex, Rect2(cdst, 0.0, maxf(0.0, w - cdst * 2.0), h), Rect2(csrc, 0.0, mid_src_w, th))
+	ctrl.draw_texture_rect_region(tex, Rect2(w - cdst, 0.0, cdst, h), Rect2(tw - csrc, 0.0, csrc, th))
+
+
+func _draw_gear_card(card: Button) -> void:
+	if not card.has_meta("card_tex_normal"):
+		return
+	var tex: Texture2D = card.get_meta("card_tex_pressed") if card.button_pressed else card.get_meta("card_tex_normal")
+	if not tex:
+		return
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	var w := float(card.size.x)
+	var h := float(card.size.y)
+	if tw <= 0.0 or th <= 0.0 or w <= 0.0 or h <= 0.0:
+		return
+	var tint := Color("b0b0b0") if card.disabled else Color.WHITE
+	var s := w / tw
+	var sx: Array[float] = [0.0, 76.0, tw - 76.0, tw]
+	var cap_x := minf(76.0 * s, w * 0.4)
+	var dx: Array[float] = [0.0, cap_x, w - cap_x, w]
+	var sy: Array[float] = [0.0, 76.0, 290.0, 352.0, th - 64.0, th]
+	var top_h := 76.0 * s
+	var well_bot_cap_h := 62.0 * s
+	var bot_h := 64.0 * s
+	var well_bot_y := h * (0.585 if _tall_phone else 0.613)
+	var dy3 := clampf(well_bot_y + 20.0 * s, top_h + well_bot_cap_h + 2.0, h - bot_h - 2.0)
+	var dy2 := dy3 - well_bot_cap_h
+	var dy: Array[float] = [0.0, top_h, dy2, dy3, h - bot_h, h]
+	for ry in range(5):
+		var sh := sy[ry + 1] - sy[ry]
+		var dh := dy[ry + 1] - dy[ry]
+		if sh <= 0.0 or dh <= 0.0:
+			continue
+		for rx in range(3):
+			var sw := sx[rx + 1] - sx[rx]
+			var dw := dx[rx + 1] - dx[rx]
+			if sw <= 0.0 or dw <= 0.0:
+				continue
+			card.draw_texture_rect_region(tex, Rect2(dx[rx], dy[ry], dw, dh), Rect2(sx[rx], sy[ry], sw, sh), tint)
 
 
 func _open_popup_shell(card_size: Vector2, panel_tex_id := "") -> Panel:
@@ -402,30 +729,45 @@ func _info(id: String) -> void:
 	var is_owned: bool = player.owned_ids.has(id)
 	var worn: bool = player.equipped_ids.has(id)
 	var price: Variant = Data.gear_price(id)
-	var card := _open_popup_shell(Vector2(560, 500), "locker.detail_panel")
+	var big := _tall_phone
+	var cw := 664.0 if big else 560.0
+	var ch := 564.0 if big else 500.0
+	var card := _open_popup_shell(Vector2(cw, ch), "locker.detail_panel")
 	# Top pills: category + tag
+	var pill_w := 184.0 if big else 150.0
+	var pill_h := 50.0 if big else 42.0
+	var pill_gap := 16.0 if big else 12.0
+	var pill_x0 := (cw - (pill_w * 2.0 + pill_gap)) * 0.5
+	var pill_y := 24.0
 	var cat_pill := Panel.new()
 	var cat_tex: Texture2D = catalog.texture("locker.detail_cat") if catalog else null
 	if cat_tex:
 		cat_pill.add_theme_stylebox_override("panel", Style.surface(cat_tex))
 	else:
 		cat_pill.add_theme_stylebox_override("panel", _locker_pill_style(TEAL, 16, 3, 2))
-	put(card, cat_pill, "CatPill", Rect2(124, 24, 150, 42))
-	caption(cat_pill, "Text", Rect2(0, 0, 150, 42), "%s 장비" % Data.TYPES[id[0]], 19, Color.WHITE)
+	put(card, cat_pill, "CatPill", Rect2(pill_x0, pill_y, pill_w, pill_h))
+	caption(cat_pill, "Text", Rect2(0, 0, pill_w, pill_h), "%s 장비" % Data.TYPES[id[0]], 23 if big else 19, Color.WHITE)
 	var tag_pill := Panel.new()
 	tag_pill.add_theme_stylebox_override("panel", _locker_pill_style(Color("f5ebd2"), 16, 3, 2))
-	put(card, tag_pill, "TagPill", Rect2(286, 24, 150, 42))
-	caption(tag_pill, "Text", Rect2(4, 0, 142, 42), Data.gear_tag(id), 18, Color("2b1e17"))
+	put(card, tag_pill, "TagPill", Rect2(pill_x0 + pill_w + pill_gap, pill_y, pill_w, pill_h))
+	caption(tag_pill, "Text", Rect2(4, 0, pill_w - 8.0, pill_h), Data.gear_tag(id), 22 if big else 18, Color("2b1e17"))
 	# Icon inside panel's baked rounded box (x: 32.5%..67.5%, y: 15.5%..56.5%)
-	_gear_thumb(card, id, Rect2(204, 102, 152, 152), 18, false)
-	caption(card, "Title", Rect2(28, 296, 504, 42), Data.GEAR[id], 27, INK)
+	var icon_sz := 196.0 if big else 152.0
+	var icon_y := 104.0 if big else 102.0
+	_gear_thumb(card, id, Rect2((cw - icon_sz) * 0.5, icon_y, icon_sz, icon_sz), 20 if big else 18, false)
+	caption(card, "Title", Rect2(28, 336 if big else 296, cw - 56.0, 48 if big else 42), Data.GEAR[id], 35 if big else 27, INK)
 	var raw_eff := Gear.effect_text(id)
 	var eff_line := "%s  ·  %s" % [Data.EFFECTS[id[0]], raw_eff] if raw_eff in ["기본 착장", "효과 협의 중"] else raw_eff
 	if not is_owned and price != null:
 		eff_line += "  ·  %s" % Rules.won(int(price))
-	caption(card, "Body", Rect2(28, 342, 504, 40), eff_line, 21, TEAL)
-	var can_act := not (id == "G00" and worn) and (is_owned or price != null)
-	var close_rect := Rect2(46, 404, 224, 68) if can_act else Rect2(168, 404, 224, 68)
+	caption(card, "Body", Rect2(28, 388 if big else 342, cw - 56.0, 44 if big else 40), eff_line, 26 if big else 21, TEAL)
+	var show_act := is_owned or price != null
+	var btn_w := 266.0 if big else 224.0
+	var btn_h := 82.0 if big else 68.0
+	var btn_y := 452.0 if big else 404.0
+	var btn_gap := 28.0 if big else 20.0
+	var btn_x0 := (cw - (btn_w * 2.0 + btn_gap)) * 0.5
+	var close_rect := Rect2(btn_x0, btn_y, btn_w, btn_h) if show_act else Rect2((cw - btn_w) * 0.5, btn_y, btn_w, btn_h)
 	var close_btn := Button.new()
 	close_btn.name = "Option0"
 	close_btn.text = "닫기"
@@ -437,10 +779,10 @@ func _info(id: String) -> void:
 		AppState.play_sfx("S05")
 		dismiss())
 	put(card, close_btn, "Option0", close_rect)
-	if can_act:
+	if show_act:
 		var act_btn := Button.new()
 		act_btn.name = "Option1"
-		act_btn.add_theme_font_size_override("font_size", 24)
+		act_btn.add_theme_font_size_override("font_size", 28 if big else 24)
 		if not is_owned:
 			act_btn.text = "구매하기"
 			if catalog and Style.image_button(act_btn, catalog, "locker.purchase_confirm"):
@@ -451,14 +793,30 @@ func _info(id: String) -> void:
 				AppState.play_sfx("S04")
 				dismiss()
 				_open_purchase(id))
+		elif id == "G00" and worn:
+			act_btn.text = "기본 착용 중"
+			act_btn.disabled = true
+			var basic_dis: Texture2D = catalog.texture("locker.basic_equipped_disabled") if catalog else null
+			if basic_dis:
+				act_btn.text = ""
+				var st_box := Style.surface(basic_dis)
+				for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+					act_btn.add_theme_stylebox_override(st, st_box)
+				act_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+			else:
+				_locker_button_style(act_btn, Color("b6b0a6"), false)
 		else:
 			act_btn.text = "해제하기" if worn else "착용하기"
-			_locker_button_style(act_btn, TEAL, true)
+			var slot_id := "locker.unequip" if worn else "locker.equip"
+			if catalog and Style.image_button(act_btn, catalog, slot_id):
+				act_btn.text = ""
+			else:
+				_locker_button_style(act_btn, TEAL, true)
 			act_btn.pressed.connect(func():
 				AppState.play_sfx("S03")
 				dismiss()
 				_equip(id))
-		put(card, act_btn, "Option1", Rect2(290, 404, 224, 68))
+		put(card, act_btn, "Option1", Rect2(btn_x0 + btn_w + btn_gap, btn_y, btn_w, btn_h))
 
 
 func _open_purchase(id: String) -> void:
@@ -469,19 +827,30 @@ func _open_purchase(id: String) -> void:
 	var cost := int(price)
 	var balance := int(AppState.player.balance_krw)
 	var affordable := balance >= cost
-	var card := _open_popup_shell(Vector2(580, 512), "locker.purchase_panel")
+	var big := _tall_phone
+	var cw := 664.0 if big else 580.0
+	var ch := 562.0 if big else 512.0
+	var card := _open_popup_shell(Vector2(cw, ch), "locker.purchase_panel")
 	# Icon + name + effect
-	_gear_thumb(card, id, Rect2(220, 74, 140, 140), 18, false)
-	caption(card, "Title", Rect2(32, 220, 516, 40), Data.GEAR[id], 26, INK)
-	caption(card, "Effect", Rect2(32, 260, 516, 34), "%s  ·  %s" % [Data.TYPES[id[0]], Gear.effect_text(id)], 20, TEAL)
+	var icon_sz := 168.0 if big else 140.0
+	_gear_thumb(card, id, Rect2((cw - icon_sz) * 0.5, 76.0 if big else 74.0, icon_sz, icon_sz), 20 if big else 18, false)
+	caption(card, "Title", Rect2(28, 250 if big else 220, cw - 56.0, 46 if big else 40), Data.GEAR[id], 33 if big else 26, INK)
+	caption(card, "Effect", Rect2(28, 296 if big else 260, cw - 56.0, 38 if big else 34), "%s  ·  %s" % [Data.TYPES[id[0]], Gear.effect_text(id)], 25 if big else 20, TEAL)
 	var summary_box := Panel.new()
 	summary_box.add_theme_stylebox_override("panel", Style.panel(Color("f5e8c8"), 16, 2))
-	put(card, summary_box, "Summary", Rect2(56, 304, 468, 92))
-	caption(summary_box, "PriceRow", Rect2(18, 10, 432, 34), "가격  %s" % Rules.won(cost), 22, INK)
+	var sum_w := 556.0 if big else 468.0
+	var sum_h := 104.0 if big else 92.0
+	put(card, summary_box, "Summary", Rect2((cw - sum_w) * 0.5, 342 if big else 304, sum_w, sum_h))
+	caption(summary_box, "PriceRow", Rect2(18, 10, sum_w - 36.0, 40 if big else 34), "가격  %s" % Rules.won(cost), 27 if big else 22, INK)
 	var bal_line := "잔고  %s  →  %s" % [Rules.won(balance), Rules.won(balance - cost)] if affordable else (
 			"잔고가 %s 부족해요. (보유 %s)" % [Rules.won(cost - balance), Rules.won(balance)])
-	caption(summary_box, "BalRow", Rect2(18, 48, 432, 34), bal_line, 19,
+	caption(summary_box, "BalRow", Rect2(18, 54 if big else 48, sum_w - 36.0, 40 if big else 34), bal_line, 24 if big else 19,
 			TEAL if affordable else Color("b63222"))
+	var btn_w := 266.0 if big else 224.0
+	var btn_h := 82.0 if big else 70.0
+	var btn_y := 460.0 if big else 414.0
+	var btn_gap := 28.0 if big else 28.0
+	var btn_x0 := (cw - (btn_w * 2.0 + btn_gap)) * 0.5
 	var cancel_btn := Button.new()
 	cancel_btn.name = "Option0"
 	cancel_btn.text = "취소"
@@ -493,7 +862,7 @@ func _open_purchase(id: String) -> void:
 	cancel_btn.pressed.connect(func():
 		AppState.play_sfx("S05")
 		dismiss())
-	put(card, cancel_btn, "Option0", Rect2(52, 414, 224, 70))
+	put(card, cancel_btn, "Option0", Rect2(btn_x0, btn_y, btn_w, btn_h))
 	var buy_btn := Button.new()
 	buy_btn.name = "Option1"
 	buy_btn.text = "구매하기"
@@ -507,7 +876,7 @@ func _open_purchase(id: String) -> void:
 	buy_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	buy_btn.disabled = not affordable
 	buy_btn.pressed.connect(_confirm_purchase.bind(id))
-	put(card, buy_btn, "Option1", Rect2(304, 414, 224, 70))
+	put(card, buy_btn, "Option1", Rect2(btn_x0 + btn_w + btn_gap, btn_y, btn_w, btn_h))
 
 
 func _confirm_purchase(id: String) -> void:

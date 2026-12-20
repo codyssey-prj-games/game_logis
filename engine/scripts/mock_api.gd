@@ -13,6 +13,7 @@ var health := -1
 var level := 1
 var balance := -1
 var first_shift := false
+var completed_shifts := -1
 var profile := {}
 var receipts := {}
 var query_count := 0
@@ -54,6 +55,8 @@ func bootstrap() -> Dictionary:
 		profile.photo_id = saved_photo
 		profile.avatar_asset_id = _avatar_id(saved_photo)
 	profile.alcohol_risk = bool(local.get("alcohol_risk", false))
+	if not first_shift and completed_shifts < 0 and local.has("completed_shifts"):
+		profile.completed_shifts = _number(local, "completed_shifts", 2, 999999)
 	return {"player":profile.duplicate(true)}
 
 
@@ -111,12 +114,14 @@ func _default_owned() -> Array:
 
 
 func _snapshot(nickname: String) -> Dictionary:
+	var shifts := 0 if first_shift else (completed_shifts if completed_shifts >= 0 else 2)
 	return {
 		"registered": not nickname.is_empty(), "name": nickname,
 		"level":level, "rank":Data.RANKS[level - 1], "health_pct":75 if health < 0 else clampi(health, 0, 100),
 		"balance_krw":1200 if balance < 0 else maxi(0, balance), "equipped_ids":["G00"], "photo_id":"1A", "avatar_asset_id":"profile.lv1",
 		"owned_ids": _default_owned(),
-		"first_shift": first_shift,
+		"first_shift": shifts == 0,
+		"completed_shifts": shifts,
 		"alcohol_risk": false,
 		"rests":0, "rest_day":Time.get_date_string_from_system()
 	}
@@ -127,6 +132,7 @@ func _commit(next: Dictionary) -> Dictionary:
 			"owned_ids":next.get("owned_ids", ["G00"]),
 			"health_pct":next.health_pct, "balance_krw":next.balance_krw,
 			"rests":next.rests, "rest_day":next.rest_day,
+			"completed_shifts":int(next.get("completed_shifts", 2)),
 			"alcohol_risk":bool(next.get("alcohol_risk", false)),
 			"photo_id":next.get("photo_id", "1A")}
 	if not store.write_data(saved):
@@ -251,3 +257,48 @@ func ranking(weekly: bool) -> Array:
 		older.delivered += (i * 9) % 19
 		runs.append(older)
 	return Rankings.snapshot(runs, weekly, now)
+
+
+func ranking_category(category: String, weekly: bool) -> Array:
+	if category == "delivery":
+		return ranking(weekly)
+	if scenario == "rank_empty":
+		return []
+	var names := ["박스장인", "김반장", "새벽배송", "카트요정", profile.name, "오후반", "무지개", "포장달인", "강철허리", "단팥빵", "대박이", "몽듀"]
+	var rows := []
+	var owned_paid := 0
+	for oid: Variant in profile.get("owned_ids", []):
+		if str(oid) != "G00" and Data.gear_price(str(oid)) != null:
+			owned_paid += 1
+	for i in names.size():
+		if i == 4 and scenario == "unranked":
+			continue
+		var lv: int = int(profile.level) if i == 4 else 6 - i % 6
+		var val := 0.0
+		var label := ""
+		match category:
+			"speed":
+				var sec := 38.4 + i * 2.1 - (0.0 if weekly else 1.8)
+				val = -sec
+				label = "%.1f초" % sec
+			"stamina":
+				var used := 14 + i * 2 - (0 if weekly else 2)
+				val = -float(used)
+				label = "%d%%p" % maxi(6, used)
+			"collection":
+				var cnt := owned_paid if i == 4 else maxi(1, 22 - i * 2)
+				val = float(cnt)
+				label = "%d종" % cnt
+			"wage":
+				var pay := (34800 - i * 1900) + (0 if weekly else 2400)
+				val = float(pay)
+				label = Rules.won(maxi(3000, pay))
+		rows.append({
+			"id": i, "name": names[i], "level": lv,
+			"score": val, "record": label, "delivered": 0,
+		})
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if not is_equal_approx(float(a.score), float(b.score)):
+			return float(a.score) > float(b.score)
+		return int(a.id) < int(b.id))
+	return rows

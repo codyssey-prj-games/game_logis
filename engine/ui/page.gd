@@ -34,7 +34,40 @@ func _ready() -> void:
 			AppState.play_sfx("S05")
 			back())
 		$Backdrop.gui_input.connect(_outside)
+	if has_node("BgArt"):
+		get_viewport().size_changed.connect(func():
+			if is_inside_tree() and has_node("BgArt"):
+				$BgArt.queue_redraw())
 	build()
+
+
+func stage_canvas() -> Rect2:
+	var stage := get_parent() as Control
+	if stage and stage.scale.x > 0.0:
+		var root := stage.get_parent() as Control
+		if root and root.size.x > 0.0 and root.size.y > 0.0:
+			return Rect2(-stage.position / stage.scale.x, root.size / stage.scale.x)
+	return Rect2(0, 0, 720, 1280)
+
+
+func draw_bg_cover(node: Control, asset_id: String) -> void:
+	var tex: Texture2D = catalog.texture(asset_id) if catalog else null
+	if not tex:
+		return
+	var canvas := stage_canvas()
+	var scale_f := maxf(canvas.size.x / tex.get_width(), canvas.size.y / tex.get_height())
+	var drawn := tex.get_size() * scale_f
+	var rect := Rect2(canvas.get_center() - drawn * 0.5 - node.position, drawn)
+	node.draw_texture_rect(tex, rect, false)
+
+
+func draw_bg_cabinet(node: Control, asset_id: String) -> void:
+	var tex: Texture2D = catalog.texture(asset_id) if catalog else null
+	if not tex:
+		return
+	var canvas := stage_canvas()
+	var rect := Rect2(canvas.position - node.position, canvas.size)
+	node.draw_texture_rect(tex, rect, false)
 
 
 func build() -> void:

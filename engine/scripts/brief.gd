@@ -4,25 +4,35 @@ const Gear := preload("res://scripts/equipment.gd")
 var started := false
 var failed := false
 var textured_start := false
+var boss_info := {}
+var shift_plan := {}
 
 
 func build() -> void:
-	_apply_art()
 	var player := AppState.player
-	var is_first: bool = bool(player.get("first_shift", false))
-	var target: int = Data.SHIFT.first_target if is_first else Data.SHIFT.target
-	var base_duration: int = Data.SHIFT.first_duration if is_first else Data.SHIFT.duration
+	var lv := int(player.get("level", 1))
+	boss_info = Data.boss_for_level(lv)
+	shift_plan = Data.shift_plan(player)
+	_apply_art()
+	var target: int = int(shift_plan.target)
+	var base_duration: int = int(shift_plan.duration)
 	var bonus: int = Gear.time_bonus(player.equipped_ids)
-	$Line.text = _wrap_korean(Data.manager_line(player.level, player.equipped_ids), $Line)
+	$Name.text = str(boss_info.name)
+	$Job.text = str(boss_info.job)
+	$Line.text = _wrap_korean(Data.manager_line(lv, player.equipped_ids), $Line)
 	$Target.text = "물건 %d개" % target
+	$ShiftMode.text = str(shift_plan.label)
 	$Duration.text = "%d초" % (base_duration + bonus)
 	if bonus > 0:
 		$TimeBonus.text = "장비 보너스 +%d초" % bonus
 		$TimeBonus.show()
-		$Duration.position.y = 706.0
+		$Duration.position.y = 690.0
 	else:
 		$TimeBonus.hide()
-		$Duration.position.y = 714.0
+		$Duration.position.y = 700.0
+	var canvas := stage_canvas()
+	var tall_phone := (canvas.size.x / maxf(1.0, canvas.size.y)) < 0.52
+	$FailBox/FailMsg.add_theme_font_size_override("font_size", 27 if tall_phone else 25)
 	$Start.pressed.connect(_prepare)
 	$FailBox/Retry.pressed.connect(func():
 		AppState.play_sfx("S04")
@@ -87,7 +97,10 @@ func _fallback_art() -> void:
 
 func _build_manager_portrait() -> void:
 	clear_list($Manager)
-	var boss_tex: Texture2D = catalog.texture("brief.boss_lv1")
+	var portrait_id: String = str(boss_info.get("portrait", "brief.boss_lv1"))
+	var boss_tex: Texture2D = catalog.texture(portrait_id)
+	if not boss_tex:
+		boss_tex = catalog.texture("brief.boss_lv1")
 	var frame_tex: Texture2D = catalog.texture("brief.portrait_frame")
 	if not boss_tex:
 		_fallback_art()
@@ -141,28 +154,14 @@ func _show_countdown_badge(asset_id: String, wide := false) -> void:
 	var tex: Texture2D = catalog.texture(asset_id) if catalog else null
 	var wrap: Panel = $Countdown/BadgeWrap
 	var badge: TextureRect = $Countdown/BadgeWrap/Badge
-	if wide:
-		var sz := Vector2(336, 156)
-		wrap.clip_children = CanvasItem.CLIP_CHILDREN_DISABLED
-		wrap.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-		wrap.size = sz
-		wrap.position = Vector2(360.0 - sz.x * 0.5, 600.0 - sz.y * 0.5)
-		wrap.pivot_offset = sz * 0.5
-		badge.position = Vector2.ZERO
-		badge.size = sz
-	else:
-		# Clip circular badge to its opaque bounds (14..265, 14..271 of 280px) so upper highlight pill never bleeds outside.
-		var clip_sz := Vector2(162, 165)
-		var mask := StyleBoxFlat.new()
-		mask.bg_color = Color.WHITE
-		mask.set_corner_radius_all(81)
-		wrap.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
-		wrap.add_theme_stylebox_override("panel", mask)
-		wrap.size = clip_sz
-		wrap.position = Vector2(360.0 - clip_sz.x * 0.5, 600.0 - clip_sz.y * 0.5)
-		wrap.pivot_offset = clip_sz * 0.5
-		badge.position = Vector2(-9, -9)
-		badge.size = Vector2(180, 180)
+	var sz := Vector2(336, 156) if wide else Vector2(180, 180)
+	wrap.clip_children = CanvasItem.CLIP_CHILDREN_DISABLED
+	wrap.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	wrap.size = sz
+	wrap.position = Vector2(360.0 - sz.x * 0.5, 600.0 - sz.y * 0.5)
+	wrap.pivot_offset = sz * 0.5
+	badge.position = Vector2.ZERO
+	badge.size = sz
 	badge.texture = tex
 	wrap.scale = Vector2(0.75, 0.75)
 	var tw := create_tween()
@@ -219,9 +218,9 @@ func _prepare() -> void:
 		return
 	$Countdown.hide()
 	started = true
-	$Note.text = "근무 시작 완료 · 작업장(컨베이어벨트) 연결 예정"
+	$Note.text = "근무 시작 완료 · %s 작업장 연결 예정" % str(shift_plan.get("mode", "통합 근무"))
 	$Note.show()
-	Style.place($Start, 225, 808, 270, 89)
+	Style.place($Start, 225, 804, 270, 89)
 	if catalog and Style.image_button($Start, catalog, "brief.back_lobby"):
 		$Start.text = ""
 	else:

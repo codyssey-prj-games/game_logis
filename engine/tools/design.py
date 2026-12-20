@@ -123,6 +123,8 @@ for icon_path in sorted((SOURCE / "Locker/icons").glob("icon_gear_*.png")):
 ui("Locker", "locker", """
 btn_back back Back 64×68
 btn_detail_close detail_close Options/Card 220×67
+btn_equip equip Options/Card 220×68
+btn_unequip unequip Options/Card 220×68
 btn_info info Card/Info 56×56
 btn_info_equipped info_equipped Card/Info 56×56
 btn_purchase_cancel purchase_cancel Options/Card 220×68
@@ -158,6 +160,7 @@ ui_tab_count_bubble tab_bubble Tabs 44×46
 ui_toast_fail_panel toast_panel Toast 620×80
 """)
 slot("Locker", "btn_purchase_confirm_disabled", "locker.purchase_confirm_disabled", "Options/Card", "220×68")
+slot("Locker", "btn_basic_equipped_disabled", "locker.basic_equipped_disabled", "Options/Card", "220×68")
 for tab_key in ("hat", "face", "glove", "shoe", "tool"):
     slot("Locker", f"btn_tab_{tab_key}_active", f"locker.tab_{tab_key}_active", "Tabs", "126×66")
     slot("Locker", f"btn_tab_{tab_key}_default", f"locker.tab_{tab_key}_default", "Tabs", "126×63")
@@ -227,6 +230,91 @@ ui_snack_card_pressed card_pressed Card 304×238
 slot("Pantry", "btn_buy_price_disabled", "pantry.buy_price_disabled", "Card", "256×51")
 slot("Pantry", "btn_rest_ad_bar_disabled", "pantry.rest_bar_disabled", "Rest", "640×62")
 slot("Pantry", "btn_rest_ad_chip_disabled", "pantry.rest_chip_disabled", "Rest", "130×48")
+slot("Ranking", "bg_ranking_festive_3x4", "ranking.bg", "BgArt", "cover", "적용", "bg")
+for fx_path in sorted((SOURCE / "Ranking/fx").glob("fx_*.png")):
+    stem = fx_path.stem
+    slot("Ranking", stem, f"ranking.{stem}", "Fx", "장식", "적용", "fx")
+ui("Ranking", "ranking", """
+btn_back back Back 58×59
+btn_challenge challenge Challenge 670×92
+btn_challenge_low_hp challenge_low_hp Challenge 670×92
+btn_go_pantry go_pantry Options/Card 230×66
+btn_growth_crown growth_crown Growth 58×59
+btn_modal_close modal_close Options/Card 230×66
+btn_retry retry ErrorBanner 130×44
+icon_podium_crown_1st crown_1st Podium 84×84
+icon_podium_medal_2nd medal_2nd Podium 72×72
+icon_podium_medal_3rd medal_3rd Podium 72×72
+ui_alltime_only_bar alltime_only PeriodBar 670×59
+ui_caption_pill caption_pill CaptionPill 600×36
+ui_cat_tabs_track cat_tabs_track CatTrack 670×52
+ui_dimmed_backdrop dim Options 전체
+ui_low_hp_modal_panel low_hp_panel Options/Card 560×340
+ui_my_rank_pinned_bar my_rank_bar Strip 670×74
+ui_podium_card_1st podium_card_1st Podium 212×152
+ui_podium_card_2nd podium_card_2nd Podium 212×148
+ui_podium_card_3rd podium_card_3rd Podium 212×148
+ui_podium_pedestal_1st podium_pedestal_1st Podium 212×118
+ui_podium_pedestal_2nd podium_pedestal_2nd Podium 212×94
+ui_podium_pedestal_3rd podium_pedestal_3rd Podium 212×80
+ui_rank_list_panel list_panel Table 670×340
+ui_rank_row_default row_default List/Row 628×66
+ui_rank_row_me row_me List/Row 628×66
+ui_ranking_header_marquee header_marquee Header 670×78
+ui_status_banner_error status_error ErrorBanner 670×56
+ui_tabs_track tabs_track PeriodBar 670×59
+""")
+for cat_slug in ("logis", "speed", "stamina", "buyer", "pay"):
+    slot("Ranking", f"btn_cat_{cat_slug}_active", f"ranking.cat_{cat_slug}_active", "CatTabs", "128×43")
+    slot("Ranking", f"btn_cat_{cat_slug}_default", f"ranking.cat_{cat_slug}_default", "CatTabs", "128×43")
+for tab_slug in ("week", "all"):
+    slot("Ranking", f"btn_tab_{tab_slug}_active", f"ranking.tab_{tab_slug}_active", "PeriodBar", "325×49")
+    slot("Ranking", f"btn_tab_{tab_slug}_default", f"ranking.tab_{tab_slug}_default", "PeriodBar", "325×49")
+slot("GrowthTree", "bg_growth_route_3x4", "growth.bg", "BgArt", "cover", "적용", "bg")
+for icon_path in sorted((SOURCE / "GrowthTree/icons").glob("icon_*.png")):
+    stem = icon_path.stem
+    slot("GrowthTree", stem, f"growth.{stem}", "Icons", "64×64", "보조", "icons")
+ui("GrowthTree", "growth", """
+btn_back back Back 58×59
+ui_condition_box condition_box Detail 610×63 보조
+ui_detail_sheet_panel detail_sheet Detail 670×260 보조
+ui_effect_summary_panel effect_summary Summary 670×112 보조
+ui_goal_detail_bar goal_detail_bar GoalDetail 670×92
+ui_growth_header_bar header_bar Header 670×74
+ui_hub_czone hub_czone RouteMap 104×104
+ui_node_active_accuracy node_active_accuracy RouteMap 68×68
+ui_node_active_income node_active_income RouteMap 68×68
+ui_node_active_speed node_active_speed RouteMap 68×68
+ui_node_active_stamina node_active_stamina RouteMap 68×68
+ui_node_done_accuracy node_done_accuracy RouteMap 68×68
+ui_node_done_income node_done_income RouteMap 68×68
+ui_node_done_speed node_done_speed RouteMap 68×68
+ui_node_done_stamina node_done_stamina RouteMap 68×68
+ui_node_locked_v14 node_locked_v14 RouteMap 68×68
+ui_node_selected_ring_v14 node_selected_ring_v14 RouteMap 84×84
+ui_promotion_status_bar promotion_status_bar Promotion 670×92
+ui_route_line_done route_line_done RouteMap 120×20 보조
+ui_route_line_locked route_line_locked RouteMap 120×20 보조
+ui_stat_chip_accuracy chip_accuracy StatBar 155×66
+ui_stat_chip_income chip_income StatBar 155×66
+ui_stat_chip_speed chip_speed StatBar 155×66
+ui_stat_chip_stamina chip_stamina StatBar 155×66
+ui_station_label_pill_current label_pill_current RouteMap 155×34 보조
+ui_station_label_pill_done label_pill_done RouteMap 155×34 보조
+ui_station_label_pill_locked label_pill_locked RouteMap 155×34 보조
+ui_station_lv_badge_current lv_badge_current RouteMap 80×32 보조
+ui_station_lv_badge_done lv_badge_done RouteMap 80×32 보조
+ui_station_lv_badge_locked lv_badge_locked RouteMap 80×32 보조
+ui_station_node_current station_node_current RouteMap 104×104 보조
+ui_station_node_future station_node_future RouteMap 82×82 보조
+ui_station_node_past station_node_past RouteMap 82×82 보조
+ui_station_node_selected_ring station_selected_ring RouteMap 112×112 보조
+ui_status_pill_achieved status_achieved Detail 110×37 보조
+ui_status_pill_current status_current Detail 110×37 보조
+ui_status_pill_locked status_locked Detail 110×37 보조
+ui_unlock_profile_chip unlock_profile Detail 295×57 보조
+ui_unlock_slot_chip unlock_slot Detail 295×57 보조
+""")
 
 
 def git(*args):
@@ -336,7 +424,7 @@ def build():
 """
     save(TABLE, (header + table + "\n".join(rows) + "\n").encode())
     print(f"Converted {converted}, unchanged {len(rows)-converted}")
-    for part in ("Intro", "Lobby", "IdCard", "Locker", "Briefing", "Pantry", ""):
+    for part in ("Intro", "Lobby", "IdCard", "Locker", "Briefing", "Pantry", "Ranking", "GrowthTree", ""):
         batch = [a for a in items if a.get("source", "").startswith(part) and a["local_path"]]
         print(part or "all", len(batch), *(sum(a.get(k, 0) for a in batch)
                                           for k in ["bytes_in", "bytes_out", "q82_bytes"]))
