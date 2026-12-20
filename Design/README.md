@@ -159,4 +159,9 @@ S01–S20은 기획서의 20상품, S21–S50은 추가 제안입니다. 가격�
 - `ui/` (**19종** · RGBA · 4x SSAA · 광택 돌출 0%): `ui_hud_top_panel`(`1760×380`), `ui_hud_goal_card`(`560×176`), `ui_hud_timer_card_{normal,urgent}`(2종 · `560×176`), `btn_sound_{on,off}_{default,pressed}`(4종 · `176×176`), `btn_pause_{default,pressed}`(2종 · `176×176`), `ui_ingame_hp_{track,fill_normal,fill_warning,fill_critical}`(4종 · `1120×68`), `ui_feedback_{ok,wrong}_panel`(2종 · `360×220`), `ui_boss_coach_frame`(`300×340` · 기존 `Briefing/portraits/boss_lv1_kim.png` 재사용), `ui_boss_coach_bubble`(`340×200`), `ui_guide_tap_banner`(`1160×160` · `시작 후 탭하면 좌우가 바뀌어요`)
 - *(재사용 공용 에셋: 카운트다운 `3·2·1`은 `Briefing/ui/ui_countdown_badge_{3,2,1}.png`, 김반장 초상화는 `Briefing/portraits/boss_lv1_kim.png`, 음주 경고는 `Pantry/ui/icon_alcohol_19.png` 및 `ui_alcohol_warning_banner.png` 공용 사용)*
 
+### 9. 엔진 검수 피드백 반영 수정 — 17 PNG 교체 (`engine/docs/DESIGN_FEEDBACK.md` · 2026-12-20)
+- **이름 입력창 2종 (`Intro/ui/ui_name_input_field.png`, `IdCard/ui/ui_rename_input_field.png` · `806×126`):** 상단 내부 베이지 그림자를 둥근 내부 마스크 안쪽에만 클리핑하여 좌·우상단 모서리 외곽선 끊김 제거 (4x SSAA).
+- **락커룸 모달 하단 버튼 6종 12 PNG (`Locker/ui/btn_{detail_close,purchase_cancel,purchase_confirm,equip,unequip,basic_equipped}_*.png`):** 전체 캔버스 `440×136`, 실버튼 `434×135`(`pressed` `434×129`), 동일 여백·테두리·하단 3D 입체감 단일 마스터 규격 통일 및 `btn_detail_close_{default,pressed}` 색상을 노랑에서 중립 크림색으로 변경.
+- **랭킹 불꽃놀이 FX 3종 (`Ranking/fx/fx_firework_{gold,coral,mint}.png` · `320×320`):** 원형 반투명 배경 100% 제거, 불꽃 선·별빛·스파크만 순수 투명 배경(RGBA)으로 4x SSAA 재생성.
+
 장면별 제작 세부사항은 실제 이미지와 최신 통합기획 PDF를 함께 확인합니다. 이 README는 에셋 존재/파일명/납품 상태를 설명하며 엔진 임포트 및 구현 완료를 의미하지 않습니다.
