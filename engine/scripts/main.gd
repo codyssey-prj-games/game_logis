@@ -9,7 +9,8 @@ const PAGES := {
 	"locker":preload("res://scenes/locker.tscn"),
 	"brief":preload("res://scenes/brief.tscn"),
 	"pantry":preload("res://scenes/pantry.tscn"),
-	"ranking":preload("res://scenes/ranking.tscn")
+	"ranking":preload("res://scenes/ranking.tscn"),
+	"growth":preload("res://scenes/growth.tscn")
 }
 const ERRORS := {
 	"invalid": "한글·영문·숫자 2~8자만 입력해 주세요.\n공백과 특수문자는 사용할 수 없어요.",
@@ -197,7 +198,7 @@ func _route(id: String) -> void:
 			_lock("rename","이름 변경","한글·영문·숫자 2~8자","확인")
 			modal.set_nickname(AppState.player.name)
 			return
-		if page.name != "Ranking" or id not in ["brief","pantry"]:
+		if page.name != "Ranking" or id not in ["brief","pantry","growth"]:
 			return
 	if id == "settings":
 		var hp := 29 if AppState.player.health_pct >= 30 else 30
@@ -207,7 +208,7 @@ func _route(id: String) -> void:
 		_lock("recover", "체력 충전 필요!", "체력이 30% 이상이어야 출격할 수 있어요.\n탕비실에서 체력을 회복해 주세요.", "탕비실로 가기")
 		return
 	if page:
-		if id == "pantry":
+		if id in ["pantry", "growth"]:
 			suspended = page
 			suspended.hide()
 		else:
@@ -236,6 +237,10 @@ func _return_to_parent() -> void:
 	elif page.name == "Pantry":
 		catalog.release("pantry.")
 		catalog.release("snack.")
+	elif page.name == "Ranking":
+		catalog.release("ranking.")
+	elif page.name == "Growth":
+		catalog.release("growth.")
 	page.hide()
 	page.queue_free()
 	page = suspended

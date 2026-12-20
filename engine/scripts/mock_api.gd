@@ -251,3 +251,48 @@ func ranking(weekly: bool) -> Array:
 		older.delivered += (i * 9) % 19
 		runs.append(older)
 	return Rankings.snapshot(runs, weekly, now)
+
+
+func ranking_category(category: String, weekly: bool) -> Array:
+	if category == "delivery":
+		return ranking(weekly)
+	if scenario == "rank_empty":
+		return []
+	var names := ["박스장인", "김반장", "새벽배송", "카트요정", profile.name, "오후반", "무지개", "포장달인", "강철허리", "단팥빵", "대박이", "몽듀"]
+	var rows := []
+	var owned_paid := 0
+	for oid: Variant in profile.get("owned_ids", []):
+		if str(oid) != "G00" and Data.gear_price(str(oid)) != null:
+			owned_paid += 1
+	for i in names.size():
+		if i == 4 and scenario == "unranked":
+			continue
+		var lv: int = int(profile.level) if i == 4 else 6 - i % 6
+		var val := 0.0
+		var label := ""
+		match category:
+			"speed":
+				var sec := 38.4 + i * 2.1 - (0.0 if weekly else 1.8)
+				val = -sec
+				label = "%.1f초" % sec
+			"stamina":
+				var used := 14 + i * 2 - (0 if weekly else 2)
+				val = -float(used)
+				label = "%d%%p" % maxi(6, used)
+			"collection":
+				var cnt := owned_paid if i == 4 else maxi(1, 22 - i * 2)
+				val = float(cnt)
+				label = "%d종" % cnt
+			"wage":
+				var pay := (34800 - i * 1900) + (0 if weekly else 2400)
+				val = float(pay)
+				label = Rules.won(maxi(3000, pay))
+		rows.append({
+			"id": i, "name": names[i], "level": lv,
+			"score": val, "record": label, "delivered": 0,
+		})
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if not is_equal_approx(float(a.score), float(b.score)):
+			return float(a.score) > float(b.score)
+		return int(a.id) < int(b.id))
+	return rows

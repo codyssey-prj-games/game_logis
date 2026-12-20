@@ -141,28 +141,14 @@ func _show_countdown_badge(asset_id: String, wide := false) -> void:
 	var tex: Texture2D = catalog.texture(asset_id) if catalog else null
 	var wrap: Panel = $Countdown/BadgeWrap
 	var badge: TextureRect = $Countdown/BadgeWrap/Badge
-	if wide:
-		var sz := Vector2(336, 156)
-		wrap.clip_children = CanvasItem.CLIP_CHILDREN_DISABLED
-		wrap.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-		wrap.size = sz
-		wrap.position = Vector2(360.0 - sz.x * 0.5, 600.0 - sz.y * 0.5)
-		wrap.pivot_offset = sz * 0.5
-		badge.position = Vector2.ZERO
-		badge.size = sz
-	else:
-		# Clip circular badge to its opaque bounds (14..265, 14..271 of 280px) so upper highlight pill never bleeds outside.
-		var clip_sz := Vector2(162, 165)
-		var mask := StyleBoxFlat.new()
-		mask.bg_color = Color.WHITE
-		mask.set_corner_radius_all(81)
-		wrap.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
-		wrap.add_theme_stylebox_override("panel", mask)
-		wrap.size = clip_sz
-		wrap.position = Vector2(360.0 - clip_sz.x * 0.5, 600.0 - clip_sz.y * 0.5)
-		wrap.pivot_offset = clip_sz * 0.5
-		badge.position = Vector2(-9, -9)
-		badge.size = Vector2(180, 180)
+	var sz := Vector2(336, 156) if wide else Vector2(180, 180)
+	wrap.clip_children = CanvasItem.CLIP_CHILDREN_DISABLED
+	wrap.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	wrap.size = sz
+	wrap.position = Vector2(360.0 - sz.x * 0.5, 600.0 - sz.y * 0.5)
+	wrap.pivot_offset = sz * 0.5
+	badge.position = Vector2.ZERO
+	badge.size = sz
 	badge.texture = tex
 	wrap.scale = Vector2(0.75, 0.75)
 	var tw := create_tween()

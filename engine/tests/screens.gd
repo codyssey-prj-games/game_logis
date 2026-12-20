@@ -65,6 +65,9 @@ func _ready() -> void:
 	await press("Scroll/Grid/G02")
 	check(app.page.popup != null and app.page.popup.get_node("Card/Option1").disabled, "unowned purchase modal shortage disabled")
 	await option()
+	await press("Scroll/Grid/G00/Info")
+	check(app.page.popup != null and app.page.popup.get_node("Card/Option1").disabled, "basic glove detail disabled button")
+	await option()
 	await press("Scroll/Grid/G01/Info")
 	check(app.page.popup != null and AppState.player.equipped_ids == ["G00"],"details")
 	await option()
@@ -99,6 +102,18 @@ func _ready() -> void:
 	await press("All")
 	await get_tree().create_timer(0.2).timeout
 	check(not app.page.weekly and app.page.rows.size() == 12,"rank stale response")
+	await press("CatTabs/collection")
+	await get_tree().create_timer(0.2).timeout
+	check(app.page.category == "collection" and app.page.get_node("AllTimeOnly").visible and not app.page.get_node("Week").visible, "ranking buyer alltime only")
+	await press("Growth")
+	check(app.page.name == "Growth" and app.page.popup == null, "ranking to growth")
+	await press("RouteMap/Nodes/stamina_3")
+	check(app.page.get_node("GoalDetail/GoalTitle").text == "근지구력" and app.page.popup == null, "growth inline detail")
+	await press("Back")
+	check(app.page.name == "Ranking" and app.page.category == "collection" and not app.page.weekly, "growth return preserves ranking")
+	await press("CatTabs/delivery")
+	await get_tree().create_timer(0.25).timeout
+	check(app.page.category == "delivery" and not app.page.weekly, "ranking category period memory")
 	await press("Challenge")
 	check(app.modal.kind == "recover","ranking low health")
 	await click(app.modal.get_node("Confirm"))

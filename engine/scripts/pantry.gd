@@ -17,7 +17,7 @@ func build() -> void:
 	stock = Control.new()
 	stock.name = "Products"
 	var rows := ceili(Data.PRODUCTS.size() / 2.0)
-	stock.custom_minimum_size = Vector2(630, rows * 260 + 20)
+	stock.custom_minimum_size = Vector2(558, rows * 252 + 16)
 	stock.size_flags_horizontal = SIZE_EXPAND_FILL
 	$Stock.add_child(stock)
 	api.refresh_rest_day()
@@ -31,7 +31,7 @@ func build() -> void:
 		card.name = id
 		card.text = ""
 		card.pressed.connect(_on_product_pressed.bind(id))
-		put(stock, card, id, Rect2(6 + col * 314, 8 + row * 260, 302, 240))
+		put(stock, card, id, Rect2(4 + col * 280, 6 + row * 252, 270, 232))
 		product_cards[id] = card
 		# Snack artwork
 		var icon_id: String = product.get("icon", "")
@@ -42,9 +42,9 @@ func build() -> void:
 			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			icon.mouse_filter = MOUSE_FILTER_IGNORE
-			put(card, icon, "Art", Rect2(100, 16, 104, 104))
+			put(card, icon, "Art", Rect2(86, 14, 98, 98))
 		else:
-			illustration(card, Rect2(102, 16, 100, 100), id)
+			illustration(card, Rect2(86, 14, 98, 98), id)
 		# Top-left badge (무료·30%, 주의·술, 병맛)
 		var badge_id := "pantry.badge_water" if bool(product.get("water", false)) else (
 				"pantry.badge_alcohol" if product.group == "술" else (
@@ -52,21 +52,21 @@ func build() -> void:
 		if not badge_id.is_empty() and catalog:
 			var btex: Texture2D = catalog.texture(badge_id)
 			if btex:
-				var bw := 102.0 if badge_id == "pantry.badge_water" else (96.0 if badge_id == "pantry.badge_alcohol" else 74.0)
+				var bw := 96.0 if badge_id == "pantry.badge_water" else (90.0 if badge_id == "pantry.badge_alcohol" else 70.0)
 				var badge := TextureRect.new()
 				badge.texture = btex
 				badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 				badge.mouse_filter = MOUSE_FILTER_IGNORE
-				put(card, badge, "Badge", Rect2(14, 12, bw, 28))
-		var name_lbl := caption(card, "Product", Rect2(14, 122, 276, 30), product.name, 20, Color("2b1e17"))
+				put(card, badge, "Badge", Rect2(12, 10, bw, 26))
+		var name_lbl := caption(card, "Product", Rect2(10, 114, 250, 30), product.name, 19, Color("2b1e17"))
 		name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		caption(card, "Recovery", Rect2(14, 150, 276, 26), "", 16,
+		caption(card, "Recovery", Rect2(10, 142, 250, 26), "", 15,
 				Color("b63222") if product.group == "술" else TEAL)
 		var price_box := Panel.new()
 		price_box.mouse_filter = MOUSE_FILTER_IGNORE
-		put(card, price_box, "PriceBox", Rect2(24, 180, 256, 48))
-		caption(price_box, "Price", Rect2(8, 0, 240, 48), "", 19, Color("2b1e17"))
+		put(card, price_box, "PriceBox", Rect2(19, 174, 232, 46))
+		caption(price_box, "Price", Rect2(6, 0, 220, 46), "", 18, Color("2b1e17"))
 		# Shelf divider beneath each row pair
 		if col == 1 and catalog:
 			var shelf_tex: Texture2D = catalog.texture("pantry.shelf")
@@ -76,28 +76,26 @@ func build() -> void:
 				shelf.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				shelf.stretch_mode = TextureRect.STRETCH_SCALE
 				shelf.mouse_filter = MOUSE_FILTER_IGNORE
-				put(stock, shelf, "Shelf_%d" % row, Rect2(6, 8 + row * 260 + 242, 616, 14))
+				put(stock, shelf, "Shelf_%d" % row, Rect2(4, 6 + row * 252 + 234, 550, 13))
 		i += 1
 	refresh()
 
 
 func _draw_bg() -> void:
-	var tex: Texture2D = catalog.texture("pantry.bg") if catalog else null
-	if not tex:
-		return
-	var area: Vector2 = $BgArt.size
-	var scale_f := maxf(area.x / tex.get_width(), area.y / tex.get_height())
-	var drawn := tex.get_size() * scale_f
-	$BgArt.draw_texture_rect(tex, Rect2((area - drawn) * 0.5, drawn), false)
+	draw_bg_cabinet($BgArt, "pantry.bg")
 
 
 func _apply_chrome() -> void:
-	var case_style := StyleBoxFlat.new()
-	case_style.bg_color = Color(0.08, 0.06, 0.05, 0.72)
-	case_style.border_color = Color("2b1e17")
-	case_style.set_border_width_all(4)
-	case_style.set_corner_radius_all(18)
-	$Case.add_theme_stylebox_override("panel", case_style)
+	var has_bg := catalog != null and catalog.texture("pantry.bg") != null
+	if has_bg:
+		$Case.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	else:
+		var case_style := StyleBoxFlat.new()
+		case_style.bg_color = Color(0.08, 0.06, 0.05, 0.72)
+		case_style.border_color = Color("2b1e17")
+		case_style.set_border_width_all(4)
+		case_style.set_corner_radius_all(18)
+		$Case.add_theme_stylebox_override("panel", case_style)
 	var alc_style := StyleBoxFlat.new()
 	alc_style.bg_color = Color("c43829")
 	alc_style.border_color = Color("2b1e17")
@@ -125,9 +123,12 @@ func _apply_chrome() -> void:
 		var rdis: Texture2D = catalog.texture("pantry.rest_bar_disabled")
 		if rdis:
 			$Rest.add_theme_stylebox_override("disabled", Style.surface(rdis))
-	var chute_tex: Texture2D = catalog.texture("pantry.chute")
-	if chute_tex:
-		$Outlet.add_theme_stylebox_override("panel", Style.surface(chute_tex))
+	if has_bg:
+		$Outlet.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	else:
+		var chute_tex: Texture2D = catalog.texture("pantry.chute")
+		if chute_tex:
+			$Outlet.add_theme_stylebox_override("panel", Style.surface(chute_tex))
 
 
 func _style_snack_card(card: Button, is_alcohol: bool, is_disabled: bool) -> void:
@@ -171,10 +172,10 @@ func refresh() -> void:
 	else:
 		$Rest.text = "휴식 (AD)  ·  체력 회복  (남은 %d/5)" % (5 - rests)
 	$AlcoholBanner.visible = alcohol_active
-	$Case.position.y = 294.0 if alcohol_active else 260.0
-	$Case.size.y = 764.0 if alcohol_active else 798.0
-	$Stock.position.y = 302.0 if alcohol_active else 268.0
-	$Stock.size.y = 748.0 if alcohol_active else 782.0
+	$Case.position.y = 396.0 if alcohol_active else 360.0
+	$Case.size.y = 602.0 if alcohol_active else 638.0
+	$Stock.position.y = 400.0 if alcohol_active else 366.0
+	$Stock.size.y = 592.0 if alcohol_active else 626.0
 	for id: String in product_cards:
 		var card: Button = product_cards[id]
 		var product: Dictionary = Data.PRODUCTS[id]
@@ -400,11 +401,11 @@ func _play_drop(id: String) -> void:
 	if not tex:
 		return
 	$Drop.texture = tex
-	$Drop.position.y = 1094.0
+	$Drop.position.y = 1070.0
 	$Drop.modulate.a = 0.0
 	$Drop.show()
 	var tw := create_tween().set_parallel()
-	tw.tween_property($Drop, "position:y", 1154.0, 0.34).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tw.tween_property($Drop, "position:y", 1112.0, 0.34).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	tw.tween_property($Drop, "modulate:a", 1.0, 0.16)
 	get_tree().create_timer(1.8).timeout.connect(func():
 		if is_inside_tree() and drop_token == token:

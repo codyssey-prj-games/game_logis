@@ -24,7 +24,7 @@ func pair(node: Button, id: String) -> void:
 func validate_files() -> void:
 	var catalog := Catalog.new()
 	catalog.prepare()
-	check(catalog.paths.size() == 348 and catalog.textures.is_empty(), "lazy registration")
+	check(catalog.paths.size() == 460 and catalog.textures.is_empty(), "lazy registration")
 	check(catalog.missing == ["lobby.hero"], "only legacy standalone character omitted")
 	for entry in JSON.parse_string(FileAccess.get_file_as_string(Catalog.MANIFEST)).assets:
 		if not entry.local_path:
@@ -198,6 +198,10 @@ func _ready() -> void:
 	await click(lobby.get_node("Locker"))
 	check(app.page != null and app.page.name == "Locker", "open locker")
 	await snap("locker")
+	await click(app.page.get_node("Scroll/Grid/G00/Info"))
+	check(app.page.popup.get_node("Card/Option1").disabled, "locker G00 basic equipped disabled")
+	await snap("locker_detail_basic")
+	await click(app.page.get_node("Options/Card/Option0"))
 	await click(app.page.get_node("Scroll/Grid/G01/Info"))
 	await snap("locker_detail")
 	await click(app.page.get_node("Options/Card/Option0"))
@@ -232,7 +236,7 @@ func _ready() -> void:
 	check(app.page != null and app.page.name == "Pantry", "open pantry")
 	await snap("pantry")
 	await click(app.page.get_node("Stock/Products/snack-4"))
-	await get_tree().create_timer(0.65).timeout
+	await get_tree().create_timer(0.85).timeout
 	check(app.page.get_node("Toast").visible and AppState.player.health_pct == 50, "pantry toast recovery")
 	await snap("pantry_toast")
 	await click(app.page.get_node("Rest"))
@@ -245,6 +249,24 @@ func _ready() -> void:
 	await click(app.page.get_node("Options/Card/Option0"))
 	await click(app.page.get_node("Back"))
 	check(app.page == null, "close pantry")
+	# Ranking v2.1 & GrowthTree v1.4 captures
+	await click(lobby.get_node("Ranking"))
+	await get_tree().create_timer(0.25).timeout
+	check(app.page != null and app.page.name == "Ranking", "open ranking")
+	await snap("ranking")
+	await click(app.page.get_node("CatTabs/collection"))
+	await get_tree().create_timer(0.2).timeout
+	check(app.page.get_node("AllTimeOnly").visible and not app.page.get_node("Week").visible, "ranking collection alltime only")
+	await snap("ranking_buyer")
+	await click(app.page.get_node("Growth"))
+	check(app.page != null and app.page.name == "Growth", "open growth from ranking")
+	await snap("growth")
+	await click(app.page.get_node("RouteMap/Nodes/stamina_3"))
+	check(app.page.get_node("GoalDetail/GoalTitle").text == "근지구력", "growth node select")
+	await click(app.page.get_node("Back"))
+	check(app.page != null and app.page.name == "Ranking" and app.page.category == "collection", "growth return restores ranking")
+	await click(app.page.get_node("Back"))
+	check(app.page == null, "close ranking")
 	if detailed:
 		validate_files()
 	print("GRAPHICS: %d/%d passed" % [checks-failed, checks])
