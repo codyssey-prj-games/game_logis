@@ -140,7 +140,7 @@ func _ready() -> void:
 	await option()
 	await get_tree().create_timer(0.6).timeout
 	check(AppState.player.health_pct == 84 and AppState.player.rests == 1,"rest mock")
-	app.page.get_node("Stock").scroll_vertical = 1280
+	app.page.get_node("Stock").scroll_vertical = int(app.page.get_node("Stock/Products/snack-11").position.y)
 	await get_tree().process_frame
 	await press("Stock/Products/snack-11")
 	check(app.page.popup != null and app.page.popup.get_node("Card/Option1").disabled,"alcohol warning shortage disabled")

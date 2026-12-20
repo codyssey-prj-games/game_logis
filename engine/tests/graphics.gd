@@ -242,7 +242,7 @@ func _ready() -> void:
 	await click(app.page.get_node("Rest"))
 	await snap("pantry_rest")
 	await click(app.page.get_node("Options/Card/Option2"))
-	app.page.get_node("Stock").scroll_vertical = 1280
+	app.page.get_node("Stock").scroll_vertical = int(app.page.get_node("Stock/Products/snack-11").position.y)
 	await get_tree().process_frame
 	await click(app.page.get_node("Stock/Products/snack-11"))
 	await snap("pantry_alcohol")

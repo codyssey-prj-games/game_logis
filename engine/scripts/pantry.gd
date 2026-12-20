@@ -6,22 +6,191 @@ var serial := 0
 var toast_token := 0
 var drop_token := 0
 var last_toast := ""
+var _inner_x := 20.0
+var _inner_w := 680.0
+var _glass_y := 366.0
+var _glass_h := 626.0
+var _chute_y := 1082.0
+var _chute_h := 122.0
+var _card_h := 300.0
+var _row_stride := 312.0
 
 
 func build() -> void:
 	$BgArt.draw.connect(_draw_bg)
+	$Hud.draw.connect(_draw_hud_3slice)
+	get_viewport().size_changed.connect(_on_viewport_resized)
 	_apply_chrome()
+	_build_hud_overlay()
 	$Rest.pressed.connect(func():
 		AppState.play_sfx("S03")
 		_rest_options())
 	stock = Control.new()
 	stock.name = "Products"
-	var rows := ceili(Data.PRODUCTS.size() / 2.0)
-	stock.custom_minimum_size = Vector2(558, rows * 252 + 16)
 	stock.size_flags_horizontal = SIZE_EXPAND_FILL
 	$Stock.add_child(stock)
 	api.refresh_rest_day()
 	AppState.apply_player(api.profile)
+	_apply_responsive_layout()
+	_rebuild_cards()
+	refresh()
+
+
+func _on_viewport_resized() -> void:
+	if not is_inside_tree():
+		return
+	_apply_responsive_layout()
+	_rebuild_cards()
+	$BgArt.queue_redraw()
+	$Hud.queue_redraw()
+	refresh()
+
+
+func _pantry_bg_rect() -> Rect2:
+	var canvas := stage_canvas()
+	var aspect := canvas.size.x / maxf(1.0, canvas.size.y)
+	var bg_h := canvas.size.y
+	var bg_w: float
+	if aspect < 0.70:
+		# 630x1400 & 720x1280: relax aspect horizontally just enough so entire inner bezel (8.5%..91.5%) stays unclipped
+		bg_w = minf(bg_h * (1920.0 / 2560.0), (canvas.size.x - 32.0) / 0.83)
+	else:
+		# 960x1280 (3:4 tablet) & wider: keep exact 1:1 original aspect ratio
+		bg_w = bg_h * (1920.0 / 2560.0)
+	var bg_size := Vector2(bg_w, bg_h)
+	return Rect2(canvas.get_center() - bg_size * 0.5, bg_size)
+
+
+func _apply_responsive_layout() -> void:
+	var bg_rect := _pantry_bg_rect()
+	var bg_pos := bg_rect.position
+	var bg_size := bg_rect.size
+	# Strictly inside dark metal bezels (11.4%..88.6% of BG width)
+	_inner_x = bg_pos.x + bg_size.x * 0.114
+	_inner_w = bg_size.x * 0.772
+	# Vertical zones strictly inside each bezel
+	var marquee_top := bg_pos.y + bg_size.y * 0.064
+	var sign_h := floorf(bg_size.y * 0.050)
+	var hud_y := bg_pos.y + bg_size.y * 0.117
+	var hud_h := floorf(bg_size.y * 0.045)
+	var slot_top := bg_pos.y + bg_size.y * 0.209
+	var slot_h := floorf(bg_size.y * 0.036)
+	var glass_top := bg_pos.y + bg_size.y * 0.285
+	var glass_bot := bg_pos.y + bg_size.y * 0.778
+	var chute_top := bg_pos.y + bg_size.y * 0.844
+	var chute_bot := bg_pos.y + bg_size.y * 0.941
+	_glass_y = glass_top + 4.0
+	_glass_h = (glass_bot - glass_top) - 8.0
+	_chute_y = chute_top
+	_chute_h = chute_bot - chute_top
+	# Top marquee: Sign + Back (strictly inside Sign red inner border!) + Title
+	$Sign.position = Vector2(_inner_x, marquee_top)
+	$Sign.size = Vector2(_inner_w, sign_h)
+	var back_sz := floorf(sign_h * 0.62)
+	$Back.position = Vector2(_inner_x + 20.0, marquee_top + floorf((sign_h - back_sz) * 0.46))
+	$Back.size = Vector2(back_sz, back_sz)
+	$Title.position = Vector2(_inner_x + back_sz + 24.0, marquee_top + 1.0)
+	$Title.size = Vector2(_inner_w - (back_sz + 24.0) * 2.0, sign_h - 4.0)
+	$Title.add_theme_font_size_override("font_size", 36 if sign_h >= 72.0 else 32)
+	# HUD strip strictly inside marquee lower half (3-slice frame + engine labels >= 18px)
+	$Hud.position = Vector2(_inner_x, hud_y)
+	$Hud.size = Vector2(_inner_w, hud_h)
+	$Hud.queue_redraw()
+	var compact := _inner_w < 590.0
+	var pad_x := 16.0 if compact else 20.0
+	var div_rel_x := floorf(_inner_w * 0.535)
+	var hud_mid_y := hud_h * 0.47
+	var hp_lbl: Label = $Hud.get_node_or_null("HpLabel")
+	var div_line: ColorRect = $Hud.get_node_or_null("Divider")
+	var bal_lbl: Label = $Hud.get_node_or_null("BalLabel")
+	var hp_lbl_w := 44.0 if compact else 48.0
+	if hp_lbl:
+		hp_lbl.position = Vector2(pad_x, 0.0)
+		hp_lbl.size = Vector2(hp_lbl_w, hud_h * 0.94)
+		hp_lbl.add_theme_font_size_override("font_size", 18 if compact else 20)
+	var health_w := 64.0 if compact else 70.0
+	var health_x := _inner_x + div_rel_x - health_w - 6.0
+	var batt_x := _inner_x + pad_x + hp_lbl_w + 6.0
+	var batt_h := 20.0 if hud_h < 64.0 else 22.0
+	$Battery.position = Vector2(batt_x, hud_y + hud_mid_y - batt_h * 0.5)
+	$Battery.size = Vector2(maxf(80.0, health_x - batt_x - 6.0), batt_h)
+	$Health.position = Vector2(health_x, hud_y)
+	$Health.size = Vector2(health_w, hud_h * 0.94)
+	$Health.add_theme_font_size_override("font_size", 20 if compact else 21)
+	if div_line:
+		var div_h := floorf(hud_h * 0.54)
+		div_line.position = Vector2(div_rel_x, hud_mid_y - div_h * 0.5)
+		div_line.size = Vector2(2.0, div_h)
+	var bal_lbl_x := div_rel_x + (12.0 if compact else 16.0)
+	var bal_lbl_w := 76.0 if compact else 86.0
+	if bal_lbl:
+		bal_lbl.position = Vector2(bal_lbl_x, 0.0)
+		bal_lbl.size = Vector2(bal_lbl_w, hud_h * 0.94)
+		bal_lbl.add_theme_font_size_override("font_size", 18 if compact else 19)
+	var won_sz := 24.0 if compact else 28.0
+	var won_x := _inner_x + bal_lbl_x + bal_lbl_w + (4.0 if compact else 8.0)
+	$WonIcon.position = Vector2(won_x, hud_y + hud_mid_y - won_sz * 0.5)
+	$WonIcon.size = Vector2(won_sz, won_sz)
+	var bal_val_x := won_x + won_sz + 4.0
+	$Balance.position = Vector2(bal_val_x, hud_y)
+	$Balance.size = Vector2(maxf(80.0, _inner_x + _inner_w - pad_x - bal_val_x), hud_h * 0.94)
+	$Balance.add_theme_font_size_override("font_size", 20 if compact else 21)
+	# Rest (AD) bar strictly inside dark middle slot bezel
+	$Rest.position = Vector2(_inner_x, slot_top)
+	$Rest.size = Vector2(_inner_w, slot_h)
+	$Rest.add_theme_font_size_override("font_size", 21 if slot_h >= 52.0 else 19)
+	# Alcohol banner + Showcase glass
+	$AlcoholBanner.position = Vector2(_inner_x + 4.0, _glass_y)
+	$AlcoholBanner.size = Vector2(_inner_w - 8.0, 34.0)
+	$AlcoholBanner/Text.size = Vector2(_inner_w - 28.0, 34.0)
+	$Case.position = Vector2(_inner_x, glass_top)
+	$Case.size = Vector2(_inner_w, glass_bot - glass_top)
+	$Stock.position = Vector2(_inner_x, _glass_y)
+	$Stock.size = Vector2(_inner_w, _glass_h)
+	# Status / Toast right between glass showcase & dispenser chute
+	var gap_mid := (glass_bot + chute_top) * 0.5
+	$Status.position = Vector2(_inner_x, gap_mid - 32.0)
+	$Status.size = Vector2(_inner_w, 64.0)
+	$Toast.position = Vector2(_inner_x, gap_mid - 38.0)
+	$Toast.size = Vector2(_inner_w, 76.0)
+	$Toast/ToastText.position = Vector2(16.0, 4.0)
+	$Toast/ToastText.size = Vector2(_inner_w - 32.0, 68.0)
+	# Dispenser chute & enlarged dropped snack icon
+	var chute_w := minf(bg_size.x * 0.625, _inner_w)
+	$Outlet.position = Vector2(360.0 - chute_w * 0.5, _chute_y)
+	$Outlet.size = Vector2(chute_w, _chute_h)
+	var drop_sz := clampf(_chute_h * 1.32, 148.0, 184.0)
+	$Drop.position = Vector2(360.0 - drop_sz * 0.5, _chute_y + (_chute_h - drop_sz) * 0.5)
+	$Drop.size = Vector2(drop_sz, drop_sz)
+
+
+func _rebuild_cards() -> void:
+	clear_list(stock)
+	product_cards.clear()
+	# Choose exact integer visible rows: 3 full rows on tall 630x1400 (~786px glass), 2 full rows on 720/960 (~626px glass)
+	var visible_rows := 3 if _glass_h >= 740.0 else 2
+	var row_gap := 12.0
+	_card_h = floorf((_glass_h - 12.0 - row_gap * (visible_rows - 1)) / float(visible_rows))
+	_row_stride = _card_h + row_gap
+	var scroll_inner_w := _inner_w - 24.0
+	var col_gap := 12.0
+	var card_w := floorf((scroll_inner_w - col_gap) * 0.5)
+	var rows := ceili(Data.PRODUCTS.size() / 2.0)
+	stock.custom_minimum_size = Vector2(scroll_inner_w, rows * _row_stride + 10.0)
+	# Card internal vertical zones scaled cleanly from card_h (inner cream art well = 7.2%..49.6%)
+	var well_top := _card_h * 0.0723
+	var well_bot := _card_h * 0.4957
+	var well_h := well_bot - well_top
+	# Snack PNGs have >=10.5% transparent pad top & bottom -> size = well_h * 1.12 keeps visible art strictly inside well
+	var icon_sz := floorf(minf(well_h * 1.12, card_w * 0.56))
+	var icon_y := floorf(well_top + (well_h - icon_sz) * 0.5)
+	var name_y := floorf(well_bot + 4.0)
+	var name_h := floorf(_card_h * 0.13)
+	var rec_y := name_y + name_h
+	var rec_h := floorf(_card_h * 0.10)
+	var price_h := clampf(floorf(_card_h * 0.18), 44.0, 56.0)
+	var price_y := floorf(_card_h - price_h - 14.0)
+	var price_w := card_w - 32.0
 	var i := 0
 	for id: String in Data.PRODUCTS:
 		var product: Dictionary = Data.PRODUCTS[id]
@@ -31,9 +200,8 @@ func build() -> void:
 		card.name = id
 		card.text = ""
 		card.pressed.connect(_on_product_pressed.bind(id))
-		put(stock, card, id, Rect2(4 + col * 280, 6 + row * 252, 270, 232))
+		put(stock, card, id, Rect2(4.0 + col * (card_w + col_gap), 4.0 + row * _row_stride, card_w, _card_h))
 		product_cards[id] = card
-		# Snack artwork
 		var icon_id: String = product.get("icon", "")
 		var icon_tex: Texture2D = catalog.texture(icon_id) if catalog and not icon_id.is_empty() else null
 		if icon_tex:
@@ -42,32 +210,20 @@ func build() -> void:
 			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			icon.mouse_filter = MOUSE_FILTER_IGNORE
-			put(card, icon, "Art", Rect2(86, 14, 98, 98))
+			put(card, icon, "Art", Rect2((card_w - icon_sz) * 0.5, icon_y, icon_sz, icon_sz))
 		else:
-			illustration(card, Rect2(86, 14, 98, 98), id)
-		# Top-left badge (무료·30%, 주의·술, 병맛)
-		var badge_id := "pantry.badge_water" if bool(product.get("water", false)) else (
-				"pantry.badge_alcohol" if product.group == "술" else (
-				"pantry.badge_comedy" if product.group == "병맛" else ""))
-		if not badge_id.is_empty() and catalog:
-			var btex: Texture2D = catalog.texture(badge_id)
-			if btex:
-				var bw := 96.0 if badge_id == "pantry.badge_water" else (90.0 if badge_id == "pantry.badge_alcohol" else 70.0)
-				var badge := TextureRect.new()
-				badge.texture = btex
-				badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				badge.mouse_filter = MOUSE_FILTER_IGNORE
-				put(card, badge, "Badge", Rect2(12, 10, bw, 26))
-		var name_lbl := caption(card, "Product", Rect2(10, 114, 250, 30), product.name, 19, Color("2b1e17"))
-		name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		caption(card, "Recovery", Rect2(10, 142, 250, 26), "", 15,
-				Color("b63222") if product.group == "술" else TEAL)
+			illustration(card, Rect2((card_w - 110.0) * 0.5, well_top + 6.0, 110.0, 110.0), id)
+		var name_lbl := caption(card, "Product", Rect2(10.0, name_y, card_w - 20.0, name_h), product.name,
+				24, Color("2b1e17"))
+		_fit_single_line(name_lbl, card_w - 24.0, 24, 18)
+		var rec_lbl := caption(card, "Recovery", Rect2(10.0, rec_y, card_w - 20.0, rec_h), "",
+				18, Color("b63222") if product.group == "술" else TEAL)
+		rec_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		var price_box := Panel.new()
 		price_box.mouse_filter = MOUSE_FILTER_IGNORE
-		put(card, price_box, "PriceBox", Rect2(19, 174, 232, 46))
-		caption(price_box, "Price", Rect2(6, 0, 220, 46), "", 18, Color("2b1e17"))
-		# Shelf divider beneath each row pair
+		put(card, price_box, "PriceBox", Rect2(16.0, price_y, price_w, price_h))
+		caption(price_box, "Price", Rect2(6.0, 0.0, price_w - 12.0, price_h), "",
+				20 if visible_rows == 3 else 21, Color("2b1e17"))
 		if col == 1 and catalog:
 			var shelf_tex: Texture2D = catalog.texture("pantry.shelf")
 			if shelf_tex:
@@ -76,13 +232,59 @@ func build() -> void:
 				shelf.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				shelf.stretch_mode = TextureRect.STRETCH_SCALE
 				shelf.mouse_filter = MOUSE_FILTER_IGNORE
-				put(stock, shelf, "Shelf_%d" % row, Rect2(4, 6 + row * 252 + 234, 550, 13))
+				put(stock, shelf, "Shelf_%d" % row, Rect2(4.0, 4.0 + row * _row_stride + _card_h + 1.0, scroll_inner_w - 8.0, 10.0))
 		i += 1
-	refresh()
+
+
+func _fit_single_line(label: Label, max_w: float, max_size: int, min_size: int) -> void:
+	var font: Font = label.get_theme_default_font()
+	var sz := max_size
+	while sz > min_size and font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > max_w:
+		sz -= 1
+	label.add_theme_font_size_override("font_size", sz)
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 
 func _draw_bg() -> void:
-	draw_bg_cabinet($BgArt, "pantry.bg")
+	var tex: Texture2D = catalog.texture("pantry.bg") if catalog else null
+	if not tex:
+		return
+	var rect := _pantry_bg_rect()
+	rect.position -= $BgArt.position
+	$BgArt.draw_texture_rect(tex, rect, false)
+
+
+func _build_hud_overlay() -> void:
+	var hp_lbl := caption($Hud, "HpLabel", Rect2(18, 0, 48, 54), "체력", 20, Color("2b1e17"))
+	hp_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	hp_lbl.mouse_filter = MOUSE_FILTER_IGNORE
+	var div := ColorRect.new()
+	div.name = "Divider"
+	div.color = Color(0.55, 0.48, 0.39, 0.55)
+	div.mouse_filter = MOUSE_FILTER_IGNORE
+	$Hud.add_child(div)
+	var bal_lbl := caption($Hud, "BalLabel", Rect2(356, 0, 86, 54), "보유 잔고", 19, Color("4a3a2e"))
+	bal_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	bal_lbl.mouse_filter = MOUSE_FILTER_IGNORE
+
+
+func _draw_hud_3slice() -> void:
+	var tex: Texture2D = catalog.texture("pantry.hud") if catalog else null
+	if not tex:
+		return
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	var w := float($Hud.size.x)
+	var h := float($Hud.size.y)
+	if tw <= 0.0 or th <= 0.0 or w <= 0.0 or h <= 0.0:
+		return
+	var cap_src := minf(38.0, tw * 0.25)
+	var cap_dst := minf(cap_src * (h / th), w * 0.4)
+	var mid_src_w := maxf(4.0, minf(120.0, tw - cap_src * 2.0))
+	var mid_src_x := tw - cap_src - mid_src_w
+	$Hud.draw_texture_rect_region(tex, Rect2(0.0, 0.0, cap_dst, h), Rect2(0.0, 0.0, cap_src, th))
+	$Hud.draw_texture_rect_region(tex, Rect2(cap_dst, 0.0, maxf(0.0, w - cap_dst * 2.0), h), Rect2(mid_src_x, 0.0, mid_src_w, th))
+	$Hud.draw_texture_rect_region(tex, Rect2(w - cap_dst, 0.0, cap_dst, h), Rect2(tw - cap_src, 0.0, cap_src, th))
 
 
 func _apply_chrome() -> void:
@@ -115,7 +317,8 @@ func _apply_chrome() -> void:
 		$Back.text = ""
 	var hud_tex: Texture2D = catalog.texture("pantry.hud")
 	if hud_tex:
-		$Hud.add_theme_stylebox_override("panel", Style.surface(hud_tex))
+		$Hud.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		$Hud.queue_redraw()
 	var won_tex: Texture2D = catalog.texture("pantry.won")
 	if won_tex:
 		$WonIcon.texture = won_tex
@@ -172,10 +375,10 @@ func refresh() -> void:
 	else:
 		$Rest.text = "휴식 (AD)  ·  체력 회복  (남은 %d/5)" % (5 - rests)
 	$AlcoholBanner.visible = alcohol_active
-	$Case.position.y = 396.0 if alcohol_active else 360.0
-	$Case.size.y = 602.0 if alcohol_active else 638.0
-	$Stock.position.y = 400.0 if alcohol_active else 366.0
-	$Stock.size.y = 592.0 if alcohol_active else 626.0
+	$Case.position.y = (_glass_y + 38.0) if alcohol_active else (_glass_y - 6.0)
+	$Case.size.y = (_glass_h - 38.0) if alcohol_active else (_glass_h + 12.0)
+	$Stock.position.y = (_glass_y + 40.0) if alcohol_active else _glass_y
+	$Stock.size.y = (_glass_h - 40.0) if alcohol_active else _glass_h
 	for id: String in product_cards:
 		var card: Button = product_cards[id]
 		var product: Dictionary = Data.PRODUCTS[id]
@@ -247,6 +450,7 @@ func _show_recovery_toast(msg: String, is_alcohol := false) -> void:
 	box.set_border_width_all(3)
 	box.set_corner_radius_all(16)
 	$Toast.add_theme_stylebox_override("panel", box)
+	$Toast/ToastText.add_theme_font_size_override("font_size", 23 if is_alcohol else 28)
 	$Toast/ToastText.text = msg
 	$Toast.show()
 	var duration := 3.0 if is_alcohol else 2.0
@@ -324,7 +528,7 @@ func _open_alcohol_warning(id: String) -> void:
 	var w2_text := "다음 실제 근무 1회에 적용하며 브리핑 취소로 소모하지 않습니다."
 	if not can_buy:
 		w2_text = "잔고가 %s 부족해요. (보유 %s)" % [Rules.won(cost - balance), Rules.won(balance)]
-	var w2 := caption(warn_box, "W2", Rect2(16, 58, 448, 68), w2_text, 17, Color("5a382e"))
+	var w2 := caption(warn_box, "W2", Rect2(16, 58, 448, 68), w2_text, 18, Color("5a382e"))
 	w2.autowrap_mode = TextServer.AUTOWRAP_WORD
 	var cancel_btn := Button.new()
 	cancel_btn.name = "Option0"
@@ -401,11 +605,12 @@ func _play_drop(id: String) -> void:
 	if not tex:
 		return
 	$Drop.texture = tex
-	$Drop.position.y = 1070.0
+	var rest_y: float = _chute_y + (_chute_h - float($Drop.size.y)) * 0.5 + 10.0
+	$Drop.position.y = rest_y - 36.0
 	$Drop.modulate.a = 0.0
 	$Drop.show()
 	var tw := create_tween().set_parallel()
-	tw.tween_property($Drop, "position:y", 1112.0, 0.34).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tw.tween_property($Drop, "position:y", rest_y, 0.34).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	tw.tween_property($Drop, "modulate:a", 1.0, 0.16)
 	get_tree().create_timer(1.8).timeout.connect(func():
 		if is_inside_tree() and drop_token == token:
