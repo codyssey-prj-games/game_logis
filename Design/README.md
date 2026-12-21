@@ -1,6 +1,6 @@
 # 물류왕 — Design 에셋 가이드
 
-기준: 2026-12-21 통합기획안 v2.8 (`OUTBOUND-04` 옵션 1 리뉴얼 · `SORT-05` AFTER 리뉴얼 포함) 및 2026-12-21 사용자 확정 지시. 이 폴더는 엔진용 이미지 원본 납품 경로입니다. 설명·번호·파일명은 **이 README 하나로 관리**하며, 하위 폴더에는 이미지 파일만 저장합니다.
+기준: 2026-12-21 통합기획안 v2.8 (전 화면 `#1`~`#6` · 공용 일시정지 포함) 및 2026-12-21 사용자 확정 지시. 이 폴더는 엔진용 이미지 원본 납품 경로입니다. 설명·번호·파일명은 **이 README 하나로 관리**하며, 하위 폴더에는 이미지 파일만 저장합니다.
 
 ## 폴더와 수량
 
@@ -11,12 +11,14 @@
 |`IdCard/profiles/`, `IdCard/ui/`|55|**레벨별 원형 프로필 18종(`Lv.1~6 × 3종`, 512×512 RGBA)** + 사원증 UI 37종(**`증명사진 고르기` 팝업 UI 9종 추가**)|
 |`Locker/bg/`, `Locker/icons/`, `Locker/ui/`|117|라커 배경1 + 장비 54종(`T12·T14·T15·T16·T18` 마감) + UI 62종(5부위 완성 탭 + 미보유 구매 UI 12종 + **상세 팝업 `착용하기·해제하기·기본 착용 중` 버튼 5종 추가**)|
 |`Briefing/portraits/`, `Briefing/ui/`|26|확정 상사 A안 6종 + B안 현장 클립보드 UI 20종|
-|`Pantry/bg/`, `Pantry/snacks/`, `Pantry/ui/`|98|B안 빨간 주유소 자판기 배경1(`1920×2560`) + S01–S50 간식 50종 + `#2-4` 자판기·술경고·휴식AD UI 47종 *(**시안 6 음주 경고 2종 `icon_alcohol_19`, `ui_alcohol_warning_banner` 추가** · 삭제된 구 `#2-5` 팝업·토스트 9종 제거 완료)*|
+|`Pantry/bg/`, `Pantry/snacks/`, `Pantry/ui/`|100|B안 빨간 주유소 자판기 배경1(`1920×2560`) + S01–S50 간식 50종 + `#2-4` 자판기·술경고·휴식AD·**4필터 탭 칩(`ui_filter_chip_{default,active}`)** UI 49종 *(시안 6 음주 경고 2종 포함 · 삭제된 구 `#2-5` 팝업·토스트 9종 제거 완료)*|
 |`Ranking/bg/`, `Ranking/fx/`, `Ranking/ui/`|60|C안 축제 전광판 배경1 + 축하 FX 10종 + UI 49종(v2.4 5카테고리 완성 탭 `물류왕·분류왕·체력왕·구매왕·정산왕`·`역대 수집 기록`·우상단 왕관 14종 포함)|
 |`GrowthTree/bg/`, `GrowthTree/icons/`, `GrowthTree/ui/`|47|`#3 물류대통` 배경1 + 유잭맨 화풍 심볼 6종(`512×512`) + UI 40종(기존 v1.3 23종 + **최신 `GROWTH-03 v1.4` C구역 4갈래 노선도 UI 17종 추가**)|
-|`Outbound/bg/`, `Outbound/belt/`, `Outbound/boxes/`, `Outbound/trucks/`, `Outbound/ui/`|48|**`#4~#4-3 물류왕 · 출고` 옵션 1 리뉴얼(탑뷰 직결)**: 스포트라이트 창고 배경1(`1920×2560`) + 메인벨트·옵션1 곡선분기레일·분리스위치 9종 + 0° 직교 상자·판정 6종 + **빈 탑뷰 오픈 트럭 2종**·낙하화살표·도크필·FX 13종 + HUD·피드백·코칭 UI 19종 *(구 측면 트럭 6종·대형 도크 카드 2종 삭제)*|
+|`Outbound/bg/`, `Outbound/belt/`, `Outbound/boxes/`, `Outbound/trucks/`, `Outbound/fx/`, `Outbound/ui/`|51|**`#4~#4-6 물류왕 · 출고` 옵션 1 리뉴얼(탑뷰 직결)**: 스포트라이트 창고 배경1(`1920×2560`) + 메인벨트·옵션1 곡선분기레일·분리스위치 9종 + 0° 직교 상자·판정 6종 + **빈 탑뷰 오픈 트럭 2종**·낙하화살표·도크필·FX 13종 + **물량 폭주 경고 비네트 FX 1종** + HUD·피드백·코칭·**폭주/출고잔업 리본 2종** UI 21종 *(구 측면 트럭 6종·대형 도크 카드 2종 삭제)*|
 |`Sorting/bg/`, `Sorting/items/`, `Sorting/trucks/`, `Sorting/fx/`, `Sorting/ui/`|52|**`#5~#5-5 분류왕 · 적재` AFTER 리뉴얼**: 스포트라이트 창고 배경1(`1920×2560`) + **9-슬라이스 원목 작업대**·우드 셀·바닥 스텐실 4종 + 승인 A+B 병맛 탑뷰 물품 12종·황금프레임(13) + **빈 탑뷰 오픈 트럭 4종**·카테고리 배지 4종·카운트필·연기·`#5-5` 0° 김반장 전환트럭+회전바퀴(14) + 황금궤적·초록체크·별빛·가이드·도장 FX 10종 + HUD·진행바·리본·하단바 UI 10종|
-|합계|**562**|앞단 8개 메뉴 화면(`#1`~`#3`) + 본게임 **`#4 물류왕 · 출고`(옵션 1)** + **`#5 분류왕 · 적재`(AFTER 리뉴얼)** 반영 완료 · 하위 `.md` 0개|
+|`Pause/bg/`, `Pause/ui/`|11|**인게임 공용 `일시정지 & 근무 포기 확인` (`PDF 51쪽`)**: 철제 창고 셔터 작업장 가림막 배경1(`1920×2560`) + 일시정지 클립보드 모달·포기 경고 모달·4종 버튼 10종 *(재개 3·2·1은 `Briefing/ui/` 재사용)*|
+|`Result/bg/`, `Result/ui/`, `Result/fx/`|22|**`#6 근무 결과 · 일당 급여 명세서` (`PDF 46·52·53쪽`)**: 퇴근 데스크 배경1(`1920×2560`) + 크라프트 급여봉투·영수증·3종 리본·도장·배지·4종 버튼·정산 지연 복구 모달 18종 + **전용 금빛 축하 FX 3종(`sparkle_gold`, `glow_orb`, `confetti_gold`)**|
+|합계|**600**|전체 12개 장면 폴더(`#1`~`#6` + 공용 `Pause`) **100% 납품 완료** · 하위 `.md` 0개|
 
 ## 적용 규칙
 
@@ -130,9 +132,9 @@ S01–S20은 기획서의 20상품, S21–S50은 추가 제안입니다. 가격�
 - `fx/` (10종 · RGBA): `fx_sunburst_rays_gold`, `fx_firework_{gold,mint,coral}`, `fx_sparkle_star_{gold,white}`, `fx_confetti_{gold,coral,mint,sky}`
 - `ui/` (49종 · RGBA): 헤더 마퀴(`✦ 랭킹 ✦`), `btn_back_{default,pressed}`, **우상단 왕관 `btn_growth_crown_{default,pressed}`**, **5카테고리 탭 트랙 + 10종 완성 탭(`물류왕·분류왕·체력왕·구매왕·정산왕` — `btn_cat_speed_*`=`분류왕`, `btn_cat_pay_*`=`정산왕`)**, **`ui_alltime_only_bar`(`역대 수집 기록`)**, 주간/역대 탭, 1·2·3위 카드·단상·왕관/메달, 순위 리스트/내 순위 고정 바, `형님, 한 판 더!` CTA(일반/저체력), 오류 배너/재시도, 저체력 모달/딤드
 
-### 3. `Pantry/` — `#2-4 탕비실 · 자판기` (`PANTRY-02-4 v1.5` · bg 1 + ui 47 + snacks 50 = 98 PNG)
+### 3. `Pantry/` — `#2-4 탕비실 · 자판기` (`PANTRY-02-4 v1.5` · bg 1 + ui 49 + snacks 50 = 100 PNG)
 - `bg/bg_pantry_red_vending_3x4.png` (`1920×2560` RGB): B안 빈티지 레드 주유소 자판기 본체 (무문구 간판·빈 진열창·무문구 배출구)
-- `ui/` `#2-4 자판기` (30종): `btn_back_{default,pressed}`, `ui_marquee_sign_panel`(빈 베이스 · `아조씨 주유소` 런타임), `ui_pantry_hud_strip`, `ui_hp_{track,fill_normal,fill_warning,fill_critical}`, `icon_currency_won`, `ui_shelf_divider_bar`, `ui_snack_card_{default,pressed,disabled,alcohol,alcohol_pressed}`, `ui_badge_{alcohol_warn,free_water,comedy}`, `btn_buy_price_{default,pressed,disabled}`, `btn_buy_alcohol_{default,pressed}`(`위험 안내 보기`), `ui_dispenser_chute_overlay`(무문구 배출구), `btn_rest_ad_bar_{default,pressed,disabled}`, `btn_rest_ad_chip_{default,pressed,disabled}`(`휴식 AD`)
+- `ui/` `#2-4 자판기` (32종): `btn_back_{default,pressed}`, `ui_marquee_sign_panel`(빈 베이스 · `아조씨 주유소` 런타임), `ui_pantry_hud_strip`, `ui_hp_{track,fill_normal,fill_warning,fill_critical}`, `icon_currency_won`, `ui_shelf_divider_bar`, `ui_snack_card_{default,pressed,disabled,alcohol,alcohol_pressed}`, `ui_badge_{alcohol_warn,free_water,comedy}`, `btn_buy_price_{default,pressed,disabled}`, `btn_buy_alcohol_{default,pressed}`(`위험 안내 보기`), `ui_dispenser_chute_overlay`(무문구 배출구), `btn_rest_ad_bar_{default,pressed,disabled}`, `btn_rest_ad_chip_{default,pressed,disabled}`(`휴식 AD`), **4필터 탭 빈 칩 2종 `ui_filter_chip_{default,active}`(`260×96` · `전체·일반·병맛·술` 런타임 텍스트용)**
 - `ui/` `#2-4` 팝업·거래복구·**시안 6 음주 경고** (17종): `ui_dimmed_backdrop_full`, `ui_alcohol_modal_panel`(`술 구매 전 안내`), `btn_alcohol_buy_{default,pressed}`(`그래도 구매`), `btn_alcohol_cancel_{default,pressed}`(`취소`), `ui_rest_ad_modal_panel`(`휴식 (광고 보상)`), `btn_rest_short_{default,pressed}`(`+10%`), `btn_rest_long_{default,pressed}`(`+30%`), `btn_modal_close_{default,pressed}`(`닫기`), `btn_check_purchase_{default,pressed}`(`구매 결과 확인`), **`icon_alcohol_19`**(`256×256` RGBA · 빨간 원형 `19` 단독 아이콘 · 4x SSAA), **`ui_alcohol_warning_banner`**(`760×196` RGBA · 시안 6 확정본 `음주 근무 주의! / 술 마시고 오분류하면 즉시 퇴근!`)
 - *(v2.4 삭제 반영: 구 `#2-5` 간식 보충 완료 팝업 8종 및 토스트 패널 1종 제거 완료 · 회복 안내 토스트는 엔진 자체 UI 사용)*
 
@@ -152,14 +154,15 @@ S01–S20은 기획서의 20상품, S21–S50은 추가 제안입니다. 가격�
 - `ui/` `설정` 팝업 UI (**8종**): `ui_settings_modal_panel`(`설정` · 저장 버튼 없음), `btn_settings_close_{default,pressed}`(4x HD `[✕]`), `ui_settings_row_panel`, `btn_toggle_{on,off}`(4x HD `ON`/`OFF` 토글), `btn_settings_link_{default,pressed}`(`보기 ›`)
 - *(DEV-05 반영: 로비 미니 사원증 미사용 `?` 버튼 `btn_rank_help_{default,pressed}` 2종 제거 완료)*
 
-### 8. `Outbound/` — `#4~#4-3 물류왕 · 출고` (`OUTBOUND-04 · 옵션 1 탑뷰 직결 리뉴얼` · 48 PNG · 2026-12-21)
+### 8. `Outbound/` — `#4~#4-6 물류왕 · 출고` (`OUTBOUND-04 · 옵션 1 탑뷰 직결 리뉴얼` · 51 PNG · 2026-12-21)
 - `bg/` (**1종** · `1920×2560` RGB): `bg_outbound_warehouse_v2_3x4.png` (천장 스포트라이트 2등 · 좌우 대형 박스 선반 · 하단 2주차 베이 아스팔트 · 벨트/트럭 완전 분리형)
 - `belt/` (**9종** · RGBA): `belt_main_frame`(`520×1360` · 중앙 투명 프레임 — **반드시 아래에 `belt_roller_tile`(`384×256`) 수직 타일 스크롤 배치** + 상단 `belt_entry_gate`(`540×120`)), **옵션 1 곡선 발광 분기 레일 4종** `belt_fork_rail_{left,right}_{active,inactive}`(`600×560` · 좌우 대칭), **독립 분리 스위치 2종** `ui_switch_hub_base`(`320×320`) + `ui_switch_arrow`(`220×220` · 기본 방향 우측 `→`, Godot `rotation_degrees` 좌분기 `145°` / 우분기 `35°`)
 - `boxes/` (**6종** · RGBA): **완전 직교 0° 택배 박스 4종** `box_parcel_{default,hint_metro,hint_other,gold}`(`512×512` · 수평 빈 송장 라벨), `badge_box_{check,wrong}`(2종 · `256×256`)
 - `trucks/` (**13종** · RGBA): **빈 탑뷰 오픈 트럭 2종** `truck_outbound_empty_metro`(수도권 블루 · `480×760`) & `truck_outbound_empty_other`(그 외 국내 오렌지 · `480×760`), 박스 낙하 발광 화살표 2종 `fx_drop_arrow_{metro,other}`(`192×220`), 하단 콤팩트 라벨·게이지 빈 필 `ui_outbound_dock_pill`(`460×136`), 배기 연기 `fx_truck_exhaust_puff`(`256×256`), 기존 유지 7종 `ui_truck_load_{track,fill,fill_full}`(`540×72`), `ui_truck_depart_bubble`(`320×160`), `fx_truck_full_spark`(`384×256`), `fx_truck_depart_speedlines`(`384×256`), `icon_truck_selected_check`(`192×192`)
   - **엔진 동적 적재 `bed_rect` 규격 (2대 0px 오차 일치)**: `Rect2(119, 70, 242, 391)` (`X 24.8%~75.2%, Y 9.2%~60.7%`) — 적재 단계별 트럭 스프라이트 없이 빈 트럭 짐칸에 0° 박스를 직접 쌓고, 만차 시 `position.y` 하향 + 배기 연기 출발 연출
   - *(구 3/4 측면 트럭 6종 `truck_{metro,other}_{empty,loading,full}` 및 구 대형 사각 도크 카드 2종 `ui_truck_dock_{active,inactive}` 삭제 정리 완료)*
-- `ui/` (**19종** · RGBA · 4x SSAA · 광택 돌출 0%): `ui_hud_top_panel`(`1760×380`), `ui_hud_goal_card`(`560×176`), `ui_hud_timer_card_{normal,urgent}`(2종 · `560×176`), `btn_sound_{on,off}_{default,pressed}`(4종 · `176×176`), `btn_pause_{default,pressed}`(2종 · `176×176`), `ui_ingame_hp_{track,fill_normal,fill_warning,fill_critical}`(4종 · `1120×68`), `ui_feedback_{ok,wrong}_panel`(2종 · `360×220`), `ui_boss_coach_frame`(`300×340` · 기존 `Briefing/portraits/boss_lv1_kim.png` 재사용), `ui_boss_coach_bubble`(`340×200`), `ui_guide_tap_banner`(`1160×160` · `시작 후 탭하면 좌우가 바뀌어요`)
+- `fx/` (**1종** · RGBA): `#4-4` 물량 폭주 풀스크린 붉은 경고 비네트 `fx_rush_warning_vignette`(`960×1280` · 중앙 100% 투명 · 펄스 알파 연출용)
+- `ui/` (**21종** · RGBA · 4x SSAA · 광택 돌출 0%): `ui_hud_top_panel`(`1760×380`), `ui_hud_goal_card`(`560×176`), `ui_hud_timer_card_{normal,urgent}`(2종 · `560×176`), `btn_sound_{on,off}_{default,pressed}`(4종 · `176×176`), `btn_pause_{default,pressed}`(2종 · `176×176`), `ui_ingame_hp_{track,fill_normal,fill_warning,fill_critical}`(4종 · `1120×68`), `ui_feedback_{ok,wrong}_panel`(2종 · `360×220`), `ui_boss_coach_frame`(`300×340` · 기존 `Briefing/portraits/boss_lv1_kim.png` 재사용), `ui_boss_coach_bubble`(`340×200`), `ui_guide_tap_banner`(`1160×160` · `시작 후 탭하면 좌우가 바뀌어요`), **`#4-4` 물량 폭주 경고 리본 `ui_event_banner_rush`(`1080×200` · 빈 프레임)**, **`#4-6` 출고 잔업 리본 `ui_event_banner_outbound_overtime`(`1080×200` · 빈 프레임)**
 - *(재사용 공용 에셋: 카운트다운 `3·2·1`은 `Briefing/ui/ui_countdown_badge_{3,2,1}.png`, 김반장 초상화는 `Briefing/portraits/boss_lv1_kim.png`, 음주 경고는 `Pantry/ui/icon_alcohol_19.png` 및 `ui_alcohol_warning_banner.png` 공용 사용)*
 
 ### 9. 엔진 검수 피드백 반영 수정 — 17 PNG 교체 (`engine/docs/DESIGN_FEEDBACK.md` · 2026-12-20)
@@ -177,5 +180,15 @@ S01–S20은 기획서의 20상품, S21–S50은 추가 제안입니다. 가격�
   - **`#5-5` 김반장 트럭(`768×512`) 회전 바퀴 중심 앵커**: 뒷바퀴 `(212, 407)` [`0.276, 0.795`], 앞바퀴 `(578, 407)` [`0.753, 0.795`]
 - `fx/` (**10종** · RGBA): 황금 스와이프 궤적 `fx_swipe_trail_gold`(`512×128` · 좌우 심리스 타일 · Godot `Line2D` 텍스처), 플라잉 초록 체크 `fx_fly_check_green`(`192×192`), 황금 별빛 버스트 `fx_sparkle_burst_gold`(`256×256`), 첫 출근 손 가이드 `ui_guide_hand`(`256×256`), 점선 화살표 `ui_guide_dotted_arrow`(`512×128`), 드래그 노란 체크 `icon_drag_check_yellow`(`192×192`), 수량 버블 2종 `ui_drag_count_bubble_{normal,full}`(`260×160`), 잔업 스탬프 `fx_overtime_perfect`(`760×380`), 분류 완료 도장 `fx_sorting_complete_stamp`(`560×280`)
 - `ui/` (**10종** · RGBA · 전부 빈 프레임): `ui_sort_hud_panel`(`1760×340`), `ui_sort_progress_{track,fill_normal,fill_overtime}`(`1560×64`), `ui_event_banner_{overtime,restock}`(`1080×200`), `ui_bottom_guide_bar_{default,bonus,error}`(`1760×156`), `ui_handoff_speech_bubble`(`760×360`)
+
+### 11. `Pause/` — 인게임 공용 `일시정지 & 근무 포기 확인` (`PDF v2.8 51쪽` · 11 PNG · 2026-12-21)
+- `bg/` (**1종** · `1920×2560` RGB): `bg_pause_shutter_3x4.png` (철제 창고 셔터 작업장 가림막 · 하단 노랑-검정 경고 스트라이프 · `#4`/`#5` 공용)
+- `ui/` (**10종** · RGBA): `ui_pause_modal_panel`(`1080×1260` · `일시정지` 클립보드 빈 프레임), `btn_resume_{default,pressed}`(`720×168` · `이어하기`), `btn_giveup_{default,pressed}`(`720×152` · `근무 포기`), `ui_giveup_confirm_panel`(`1080×1180` · `근무를 포기할까요?` 빨간 경고 헤더 빈 프레임), `btn_keep_working_{default,pressed}`(`720×168` · `계속 근무`), `btn_confirm_giveup_{default,pressed}`(`620×152` · `포기하기`)
+- *(재사용 공용: 이어하기 재개 `3·2·1` 카운트다운은 `Briefing/ui/ui_countdown_badge_{3,2,1}.png` 그대로 사용)*
+
+### 12. `Result/` — `#6 근무 결과 · 일당 급여 명세서` (`PDF v2.8 46·52·53쪽` · 22 PNG · 2026-12-21)
+- `bg/` (**1종** · `1920×2560` RGB): `bg_result_desk_3x4.png` (C구역 퇴근 노을 창고 사무실 책상 배경)
+- `ui/` (**18종** · RGBA): `ui_result_envelope_receipt`(`1480×1560` · 크라프트 급여봉투 + 톱니 영수증 빈 프레임), `ui_result_ribbon_clear`(`1240×280` · `목표 달성!`), `ui_result_ribbon_{fail,danger}`(2종 · `1240×280` · 종료 사유 빈 리본), `ui_result_reason_pill`(`520×110` · 종료 사유 빈 필), `ui_result_stat_box`(`420×180` · 상단 3칸 요약 빈 박스), `ui_result_total_box`(`1240×176` · 오늘 입금액 빈 박스), `ui_stamp_settled`(`420×180` · `정산 완료!` 빨간 도장), `ui_badge_new_record`(`220×96` · `NEW!`), `btn_play_again_{default,pressed}`(`1280×176` · `형님, 한 판 더!`), `btn_go_pantry_{default,pressed}`(`1280×176` · `탕비실 가기` · 체력 30% 미만 CTA), `btn_go_ranking_{default,pressed}`(`620×156` · `랭킹`), `btn_go_lobby_{default,pressed}`(`620×156` · `로비로`), `ui_settle_pending_modal`(`1080×680` · `급여 입금 확인 중...` 지연 복구 모달 빈 프레임)
+- `fx/` (**3종** · RGBA · B안 전용 금빛 이펙트): `fx_result_sparkle_gold`(`256×256` · 금빛 4각 반짝이 별), `fx_result_glow_orb`(`192×192` · 금빛 보케 빛알갱이), `fx_result_confetti_gold`(`192×192` · 곡선 메탈릭 금박 컨페티)
 
 장면별 제작 세부사항은 실제 이미지와 최신 통합기획 PDF를 함께 확인합니다. 이 README는 에셋 존재/파일명/납품 상태를 설명하며 엔진 임포트 및 구현 완료를 의미하지 않습니다.
