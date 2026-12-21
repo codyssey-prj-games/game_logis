@@ -1,6 +1,6 @@
 # 물류왕 — Design 에셋 가이드
 
-기준: 2026-12-20 통합기획안 v2.6 (`OUTBOUND-04 v1.0` 포함) 및 2026-12-20 사용자 확정 지시. 이 폴더는 엔진용 이미지 원본 납품 경로입니다. 설명·번호·파일명은 **이 README 하나로 관리**하며, 하위 폴더에는 이미지 파일만 저장합니다.
+기준: 2026-12-21 통합기획안 v2.8 (`OUTBOUND-04` 옵션 1 리뉴얼 · `SORT-05` AFTER 리뉴얼 포함) 및 2026-12-21 사용자 확정 지시. 이 폴더는 엔진용 이미지 원본 납품 경로입니다. 설명·번호·파일명은 **이 README 하나로 관리**하며, 하위 폴더에는 이미지 파일만 저장합니다.
 
 ## 폴더와 수량
 
@@ -14,8 +14,9 @@
 |`Pantry/bg/`, `Pantry/snacks/`, `Pantry/ui/`|98|B안 빨간 주유소 자판기 배경1(`1920×2560`) + S01–S50 간식 50종 + `#2-4` 자판기·술경고·휴식AD UI 47종 *(**시안 6 음주 경고 2종 `icon_alcohol_19`, `ui_alcohol_warning_banner` 추가** · 삭제된 구 `#2-5` 팝업·토스트 9종 제거 완료)*|
 |`Ranking/bg/`, `Ranking/fx/`, `Ranking/ui/`|60|C안 축제 전광판 배경1 + 축하 FX 10종 + UI 49종(v2.4 5카테고리 완성 탭 `물류왕·분류왕·체력왕·구매왕·정산왕`·`역대 수집 기록`·우상단 왕관 14종 포함)|
 |`GrowthTree/bg/`, `GrowthTree/icons/`, `GrowthTree/ui/`|47|`#3 물류대통` 배경1 + 유잭맨 화풍 심볼 6종(`512×512`) + UI 40종(기존 v1.3 23종 + **최신 `GROWTH-03 v1.4` C구역 4갈래 노선도 UI 17종 추가**)|
-|`Outbound/bg/`, `Outbound/belt/`, `Outbound/boxes/`, `Outbound/trucks/`, `Outbound/ui/`|50|**`#4~#4-3 물류왕 · 출고` 확정 A안(현장 웜 인더스트리얼)**: 배경1(`1920×2560`) + 벨트·분기스위치 9종 + 상자·판정 6종 + 트럭·도크·FX 15종 + 상단 HUD·피드백·코칭 UI 19종|
-|합계|**512**|앞단 8개 메뉴 화면(`#1`~`#3`) + 본게임 **`#4~#4-3 물류왕 · 출고`** 반영 완료 · 하위 `.md` 0개|
+|`Outbound/bg/`, `Outbound/belt/`, `Outbound/boxes/`, `Outbound/trucks/`, `Outbound/ui/`|48|**`#4~#4-3 물류왕 · 출고` 옵션 1 리뉴얼(탑뷰 직결)**: 스포트라이트 창고 배경1(`1920×2560`) + 메인벨트·옵션1 곡선분기레일·분리스위치 9종 + 0° 직교 상자·판정 6종 + **빈 탑뷰 오픈 트럭 2종**·낙하화살표·도크필·FX 13종 + HUD·피드백·코칭 UI 19종 *(구 측면 트럭 6종·대형 도크 카드 2종 삭제)*|
+|`Sorting/bg/`, `Sorting/items/`, `Sorting/trucks/`, `Sorting/fx/`, `Sorting/ui/`|52|**`#5~#5-5 분류왕 · 적재` AFTER 리뉴얼**: 스포트라이트 창고 배경1(`1920×2560`) + **9-슬라이스 원목 작업대**·우드 셀·바닥 스텐실 4종 + 승인 A+B 병맛 탑뷰 물품 12종·황금프레임(13) + **빈 탑뷰 오픈 트럭 4종**·카테고리 배지 4종·카운트필·연기·`#5-5` 0° 김반장 전환트럭+회전바퀴(14) + 황금궤적·초록체크·별빛·가이드·도장 FX 10종 + HUD·진행바·리본·하단바 UI 10종|
+|합계|**562**|앞단 8개 메뉴 화면(`#1`~`#3`) + 본게임 **`#4 물류왕 · 출고`(옵션 1)** + **`#5 분류왕 · 적재`(AFTER 리뉴얼)** 반영 완료 · 하위 `.md` 0개|
 
 ## 적용 규칙
 
@@ -151,11 +152,13 @@ S01–S20은 기획서의 20상품, S21–S50은 추가 제안입니다. 가격�
 - `ui/` `설정` 팝업 UI (**8종**): `ui_settings_modal_panel`(`설정` · 저장 버튼 없음), `btn_settings_close_{default,pressed}`(4x HD `[✕]`), `ui_settings_row_panel`, `btn_toggle_{on,off}`(4x HD `ON`/`OFF` 토글), `btn_settings_link_{default,pressed}`(`보기 ›`)
 - *(DEV-05 반영: 로비 미니 사원증 미사용 `?` 버튼 `btn_rank_help_{default,pressed}` 2종 제거 완료)*
 
-### 8. `Outbound/` — `#4~#4-3 물류왕 · 출고` (`OUTBOUND-04 v1.0 · 확정 A안 현장 웜 인더스트리얼` · 50 PNG · 2026-12-20)
-- `bg/` (**1종** · `1920×2560` RGB): `bg_outbound_warehouse_3x4.png` (C구역 출고 작업장 바닥 · 벨트/트럭 분리형)
-- `belt/` (**9종** · RGBA · 4x SSAA): `belt_main_frame`(`520×1360`), `belt_roller_tile`(`384×256` 심리스 수직 스크롤), `belt_entry_gate`(`540×120`), `belt_fork_rail_{left,right}_{active,inactive}`(4종 · `560×560`), `ui_switch_hub_{left,right}`(2종 · `320×320` 팔각 스위치 허브)
-- `boxes/` (**6종** · RGBA): `box_parcel_{default,hint_metro,hint_other,gold}`(4종 · `512×512` · 수평 빈 송장 라벨), `badge_box_{check,wrong}`(2종 · `256×256`)
-- `trucks/` (**15종** · RGBA): `truck_metro_{empty,loading,full}`(수도권 블루 3종 · `512×512`), `truck_other_{empty,loading,full}`(그 외 국내 오렌지 3종 · `512×512`), `ui_truck_dock_{active,inactive}`(2종 · `640×520`), `icon_truck_selected_check`(`192×192`), `ui_truck_load_{track,fill,fill_full}`(3종 · `540×72`), `fx_truck_full_spark`(`384×256`), `fx_truck_depart_speedlines`(`384×256`), `ui_truck_depart_bubble`(`320×160` · `출발!`)
+### 8. `Outbound/` — `#4~#4-3 물류왕 · 출고` (`OUTBOUND-04 · 옵션 1 탑뷰 직결 리뉴얼` · 48 PNG · 2026-12-21)
+- `bg/` (**1종** · `1920×2560` RGB): `bg_outbound_warehouse_v2_3x4.png` (천장 스포트라이트 2등 · 좌우 대형 박스 선반 · 하단 2주차 베이 아스팔트 · 벨트/트럭 완전 분리형)
+- `belt/` (**9종** · RGBA): `belt_main_frame`(`520×1360` · 중앙 투명 프레임 — **반드시 아래에 `belt_roller_tile`(`384×256`) 수직 타일 스크롤 배치** + 상단 `belt_entry_gate`(`540×120`)), **옵션 1 곡선 발광 분기 레일 4종** `belt_fork_rail_{left,right}_{active,inactive}`(`600×560` · 좌우 대칭), **독립 분리 스위치 2종** `ui_switch_hub_base`(`320×320`) + `ui_switch_arrow`(`220×220` · 기본 방향 우측 `→`, Godot `rotation_degrees` 좌분기 `145°` / 우분기 `35°`)
+- `boxes/` (**6종** · RGBA): **완전 직교 0° 택배 박스 4종** `box_parcel_{default,hint_metro,hint_other,gold}`(`512×512` · 수평 빈 송장 라벨), `badge_box_{check,wrong}`(2종 · `256×256`)
+- `trucks/` (**13종** · RGBA): **빈 탑뷰 오픈 트럭 2종** `truck_outbound_empty_metro`(수도권 블루 · `480×760`) & `truck_outbound_empty_other`(그 외 국내 오렌지 · `480×760`), 박스 낙하 발광 화살표 2종 `fx_drop_arrow_{metro,other}`(`192×220`), 하단 콤팩트 라벨·게이지 빈 필 `ui_outbound_dock_pill`(`460×136`), 배기 연기 `fx_truck_exhaust_puff`(`256×256`), 기존 유지 7종 `ui_truck_load_{track,fill,fill_full}`(`540×72`), `ui_truck_depart_bubble`(`320×160`), `fx_truck_full_spark`(`384×256`), `fx_truck_depart_speedlines`(`384×256`), `icon_truck_selected_check`(`192×192`)
+  - **엔진 동적 적재 `bed_rect` 규격 (2대 0px 오차 일치)**: `Rect2(119, 70, 242, 391)` (`X 24.8%~75.2%, Y 9.2%~60.7%`) — 적재 단계별 트럭 스프라이트 없이 빈 트럭 짐칸에 0° 박스를 직접 쌓고, 만차 시 `position.y` 하향 + 배기 연기 출발 연출
+  - *(구 3/4 측면 트럭 6종 `truck_{metro,other}_{empty,loading,full}` 및 구 대형 사각 도크 카드 2종 `ui_truck_dock_{active,inactive}` 삭제 정리 완료)*
 - `ui/` (**19종** · RGBA · 4x SSAA · 광택 돌출 0%): `ui_hud_top_panel`(`1760×380`), `ui_hud_goal_card`(`560×176`), `ui_hud_timer_card_{normal,urgent}`(2종 · `560×176`), `btn_sound_{on,off}_{default,pressed}`(4종 · `176×176`), `btn_pause_{default,pressed}`(2종 · `176×176`), `ui_ingame_hp_{track,fill_normal,fill_warning,fill_critical}`(4종 · `1120×68`), `ui_feedback_{ok,wrong}_panel`(2종 · `360×220`), `ui_boss_coach_frame`(`300×340` · 기존 `Briefing/portraits/boss_lv1_kim.png` 재사용), `ui_boss_coach_bubble`(`340×200`), `ui_guide_tap_banner`(`1160×160` · `시작 후 탭하면 좌우가 바뀌어요`)
 - *(재사용 공용 에셋: 카운트다운 `3·2·1`은 `Briefing/ui/ui_countdown_badge_{3,2,1}.png`, 김반장 초상화는 `Briefing/portraits/boss_lv1_kim.png`, 음주 경고는 `Pantry/ui/icon_alcohol_19.png` 및 `ui_alcohol_warning_banner.png` 공용 사용)*
 
@@ -163,5 +166,16 @@ S01–S20은 기획서의 20상품, S21–S50은 추가 제안입니다. 가격�
 - **이름 입력창 2종 (`Intro/ui/ui_name_input_field.png`, `IdCard/ui/ui_rename_input_field.png` · `806×126`):** 상단 내부 베이지 그림자를 둥근 내부 마스크 안쪽에만 클리핑하여 좌·우상단 모서리 외곽선 끊김 제거 (4x SSAA).
 - **락커룸 모달 하단 버튼 6종 12 PNG (`Locker/ui/btn_{detail_close,purchase_cancel,purchase_confirm,equip,unequip,basic_equipped}_*.png`):** 전체 캔버스 `440×136`, 실버튼 `434×135`(`pressed` `434×129`), 동일 여백·테두리·하단 3D 입체감 단일 마스터 규격 통일 및 `btn_detail_close_{default,pressed}` 색상을 노랑에서 중립 크림색으로 변경.
 - **랭킹 불꽃놀이 FX 3종 (`Ranking/fx/fx_firework_{gold,coral,mint}.png` · `320×320`):** 원형 반투명 배경 100% 제거, 불꽃 선·별빛·스파크만 순수 투명 배경(RGBA)으로 4x SSAA 재생성.
+
+### 10. `Sorting/` — `#5~#5-5 분류왕 · 적재` (`SORT-05 v2.8 · AFTER 리뉴얼 확정` · 52 PNG · 2026-12-21)
+- `bg/` (**5종**): `bg_sorting_warehouse_v2_3x4.png`(`1920×2560` RGB · 스포트라이트 2등·좌우 파렛트·미니벨트·하단 4칸 주차 베이), `bg_sorting_hidden_reveal.png`(`1024×1024` RGBA · `#5-4` 잔업 바닥 유잭맨 스텐실), **`ui_wood_table_frame_9slice.png`(`512×512` RGBA · 9-슬라이스 원목 작업대)**, `ui_wood_slot_empty.png`(`256×256` RGBA · 나무 음각 셀), `ui_wood_slot_selected.png`(`256×256` RGBA · 황금 선택 셀)
+  - **9-슬라이스(`NinePatchRect`) `5×4`·`6×6`·`8×10` 넘침 방지 규격**: `patch_margin_{left,top,right,bottom} = 44px`, 내부 격자 여백 권장 `50px` (`cell = floor(min((table_w - 100) / cols, (table_h - 100) / rows))`) → 모든 격자 비율에서 안쪽 테두리 안쪽으로 완전 수납
+  - **배경 4주차 베이 X 중심 좌표**: `14.2% · 38.1% · 62.0% · 85.8%` (각 베이 폭 `23.8%`)
+- `items/` (**13종** · `512×512` RGBA · 승인 A+B 퓨전 탑뷰 1:1 정사각 통일): 과일 3종 `item_fruit_{apple,grapes,watermelon}`, 장난감 3종 `item_toy_{bear,duck,robot}`, 옷 3종 `item_cloth_{tshirt,jeans,dress}`, 공 3종 `item_ball_{soccer,basketball,tennis}`, 황금 물품 공용 테두리 `fx_item_gold_frame`
+- `trucks/` (**14종** · RGBA): **빈 탑뷰 오픈 트럭 4종** `truck_sort_empty_{fruit,toy,clothes,ball}`(`384×640`), 원형 카테고리 심볼 배지 4종 `icon_cat_badge_{fruit,toy,clothes,ball}`(`192×192` · 100% 불투명 크림 메달리온 + 실물 A+B 아이콘), 하단 카운트 빈 필 `ui_truck_count_pill`(`280×96`), 배기 연기 `fx_truck_exhaust_puff`(`256×256`), 만차 배지 `ui_badge_truck_full_depart`(`440×240`), `#5-5` 0° 김반장 전환 트럭 `truck_handoff_kim`(`768×512`) + **분리 회전 바퀴 `truck_wheel_common`(`128×128`)** + 속도선 `fx_handoff_speedlines`(`512×320`)
+  - **빈 트럭 4종 엔진 동적 적재 `bed_rect` 규격 (±1px 일치)**: `Rect2(90, 58, 204, 337)` (`X 23.4%~76.6%, Y 9.1%~61.7%`)
+  - **`#5-5` 김반장 트럭(`768×512`) 회전 바퀴 중심 앵커**: 뒷바퀴 `(212, 407)` [`0.276, 0.795`], 앞바퀴 `(578, 407)` [`0.753, 0.795`]
+- `fx/` (**10종** · RGBA): 황금 스와이프 궤적 `fx_swipe_trail_gold`(`512×128` · 좌우 심리스 타일 · Godot `Line2D` 텍스처), 플라잉 초록 체크 `fx_fly_check_green`(`192×192`), 황금 별빛 버스트 `fx_sparkle_burst_gold`(`256×256`), 첫 출근 손 가이드 `ui_guide_hand`(`256×256`), 점선 화살표 `ui_guide_dotted_arrow`(`512×128`), 드래그 노란 체크 `icon_drag_check_yellow`(`192×192`), 수량 버블 2종 `ui_drag_count_bubble_{normal,full}`(`260×160`), 잔업 스탬프 `fx_overtime_perfect`(`760×380`), 분류 완료 도장 `fx_sorting_complete_stamp`(`560×280`)
+- `ui/` (**10종** · RGBA · 전부 빈 프레임): `ui_sort_hud_panel`(`1760×340`), `ui_sort_progress_{track,fill_normal,fill_overtime}`(`1560×64`), `ui_event_banner_{overtime,restock}`(`1080×200`), `ui_bottom_guide_bar_{default,bonus,error}`(`1760×156`), `ui_handoff_speech_bubble`(`760×360`)
 
 장면별 제작 세부사항은 실제 이미지와 최신 통합기획 PDF를 함께 확인합니다. 이 README는 에셋 존재/파일명/납품 상태를 설명하며 엔진 임포트 및 구현 완료를 의미하지 않습니다.
