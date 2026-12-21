@@ -17,7 +17,6 @@ var _scroll_by_key := {}
 var _cached_rows := {}
 var _tall_phone := false
 var _low_hp_modal: Control
-var _firework_mat: ShaderMaterial
 var _fx_time := 0.0
 var _fx_items: Array = []
 
@@ -228,11 +227,6 @@ func _build_fx() -> void:
 	_fx_time = 0.65
 	if not catalog:
 		return
-	if _firework_mat == null:
-		var sh := Shader.new()
-		sh.code = "shader_type canvas_item;\nvoid fragment() {\n\tvec4 c = texture(TEXTURE, UV);\n\tfloat mask = smoothstep(0.32, 0.58, c.a);\n\tCOLOR = vec4(c.rgb, c.a * mask) * COLOR;\n}\n"
-		_firework_mat = ShaderMaterial.new()
-		_firework_mat.shader = sh
 	var fx_dy := -144.0 if _tall_phone else 0.0
 	var fireworks := [
 		["ranking.fx_firework_gold", Rect2(10, 236 + fx_dy, 148, 148), 0.0],
@@ -248,7 +242,6 @@ func _build_fx() -> void:
 			sp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			sp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			sp.mouse_filter = MOUSE_FILTER_IGNORE
-			sp.material = _firework_mat
 			var r: Rect2 = item[1]
 			put($Fx, sp, "Fw%d" % idx, r)
 			sp.pivot_offset = r.size * 0.5
@@ -579,15 +572,13 @@ func _podium(index: int, nickname: String, entry: Dictionary, mine: bool) -> voi
 	put(col, ped, "Pedestal", Rect2(0, ped_y, col_w, ped_h))
 	var rank_sz: int = ([42, 36, 34] if _tall_phone else [36, 32, 30])[index]
 	caption(ped, "Medal", Rect2(0, 0, col_w, ped_h - 4.0), "%d위" % (index + 1), rank_sz, ped_fg)
-	# Card (vertical 3-slice so border stays 1:1 with generous bottom padding)
+	# Card — clean single-border panel matching pedestal style (avoids double-line overlap from baked shadow)
 	var card := Panel.new()
 	card.mouse_filter = MOUSE_FILTER_IGNORE
-	var card_tex: Texture2D = catalog.texture("ranking.podium_card_" + rank_tag) if catalog else null
-	if card_tex:
-		card.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-		card.draw.connect(_draw_vertical_3slice.bind(card, card_tex, 42.0, 42.0))
-	else:
-		paint(card, Color("382d1a") if index == 0 else Color("243647"), 14)
+	var card_bg: Color = [Color("3a2f1a"), Color("2a3a4c"), Color("3c2a1e")][index]
+	var card_box := Style.panel(card_bg, 14, 3)
+	card_box.border_color = ped_bd
+	card.add_theme_stylebox_override("panel", card_box)
 	put(col, card, "Card", Rect2(0, card_y, col_w, card_h))
 	# Crown / Medal badge overlapping top of card
 	var icon_id := "ranking.crown_1st" if index == 0 else ("ranking.medal_2nd" if index == 1 else "ranking.medal_3rd")
