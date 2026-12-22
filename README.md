@@ -7,16 +7,16 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [7c6b9b5](https://github.com/codyssey-prj-games/game_logis/commit/7c6b9b573225cc45da5d6328b9b314fbcf4acb27) · 2026-12-22 15:19 KST · Automate role progress reports on main pushes
+**집계 기준** · main [ad57ef1](https://github.com/codyssey-prj-games/game_logis/commit/ad57ef1a048005d1edd731c9a06808d4519ca7f8) · 2026-12-22 15:21 KST · Document role-specific automatic progress evidence
 
 ### 역할별 최근 작업
 
 | 역할 | 최근 변경 | 주요 변경 파일 | 진척도 |
 |---|---|---|---|
-| 기획 | [59d1048](https://github.com/codyssey-prj-games/game_logis/commit/59d104834057f2359403f6983e275ff5af1cb343) · 2026-12-22 14:30 KST<br>smong2 · Backend 개발 반영, readme, dashboard, document for ai 추가 | AGENTS.md, CLAUDE.md 외 1개 | 기획 화면 규칙 기재 12/12 (100%) |
-| 디자인 | [59d1048](https://github.com/codyssey-prj-games/game_logis/commit/59d104834057f2359403f6983e275ff5af1cb343) · 2026-12-22 14:30 KST<br>smong2 · Backend 개발 반영, readme, dashboard, document for ai 추가 | AGENTS.md, CLAUDE.md 외 1개 | 디자인 원본 화면군 12/12 (100%) |
-| 엔진 | [59d1048](https://github.com/codyssey-prj-games/game_logis/commit/59d104834057f2359403f6983e275ff5af1cb343) · 2026-12-22 14:30 KST<br>smong2 · Backend 개발 반영, readme, dashboard, document for ai 추가 | AGENTS.md, CLAUDE.md 외 3개 | 엔진 에셋 이관 460/600 (76.7%) · 엔진 화면 씬 8/12 (66.7%) · 메인게임 핵심 씬 0/4 (0%) |
-| API/DB | [8983acb](https://github.com/codyssey-prj-games/game_logis/commit/8983acb23bf7b5cca6694488e014e4bc0a11343f) · 2026-12-22 14:38 KST<br>smong2 · dashboard link 수정 완료 | docs/README.md | API 계약 경로 감지 25/25 (100%) |
+| 기획 | [ad57ef1](https://github.com/codyssey-prj-games/game_logis/commit/ad57ef1a048005d1edd731c9a06808d4519ca7f8) · 2026-12-22 15:21 KST<br>smong2 · Document role-specific automatic progress evidence | AGENTS.md | 기획 화면 규칙 기재 12/12 (100%) |
+| 디자인 | [ad57ef1](https://github.com/codyssey-prj-games/game_logis/commit/ad57ef1a048005d1edd731c9a06808d4519ca7f8) · 2026-12-22 15:21 KST<br>smong2 · Document role-specific automatic progress evidence | AGENTS.md | 디자인 원본 화면군 12/12 (100%) |
+| 엔진 | [ad57ef1](https://github.com/codyssey-prj-games/game_logis/commit/ad57ef1a048005d1edd731c9a06808d4519ca7f8) · 2026-12-22 15:21 KST<br>smong2 · Document role-specific automatic progress evidence | AGENTS.md | 엔진 에셋 이관 460/600 (76.7%) · 엔진 화면 씬 8/12 (66.7%) · 메인게임 핵심 씬 0/4 (0%) |
+| API/DB | [ad57ef1](https://github.com/codyssey-prj-games/game_logis/commit/ad57ef1a048005d1edd731c9a06808d4519ca7f8) · 2026-12-22 15:21 KST<br>smong2 · Document role-specific automatic progress evidence | AGENTS.md | API 계약 경로 감지 25/25 (100%) |
 
 ### 자동 집계 지표
 
