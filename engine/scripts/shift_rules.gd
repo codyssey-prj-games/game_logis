@@ -103,6 +103,7 @@ static func calculate_wage(stats: Dictionary) -> Dictionary:
 	var target := maxi(1, int(stats.get("target", 20)))
 	var first_shift := bool(stats.get("first_shift", false))
 	var bundle4 := maxi(0, int(stats.get("bundle4_count", 0)))
+	var combo5 := maxi(0, int(stats.get("combo5_count", 0)))
 	var gold := maxi(0, int(stats.get("gold_count", 0)))
 	var wrong := maxi(0, int(stats.get("wrong_count", 0)))
 	var base_count := mini(delivered, target)
@@ -124,7 +125,7 @@ static func calculate_wage(stats: Dictionary) -> Dictionary:
 	var base_pay := base_count * 1000
 	var goal_bonus := (5000 if first_shift else 20000) if goal_reached else 0
 	var overtime_pay := overtime_count * 1500
-	var bundle_bonus := bundle4 * 1000
+	var bundle_bonus := (bundle4 + combo5) * 1000
 	var gold_bonus := gold * 3000
 	var wrong_penalty := wrong * 2000
 	var total := maxi(0, base_pay + goal_bonus + overtime_pay + bundle_bonus + gold_bonus - wrong_penalty)

@@ -22,6 +22,9 @@ var _pause_card: Panel
 var _confirm_card: Panel
 var _status_lbl: Label
 var _confirm_body: Label
+var _confirm_warn: Label
+var _confirm_giveup_btn: Button
+var _confirm_lock_token := 0
 var _cd_wrap: Control
 var _cd_badge: TextureRect
 
@@ -79,13 +82,14 @@ func _build_ui() -> void:
 		_make_label(_pause_card, "Heading", Rect2(24, ph * 0.14, pw - 48, 56), "일시정지", 36 if _tall_phone else 32, INK)
 	_status_lbl = _make_label(_pause_card, "Status", Rect2(44, ph * 0.330, pw - 88, ph * 0.067), "", 24 if _tall_phone else 21, INK)
 	_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_make_label(_pause_card, "SubNote", Rect2(44, ph * 0.412, pw - 88, 42), "작업장을 가리고 시계를 멈췄어요", 23 if _tall_phone else 20, INK)
 
-	# Resume button: 720x168 (1:1)
+	# Resume button: 720x168 (1:1) — tightened directly beneath subtitle like reference #7
 	var rw := 450.0 if _tall_phone else 410.0
 	var rh := roundf(rw * 168.0 / 720.0)
 	var resume_btn := Button.new()
 	resume_btn.name = "Resume"
-	resume_btn.position = Vector2((pw - rw) * 0.5, ph * 0.57)
+	resume_btn.position = Vector2((pw - rw) * 0.5, ph * 0.492)
 	resume_btn.size = Vector2(rw, rh)
 	if catalog and Style.image_button(resume_btn, catalog, "pause.btn_resume"):
 		resume_btn.text = ""
@@ -100,7 +104,7 @@ func _build_ui() -> void:
 	var gh := roundf(rw * 152.0 / 720.0)
 	var giveup_btn := Button.new()
 	giveup_btn.name = "GiveUp"
-	giveup_btn.position = Vector2((pw - rw) * 0.5, ph * 0.57 + rh + 22.0)
+	giveup_btn.position = Vector2((pw - rw) * 0.5, ph * 0.492 + rh + 18.0)
 	giveup_btn.size = Vector2(rw, gh)
 	if catalog and Style.image_button(giveup_btn, catalog, "pause.btn_giveup"):
 		giveup_btn.text = ""
@@ -110,6 +114,8 @@ func _build_ui() -> void:
 		giveup_btn.add_theme_font_size_override("font_size", 26)
 	giveup_btn.pressed.connect(_show_confirm)
 	_pause_card.add_child(giveup_btn)
+
+	_make_label(_pause_card, "BottomHint", Rect2(44, ph * 0.835, pw - 88, 38), "이어하기 누르면 3 · 2 · 1 후 재개!", 20 if _tall_phone else 18, Color("6e5b4b"))
 
 	# --- 2) Give-up confirm modal (1080x1180 -> 1:1) ---
 	var cw := 590.0 if _tall_phone else 540.0
@@ -128,13 +134,21 @@ func _build_ui() -> void:
 
 	if not ctex:
 		_make_label(_confirm_card, "Heading", Rect2(24, ch * 0.08, cw - 48, 56), "근무를 포기할까요?", 34 if _tall_phone else 30, Color("fff8e3"))
-	_confirm_body = _make_label(_confirm_card, "Body", Rect2(44, ch * 0.26, cw - 88, 175), "", 24 if _tall_phone else 21, INK)
+	# Main warning ABOVE the baked pink box (y=0.205..0.335), matching reference #7
+	_confirm_body = _make_label(_confirm_card, "Body", Rect2(40, ch * 0.205, cw - 80, ch * 0.132),
+			"이번 판 급여와 운반 기록은 남지 않아요.\n사용한 체력은 돌아오지 않아요.", 23 if _tall_phone else 21, INK)
 	_confirm_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
-	# Keep working: 720x168 (1:1)
+	# Conditional bullet notices INSIDE the baked pale-pink box (y=0.352..0.520)
+	_confirm_warn = _make_label(_confirm_card, "WarnBullets", Rect2(cw * 0.125, ch * 0.356, cw * 0.75, ch * 0.162),
+			"", 19 if _tall_phone else 18, Color("8f2920"))
+	_confirm_warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_confirm_warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+	# Keep working: 720x168 (1:1) — snug below the pink box
 	var keep_btn := Button.new()
 	keep_btn.name = "KeepWorking"
-	keep_btn.position = Vector2((cw - rw) * 0.5, ch * 0.60)
+	keep_btn.position = Vector2((cw - rw) * 0.5, ch * 0.562)
 	keep_btn.size = Vector2(rw, rh)
 	if catalog and Style.image_button(keep_btn, catalog, "pause.btn_keep_working"):
 		keep_btn.text = ""
@@ -149,25 +163,25 @@ func _build_ui() -> void:
 		_pause_card.show())
 	_confirm_card.add_child(keep_btn)
 
-	# Confirm give up: 620x152 (1:1)
+	# Confirm give up: 620x152 (1:1) — guarded with 0.6s input lock against accidental double-tap
 	var fw := 388.0 if _tall_phone else 354.0
 	var fh := roundf(fw * 152.0 / 620.0)
-	var confirm_btn := Button.new()
-	confirm_btn.name = "ConfirmGiveUp"
-	confirm_btn.position = Vector2((cw - fw) * 0.5, ch * 0.60 + rh + 22.0)
-	confirm_btn.size = Vector2(fw, fh)
-	if catalog and Style.image_button(confirm_btn, catalog, "pause.btn_confirm_giveup"):
-		confirm_btn.text = ""
+	_confirm_giveup_btn = Button.new()
+	_confirm_giveup_btn.name = "ConfirmGiveUp"
+	_confirm_giveup_btn.position = Vector2((cw - fw) * 0.5, ch * 0.562 + rh + 18.0)
+	_confirm_giveup_btn.size = Vector2(fw, fh)
+	if catalog and Style.image_button(_confirm_giveup_btn, catalog, "pause.btn_confirm_giveup"):
+		_confirm_giveup_btn.text = ""
 	else:
-		Style.button(confirm_btn, RED, true)
-		confirm_btn.text = "포기하기"
-		confirm_btn.add_theme_font_size_override("font_size", 26)
-	confirm_btn.pressed.connect(func():
+		Style.button(_confirm_giveup_btn, RED, true)
+		_confirm_giveup_btn.text = "포기하기"
+		_confirm_giveup_btn.add_theme_font_size_override("font_size", 26)
+	_confirm_giveup_btn.pressed.connect(func():
 		AppState.play_sfx("S04")
 		_state = "hidden"
 		visible = false
 		gave_up.emit())
-	_confirm_card.add_child(confirm_btn)
+	_confirm_card.add_child(_confirm_giveup_btn)
 
 	# --- 3) Countdown badge wrap ---
 	_cd_wrap = Control.new()
@@ -220,15 +234,28 @@ func open_pause(info: Dictionary) -> void:
 
 func _show_confirm() -> void:
 	AppState.play_sfx("S03")
-	var msg := "이번 판 급여와 운반 기록은 남지 않아요.\n사용한 체력은 돌아오지 않아요."
+	var bullets: Array[String] = []
 	if _overtime:
-		msg += "\n기본 근무 급여도 받지 못해요."
+		bullets.append("• 잔업 중 포기 시: 기본 근무 급여도 받지 못해요.")
 	if _alcohol:
-		msg += "\n음주 조건도 이미 사용되어 돌아오지 않아요."
-	_confirm_body.text = msg
+		bullets.append("• 술 적용 중 포기 시: 사용한 음주 조건은 돌아오지 않아요.")
+	if bullets.is_empty():
+		bullets.append("• 잔업 중 포기 시: 기본 근무 급여도 받지 못해요.")
+		bullets.append("• 술 적용 중 포기 시: 사용한 음주 조건은 돌아오지 않아요.")
+	_confirm_warn.text = "\n".join(bullets)
 	_state = "confirm"
 	_pause_card.hide()
 	_confirm_card.show()
+	# Prevent accidental double-tap from immediately confirming give-up
+	_confirm_lock_token += 1
+	var tok := _confirm_lock_token
+	_confirm_giveup_btn.disabled = true
+	_confirm_giveup_btn.modulate.a = 0.55
+	var t := get_tree().create_timer(0.6)
+	t.timeout.connect(func():
+		if is_instance_valid(_confirm_giveup_btn) and tok == _confirm_lock_token and _state == "confirm":
+			_confirm_giveup_btn.disabled = false
+			_confirm_giveup_btn.modulate.a = 1.0)
 
 
 func _start_resume_countdown() -> void:

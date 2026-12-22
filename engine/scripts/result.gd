@@ -59,7 +59,9 @@ func _build_ui() -> void:
 	put(self, ribbon, "Ribbon", Rect2(50, top_y, 620, 140))
 	if not goal_reached:
 		var rtxt := "음주 근무 종료!" if reason == "alcohol_gameover" else "목표 미달"
-		caption(ribbon, "Label", Rect2(30, 22, 560, 88), rtxt, 40 if _tall_phone else 36, Color("fff8e3"))
+		var rlbl := caption(ribbon, "Label", Rect2(50, 4, 520, 102), rtxt, 54 if _tall_phone else 52, Color("fffdf0"))
+		rlbl.add_theme_color_override("font_outline_color", Color("2b1e17"))
+		rlbl.add_theme_constant_override("outline_size", 8)
 
 	# --- Reason Pill (520x110 -> 280x59, 1:1) ---
 	var pill := Panel.new()
@@ -171,22 +173,31 @@ func _build_ui() -> void:
 		nbdg.mouse_filter = MOUSE_FILTER_IGNORE
 		put(rec, nbdg, "NewBadge", Rect2(506, tot_y + 95.0, 88, 38))
 
-	# Settled red stamp at top-right corner of receipt paper (matching reference art)
+	# Settled red stamp at top-right corner of receipt paper — bold 252x108 (asset pre-tilted) with punchy slam
 	if catalog:
 		var stamp := TextureRect.new()
 		stamp.texture = catalog.texture("result.ui_stamp_settled")
 		stamp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		stamp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		stamp.mouse_filter = MOUSE_FILTER_IGNORE
-		put(rec, stamp, "Stamp", Rect2(448, 88, 176, 76))
-		stamp.pivot_offset = Vector2(88, 38)
-		stamp.rotation_degrees = 12.0
-		stamp.scale = Vector2(1.8, 1.8)
+		put(rec, stamp, "Stamp", Rect2(432, 62, 248, 106))
+		stamp.pivot_offset = Vector2(124, 53)
+		stamp.rotation_degrees = 0.0
+		stamp.scale = Vector2(2.6, 2.6)
 		stamp.modulate.a = 0.0
+		var base_rec_y := rec.position.y
 		var tw := create_tween()
-		tw.tween_interval(0.22)
-		tw.tween_property(stamp, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(stamp, "modulate:a", 1.0, 0.14)
+		tw.tween_interval(0.20)
+		tw.tween_property(stamp, "scale", Vector2(0.90, 0.90), 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(stamp, "modulate:a", 1.0, 0.10)
+		tw.tween_callback(func():
+			AppState.play_sfx("S04")
+			if is_instance_valid(rec):
+				var shake := create_tween()
+				shake.tween_property(rec, "position:y", base_rec_y + 5.0, 0.04)
+				shake.tween_property(rec, "position:y", base_rec_y - 3.0, 0.04)
+				shake.tween_property(rec, "position:y", base_rec_y, 0.05))
+		tw.tween_property(stamp, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	# --- Bottom CTA Buttons ---
 	var btn_y := rec_y + rec_h + 18.0

@@ -10219,6 +10219,38 @@
       "bytes_in": 4217,
       "bytes_out": 2116,
       "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.alcohol_19",
+      "local_path": "res://assets/Pantry/ui/icon_alcohol_19.webp",
+      "source": "Pantry/ui/icon_alcohol_19.png",
+      "source_sha256": "81ad987eb614c704592c53591bfd91ad4cba8804cd642d7ebe557bc277205e83",
+      "sha256": "d097e6cf0944da455261d557b55eb3eec8414629cce033c668dfd1e06766bcd0",
+      "compression": "lossless-exact-m5",
+      "pixel_size": [
+        256,
+        256
+      ],
+      "alpha": true,
+      "bytes_in": 31732,
+      "bytes_out": 16548,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.alcohol_banner",
+      "local_path": "res://assets/Pantry/ui/ui_alcohol_warning_banner.webp",
+      "source": "Pantry/ui/ui_alcohol_warning_banner.png",
+      "source_sha256": "7d80829a14029228c09df86b40348adcb10d4feb24ec372a44f79a2df5e09072",
+      "sha256": "cc1058d35190294f8ea36a67dcb4374fee9c2b3701df5d8135a38a01246d422e",
+      "compression": "lossless-exact-m5",
+      "pixel_size": [
+        760,
+        196
+      ],
+      "alpha": true,
+      "bytes_in": 48634,
+      "bytes_out": 30076,
+      "alpha_out": true
     }
   ]
 }

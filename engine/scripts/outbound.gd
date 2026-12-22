@@ -31,6 +31,8 @@ var _gold_count := 0
 var _wrong_count := 0
 var _max_bundle := 0
 var _combo := 0
+var _combo5_count := 0
+var _first_wrong_coached := false
 
 # Belt & Switch
 var _switch_left := true # true = metro(left), false = other(right)
@@ -67,12 +69,13 @@ var _roller_b: TextureRect
 var _rail_l: TextureRect
 var _rail_r: TextureRect
 var _switch_arrow: TextureRect
-var _drop_l: TextureRect
-var _drop_r: TextureRect
+var _check_l: TextureRect
+var _check_r: TextureRect
 var _box_layer: Control
 var _fx_layer: Control
 var _feedback_box: Panel
 var _feedback_lbl: Label
+var _feedback_tween: Tween
 var _coach_wrap: Control
 var _coach_lbl: Label
 var _guide_banner: TextureRect
@@ -83,6 +86,7 @@ var _event_lbl: Label
 var _cd_wrap: Control
 var _cd_badge: TextureRect
 var _pause_overlay: Control
+var _cargo_outline_mat: ShaderMaterial
 var _rng := RandomNumberGenerator.new()
 
 
@@ -201,6 +205,13 @@ func _build_layout() -> void:
 	_hp_fill.mouse_filter = MOUSE_FILTER_IGNORE
 	put(_hud, _hp_fill, "HpFill", Rect2(26, 100, 516, 28))
 	_hp_lbl = caption(_hud, "HpLbl", Rect2(552, 94, 114, 40), "75%", 25 if _tall_phone else 22, INK)
+	if _alcohol_risk and catalog:
+		var a19 := TextureRect.new()
+		a19.texture = catalog.texture("pantry.alcohol_19")
+		a19.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		a19.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		a19.mouse_filter = MOUSE_FILTER_IGNORE
+		put(_hud, a19, "Alcohol19", Rect2(474, 24, 38, 38))
 
 	# --- Main Conveyor Belt + Scrolling Roller Tile ---
 	var belt_h := _fork_y - _belt_top_y + 18.0
@@ -249,36 +260,25 @@ func _build_layout() -> void:
 	_rail_r.mouse_filter = MOUSE_FILTER_IGNORE
 	put(self, _rail_r, "RailRight", Rect2(342, _fork_y - 10.0, 264, 246))
 
-	# --- Independent Diverter Switch Hub + Rotating Arrow (145° left / 35° right) ---
+	# --- Independent Diverter Switch Hub + Rotating Arrow (dead-center on fork junction) ---
+	var hub_cy := _fork_y + 32.0
 	var hub := TextureRect.new()
 	hub.texture = catalog.texture("outbound.ui_switch_hub_base") if catalog else null
 	hub.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	hub.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	hub.mouse_filter = MOUSE_FILTER_IGNORE
-	put(self, hub, "SwitchHub", Rect2(360 - 76, _fork_y - 68, 152, 152))
+	put(self, hub, "SwitchHub", Rect2(360.0 - 76.0, hub_cy - 76.0, 152, 152))
 
 	_switch_arrow = TextureRect.new()
 	_switch_arrow.texture = catalog.texture("outbound.ui_switch_arrow") if catalog else null
 	_switch_arrow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_switch_arrow.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_switch_arrow.mouse_filter = MOUSE_FILTER_IGNORE
-	put(self, _switch_arrow, "SwitchArrow", Rect2(360 - 54, _fork_y - 46, 108, 108))
-	_switch_arrow.pivot_offset = Vector2(54, 54)
-
-	# --- Drop Arrows above trucks ---
-	_drop_l = TextureRect.new()
-	_drop_l.texture = catalog.texture("outbound.fx_drop_arrow_metro") if catalog else null
-	_drop_l.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_drop_l.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_drop_l.mouse_filter = MOUSE_FILTER_IGNORE
-	put(self, _drop_l, "DropLeft", Rect2(148, _truck_base_y - 84, 72, 82))
-
-	_drop_r = TextureRect.new()
-	_drop_r.texture = catalog.texture("outbound.fx_drop_arrow_other") if catalog else null
-	_drop_r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_drop_r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_drop_r.mouse_filter = MOUSE_FILTER_IGNORE
-	put(self, _drop_r, "DropRight", Rect2(500, _truck_base_y - 84, 72, 82))
+	# Compensate exact opaque bbox center (0.527, 0.500) so rotating arrow stays dead-center inside octagon
+	var arrow_sz := 92.0
+	var arrow_piv := Vector2(arrow_sz * 0.527, arrow_sz * 0.500)
+	put(self, _switch_arrow, "SwitchArrow", Rect2(360.0 - arrow_piv.x, hub_cy - arrow_piv.y, arrow_sz, arrow_sz))
+	_switch_arrow.pivot_offset = arrow_piv
 
 	# --- 2 Bottom Open Top-Down Trucks (480x760 -> 228x361, 1:1) ---
 	_truck_nodes.clear()
@@ -312,7 +312,7 @@ func _build_layout() -> void:
 		put(twrap, bed, "Bed", Rect2(119.0 * sx, 70.0 * sy, 242.0 * sx, 391.0 * sy))
 		_truck_beds.append(bed)
 
-		# Compact Dock Pill (460x136 -> 220x65)
+		# Compact Dock Pill (460x136 -> 220x65) + Active Route Selected Check (PDF p.15-17)
 		var pill := Panel.new()
 		pill.mouse_filter = MOUSE_FILTER_IGNORE
 		var ptex: Texture2D = catalog.texture("outbound.ui_outbound_dock_pill") if catalog else null
@@ -337,6 +337,17 @@ func _build_layout() -> void:
 		lfill.mouse_filter = MOUSE_FILTER_IGNORE
 		put(pill, lfill, "Fill", Rect2(18, 40, 0, 14))
 		_truck_fills.append(lfill)
+
+		var chk := TextureRect.new()
+		chk.texture = catalog.texture("outbound.icon_truck_selected_check") if catalog else null
+		chk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		chk.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		chk.mouse_filter = MOUSE_FILTER_IGNORE
+		put(pill, chk, "SelectedCheck", Rect2(174, -22, 52, 52))
+		if i == 0:
+			_check_l = chk
+		else:
+			_check_r = chk
 		_truck_nodes.append(twrap)
 
 	# --- Boxes Layer ---
@@ -345,12 +356,14 @@ func _build_layout() -> void:
 	_box_layer.mouse_filter = MOUSE_FILTER_IGNORE
 	put(self, _box_layer, "Boxes", Rect2(0, 0, 720, 1280))
 
-	# --- Left Feedback & Boss Coach ---
+	# --- Left Feedback & Boss Coach (large punchy starburst with bold readable text) ---
 	_feedback_box = Panel.new()
 	_feedback_box.visible = false
+	_feedback_box.z_index = 12
 	_feedback_box.mouse_filter = MOUSE_FILTER_IGNORE
-	put(self, _feedback_box, "Feedback", Rect2(18, _belt_top_y + 210.0, 204, 124))
-	_feedback_lbl = caption(_feedback_box, "Text", Rect2(10, 10, 184, 104), "", 24 if _tall_phone else 21, Color("fff8e3"))
+	put(self, _feedback_box, "Feedback", Rect2(2, _belt_top_y + 188.0, 252, 174))
+	_feedback_box.pivot_offset = Vector2(126, 87)
+	_feedback_lbl = caption(_feedback_box, "Text", Rect2(26, 28, 200, 118), "", 27 if _tall_phone else 25, INK)
 
 	_coach_wrap = Control.new()
 	_coach_wrap.visible = false
@@ -464,8 +477,10 @@ func _input(event: InputEvent) -> void:
 func _sync_switch_visuals(instant: bool) -> void:
 	_rail_l.texture = catalog.texture("outbound.belt_fork_rail_left_active" if _switch_left else "outbound.belt_fork_rail_left_inactive") if catalog else null
 	_rail_r.texture = catalog.texture("outbound.belt_fork_rail_right_inactive" if _switch_left else "outbound.belt_fork_rail_right_active") if catalog else null
-	_drop_l.modulate.a = 1.0 if _switch_left else 0.25
-	_drop_r.modulate.a = 0.25 if _switch_left else 1.0
+	if _check_l:
+		_check_l.visible = _switch_left
+	if _check_r:
+		_check_r.visible = not _switch_left
 	# Design/README: default arrow points right -> 145 deg left, 35 deg right
 	var target_deg := 145.0 if _switch_left else 35.0
 	if instant:
@@ -583,12 +598,16 @@ func _resolve_box_at_fork(b: Dictionary) -> void:
 		_combo += 1
 		if bool(b.gold):
 			_gold_count += 1
+		var hit_combo5 := (_combo > 0 and _combo % 5 == 0)
+		if hit_combo5:
+			_combo5_count += 1
 		var cost := ShiftRules.carry_stamina_cost(1, _stamina_reduction)
 		var next_hp := ShiftRules.apply_stamina_delta(_health_pct, cost)
 		_used_health += (_health_pct - next_hp)
 		_health_pct = next_hp
 		AppState.play_sfx("S04")
-		_show_feedback(true, "정상 출고!\n%d연속" % _combo)
+		var ok_msg := ("+1개 · %d연속!\n+₩1,000" % _combo) if hit_combo5 else ("+1개\n%d연속" % _combo)
+		_show_feedback(true, ok_msg)
 		if not _overtime and _delivered >= _target:
 			_overtime = true
 			_show_event_banner("outbound.ui_event_banner_outbound_overtime", "출고 잔업! (+₩1,500/개)")
@@ -602,7 +621,13 @@ func _resolve_box_at_fork(b: Dictionary) -> void:
 		_used_health += (_health_pct - next_hp)
 		_health_pct = next_hp
 		AppState.play_sfx("S18")
-		_show_feedback(false, "오분류!\n-₩2,000")
+		_show_feedback(false, "오분류!\n연속 종료")
+		if not _first_wrong_coached and not _rush_active:
+			_first_wrong_coached = true
+			var parts := str(b.addr).split(" ")
+			var city := parts[1] if parts.size() > 1 else str(b.addr)
+			var zone := "수도권!" if bool(b.is_metro) else "그 외 국내!"
+			_show_mistake_coach("%s →\n%s" % [city, zone])
 
 	_refresh_hud()
 	if not ok and _alcohol_risk:
@@ -612,30 +637,90 @@ func _resolve_box_at_fork(b: Dictionary) -> void:
 		_finish_shift("stamina_zero", false)
 
 
+func _get_cargo_outline_mat() -> ShaderMaterial:
+	if _cargo_outline_mat == null:
+		var sh := Shader.new()
+		sh.code = """shader_type canvas_item;
+uniform vec4 outline_color : source_color = vec4(0.10, 0.06, 0.04, 1.0);
+uniform vec4 shadow_color : source_color = vec4(0.04, 0.02, 0.01, 0.65);
+uniform float outline_px = 6.0;
+uniform vec2 shadow_offset_px = vec2(18.0, 24.0);
+uniform float shadow_blur_px = 12.0;
+
+float sample_alpha(sampler2D tex, vec2 uv) {
+	if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+		return 0.0;
+	}
+	return texture(tex, uv).a;
+}
+
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	if (c.a >= 0.98) {
+		COLOR = c;
+	} else {
+		vec2 opx = TEXTURE_PIXEL_SIZE * outline_px;
+		float a_out = 0.0;
+		for (int i = 0; i < 12; i++) {
+			float ang = float(i) * 0.52359877;
+			a_out = max(a_out, sample_alpha(TEXTURE, UV + vec2(cos(ang), sin(ang)) * opx));
+		}
+		float edge = smoothstep(0.20, 0.60, a_out);
+		vec4 out_col = vec4(outline_color.rgb, edge * outline_color.a);
+
+		vec2 suv = UV - TEXTURE_PIXEL_SIZE * shadow_offset_px;
+		vec2 bpx = TEXTURE_PIXEL_SIZE * shadow_blur_px;
+		float sh = sample_alpha(TEXTURE, suv);
+		for (int j = 0; j < 8; j++) {
+			float ang = float(j) * 0.78539816;
+			sh += sample_alpha(TEXTURE, suv + vec2(cos(ang), sin(ang)) * bpx);
+		}
+		sh = clamp(sh / 9.0, 0.0, 1.0);
+		vec4 sh_col = vec4(shadow_color.rgb, sh * shadow_color.a);
+
+		float bg_a = out_col.a + sh_col.a * (1.0 - out_col.a);
+		vec3 bg_rgb = bg_a > 0.001 ? (out_col.rgb * out_col.a + sh_col.rgb * sh_col.a * (1.0 - out_col.a)) / bg_a : vec3(0.0);
+
+		float final_a = c.a + bg_a * (1.0 - c.a);
+		vec3 final_rgb = final_a > 0.001 ? (c.rgb * c.a + bg_rgb * bg_a * (1.0 - c.a)) / final_a : vec3(0.0);
+		COLOR = vec4(final_rgb, final_a);
+	}
+}
+"""
+		_cargo_outline_mat = ShaderMaterial.new()
+		_cargo_outline_mat.shader = sh
+	return _cargo_outline_mat
+
+
 func _box_arrived_at_truck(b: Dictionary) -> void:
 	if not bool(b.ok):
 		return
 	var tidx := 0 if bool(b.routed_left) else 1
 	_truck_counts[tidx] += 1
 	var bed: Control = _truck_beds[tidx]
-	# Chunky stacked cargo from bottom (cab side) upward like reference art
+	# Sequential bottom-up (inner cab wall -> tailgate) neatly packed rows, then 2nd tier stacked on top
 	var slots := [
-		Rect2(0.02, 0.62, 0.50, 0.36), Rect2(0.48, 0.60, 0.50, 0.38),
-		Rect2(0.46, 0.36, 0.50, 0.32), Rect2(0.04, 0.38, 0.46, 0.30),
-		Rect2(0.32, 0.16, 0.34, 0.28), Rect2(0.64, 0.16, 0.34, 0.28),
-		Rect2(0.02, 0.16, 0.34, 0.28), Rect2(0.24, 0.48, 0.52, 0.34),
-		Rect2(0.14, 0.24, 0.46, 0.30), Rect2(0.44, 0.24, 0.48, 0.30),
+		Vector3(0.28, 0.83, 0.72), Vector3(0.72, 0.83, 0.72),
+		Vector3(0.28, 0.56, 0.72), Vector3(0.72, 0.56, 0.72),
+		Vector3(0.28, 0.29, 0.70), Vector3(0.72, 0.29, 0.70),
+		Vector3(0.34, 0.72, 0.68), Vector3(0.67, 0.71, 0.68),
+		Vector3(0.34, 0.44, 0.68), Vector3(0.67, 0.43, 0.68),
 	]
+	var rots := [-2.0, 2.0, -1.5, 2.0, -2.0, 1.5, -3.5, 3.0, -3.0, 3.5]
 	var slot_no: int = _truck_counts[tidx] - 1
-	var nr: Rect2 = slots[slot_no % slots.size()]
+	var sp: Vector3 = slots[slot_no % slots.size()]
+	var sz := bed.size.x * sp.z
 	var bx := TextureRect.new()
 	bx.texture = catalog.texture("outbound.box_parcel_gold" if bool(b.gold) else "outbound.box_parcel_default") if catalog else null
 	bx.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bx.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	bx.mouse_filter = MOUSE_FILTER_IGNORE
-	var r := Rect2(nr.position.x * bed.size.x, nr.position.y * bed.size.y, nr.size.x * bed.size.x, nr.size.y * bed.size.y)
-	put(bed, bx, "Parcel%d" % slot_no, r)
-	bx.pivot_offset = r.size * 0.5
+	bx.material = _get_cargo_outline_mat()
+	var px := sp.x * bed.size.x - sz * 0.5
+	var py := sp.y * bed.size.y - sz * 0.5
+	put(bed, bx, "Parcel%d" % slot_no, Rect2(px, py, sz, sz))
+	bx.pivot_offset = Vector2(sz * 0.5, sz * 0.5)
+	bx.rotation_degrees = rots[slot_no % rots.size()]
 	bx.scale = Vector2(0.45, 0.45)
 	var tw := create_tween()
 	tw.tween_property(bx, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -686,6 +771,7 @@ func _start_rush() -> void:
 	_rush_active = true
 	_rush_queue = 3
 	_rush_vignette.show()
+	_coach_lbl.text = "물량 폭주!\n집중하십쇼!"
 	_coach_wrap.show()
 	_show_event_banner("outbound.ui_event_banner_rush", "물량 폭주! 3연속 집중!")
 
@@ -696,13 +782,32 @@ func _end_rush() -> void:
 	_coach_wrap.hide()
 
 
+func _show_mistake_coach(msg: String) -> void:
+	_coach_lbl.text = msg
+	_coach_wrap.show()
+	var tw := create_tween()
+	tw.tween_interval(1.6)
+	tw.tween_callback(func():
+		if not _rush_active and is_instance_valid(_coach_wrap):
+			_coach_wrap.hide())
+
+
 func _show_feedback(ok: bool, msg: String) -> void:
 	var tex: Texture2D = catalog.texture("outbound.ui_feedback_ok_panel" if ok else "outbound.ui_feedback_wrong_panel") if catalog else null
 	if tex:
 		_feedback_box.add_theme_stylebox_override("panel", Style.surface(tex))
+	_feedback_lbl.add_theme_color_override("font_color", INK if ok else Color("b51a14"))
 	_feedback_lbl.text = msg
 	_feedback_box.modulate.a = 1.0
+	_feedback_box.scale = Vector2(0.78, 0.78)
 	_feedback_box.show()
+	if _feedback_tween and _feedback_tween.is_valid():
+		_feedback_tween.kill()
+	_feedback_tween = create_tween()
+	_feedback_tween.tween_property(_feedback_box, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_feedback_tween.tween_interval(1.05)
+	_feedback_tween.tween_property(_feedback_box, "modulate:a", 0.0, 0.25)
+	_feedback_tween.tween_callback(func(): _feedback_box.hide())
 
 
 func _show_event_banner(tex_id: String, msg: String) -> void:
@@ -793,6 +898,7 @@ func _finish_shift(reason: String, gave_up: bool) -> void:
 		"delivered": _delivered,
 		"target": _target,
 		"bundle4_count": _bundle4_count,
+		"combo5_count": _combo5_count,
 		"gold_count": _gold_count,
 		"wrong_count": _wrong_count,
 		"max_bundle": _max_bundle,

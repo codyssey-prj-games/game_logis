@@ -241,6 +241,8 @@ func _ready() -> void:
 	await click(app.page.get_node("Hud/Pause"))
 	check(app.page._pause_overlay.visible, "sorting pause shutter opens")
 	await snap("pause_shutter")
+	await click(app.page._pause_overlay.get_node("PauseCard/GiveUp"))
+	await snap("pause_confirm")
 	app._open_outbound({
 		"shift_id": "qa_out_1", "mode": "integrated", "target": 80,
 		"duration": 90.0, "health_pct": 82.0, "delivered": 40,
@@ -248,15 +250,25 @@ func _ready() -> void:
 	})
 	await get_tree().create_timer(0.25).timeout
 	check(app.page != null and app.page.name == "Outbound", "open outbound gameplay")
+	for k: int in 6:
+		app.page._box_arrived_at_truck({"ok": true, "routed_left": true, "gold": k == 4})
 	for k: int in 4:
 		app.page._box_arrived_at_truck({"ok": true, "routed_left": false, "gold": k == 3})
+	app.page._show_feedback(true, "+1개 · 5연속!\n+₩1,000")
 	await get_tree().create_timer(0.22).timeout
 	await snap("outbound")
 	app.page._delivered = 85
 	app.page._finish_shift("time_up", false)
-	await get_tree().create_timer(0.45).timeout
+	await get_tree().create_timer(0.55).timeout
 	check(app.page != null and app.page.name == "Result", "open result receipt")
 	await snap("result")
+	app._on_shift_finished({
+		"shift_id": "qa_alc_1", "delivered": 12, "target": 80, "bundle4_count": 0, "gold_count": 0,
+		"wrong_count": 1, "max_bundle": 2, "end_health_pct": 65.0, "used_health": 6.0,
+		"reason": "alcohol_gameover", "gave_up": false, "alcohol_consumed": true, "elapsed_sec": 22.0,
+	})
+	await get_tree().create_timer(0.55).timeout
+	await snap("result_alcohol")
 	await click(app.page.get_node("LobbyBtn"))
 	check(app.page == null, "close result to lobby")
 	# Pantry v1.5 captures (Design vending UI + chute toast + alcohol & rest modals)
@@ -277,7 +289,10 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await click(app.page.get_node("Stock/Products/snack-11"))
 	await snap("pantry_alcohol")
-	await click(app.page.get_node("Options/Card/Option0"))
+	await click(app.page.get_node("Options/Card/Option1"))
+	await get_tree().create_timer(0.85).timeout
+	check(app.page.get_node("AlcoholHeaderChip").visible, "pantry alcohol header chip visible")
+	await snap("pantry_alcohol_banner")
 	await click(app.page.get_node("Back"))
 	check(app.page == null, "close pantry")
 	# Ranking v2.1 & GrowthTree v1.4 captures

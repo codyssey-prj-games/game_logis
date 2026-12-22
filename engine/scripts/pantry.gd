@@ -12,6 +12,9 @@ var _glass_y := 366.0
 var _glass_h := 626.0
 var _chute_y := 1082.0
 var _chute_h := 122.0
+var _toast_gap_mid := 1050.0
+var _alc_banner_h := 118.0
+var _alc_header_chip: Panel
 var _card_h := 300.0
 var _row_stride := 312.0
 var _tall_phone := false
@@ -75,8 +78,8 @@ func _apply_responsive_layout() -> void:
 	var sign_h := floorf(136.0 * s)
 	var hud_y := bg_pos.y + 306.0 * s
 	var hud_h := floorf(114.0 * s)
-	var slot_top := bg_pos.y + 528.0 * s
-	var slot_h := floorf(114.0 * s)
+	var slot_top := bg_pos.y + 537.0 * s
+	var slot_h := floorf(94.0 * s)
 	var glass_top := bg_pos.y + 732.0 * s
 	var glass_bot := bg_end_y - 568.0 * s
 	var chute_top := bg_end_y - 400.0 * s
@@ -104,6 +107,21 @@ func _apply_responsive_layout() -> void:
 	$Title.position = Vector2(hdr_x - back_inset_x + back_w + title_gap, marquee_top)
 	$Title.size = Vector2(hdr_w - back_w - title_gap + back_inset_x, sign_h - 4.0)
 	$Title.add_theme_font_size_override("font_size", 40 if compact else 36)
+	if _alc_header_chip:
+		var ch_w := 178.0 if compact else 156.0
+		var ch_h := minf(sign_h - 14.0, 50.0 if compact else 44.0)
+		_alc_header_chip.position = Vector2(hdr_x + hdr_w - ch_w, marquee_top + (sign_h - ch_h) * 0.5)
+		_alc_header_chip.size = Vector2(ch_w, ch_h)
+		var ic: TextureRect = _alc_header_chip.get_node_or_null("Icon19")
+		var tx: Label = _alc_header_chip.get_node_or_null("Text")
+		var ic_sz := ch_h - 10.0
+		if ic:
+			ic.position = Vector2(8.0, 5.0)
+			ic.size = Vector2(ic_sz, ic_sz)
+		if tx:
+			tx.position = Vector2(12.0 + ic_sz, 0.0)
+			tx.size = Vector2(ch_w - ic_sz - 18.0, ch_h)
+			tx.add_theme_font_size_override("font_size", 22 if compact else 19)
 	# HUD strip directly on cream bezel (630 uses larger fonts while staying inside 1:1 bezel height)
 	$Hud.position = Vector2(hdr_x, hud_y)
 	$Hud.size = Vector2(hdr_w, hud_h)
@@ -148,28 +166,26 @@ func _apply_responsive_layout() -> void:
 	$Balance.position = Vector2(bal_val_x, hud_y + 4.0)
 	$Balance.size = Vector2(maxf(80.0, hdr_x + hdr_w - bal_val_x), hud_h - 4.0)
 	$Balance.add_theme_font_size_override("font_size", 25 if compact else 22)
-	# Rest (AD) bar strictly inside middle dark slot opening with maximum readable text across all 3 resolutions
-	var rest_x := bg_pos.x + bg_size.x * 0.114
-	var rest_w := bg_size.x * 0.772
+	# Rest (AD) bar neatly inset vertically inside the metallic slot and slightly wider left-to-right
+	var rest_x := bg_pos.x + bg_size.x * 0.102
+	var rest_w := bg_size.x * 0.796
 	$Rest.position = Vector2(rest_x, slot_top)
 	$Rest.size = Vector2(rest_w, slot_h)
 	_fit_rest_font()
-	# Alcohol banner + Showcase glass
-	$AlcoholBanner.position = Vector2(_inner_x + 4.0, _glass_y)
-	$AlcoholBanner.size = Vector2(_inner_w - 8.0, 34.0)
-	$AlcoholBanner/Text.size = Vector2(_inner_w - 28.0, 34.0)
+	# Alcohol banner stays hidden (moved into scrollable alcohol shelf sticker + top header chip so cards never shift)
+	$AlcoholBanner.hide()
 	$Case.position = Vector2(_inner_x, glass_top)
 	$Case.size = Vector2(_inner_w, glass_bot - glass_top)
 	$Stock.position = Vector2(_inner_x, _glass_y)
 	$Stock.size = Vector2(_inner_w, _glass_h)
 	# Status / Toast right between glass showcase & dispenser chute
-	var gap_mid := (glass_bot + chute_top) * 0.5
-	$Status.position = Vector2(_inner_x, gap_mid - 30.0)
+	_toast_gap_mid = (glass_bot + chute_top) * 0.5
+	$Status.position = Vector2(_inner_x, _toast_gap_mid - 30.0)
 	$Status.size = Vector2(_inner_w, 60.0)
-	$Toast.position = Vector2(_inner_x, gap_mid - 34.0)
-	$Toast.size = Vector2(_inner_w, 68.0)
-	$Toast/ToastText.position = Vector2(16.0, 2.0)
-	$Toast/ToastText.size = Vector2(_inner_w - 32.0, 64.0)
+	$Toast.position = Vector2(_inner_x, _toast_gap_mid - 38.0)
+	$Toast.size = Vector2(_inner_w, 76.0)
+	$Toast/ToastText.position = Vector2(16.0, 8.0)
+	$Toast/ToastText.size = Vector2(_inner_w - 32.0, 60.0)
 	# Dispenser chute & enlarged dropped snack icon
 	var chute_w := minf(bg_size.x * 0.625, _inner_w)
 	$Outlet.position = Vector2(360.0 - chute_w * 0.5, _chute_y)
@@ -193,7 +209,7 @@ func _rebuild_cards() -> void:
 	var col_gap := 12.0
 	var card_w := floorf((scroll_inner_w - col_gap) * 0.5)
 	var rows := ceili(Data.PRODUCTS.size() / 2.0)
-	stock.custom_minimum_size = Vector2(scroll_inner_w, rows * _row_stride + 10.0)
+	stock.custom_minimum_size = Vector2(scroll_inner_w, rows * _row_stride + 14.0)
 	# Card internal vertical zones scaled cleanly from card_h (inner cream art well = 7.2%..49.6%)
 	var well_top := _card_h * 0.0723
 	var well_bot := _card_h * 0.4957
@@ -338,12 +354,28 @@ func _apply_chrome() -> void:
 		case_style.set_border_width_all(4)
 		case_style.set_corner_radius_all(18)
 		$Case.add_theme_stylebox_override("panel", case_style)
-	var alc_style := StyleBoxFlat.new()
-	alc_style.bg_color = Color("c43829")
-	alc_style.border_color = Color("2b1e17")
-	alc_style.set_border_width_all(2)
-	alc_style.set_corner_radius_all(10)
-	$AlcoholBanner.add_theme_stylebox_override("panel", alc_style)
+	$AlcoholBanner.hide()
+	if _alc_header_chip == null:
+		_alc_header_chip = Panel.new()
+		_alc_header_chip.name = "AlcoholHeaderChip"
+		_alc_header_chip.mouse_filter = MOUSE_FILTER_IGNORE
+		var cstyle := StyleBoxFlat.new()
+		cstyle.bg_color = Color("fdeae6")
+		cstyle.border_color = Color("c92f25")
+		cstyle.set_border_width_all(3)
+		cstyle.set_corner_radius_all(20)
+		_alc_header_chip.add_theme_stylebox_override("panel", cstyle)
+		_alc_header_chip.visible = false
+		add_child(_alc_header_chip)
+		var ic := TextureRect.new()
+		ic.name = "Icon19"
+		ic.texture = catalog.texture("pantry.alcohol_19") if catalog else null
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.mouse_filter = MOUSE_FILTER_IGNORE
+		_alc_header_chip.add_child(ic)
+		var tx := caption(_alc_header_chip, "Text", Rect2(44, 0, 110, 44), "음주 적용", 19, Color("b62719"))
+		tx.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if not catalog:
 		paint($Sign, INK)
 		paint($Hud, PAPER)
@@ -476,11 +508,13 @@ func refresh() -> void:
 	else:
 		$Rest.text = "휴식 (AD) · 체력 회복 (남은 %d/5)" % (5 - rests)
 	_fit_rest_font()
-	$AlcoholBanner.visible = alcohol_active
-	$Case.position.y = (_glass_y + 38.0) if alcohol_active else (_glass_y - 6.0)
-	$Case.size.y = (_glass_h - 38.0) if alcohol_active else (_glass_h + 12.0)
-	$Stock.position.y = (_glass_y + 40.0) if alcohol_active else _glass_y
-	$Stock.size.y = (_glass_h - 40.0) if alcohol_active else _glass_h
+	$AlcoholBanner.hide()
+	if _alc_header_chip:
+		_alc_header_chip.visible = alcohol_active
+	$Case.position.y = _glass_y - 6.0
+	$Case.size.y = _glass_h + 12.0
+	$Stock.position.y = _glass_y
+	$Stock.size.y = _glass_h
 	for id: String in product_cards:
 		var card: Button = product_cards[id]
 		var product: Dictionary = Data.PRODUCTS[id]
@@ -560,7 +594,13 @@ func _show_recovery_toast(msg: String, is_alcohol := false) -> void:
 	box.set_border_width_all(3)
 	box.set_corner_radius_all(16)
 	$Toast.add_theme_stylebox_override("panel", box)
-	$Toast/ToastText.add_theme_font_size_override("font_size", 23 if is_alcohol else 28)
+	var two_line := msg.contains("\n")
+	var th := 100.0 if two_line else 76.0
+	$Toast.position = Vector2(_inner_x, _toast_gap_mid - th * 0.5)
+	$Toast.size = Vector2(_inner_w, th)
+	$Toast/ToastText.position = Vector2(16.0, 10.0)
+	$Toast/ToastText.size = Vector2(_inner_w - 32.0, th - 20.0)
+	$Toast/ToastText.add_theme_font_size_override("font_size", 22 if two_line else 26)
 	$Toast/ToastText.text = msg
 	$Toast.show()
 	var duration := 3.0 if is_alcohol else 2.0
@@ -644,16 +684,30 @@ func _open_alcohol_warning(id: String) -> void:
 	var ww := cw - wx * 2.0
 	var wh := 172.0 if big else 140.0
 	put(card, warn_box, "WarnBox", Rect2(wx, 266.0 if big else 228.0, ww, wh))
+	var a19_tex: Texture2D = catalog.texture("pantry.alcohol_19") if catalog else null
+	var text_x := 16.0
+	if a19_tex:
+		var a19_sz := 76.0 if big else 64.0
+		var a19 := TextureRect.new()
+		a19.texture = a19_tex
+		a19.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		a19.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		a19.mouse_filter = MOUSE_FILTER_IGNORE
+		put(warn_box, a19, "Icon19", Rect2(16.0, (wh - a19_sz) * 0.5, a19_sz, a19_sz))
+		text_x = 16.0 + a19_sz + 14.0
+	var text_w := ww - text_x - 14.0
 	var w1 := caption(warn_box, "W1",
-			Rect2(14.0 if big else 16.0, 14.0, ww - (28.0 if big else 32.0), 44.0 if big else 38.0),
-			"19  다음 근무 시 첫 오분류 즉시 게임오버!", 27 if big else 20, Color("b62719"))
-	_fit_single_line(w1, float(w1.size.x) - 4.0, 27 if big else 20, 22 if big else 18)
+			Rect2(text_x, 14.0 if big else 12.0, text_w, 44.0 if big else 38.0),
+			"다음 근무 시 첫 오분류 즉시 게임오버!" if a19_tex else "19  다음 근무 시 첫 오분류 즉시 게임오버!", 25 if big else 20, Color("b62719"))
+	w1.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if a19_tex else HORIZONTAL_ALIGNMENT_CENTER
+	_fit_single_line(w1, text_w - 4.0, 25 if big else 20, 20 if big else 18)
 	var w2_text := "다음 실제 근무 1회에 적용하며\n브리핑 취소로 소모하지 않습니다."
 	if not can_buy:
 		w2_text = "잔고가 %s 부족해요. (보유 %s)" % [Rules.won(cost - balance), Rules.won(balance)]
 	var w2 := caption(warn_box, "W2",
-			Rect2(14.0 if big else 16.0, 66.0 if big else 58.0, ww - (28.0 if big else 32.0), 94.0 if big else 68.0),
-			w2_text, 24 if big else 18, Color("5a382e"))
+			Rect2(text_x, 66.0 if big else 56.0, text_w, 94.0 if big else 74.0),
+			w2_text, 23 if big else 18, Color("5a382e"))
+	w2.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if a19_tex else HORIZONTAL_ALIGNMENT_CENTER
 	w2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var btn_w := 284.0 if big else 224.0
 	var btn_h := 88.0 if big else 68.0
@@ -717,9 +771,17 @@ func _execute_purchase(id: String) -> void:
 	refresh()
 	_show_status("")
 	_play_drop(id)
-	var toast_msg := "⚡ 체력 %d%% → %d%% (+%d%%)" % [before, after, gain]
+	var prod: Dictionary = Data.PRODUCTS.get(id, {})
+	var pname: String = str(prod.get("name", "간식"))
+	var spent: int = int(response.get("spent", prod.get("price", 0)))
+	var after_bal: int = int(response.player.get("balance_krw", 0))
+	var toast_msg := ""
 	if is_alcohol:
-		toast_msg += "\n19 · 다음 근무 첫 오분류 즉시 게임오버!"
+		toast_msg = "⚡ %s · 체력 %d%% → %d%% (+%d%%)\n19 · 다음 근무 시 첫 오분류 즉시 게임오버!" % [pname, before, after, gain]
+	elif spent > 0:
+		toast_msg = "⚡ %s · 체력 %d%% → %d%% (+%d%%)\n사용 %s · 남은 잔고 %s" % [pname, before, after, gain, Rules.won(spent), Rules.won(after_bal)]
+	else:
+		toast_msg = "⚡ %s 보충 · 체력 %d%% → %d%% (+%d%%)" % [pname, before, after, gain]
 	_show_recovery_toast(toast_msg, is_alcohol)
 	AppState.play_sfx("S28")
 	AppState.play_sfx("S29")
