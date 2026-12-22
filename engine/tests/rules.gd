@@ -287,6 +287,16 @@ func _shift_rules() -> void:
 	check(int(w_giveup.total) == 0, "give up yields 0")
 	check(ShiftRules.resolve_end_reason(false, true, true, true) == "alcohol_gameover", "alcohol overrides hp zero")
 	check(ShiftRules.is_metro_address("경기 수원시") and not ShiftRules.is_metro_address("부산 남구"), "metro address check")
+	# 8-direction adjacency & branching drag rules (PDF p.42)
+	check(ShiftRules.is_adjacent_8(0, 1, 5) and ShiftRules.is_adjacent_8(0, 6, 5), "orthogonal & diagonal adjacent")
+	check(not ShiftRules.is_adjacent_8(0, 2, 5) and not ShiftRules.is_adjacent_8(4, 5, 5), "gap and row-wrap rejected")
+	check(ShiftRules.can_collect_cell([0, 1], 5, 5), "branch from earlier selected cell allowed")
+	check(not ShiftRules.can_collect_cell([0, 1], 10, 5), "distant cell rejected")
+	# Column gravity (PDF p.42)
+	var g := ["A", "B", null, "C", "D", null]
+	ShiftRules.apply_column_gravity(g, 2, 3)
+	check(g[0] == null and g[2] == "A" and g[4] == "D", "col 0 drops A above D")
+	check(g[1] == null and g[3] == "B" and g[5] == "C", "col 1 drops B above C")
 	check(HangulIme.infer_commit("난", "나", true) == "", "backspace 난->나 does not commit")
 	check(HangulIme.infer_commit("하", "핳", false) == "" and HangulIme.infer_commit("핳", "하", false) == "하", "repeated 하하")
 

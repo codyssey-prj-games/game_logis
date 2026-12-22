@@ -17,6 +17,43 @@ static func is_metro_address(addr: String) -> bool:
 	return addr.begins_with("서울") or addr.begins_with("경기") or addr.begins_with("인천")
 
 
+static func is_adjacent_8(a: int, b: int, cols: int) -> bool:
+	if a < 0 or b < 0 or a == b or cols <= 0:
+		return false
+	var ar := a / cols
+	var ac := a % cols
+	var br := b / cols
+	var bc := b % cols
+	return absi(ar - br) <= 1 and absi(ac - bc) <= 1
+
+
+static func can_collect_cell(drag_indices: Array, target_idx: int, cols: int) -> bool:
+	if target_idx < 0:
+		return false
+	if drag_indices.is_empty():
+		return true
+	if drag_indices.has(target_idx):
+		return false
+	for existing in drag_indices:
+		if is_adjacent_8(int(existing), target_idx, cols):
+			return true
+	return false
+
+
+static func apply_column_gravity(grid: Array, cols: int, rows: int) -> void:
+	if cols <= 0 or rows <= 0 or grid.size() < cols * rows:
+		return
+	for c: int in cols:
+		var write_r := rows - 1
+		for r: int in range(rows - 1, -1, -1):
+			var idx := r * cols + c
+			if grid[idx] != null:
+				if write_r != r:
+					grid[write_r * cols + c] = grid[idx]
+					grid[idx] = null
+				write_r -= 1
+
+
 static func carry_stamina_cost(count: int, reduction_pct: int) -> float:
 	if count <= 0:
 		return 0.0

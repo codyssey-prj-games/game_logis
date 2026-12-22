@@ -19,6 +19,8 @@ var _first_shift := false
 var _overtime := false
 var _paused := false
 var _starting_cd := true
+var _from_handoff := false
+var _next_scripted_other := false
 var _finished := false
 
 # Carry-over + Outbound stats
@@ -98,7 +100,19 @@ func build() -> void:
 	_sync_switch_visuals(true)
 	_spawn_box("경기 수원시", true, false, _belt_top_y + 150.0)
 	_refresh_hud()
-	_run_start_countdown()
+	if _from_handoff:
+		# PDF p.27: Integrated handoff skips second countdown; input/timer hold until 0.85s truck wipe completes
+		_starting_cd = true
+		_cd_wrap.hide()
+		_guide_banner.hide()
+		_next_scripted_other = true
+	else:
+		_run_start_countdown()
+
+
+func begin_after_handoff() -> void:
+	_starting_cd = false
+	_spawn_timer = 0.75
 
 
 func _draw_bg() -> void:
@@ -114,6 +128,7 @@ func _init_state() -> void:
 	_stamina_reduction = int(plan.get("stamina_reduction", 0))
 	_alcohol_risk = bool(plan.get("alcohol_risk", false))
 	_first_shift = bool(plan.get("first_shift", false))
+	_from_handoff = bool(plan.get("from_handoff", false))
 	_delivered = int(plan.get("delivered", 0))
 	_bundle4_count = int(plan.get("bundle4_count", 0))
 	_gold_count = int(plan.get("gold_count", 0))
@@ -516,6 +531,10 @@ func _process(delta: float) -> void:
 
 
 func _spawn_next_box() -> void:
+	if _next_scripted_other:
+		_next_scripted_other = false
+		_spawn_box("부산 남구", false, false, _belt_top_y + 20.0)
+		return
 	var is_metro := _rng.randf() < 0.5
 	var pool: Array = ShiftRules.METRO_ADDRESSES if is_metro else ShiftRules.OTHER_ADDRESSES
 	var addr: String = pool[_rng.randi_range(0, pool.size() - 1)]

@@ -34,6 +34,7 @@ var cut := randi_range(1, 6)
 var paused_at := -1
 var page: Control
 var suspended: Control
+var _seen_handoff_line := false
 
 
 func _ready() -> void:
@@ -325,7 +326,7 @@ func _open_sorting(cfg: Dictionary) -> void:
 	sc.api = api
 	sc.catalog = catalog
 	sc.configure(cfg)
-	sc.handoff_outbound.connect(_open_outbound)
+	sc.handoff_outbound.connect(_handoff_to_outbound)
 	sc.shift_finished.connect(_on_shift_finished)
 	sc.closed.connect(_return_to_parent)
 	page = sc
@@ -346,6 +347,127 @@ func _open_outbound(cfg: Dictionary) -> void:
 	page = oc
 	$Stage.add_child(page)
 	$Stage.move_child(modal, -1)
+
+
+func _handoff_to_outbound(cfg: Dictionary) -> void:
+	# PDF p.27 (#5-5): Truck crosses left->right within 1s revealing Outbound belt behind it; no 2nd countdown.
+	if page == null:
+		_open_outbound(cfg)
+		return
+	var old_page := page
+	var oc := PAGES["outbound"].instantiate()
+	oc.api = api
+	oc.catalog = catalog
+	oc.configure(cfg)
+	oc.shift_finished.connect(_on_shift_finished)
+	oc.closed.connect(_return_to_parent)
+
+	var reveal_clip := Control.new()
+	reveal_clip.name = "HandoffRevealClip"
+	reveal_clip.clip_contents = true
+	reveal_clip.mouse_filter = Control.MOUSE_FILTER_STOP
+	reveal_clip.position = Vector2(-240, -240)
+	reveal_clip.size = Vector2(0, 1800)
+	oc.position = Vector2(240, 240)
+	reveal_clip.add_child(oc)
+	$Stage.add_child(reveal_clip)
+
+	var wipe_layer := Control.new()
+	wipe_layer.name = "HandoffWipeLayer"
+	wipe_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	wipe_layer.position = Vector2(-240, -240)
+	wipe_layer.size = Vector2(1200, 1800)
+	$Stage.add_child(wipe_layer)
+	$Stage.move_child(modal, -1)
+
+	var tw_w := 480.0
+	var tw_h := 320.0
+	var truck := Control.new()
+	truck.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	truck.position = Vector2(-tw_w, 690.0)
+	truck.size = Vector2(tw_w, tw_h)
+	wipe_layer.add_child(truck)
+
+	var sl_tex: Texture2D = catalog.texture("sorting.fx_handoff_speedlines")
+	if sl_tex:
+		var sl := TextureRect.new()
+		sl.texture = sl_tex
+		sl.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sl.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sl.position = Vector2(-220, 24)
+		sl.size = Vector2(260, 260)
+		truck.add_child(sl)
+
+	var body := TextureRect.new()
+	body.texture = catalog.texture("sorting.truck_handoff_kim")
+	body.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	body.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.size = Vector2(tw_w, tw_h)
+	truck.add_child(body)
+
+	var wtex: Texture2D = catalog.texture("sorting.truck_wheel_common")
+	var wheels: Array[TextureRect] = []
+	for anch: Vector2 in [Vector2(0.276, 0.795), Vector2(0.753, 0.795)]:
+		var w := TextureRect.new()
+		w.texture = wtex
+		w.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		w.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		w.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var wsz := 80.0
+		w.position = Vector2(anch.x * tw_w - wsz * 0.5, anch.y * tw_h - wsz * 0.5)
+		w.size = Vector2(wsz, wsz)
+		w.pivot_offset = Vector2(wsz * 0.5, wsz * 0.5)
+		truck.add_child(w)
+		wheels.append(w)
+
+	# First connection shows Kim's speech bubble; subsequent connections omit it (PDF p.27)
+	if not _seen_handoff_line:
+		_seen_handoff_line = true
+		var sb := TextureRect.new()
+		sb.texture = catalog.texture("sorting.ui_handoff_speech_bubble")
+		sb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		sb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sb.position = Vector2(20, -148)
+		sb.size = Vector2(440, 140)
+		truck.add_child(sb)
+		var lbl := Label.new()
+		lbl.position = Vector2(22, 16)
+		lbl.size = Vector2(396, 88)
+		lbl.text = "형님! 이제 출고하러 갑시다!"
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		lbl.add_theme_font_size_override("font_size", 26)
+		lbl.add_theme_color_override("font_color", Color("2b1e17"))
+		sb.add_child(lbl)
+
+	var dur := 0.85
+	var start_x := -tw_w
+	var end_x := 1280.0
+	var tw := create_tween()
+	tw.tween_method(func(x: float):
+		truck.position.x = x
+		reveal_clip.size.x = clampf(x + tw_w * 0.42, 0.0, 1200.0)
+	, start_x, end_x, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	for w: TextureRect in wheels:
+		tw.parallel().tween_property(w, "rotation", TAU * 3.0, dur)
+	await tw.finished
+	if not is_inside_tree():
+		return
+	reveal_clip.remove_child(oc)
+	$Stage.add_child(oc)
+	oc.position = Vector2.ZERO
+	page = oc
+	wipe_layer.queue_free()
+	reveal_clip.queue_free()
+	if is_instance_valid(old_page):
+		old_page.hide()
+		old_page.queue_free()
+	catalog.release("sorting.")
+	$Stage.move_child(modal, -1)
+	oc.begin_after_handoff()
 
 
 func _on_shift_finished(summary: Dictionary) -> void:

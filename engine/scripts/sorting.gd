@@ -28,7 +28,7 @@ var _health_pct := 75.0
 var _start_health := 75.0
 var _used_health := 0.0
 var _stamina_reduction := 0
-var _max_bundle_cap := 4
+var _max_bundle_cap := 6
 var _alcohol_risk := false
 var _first_shift := false
 var _overtime := false
@@ -53,6 +53,7 @@ var _dragging := false
 var _drag_cat := ""
 var _drag_indices: Array[int] = []
 var _drag_pos := Vector2.ZERO
+var _last_drag_pos := Vector2.ZERO
 
 # Trucks
 var _truck_counts := [0, 0, 0, 0]
@@ -140,7 +141,7 @@ func _init_state() -> void:
 	_start_health = clampf(float(plan.get("health_pct", AppState.player.get("health_pct", 75))), 0.0, 100.0)
 	_health_pct = _start_health
 	_stamina_reduction = int(plan.get("stamina_reduction", 0))
-	_max_bundle_cap = clampi(4 + int(plan.get("capacity_bonus", 0)), 4, 10)
+	_max_bundle_cap = clampi(6 + int(plan.get("capacity_bonus", 0)), 6, 12)
 	_alcohol_risk = bool(plan.get("alcohol_risk", false))
 	_first_shift = bool(plan.get("first_shift", false))
 
@@ -621,19 +622,36 @@ func _begin_drag(pos: Vector2) -> void:
 	_drag_cat = str(_grid[idx].cat)
 	_drag_indices = [idx]
 	_drag_pos = pos
+	_last_drag_pos = pos
 	_guide_wrap.hide()
 	AppState.play_sfx("S03")
 	_sync_drag_visuals()
 
 
+func _try_collect_cell(idx: int) -> bool:
+	if idx < 0 or idx >= _grid.size() or _grid[idx] == null:
+		return false
+	if _drag_indices.size() >= _max_bundle_cap:
+		return false
+	var item: Dictionary = _grid[idx]
+	if str(item.cat) != _drag_cat:
+		return false
+	if not ShiftRules.can_collect_cell(_drag_indices, idx, _cols):
+		return false
+	_drag_indices.append(idx)
+	AppState.play_sfx("S03")
+	return true
+
+
 func _update_drag(pos: Vector2) -> void:
+	var prev := _last_drag_pos
 	_drag_pos = pos
-	var idx := _hit_cell(pos)
-	if idx >= 0 and _grid[idx] != null:
-		var item: Dictionary = _grid[idx]
-		if str(item.cat) == _drag_cat and not _drag_indices.has(idx) and _drag_indices.size() < _max_bundle_cap:
-			_drag_indices.append(idx)
-			AppState.play_sfx("S03")
+	_last_drag_pos = pos
+	var dist := prev.distance_to(pos)
+	var steps := maxi(1, int(ceilf(dist / 20.0)))
+	for s: int in range(1, steps + 1):
+		var sample := prev.lerp(pos, float(s) / float(steps))
+		_try_collect_cell(_hit_cell(sample))
 	_sync_drag_visuals()
 
 
@@ -647,7 +665,7 @@ func _sync_drag_visuals() -> void:
 		_bubble.position = _drag_pos + Vector2(22.0, -78.0)
 		var is_full := _drag_indices.size() >= _max_bundle_cap
 		_bubble_bg.texture = catalog.texture("sorting.ui_drag_count_bubble_full" if is_full else "sorting.ui_drag_count_bubble_normal") if catalog else null
-		_bubble_lbl.text = "%d/%d" % [_drag_indices.size(), _max_bundle_cap]
+		_bubble_lbl.text = "가득!" if is_full else ("%d/%d" % [_drag_indices.size(), _max_bundle_cap])
 		_bubble.show()
 	else:
 		_bubble.hide()
@@ -683,6 +701,7 @@ func _apply_correct_drop(truck_idx: int, picked: Array[int]) -> void:
 			gold_in_bundle += 1
 		sample_texs.append(str(item.tex))
 		_grid[idx] = null
+	ShiftRules.apply_column_gravity(_grid, _cols, _rows)
 	_delivered += cnt
 	_gold_count += gold_in_bundle
 	if cnt >= 4:
@@ -860,49 +879,24 @@ func _start_handoff_to_outbound() -> void:
 	_dragging = false
 	_trail_line.clear_points()
 	_bubble.hide()
-	# Stamp + Kim's handoff truck with spinning wheels (Design/README anchors: 0.276, 0.795 & 0.753, 0.795)
+	# PDF p.27: Show '분류 완료!' stamp over the board, then hand off immediately to main.gd truck-wipe transition
 	var stamp := TextureRect.new()
 	stamp.texture = catalog.texture("sorting.fx_sorting_complete_stamp") if catalog else null
 	stamp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	stamp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	stamp.mouse_filter = MOUSE_FILTER_IGNORE
 	put(_fx_layer, stamp, "Stamp", Rect2(140, 340, 440, 220))
-
-	var truck := Control.new()
-	put(_fx_layer, truck, "HandoffTruck", Rect2(-460, 560, 420, 280))
-	var timg := TextureRect.new()
-	timg.texture = catalog.texture("sorting.truck_handoff_kim") if catalog else null
-	timg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	timg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	put(truck, timg, "Body", Rect2(0, 0, 420, 280))
-	var wtex: Texture2D = catalog.texture("sorting.truck_wheel_common") if catalog else null
-	var wheels: Array[TextureRect] = []
-	for anch: Vector2 in [Vector2(0.276, 0.795), Vector2(0.753, 0.795)]:
-		var w := TextureRect.new()
-		w.texture = wtex
-		w.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		w.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var wsz := 70.0
-		put(truck, w, "Wheel", Rect2(anch.x * 420.0 - wsz * 0.5, anch.y * 280.0 - wsz * 0.5, wsz, wsz))
-		w.pivot_offset = Vector2(wsz * 0.5, wsz * 0.5)
-		wheels.append(w)
-
-	var sb := Panel.new()
-	var sbtex: Texture2D = catalog.texture("sorting.ui_handoff_speech_bubble") if catalog else null
-	if sbtex:
-		sb.add_theme_stylebox_override("panel", Style.surface(sbtex))
-	put(_fx_layer, sb, "Speech", Rect2(120, 210, 480, 140))
-	caption(sb, "Text", Rect2(20, 10, 440, 100), "분류 끝! 출고장으로 출발한다!", 28, INK)
-
+	stamp.pivot_offset = Vector2(220, 110)
+	stamp.scale = Vector2(0.55, 0.55)
 	var tw := create_tween()
-	tw.tween_property(truck, "position:x", 820.0, 1.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-	for w: TextureRect in wheels:
-		tw.parallel().tween_property(w, "rotation", TAU * 3.0, 1.35)
+	tw.tween_property(stamp, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await tw.finished
 	if not is_inside_tree():
 		return
 	handoff_outbound.emit({
 		"shift_id": _shift_id,
 		"mode": "integrated",
+		"from_handoff": true,
 		"target": _target,
 		"duration": _time_left,
 		"health_pct": _health_pct,
