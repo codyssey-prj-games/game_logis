@@ -189,3 +189,4 @@ flowchart LR
 - [정적 문서 배포 상태](https://github.com/codyssey-prj-games/game_logis/actions/workflows/pages.yml) · Jekyll 없이 필요한 HTML, Plan PDF와 미리보기 PNG만 Actions에서 게시한다.
 - 배포 스크립트는 HTML의 문서 링크를 GitHub Markdown 열람 주소로 연결하며 로컬 원본의 상대경로는 유지한다. 새 공개 HTML·에셋을 추가할 때 `.github/scripts/build_pages.py`와 `.github/workflows/pages.yml`의 게시 대상 및 트리거를 같이 갱신한다.
 - [웹사이트 첫 화면](https://codyssey-prj-games.github.io/game_logis/)은 그래픽 대시보드로 연결된다.
+- 2026-12-22 최초 정적 게시 [실행 기록](https://github.com/codyssey-prj-games/game_logis/actions/runs/50987480273) · 전체 43초(기존 약 47분), 13개 파일 67.27 MiB. 게시 HTML·PDF·PNG와 GitHub Markdown 링크 HTTP 200 확인. README 등 게시 대상 외 변경 시 Pages를 다시 빌드하지 않는다.
