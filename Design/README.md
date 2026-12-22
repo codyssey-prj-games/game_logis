@@ -14,11 +14,11 @@
 |`Pantry/bg/`, `Pantry/snacks/`, `Pantry/ui/`|100|B안 빨간 주유소 자판기 배경1(`1920×2560`) + S01–S50 간식 50종 + `#2-4` 자판기·술경고·휴식AD·**4필터 탭 칩**·**v2.10 무료 물 빈 배지(`ui_badge_free_water`)** UI 49종 *(시안 6 음주 경고 2종 포함 · 삭제된 구 `#2-5` 팝업·토스트 9종 제거 완료)*|
 |`Ranking/bg/`, `Ranking/fx/`, `Ranking/ui/`|60|C안 축제 전광판 배경1 + 축하 FX 10종 + UI 49종(v2.4 5카테고리 완성 탭 `물류왕·분류왕·체력왕·구매왕·정산왕`·`역대 수집 기록`·우상단 왕관 14종 포함)|
 |`GrowthTree/bg/`, `GrowthTree/icons/`, `GrowthTree/ui/`|47|`#3 물류대통` 배경1 + 유잭맨 화풍 심볼 6종(`512×512`) + UI 40종(기존 v1.3 23종 + **최신 `GROWTH-03 v1.4` C구역 4갈래 노선도 UI 17종 추가**)|
-|`Outbound/bg/`, `Outbound/belt/`, `Outbound/boxes/`, `Outbound/trucks/`, `Outbound/fx/`, `Outbound/ui/`|56|**`#4~#4-6 물류왕 · 출고` 옵션 1 리뉴얼(탑뷰 직결) + v2.10 신규 5종**: 스포트라이트 창고 배경1(`1920×2560`) + 메인벨트·옵션1 곡선분기레일·분리스위치 9종 + 0° 직교 상자·판정 6종 + **빈 탑뷰 오픈 트럭 2종**·낙하화살표·도크필·FX 13종 + **물량 폭주 경고 비네트 FX 1종** + HUD·피드백·코칭·폭주/출고잔업 리본·**가속 인디케이터(`ui_boost_indicator_x2`)·도크 고대비 도형 4종(`icon_dock_shape_01~04`)** UI 26종 *(구 측면 트럭 6종·대형 도크 카드 2종 삭제)*|
-|`Sorting/bg/`, `Sorting/items/`, `Sorting/trucks/`, `Sorting/fx/`, `Sorting/ui/`|52|**`#5~#5-5 분류왕 · 적재` AFTER 리뉴얼**: 스포트라이트 창고 배경1(`1920×2560`) + **9-슬라이스 원목 작업대**·우드 셀·바닥 스텐실 4종 + 승인 A+B 병맛 탑뷰 물품 12종·황금프레임(13) + **빈 탑뷰 오픈 트럭 4종**·카테고리 배지 4종·카운트필·연기·`#5-5` 0° 김반장 전환트럭+회전바퀴(14) + 황금궤적·초록체크·별빛·가이드·도장 FX 10종 + HUD·진행바·리본·하단바 UI 10종|
+|`Outbound/bg/`, `Outbound/belt/`, `Outbound/boxes/`, `Outbound/trucks/`, `Outbound/fx/`, `Outbound/ui/`|60|**`#4~#4-6 물류왕 · 출고` 옵션 1 리뉴얼 + v2.10 안 2-B · 하이-탑뷰 배경**: **손그림 하이-탑뷰 창고 배경1(`1920×2560`, 수직 2주차선)** + 메인벨트·옵션1 곡선분기레일·분리스위치 9종 + **송장 세로 확장 0° 직교 상자 4종·테두리 없는 순수 도형 4종(`icon_box_shape_01~04`)·판정 2종 (10)** + **빈 탑뷰 오픈 트럭 2종**·낙하화살표·도크필·FX 13종 + 물량 폭주 경고 비네트 FX 1종 + HUD·피드백·코칭·폭주/출고잔업 리본·**가속 인디케이터(`ui_boost_indicator_x2`)·도크 원형 도형 4종(`icon_dock_shape_01~04`)** UI 26종|
+|`Sorting/bg/`, `Sorting/items/`, `Sorting/trucks/`, `Sorting/fx/`, `Sorting/ui/`|52|**`#5~#5-5 분류왕 · 적재` AFTER 리뉴얼 + 하이-탑뷰 배경**: **손그림 하이-탑뷰 창고 배경1(`1920×2560`, `#4` 동일 화풍 · 수직 평행 4주차선)** + **9-슬라이스 원목 작업대**·우드 셀·바닥 스텐실 4종 + 승인 A+B 병맛 탑뷰 물품 12종·황금프레임(13) + **빈 탑뷰 오픈 트럭 4종**·카테고리 배지 4종·카운트필·연기·`#5-5` 0° 김반장 전환트럭+회전바퀴(14) + 황금궤적·초록체크·별빛·가이드·도장 FX 10종 + HUD·진행바·리본·하단바 UI 10종|
 |`Pause/bg/`, `Pause/ui/`|11|**인게임 공용 `일시정지 & 근무 포기 확인` (`PDF v2.10 55~56쪽`)**: 철제 창고 셔터 작업장 가림막 배경1(`1920×2560`) + **2줄 현황 확대 일시정지 모달·최대 3줄 경고 확대 포기 모달**·4종 버튼 10종 *(재개 3·2·1은 `Briefing/ui/` 재사용)*|
 |`Result/bg/`, `Result/ui/`, `Result/fx/`|22|**`#6 근무 결과 · 일당 급여 명세서` (`PDF v2.10 57~58쪽`)**: 퇴근 데스크 배경1(`1920×2560`) + **스크롤 대응(고정 점선 제거) 급여봉투·영수증**·3종 리본·도장·배지·4종 버튼·정산 지연 복구 모달 18종 + **전용 금빛 축하 FX 3종(`sparkle_gold`, `glow_orb`, `confetti_gold`)**|
-|합계|**605**|전체 12개 장면 폴더(`#1`~`#6` + 공용 `Pause`) **100% 납품 완료** · 하위 `.md` 0개|
+|합계|**609**|전체 12개 장면 폴더(`#1`~`#6` + 공용 `Pause`) **100% 납품 완료** · 하위 `.md` 0개|
 
 ## 적용 규칙
 
@@ -154,10 +154,10 @@ S01–S20은 기획서의 20상품, S21–S50은 추가 제안입니다. 가격�
 - `ui/` `설정` 팝업 UI (**8종**): `ui_settings_modal_panel`(`설정` · 저장 버튼 없음), `btn_settings_close_{default,pressed}`(4x HD `[✕]`), `ui_settings_row_panel`, `btn_toggle_{on,off}`(4x HD `ON`/`OFF` 토글), `btn_settings_link_{default,pressed}`(`보기 ›`)
 - *(DEV-05 반영: 로비 미니 사원증 미사용 `?` 버튼 `btn_rank_help_{default,pressed}` 2종 제거 완료)*
 
-### 8. `Outbound/` — `#4~#4-6 물류왕 · 출고` (`OUTBOUND-04 · 옵션 1 탑뷰 직결 리뉴얼 + v2.10` · 56 PNG · 2026-12-22)
-- `bg/` (**1종** · `1920×2560` RGB): `bg_outbound_warehouse_v2_3x4.png` (천장 스포트라이트 2등 · 좌우 대형 박스 선반 · 하단 2주차 베이 아스팔트 · 벨트/트럭 완전 분리형)
+### 8. `Outbound/` — `#4~#4-6 물류왕 · 출고` (`OUTBOUND-04 · 옵션 1 + 안 2-B · 하이-탑뷰 배경` · 60 PNG · 2026-12-23)
+- `bg/` (**1종** · `1920×2560` RGB): `bg_outbound_warehouse_v2_3x4.png` (**손그림 코믹 하이-탑뷰 리뉴얼** — 스포트라이트 2등·우드 데크·양측 선반·노랑-검정 경고선·**트럭 중심 `22.6% · 77.4%` 수직 평행 노란 주차선 2베이**)
 - `belt/` (**9종** · RGBA): `belt_main_frame`(`520×1360` · 중앙 투명 프레임 — **반드시 아래에 `belt_roller_tile`(`384×256`) 수직 타일 스크롤 배치** + 상단 `belt_entry_gate`(`540×120`)), **옵션 1 곡선 발광 분기 레일 4종** `belt_fork_rail_{left,right}_{active,inactive}`(`600×560` · 좌우 대칭), **독립 분리 스위치 2종** `ui_switch_hub_base`(`320×320`) + `ui_switch_arrow`(`220×220` · 기본 방향 우측 `→`, Godot `rotation_degrees` 좌분기 `145°` / 우분기 `35°`)
-- `boxes/` (**6종** · RGBA): **완전 직교 0° 택배 박스 4종** `box_parcel_{default,hint_metro,hint_other,gold}`(`512×512` · 수평 빈 송장 라벨), `badge_box_{check,wrong}`(2종 · `256×256`)
+- `boxes/` (**10종** · RGBA): **안 2-B 송장 세로 확장 0° 직교 빈 박스 4종** `box_parcel_{default,hint_metro,hint_other,gold}`(`512×512` · 바코드/하단음각 제거 · 세로 확장 흰 송장), **박스 전용 테두리 없는 순수 도형 4종** `icon_box_shape_01~04`(`160×160` · 4x SSAA · 파랑 `●` / 청록 `▲` / 주황 `■` / 황금 `★` — **`512²` 박스 합성 권장 중심 `(256, 326)` [`0.500, 0.637`], 크기 `186×186`**), `badge_box_{check,wrong}`(2종 · `256×256`)
 - `trucks/` (**13종** · RGBA): **빈 탑뷰 오픈 트럭 2종** `truck_outbound_empty_metro`(수도권 블루 · `480×760`) & `truck_outbound_empty_other`(그 외 국내 오렌지 · `480×760`), 박스 낙하 발광 화살표 2종 `fx_drop_arrow_{metro,other}`(`192×220`), 하단 콤팩트 라벨·게이지 빈 필 `ui_outbound_dock_pill`(`460×136`), 배기 연기 `fx_truck_exhaust_puff`(`256×256`), 기존 유지 7종 `ui_truck_load_{track,fill,fill_full}`(`540×72`), `ui_truck_depart_bubble`(`320×160`), `fx_truck_full_spark`(`384×256`), `fx_truck_depart_speedlines`(`384×256`), `icon_truck_selected_check`(`192×192`)
   - **엔진 동적 적재 `bed_rect` 규격 (2대 0px 오차 일치)**: `Rect2(119, 70, 242, 391)` (`X 24.8%~75.2%, Y 9.2%~60.7%`) — 적재 단계별 트럭 스프라이트 없이 빈 트럭 짐칸에 0° 박스를 직접 쌓고, 만차 시 `position.y` 하향 + 배기 연기 출발 연출
   - *(구 3/4 측면 트럭 6종 `truck_{metro,other}_{empty,loading,full}` 및 구 대형 사각 도크 카드 2종 `ui_truck_dock_{active,inactive}` 삭제 정리 완료)*
@@ -171,7 +171,7 @@ S01–S20은 기획서의 20상품, S21–S50은 추가 제안입니다. 가격�
 - **랭킹 불꽃놀이 FX 3종 (`Ranking/fx/fx_firework_{gold,coral,mint}.png` · `320×320`):** 원형 반투명 배경 100% 제거, 불꽃 선·별빛·스파크만 순수 투명 배경(RGBA)으로 4x SSAA 재생성.
 
 ### 10. `Sorting/` — `#5~#5-5 분류왕 · 적재` (`SORT-05 v2.8 · AFTER 리뉴얼 확정` · 52 PNG · 2026-12-21)
-- `bg/` (**5종**): `bg_sorting_warehouse_v2_3x4.png`(`1920×2560` RGB · 스포트라이트 2등·좌우 파렛트·미니벨트·하단 4칸 주차 베이), `bg_sorting_hidden_reveal.png`(`1024×1024` RGBA · `#5-4` 잔업 바닥 유잭맨 스텐실), **`ui_wood_table_frame_9slice.png`(`512×512` RGBA · 9-슬라이스 원목 작업대)**, `ui_wood_slot_empty.png`(`256×256` RGBA · 나무 음각 셀), `ui_wood_slot_selected.png`(`256×256` RGBA · 황금 선택 셀)
+- `bg/` (**5종**): `bg_sorting_warehouse_v2_3x4.png`(`1920×2560` RGB · **손그림 코믹 하이-탑뷰 리뉴얼** · `#4`와 동일 화풍 · 스포트라이트 2등·좌우 선반/미니벨트·**수직 평행 노란 4주차 베이**), `bg_sorting_hidden_reveal.png`(`1024×1024` RGBA · `#5-4` 잔업 바닥 유잭맨 스텐실), **`ui_wood_table_frame_9slice.png`(`512×512` RGBA · 9-슬라이스 원목 작업대)**, `ui_wood_slot_empty.png`(`256×256` RGBA · 나무 음각 셀), `ui_wood_slot_selected.png`(`256×256` RGBA · 황금 선택 셀)
   - **9-슬라이스(`NinePatchRect`) `5×4`·`6×6`·`8×10` 넘침 방지 규격**: `patch_margin_{left,top,right,bottom} = 44px`, 내부 격자 여백 권장 `50px` (`cell = floor(min((table_w - 100) / cols, (table_h - 100) / rows))`) → 모든 격자 비율에서 안쪽 테두리 안쪽으로 완전 수납
   - **배경 4주차 베이 X 중심 좌표**: `14.2% · 38.1% · 62.0% · 85.8%` (각 베이 폭 `23.8%`)
 - `items/` (**13종** · `512×512` RGBA · 승인 A+B 퓨전 탑뷰 1:1 정사각 통일): 과일 3종 `item_fruit_{apple,grapes,watermelon}`, 장난감 3종 `item_toy_{bear,duck,robot}`, 옷 3종 `item_cloth_{tshirt,jeans,dress}`, 공 3종 `item_ball_{soccer,basketball,tennis}`, 황금 물품 공용 테두리 `fx_item_gold_frame`
@@ -196,5 +196,9 @@ S01–S20은 기획서의 20상품, S21–S50은 추가 제안입니다. 가격�
 - **`Pause/ui/` 수정 2종**: `ui_pause_modal_panel.png`(현황 박스 `87→161px` 2줄 대응), `ui_giveup_confirm_panel.png`(코랄 경고 칸 `213→285px` 최대 3줄 대응)
 - **`Result/ui/` 수정 1종**: `ui_result_envelope_receipt.png`(내부 고정 점선 2줄 제거 — 본문 `ScrollContainer` + 하단 입금액·3버튼 고정 대응)
 - **`Pantry/ui/` 수정 1종**: `ui_badge_free_water.png`(`204×56` · 구 `"무료 · 30%"` 텍스트 제거, 런타임 `"무료 3/3" → "소진 0/3"` 출력용 빈 배지화)
+
+### 14. 안 2-B 대형 순수 도형 박스 & `#4`·`#5` 손그림 하이-탑뷰 배경 통일 — 신규 4 PNG + 교체 6 PNG (총 10종 · 2026-12-23)
+- **`Outbound/boxes/` 교체 4종 + 신규 4종 (안 2-B)**: `box_parcel_{default,gold,hint_metro,hint_other}.png`(`512×512` · 바코드/하단음각 제거 및 흰 송장 세로 확장), `icon_box_shape_01~04.png`(`160×160` RGBA · 원형 테두리 없는 순수 `● ▲ ■ ★` 4종 — 박스 중앙 `(256, 326)` 크기 `186×186` 합성 권장, 트럭 지붕은 기존 `Outbound/ui/icon_dock_shape_01~04.png` 유지)
+- **`Outbound/bg/` & `Sorting/bg/` 교체 2종 (손그림 하이-탑뷰 통일)**: `Outbound/bg/bg_outbound_warehouse_v2_3x4.png`(`1920×2560` · 수직 평행 2주차 베이 `22.6% · 77.4%`), `Sorting/bg/bg_sorting_warehouse_v2_3x4.png`(`1920×2560` · 수직 평행 4주차 베이 `14.2% · 38.1% · 62.0% · 85.8%`)
 
 장면별 제작 세부사항은 실제 이미지와 최신 통합기획 PDF를 함께 확인합니다. 이 README는 에셋 존재/파일명/납품 상태를 설명하며 엔진 임포트 및 구현 완료를 의미하지 않습니다.
