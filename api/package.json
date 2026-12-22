@@ -1,0 +1,17 @@
+{
+  "name": "logis-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "db:local": "wrangler d1 migrations apply logis-db --local",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/integration.mjs",
+    "deploy:trial": "wrangler deploy"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "wrangler": "4.171.0"
+  }
+}

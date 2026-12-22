@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>물류왕 API·저장·DB 요약</title>
+<style>
+:root {
+  --ink:#142438;
+  --muted:#57677a;
+  --line:#dce4ec;
+  --panel:#fff;
+  --page:#f2f5f8;
+  --navy:#183854;
+  --green:#16815a;
+  --blue:#2677b7;
+  --amber:#a56a11;
+  --red:#ac3234;
+}
+* {
+  box-sizing:border-box;
+}
+html {
+  scroll-behavior:smooth;
+}
+body {
+  margin:0;
+  background:var(--page);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  font-size:15px;
+  line-height:1.65;
+}
+a {
+  color:#21649a;
+  text-underline-offset:3px;
+}
+a:hover {
+  text-decoration:none;
+}
+header {
+  background:#183854;
+  color:#fff;
+  padding:38px 28px 33px;
+}
+header .wrap {
+  position:relative;
+}
+header a {
+  color:#fff;
+}
+header h1 {
+  font-size:clamp(29px,4vw,42px);
+  letter-spacing:-.06em;
+  line-height:1.16;
+  margin:7px 0 13px;
+  font-weight:800;
+}
+.sub {
+  color:#dfe9f3;
+  font-size:14px;
+}
+.nav {
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-top:18px;
+  font-size:14px;
+}
+.nav a {
+  font-weight:650;
+  text-decoration:none;
+  color:#eaf1f7;
+}
+.wrap {
+  max-width:1160px;
+  margin:auto;
+}
+main {
+  padding:25px 28px 48px;
+}
+.section {
+  margin-top:37px;
+}
+.section-head {
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-bottom:14px;
+}
+h2 {
+  font-size:25px;
+  margin:0;
+  letter-spacing:-.05em;
+  line-height:1.2;
+}
+h3 {
+  font-size:17px;
+  margin:0;
+  line-height:1.4;
+  letter-spacing:-.02em;
+}
+p {
+  margin:7px 0 0;
+}
+.muted {
+  color:var(--muted);
+  font-size:13px;
+}
+.notice {
+  margin-bottom:22px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-left:5px solid var(--red);
+  border-radius:10px;
+  padding:18px 21px;
+  font-size:16px;
+}
+.notice strong {
+  font-size:17px;
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:13px;
+}
+.metric,.issue,.score,.idea {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:19px;
+  min-width:0;
+}
+.metric h3 {
+  font-size:14px;
+  color:var(--muted);
+}
+.metric-value {
+  font-size:34px;
+  letter-spacing:-.065em;
+  line-height:1.22;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  margin:9px 0 11px;
+}
+.metric-value small {
+  font-size:14px;
+  color:var(--muted);
+  font-weight:650;
+  letter-spacing:0;
+}
+.meter {
+  height:10px;
+  background:#e7ecf1;
+  border-radius:7px;
+  overflow:hidden;
+}
+.meter i,.asset-meter i {
+  height:100%;
+  display:block;
+  border-radius:inherit;
+  background:var(--blue);
+}
+.metric.done .meter i,.metric.coverage .meter i {
+  background:var(--green);
+}
+.metric.blocked .meter {
+  background:#f5d7d7;
+}
+.metric.blocked .metric-value {
+  color:var(--red);
+}
+.metric p,.score p,.idea p {
+  font-size:14px;
+  color:var(--muted);
+}
+.table-wrap {
+  overflow-x:auto;
+  background:#fff;
+  border-radius:13px;
+  border:1px solid var(--line);
+}
+table {
+  border-collapse:collapse;
+  width:100%;
+  min-width:600px;
+  table-layout:auto;
+}
+thead th {
+  background:#e9f0f6;
+  text-align:left;
+  font-size:13px;
+  color:#374d63;
+}
+td,th {
+  padding:11px 14px;
+  border-bottom:1px solid var(--line);
+  text-align:left;
+  vertical-align:middle;
+}
+tbody th {
+  font-weight:650;
+}
+tbody tr:last-child>* {
+  border-bottom:0;
+}
+.asset {
+  min-width:150px;
+  display:table-cell;
+  font-variant-numeric:tabular-nums;
+}
+.asset-meter {
+  width:85px;
+  height:7px;
+  background:#e5ebf0;
+  display:inline-block;
+  vertical-align:middle;
+  border-radius:6px;
+  margin-right:8px;
+  overflow:hidden;
+}
+.id {
+  font-size:12px;
+  color:var(--muted);
+  font-weight:650;
+  margin-right:5px;
+}
+.pill {
+  display:inline-block;
+  font-size:12px;
+  line-height:1.2;
+  font-weight:750;
+  padding:5px 8px;
+  border-radius:6px;
+  white-space:nowrap;
+}
+.pill.red {
+  background:#fce3e3;
+  color:#96252a;
+}
+.pill.yellow {
+  background:#fcf0d2;
+  color:#7d5208;
+}
+.pill.blue {
+  background:#dcebf6;
+  color:#204f76;
+}
+.issuetally {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+.issues {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+}
+.issue.p0 {
+  border-top:3px solid #c45252;
+}
+.issue.p1 {
+  border-top:3px solid #d69a37;
+}
+.issue.p2 {
+  border-top:3px solid #8d9cad;
+}
+.issue-top {
+  display:flex;
+  gap:9px;
+  align-items:center;
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:10px;
+}
+.issue h3 {
+  font-size:18px;
+}
+.issue p {
+  color:#405267;
+  font-size:14px;
+}
+.decision {
+  background:#f0f5f9;
+  border-radius:8px;
+  padding:12px;
+  margin-top:12px;
+  font-size:14px;
+  color:#2b4055;
+}
+.decision strong {
+  font-size:12px;
+  color:#567087;
+}
+.score-label {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  font-size:15px;
+}
+.score-label b {
+  font-variant-numeric:tabular-nums;
+  color:var(--navy);
+  white-space:nowrap;
+}
+.score-meter {
+  display:flex;
+  gap:5px;
+  margin-top:14px;
+}
+.score-meter i {
+  flex:1;
+  height:9px;
+  border-radius:3px;
+  background:#e4e9ef;
+}
+.score-meter i.on {
+  background:#2d709b;
+}
+.score:nth-child(3) .score-meter i.on {
+  background:var(--red);
+}
+.score:nth-child(3) {
+  border-color:#dba7a7;
+}
+.idea h3 {
+  margin-top:8px;
+}
+.variants {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin:15px 0;
+}
+.variants>div {
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#fff;
+  padding:15px;
+}
+.variants p {
+  color:var(--muted);
+  font-size:14px;
+}
+.flow {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+}
+.flow>div {
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:13px;
+  font-size:14px;
+}
+.linkbar {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.linkbar a {
+  border:1px solid #cbd7e2;
+  border-radius:7px;
+  background:#fff;
+  padding:9px 13px;
+  text-decoration:none;
+  font-weight:650;
+}
+.small-note {
+  font-size:13px;
+  color:var(--muted);
+  margin-top:10px;
+}
+footer {
+  padding:20px 28px;
+  background:white;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:13px;
+}
+@media(max-width:840px) {
+  .grid,.flow {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .variants {
+    grid-template-columns:1fr;
+  }
+  .issues {
+    grid-template-columns:1fr;
+  }
+}
+@media(max-width:520px) {
+  header,main {
+    padding-left:16px;
+    padding-right:16px;
+  }
+  .grid,.flow {
+    grid-template-columns:1fr;
+  }
+  .metric-value {
+    font-size:30px;
+  }
+  .section {
+    margin-top:30px;
+  }
+  .notice {
+    font-size:15px;
+  }
+  .table-wrap {
+    font-size:13px;
+  }
+  .score-label {
+    font-size:14px;
+  }
+}
+@media print {
+  body {
+    background:white;
+  }
+  .nav,footer {
+    display:none;
+  }
+  header {
+    color:#142438;
+    background:white;
+  }
+  header .sub {
+    color:#57677a;
+  }
+  .metric,.issue,.idea,.score {
+    break-inside:avoid;
+  }
+  .grid {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  main {
+    padding:0;
+  }
+  * {
+    print-color-adjust:exact;
+  }
+}
+.api-nav {
+  background:#fff;
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  z-index:2;
+  padding:12px 28px;
+}
+.api-nav .wrap {
+  display:flex;
+  flex-wrap:wrap;
+  gap:18px;
+}
+.api-nav a {
+  text-decoration:none;
+  font-weight:700;
+}
+.api-main h2 {
+  margin:38px 0 14px;
+  scroll-margin-top:70px;
+}
+.api-main h3 {
+  margin:21px 0 12px;
+}
+.api-main p {
+  margin:12px 0;
+}
+.api-main table {
+  min-width:700px;
+}
+.api-main table td {
+  font-size:14px;
+  vertical-align:top;
+}
+.api-main code {
+  font-family:ui-monospace,"SF Mono",Menlo,monospace;
+  font-size:.9em;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  color:#1b557f;
+  background:#edf4fa;
+  padding:1px 4px;
+  border-radius:4px;
+}
+.api-main ul {
+  padding-left:22px;
+  margin:12px 0;
+}
+.api-flow {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  padding:16px;
+  border:1px solid var(--line);
+  background:white;
+  border-radius:12px;
+}
+.api-flow span {
+  padding:9px 12px;
+  background:#e5eef6;
+  border-radius:8px;
+  font-weight:650;
+  font-size:14px;
+}
+.api-flow span.local {
+  background:#dceefe;
+}
+.api-flow span.server {
+  background:#dff4e8;
+}
+.api-flow b {
+  color:#627387;
+}
+.caption {
+  font-size:13px;
+  color:#57677a;
+  margin:10px 0;
+}
+.summary-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
+.summary-grid article {
+  background:white;
+  border-radius:12px;
+  border:1px solid var(--line);
+  padding:17px 20px;
+}
+.summary-grid b {
+  font-size:31px;
+  line-height:1.2;
+  display:block;
+  color:var(--navy);
+}
+.summary-grid span {
+  font-size:14px;
+  color:var(--muted);
+}
+@media(max-width:520px) {
+  .api-nav {
+    padding:10px 16px;
+  }
+  .summary-grid {
+    grid-template-columns:1fr;
+  }
+  .api-main h2 {
+    scroll-margin-top:135px;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="sub">개발 계약 v1 초안 · 2026-12-22</div>
+<h1>API · 저장 · DB 한눈에 보기</h1>
+<p class="sub">Cloudflare Free 배포 완료 · 원격 저장·재접속 검증 통과</p>
+<div class="nav">
+<a href="../../dashboard.html">← 전체 프로젝트 현황</a>
+<a href="README.md">Markdown 요약</a>
+<a href="ENGINE_INTEGRATION.md">엔진 AI 연동 가이드</a>
+<a href="https://logis-api-trial.smong2.workers.dev/health">시험 서버 상태 ↗</a>
+<a href="https://logis-api-trial.smong2.workers.dev/v1/bootstrap">초기 데이터 ↗</a>
+<a href="../README.md">무료 운영·실행 가이드</a>
+</div>
+</div>
+</header>
+<nav class="api-nav">
+<div class="wrap">
+<a href="#api">API 화면 매핑</a>
+<a href="#save">로컬·서버 저장</a>
+<a href="#db">DB 테이블</a>
+<a href="API_CONTRACT.md">상세 계약</a>
+</div>
+</nav>
+<main class="wrap api-main">
+<div class="summary-grid">
+<article>
+<b>25개</b>
+<span>API · GET 11 / POST 14</span>
+</article>
+<article>
+<b>23개</b>
+<span>원격 D1 게임 테이블</span>
+</article>
+<article>
+<b>정산 2건</b>
+<span>재조회 성공 · 중복 지급 0건</span>
+</article>
+</div>
+<p>시험 API <code>https://logis-api-trial.smong2.workers.dev/v1</code></p>
+<h2 id="api">1. API는 어떤 화면에서 쓰는가?</h2>
+<p>
+<strong>GET</strong>은 페이지 진입 정보 조회, <strong>POST</strong>는 버튼 조작과 상태 변경, 정산을 요청한다. 모든 경로 앞에는 <code>/v1</code>을 사용한다.</p>
+<h3>페이지 진입 API · GET 11개</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th scope="col">화면/상황</th>
+<th scope="col">API</th>
+<th scope="col">주요 기능 및 반환 필드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#1 인트로</td>
+<td>
+<code>/bootstrap</code>
+</td>
+<td>버전/로그인 상태, 사용자, 미확정 거래·근무. <code>app, session, player, rule_version, catalog_version, active_shift, pending_operations</code>
+</td>
+</tr>
+<tr>
+<td>#2 로비</td>
+<td>
+<code>/lobby</code>
+</td>
+<td>이름·사번·레벨·체력·잔고, 출격 가능 여부. <code>player, actions, last_result, active_shift</code>
+</td>
+</tr>
+<tr>
+<td>#2-1 사원증</td>
+<td>
+<code>/badge</code>
+</td>
+<td>프로필·사진 해금, 승급 남은 물량, 다운로드 QR. <code>player, photos, promotion, download_url</code>
+</td>
+</tr>
+<tr>
+<td>#2-2 락커룸</td>
+<td>
+<code>/locker</code>
+</td>
+<td>전체 장비, 소유·착용·구매 가능·효과. <code>items, owned_ids, slot_limit, effects, player</code>
+</td>
+</tr>
+<tr>
+<td>#2-3 브리핑</td>
+<td>
+<code>/briefing</code>
+</td>
+<td>모드, 근무 목표·시간, 장비 효과, 대사. <code>offer, boss, can_start, blocked_reason, player</code>
+</td>
+</tr>
+<tr>
+<td>#2-4 탕비실</td>
+<td>
+<code>/pantry</code>
+</td>
+<td>간식·가격·실제 회복량, 필터, 광고 남은 횟수. <code>products, filters, rest, player, pending_operations</code>
+</td>
+</tr>
+<tr>
+<td>#2-5 랭킹</td>
+<td>
+<code>/rankings</code>
+</td>
+<td>분야/기간, TOP3, 순위/내 순위. <code>category, period, top3, rows, my_rank, next_cursor, update_status</code>
+</td>
+</tr>
+<tr>
+<td>#3 물류대통</td>
+<td>
+<code>/growth</code>
+</td>
+<td>성장 노선·진행도·다음 승급. <code>branches, promotion, policy_status, player</code>
+</td>
+</tr>
+<tr>
+<td>#4·#5 메인게임</td>
+<td>
+<code>/shifts/{id}</code>
+</td>
+<td>근무 상태, 모드/단계, 규칙 버전, 배치 seed, 속성, 목표/제한, 승인 seq, checkpoint. <code>shift, player</code>
+</td>
+</tr>
+<tr>
+<td>#6 결과</td>
+<td>
+<code>/shifts/{id}/result</code>
+</td>
+<td>완료/잔업·체력·급여 상세, 승급, 랭킹 반영. <code>status, result, player, ranking_status, allowed_actions</code>
+</td>
+</tr>
+<tr>
+<td>거래·시작·정산 복구</td>
+<td>
+<code>/operations/{key}</code>
+</td>
+<td>기존 요청 확인. <code>status, 저장된 기존 응답</code>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>화면 최초 진입, 변경 성공, 필요 시 앱 복귀에 호출한다. 랭킹은 분야/기간 변경 시 추가 호출하며 목록 페이지네이션을 지원한다.</li>
+<li>일시정지 화면은 동일 실행 내 로컬 상태를 이용한다. 멈춤·이어하기에서 매번 페이지 진입 API를 호출하지 않으며 필요 시 체크포인트를 전송한다.</li>
+</ul>
+<h3>사용자 행동 API · POST 14개</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th scope="col">화면/버튼</th>
+<th scope="col">API</th>
+<th scope="col">주요 요청 → 반환</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#1 로그인</td>
+<td>
+<code>/auth/session</code>
+</td>
+<td>guest credential, platform, 원격 invite → session.access_token, player, registration_required</td>
+</tr>
+<tr>
+<td>#1 이름 등록</td>
+<td>
+<code>/players/register</code>
+</td>
+<td>name → player</td>
+</tr>
+<tr>
+<td>#2-1 프로필 수정</td>
+<td>
+<code>/players/profile</code>
+</td>
+<td>revision, name 또는 photo_id → player</td>
+</tr>
+<tr>
+<td>#2-2 장비 구매</td>
+<td>
+<code>/gear/purchases</code>
+</td>
+<td>revision, item_id → operation_id, spent_krw, player</td>
+</tr>
+<tr>
+<td>#2-2 장비 장착/해제</td>
+<td>
+<code>/gear/equipment</code>
+</td>
+<td>revision, equipped_ids → effects, player</td>
+</tr>
+<tr>
+<td>#2-4 간식 구매</td>
+<td>
+<code>/pantry/purchases</code>
+</td>
+<td>revision, product_id → before_hp_u, after_hp_u, spent_krw, alcohol, player</td>
+</tr>
+<tr>
+<td>#2-4 휴식 광고 요청</td>
+<td>
+<code>/rest/requests</code>
+</td>
+<td>revision, selected_reward_hp_u → claim_id, status</td>
+</tr>
+<tr>
+<td>#2-4 휴식 광고 보상</td>
+<td>
+<code>/rest/claim</code>
+</td>
+<td>claim_id, provider_verification → player, before/after, remaining</td>
+</tr>
+<tr>
+<td>#2-3 준비</td>
+<td>
+<code>/shifts/prepare</code>
+</td>
+<td>offer_id, revision → shift_id, config, prepared</td>
+</tr>
+<tr>
+<td>#2-3 카운트다운 끝</td>
+<td>
+<code>/shifts/{id}/start</code>
+</td>
+<td>준비 식별값, revision → active, started_at, player, checkpoint</td>
+</tr>
+<tr>
+<td>#2-3 준비 취소</td>
+<td>
+<code>/shifts/{id}/cancel</code>
+</td>
+<td>reason → cancelled, player</td>
+</tr>
+<tr>
+<td>#4·#5 근무/정지/전환</td>
+<td>
+<code>/shifts/{id}/checkpoints</code>
+</td>
+<td>from_seq, events[], client_checkpoint → accepted_seq, checkpoint, player</td>
+</tr>
+<tr>
+<td>#4·#5 종료 → #6</td>
+<td>
+<code>/shifts/{id}/finish</code>
+</td>
+<td>최근 events[], end_reason, client_metrics → result/status, player</td>
+</tr>
+<tr>
+<td>공용 정지/재실행 중단</td>
+<td>
+<code>/shifts/{id}/abandon</code>
+</td>
+<td>events[], reason(gave_up/interrupted) → status, player, discarded_result</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>핵심 데이터 묶음</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th scope="col">이름</th>
+<th scope="col">대표 필드</th>
+<th scope="col">화면 공통 용도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>player</td>
+<td>id, employee_no, name, level, rank, health_u, balance_krw, photo_id, equipped_ids, cumulative_delivered, completed_shifts, alcohol_pending, revision</td>
+<td>로비·사원증·장비·탕비실·결과의 단일 사용자 상태</td>
+</tr>
+<tr>
+<td>offer</td>
+<td>offer_id, rule_version, mode, goal, phase_targets, total_time_ms, bundle_limit, expires_at</td>
+<td>브리핑, 실제 근무 준비</td>
+</tr>
+<tr>
+<td>shift</td>
+<td>shift_id, status, mode, phase, seed, rule_version, limits, initial_hp_u, accepted_seq, checkpoint</td>
+<td>메인게임·일시정지·복구</td>
+</tr>
+<tr>
+<td>events</td>
+<td>seq, elapsed_ms, type, item_ids/box_id, target/path/switch</td>
+<td>서버 판정 검증 및 중복 방지</td>
+</tr>
+<tr>
+<td>result</td>
+<td>id, shift_id, delivered, base_count, overtime_count, misses, hp_used_u, first_40, wages, promotion, ended_at</td>
+<td>최종 정산·성장·랭킹</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>공통 단위는 원(정수), ms(정수), 체력 0.0001%p(정수), UTC 타임스탬프다. 예: health_u 750000 = 75%. 모든 변경 요청은 같은 요청의 멱등 key와 최신 revision/seq를 보낸다. 무응답 때는 같은 key를 조회한다. 서버의 최신 player를 적용한다.</p>
+<p>노선 개선안 L20이 승인되면 기존 route/target의 ID, 도크 개수 및 판정 이벤트를 규칙 버전에 반영해야 한다. 현재 계약 경로와 화면 매핑은 유지하는 것을 기본안으로 한다.</p>
+<h2 id="save">2. 저장은 어디서, 언제 하는가?</h2>
+<div class="api-flow" aria-label="저장 흐름">
+<span>근무 시작</span>
+<b>→</b>
+<span class="local">실시간 로컬 로그</span>
+<b>→</b>
+<span class="server">D1 체크포인트</span>
+<b>→</b>
+<span class="local">종료 결과 보관</span>
+<b>→</b>
+<span class="server">서버 정산</span>
+</div>
+<p class="caption">파란색: 기기. 녹색: DB 서버 확정. 진행 로그는 일정 간격으로 서버에 전송한다.</p>
+<h3>로컬 vs DB 서버 저장 단위</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th scope="col">로컬 기기</th>
+<th scope="col">DB 서버(D1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>소리·진동 등 기기 설정, 보안 토큰·사용자 캐시</td>
+<td>실제 계정·사번·인증·레벨·잔고·체력·장비 소유/착용·술 예약</td>
+</tr>
+<tr>
+<td>진행 중 근무 ID·고정 config·현재 선택/배치·타이머·판정 로그·체크포인트</td>
+<td>근무 상태, 규칙 버전·seed·시작 정보, 서버가 검증한 이벤트·seq·진행 체크포인트</td>
+</tr>
+<tr>
+<td>미전송 행동, 거래/정산 key, 종료 결과 요청 내용</td>
+<td>구매/광고·체력·지급 원장, 확정 결과, 누적 실적, 성장·랭킹</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>플레이 흐름별 저장 시점</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th scope="col">시점</th>
+<th scope="col">로컬 기기</th>
+<th scope="col">DB 서버</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>로그인·로비 진입</td>
+<td>사용자 최신 캐시, 설정, 보안 토큰</td>
+<td>계정/미확정 상태 조회, 게스트 인증 시 계정 생성, 등록 시 닉네임 확정</td>
+</tr>
+<tr>
+<td>간식·장비·광고</td>
+<td>요청 key 선저장, 성공 응답 캐시</td>
+<td>성공 거래마다 체력·잔고·장비·영수증 함께 확정</td>
+</tr>
+<tr>
+<td>브리핑 준비</td>
+<td>offer, shift_id, config</td>
+<td>근무 예약, 체력·술 미소모</td>
+</tr>
+<tr>
+<td>카운트다운 종료</td>
+<td>start key 선저장</td>
+<td>시작 시간, 활성 상태, 술 예약 1회 소비</td>
+</tr>
+<tr>
+<td>메인게임 판정마다</td>
+<td>정상/오분류 이벤트를 즉시 영속 저장. 애니메이션·드래그 중 임시 선택은 메모리</td>
+<td>일괄 검증·체크포인트. 제안 주기 5초 또는 판정 10건</td>
+</tr>
+<tr>
+<td>분류→출고, 일시정지·백그라운드</td>
+<td>진행 상태·이벤트 즉시 저장 시도</td>
+<td>최근 이벤트 진행 저장 및 확인 응답(연결 가능 시)</td>
+</tr>
+<tr>
+<td>게임 종료/포기</td>
+<td>종료 결과 요청과 key 먼저 저장</td>
+<td>정상 종료는 shift_id당 1회 정산·지급·성장 확정. 포기는 해당 급여/기록 제외 및 사용 HP/술 보존</td>
+</tr>
+<tr>
+<td>오프라인/응답 유실</td>
+<td>미전송 로그·종료 요청 유지</td>
+<td>연결 재개 시 같은 ID·key로 검증 및 정산 조회</td>
+</tr>
+<tr>
+<td>앱 완전 종료 후 실행</td>
+<td>이미 종료한 결과 있으면 복구, 미완료 판은 이어하지 않음</td>
+<td>상태 확인 후 완료 결과 반환 또는 중단 처리</td>
+</tr>
+<tr>
+<td>서버 정산 후</td>
+<td>최신 player 적용, 전송 확인 로그 정리</td>
+<td>영구 결과·원장 유지, 랭킹 재집계</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>미확정인 경제 상태에서는 새 판과 구매·회복 요청을 잠근다. 랭킹만 지연되면 확정된 경제 상태로 다음 판을 허용한다. <code>shift_id</code>는 한 판, <code>operation key</code>는 한 거래, <code>seq</code>는 한 행동의 중복 방지 기준이다.</p>
+<h2 id="db">3. D1 DB 테이블 목록 (23개)</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th scope="col">구분</th>
+<th scope="col">테이블</th>
+<th scope="col">역할 · 대표 필드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>계정</td>
+<td>
+<code>players</code>
+</td>
+<td>이름/사번·레벨·잔고·체력·누적·revision</td>
+</tr>
+<tr>
+<td>계정</td>
+<td>
+<code>identities</code>
+</td>
+<td>로그인 서비스 계정 식별자와 player 연결</td>
+</tr>
+<tr>
+<td>계정</td>
+<td>
+<code>sessions</code>
+</td>
+<td>세션 토큰 해시/만료/폐기</td>
+</tr>
+<tr>
+<td>게임 기준</td>
+<td>
+<code>rule_versions</code>
+</td>
+<td>목표·제한시간·판정·정산·승급 설정의 버전</td>
+</tr>
+<tr>
+<td>게임 기준</td>
+<td>
+<code>gear_catalog</code>
+</td>
+<td>장비 카탈로그 54종, 가격·효과·asset_id</td>
+</tr>
+<tr>
+<td>게임 기준</td>
+<td>
+<code>snack_catalog</code>
+</td>
+<td>판매 간식 20종, 가격·회복·술 여부</td>
+</tr>
+<tr>
+<td>게임 기준</td>
+<td>
+<code>photo_catalog</code>
+</td>
+<td>프로필 사진 18종, 해금 레벨</td>
+</tr>
+<tr>
+<td>장비</td>
+<td>
+<code>player_gear</code>
+</td>
+<td>계정 소유 장비·획득 경로</td>
+</tr>
+<tr>
+<td>장비</td>
+<td>
+<code>equipped_gear</code>
+</td>
+<td>현재 장착 목록</td>
+</tr>
+<tr>
+<td>거래</td>
+<td>
+<code>operations</code>
+</td>
+<td>요청 key·상태·결과, 재요청 중복 처리</td>
+</tr>
+<tr>
+<td>거래</td>
+<td>
+<code>wallet_ledger</code>
+</td>
+<td>모든 잔고 증감 원장</td>
+</tr>
+<tr>
+<td>거래</td>
+<td>
+<code>health_ledger</code>
+</td>
+<td>체력 증감과 출처·전후 값</td>
+</tr>
+<tr>
+<td>거래</td>
+<td>
+<code>gear_purchases</code>
+</td>
+<td>유료 장비 구매·환불 이력, 구매왕 집계 원천</td>
+</tr>
+<tr>
+<td>광고</td>
+<td>
+<code>ad_claims</code>
+</td>
+<td>광고 검증 요청·공급자 이벤트 ID·상태</td>
+</tr>
+<tr>
+<td>광고</td>
+<td>
+<code>ad_daily_usage</code>
+</td>
+<td>계정별 당일 광고 사용 횟수</td>
+</tr>
+<tr>
+<td>메인게임</td>
+<td>
+<code>shifts</code>
+</td>
+<td>근무 ID, 상태, 고정 config, 승인 seq, checkpoint</td>
+</tr>
+<tr>
+<td>메인게임</td>
+<td>
+<code>shift_events</code>
+</td>
+<td>판정·입력 행동 로그, shift_id+seq</td>
+</tr>
+<tr>
+<td>메인게임</td>
+<td>
+<code>shift_credits</code>
+</td>
+<td>물품 ID당 운반 인정/중복 지급 방지</td>
+</tr>
+<tr>
+<td>메인게임</td>
+<td>
+<code>shift_results</code>
+</td>
+<td>기본·잔업·급여·체력·종료 사유, 한 판에 1개</td>
+</tr>
+<tr>
+<td>랭킹</td>
+<td>
+<code>ranking_best</code>
+</td>
+<td>분야·기간별 개인 최고·등수 집계 기준</td>
+</tr>
+<tr>
+<td>랭킹</td>
+<td>
+<code>ranking_jobs</code>
+</td>
+<td>정산 후 순위 업데이트 및 재시도</td>
+</tr>
+<tr>
+<td>성장</td>
+<td>
+<code>growth_progress</code>
+</td>
+<td>승인된 성장 목표별 진행 및 달성</td>
+</tr>
+<tr>
+<td>운영</td>
+<td>
+<code>app_config</code>
+</td>
+<td>최소 빌드·다운로드 URL·운영 기능 토글</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>핵심 관계</h3>
+<div class="api-flow" aria-label="DB 주요 관계">
+<span>players</span>
+<b>→</b>
+<span>shifts + rule_versions</span>
+<b>→</b>
+<span>shift_events / credits</span>
+<b>→</b>
+<span class="server">shift_results</span>
+<b>→</b>
+<span class="server">지급·성장·랭킹</span>
+</div>
+<p class="caption">계정의 일반 거래는 operations에서 키를 관리하고 wallet_ledger / health_ledger 및 소유 목록에 반영한다.</p>
+<p>Cloudflare Worker <code>logis-api-trial</code>가 인증·검증·응답을 처리하며 D1 <code>logis-db</code>가 최종 확정값을 저장한다. 정산 결과, 지급 원장, 누적 성장 갱신은 한 트랜잭션에 연결한다.</p>
+<p>
+<strong>문서 상세</strong> · <a href="API_CONTRACT.md">API 요청/응답</a> · <a href="SAVE_AND_RECOVERY.md">한 판의 저장 및 복구</a> · <a href="DATA_MODEL.md">DB 제약·인덱스·인프라</a>
+</p>
+</main>
+<footer>
+<div class="wrap">상세 기술 계약과 같은 기준으로 갱신 · Cloudflare Free 시험 서버</div>
+</footer>
+</body>
+</html>

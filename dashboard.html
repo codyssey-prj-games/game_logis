@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>물류왕 프로젝트 현황</title>
+<style>
+:root {
+  --ink:#142438;
+  --muted:#57677a;
+  --line:#dce4ec;
+  --panel:#fff;
+  --page:#f2f5f8;
+  --navy:#183854;
+  --green:#16815a;
+  --blue:#2677b7;
+  --amber:#a56a11;
+  --red:#ac3234;
+}
+* {
+  box-sizing:border-box;
+}
+html {
+  scroll-behavior:smooth;
+}
+body {
+  margin:0;
+  background:var(--page);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  font-size:15px;
+  line-height:1.65;
+}
+a {
+  color:#21649a;
+  text-underline-offset:3px;
+}
+a:hover {
+  text-decoration:none;
+}
+header {
+  background:#183854;
+  color:#fff;
+  padding:38px 28px 33px;
+}
+header .wrap {
+  position:relative;
+}
+header a {
+  color:#fff;
+}
+header h1 {
+  font-size:clamp(29px,4vw,42px);
+  letter-spacing:-.06em;
+  line-height:1.16;
+  margin:7px 0 13px;
+  font-weight:800;
+}
+.sub {
+  color:#dfe9f3;
+  font-size:14px;
+}
+.nav {
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-top:18px;
+  font-size:14px;
+}
+.nav a {
+  font-weight:650;
+  text-decoration:none;
+  color:#eaf1f7;
+}
+.wrap {
+  max-width:1160px;
+  margin:auto;
+}
+main {
+  padding:25px 28px 48px;
+}
+.section {
+  margin-top:37px;
+}
+.section-head {
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-bottom:14px;
+}
+h2 {
+  font-size:25px;
+  margin:0;
+  letter-spacing:-.05em;
+  line-height:1.2;
+}
+h3 {
+  font-size:17px;
+  margin:0;
+  line-height:1.4;
+  letter-spacing:-.02em;
+}
+p {
+  margin:7px 0 0;
+}
+.muted {
+  color:var(--muted);
+  font-size:13px;
+}
+.notice {
+  margin-bottom:22px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-left:5px solid var(--red);
+  border-radius:10px;
+  padding:18px 21px;
+  font-size:16px;
+}
+.notice strong {
+  font-size:17px;
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:13px;
+}
+.metric,.issue,.score,.idea {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:19px;
+  min-width:0;
+}
+.metric h3 {
+  font-size:14px;
+  color:var(--muted);
+}
+.metric-value {
+  font-size:34px;
+  letter-spacing:-.065em;
+  line-height:1.22;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  margin:9px 0 11px;
+}
+.metric-value small {
+  font-size:14px;
+  color:var(--muted);
+  font-weight:650;
+  letter-spacing:0;
+}
+.meter {
+  height:10px;
+  background:#e7ecf1;
+  border-radius:7px;
+  overflow:hidden;
+}
+.meter i,.asset-meter i {
+  height:100%;
+  display:block;
+  border-radius:inherit;
+  background:var(--blue);
+}
+.metric.done .meter i,.metric.coverage .meter i {
+  background:var(--green);
+}
+.metric.blocked .meter {
+  background:#f5d7d7;
+}
+.metric.blocked .metric-value {
+  color:var(--red);
+}
+.metric p,.score p,.idea p {
+  font-size:14px;
+  color:var(--muted);
+}
+.table-wrap {
+  overflow-x:auto;
+  background:#fff;
+  border-radius:13px;
+  border:1px solid var(--line);
+}
+table {
+  border-collapse:collapse;
+  width:100%;
+  min-width:600px;
+  table-layout:auto;
+}
+thead th {
+  background:#e9f0f6;
+  text-align:left;
+  font-size:13px;
+  color:#374d63;
+}
+td,th {
+  padding:11px 14px;
+  border-bottom:1px solid var(--line);
+  text-align:left;
+  vertical-align:middle;
+}
+tbody th {
+  font-weight:650;
+}
+tbody tr:last-child>* {
+  border-bottom:0;
+}
+.asset {
+  min-width:150px;
+  display:table-cell;
+  font-variant-numeric:tabular-nums;
+}
+.asset-meter {
+  width:85px;
+  height:7px;
+  background:#e5ebf0;
+  display:inline-block;
+  vertical-align:middle;
+  border-radius:6px;
+  margin-right:8px;
+  overflow:hidden;
+}
+.id {
+  font-size:12px;
+  color:var(--muted);
+  font-weight:650;
+  margin-right:5px;
+}
+.pill {
+  display:inline-block;
+  font-size:12px;
+  line-height:1.2;
+  font-weight:750;
+  padding:5px 8px;
+  border-radius:6px;
+  white-space:nowrap;
+}
+.pill.red {
+  background:#fce3e3;
+  color:#96252a;
+}
+.pill.yellow {
+  background:#fcf0d2;
+  color:#7d5208;
+}
+.pill.blue {
+  background:#dcebf6;
+  color:#204f76;
+}
+.issuetally {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+.issues {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+}
+.issue.p0 {
+  border-top:3px solid #c45252;
+}
+.issue.p1 {
+  border-top:3px solid #d69a37;
+}
+.issue.p2 {
+  border-top:3px solid #8d9cad;
+}
+.issue-top {
+  display:flex;
+  gap:9px;
+  align-items:center;
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:10px;
+}
+.issue h3 {
+  font-size:18px;
+}
+.issue p {
+  color:#405267;
+  font-size:14px;
+}
+.decision {
+  background:#f0f5f9;
+  border-radius:8px;
+  padding:12px;
+  margin-top:12px;
+  font-size:14px;
+  color:#2b4055;
+}
+.decision strong {
+  font-size:12px;
+  color:#567087;
+}
+.score-label {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  font-size:15px;
+}
+.score-label b {
+  font-variant-numeric:tabular-nums;
+  color:var(--navy);
+  white-space:nowrap;
+}
+.score-meter {
+  display:flex;
+  gap:5px;
+  margin-top:14px;
+}
+.score-meter i {
+  flex:1;
+  height:9px;
+  border-radius:3px;
+  background:#e4e9ef;
+}
+.score-meter i.on {
+  background:#2d709b;
+}
+.score:nth-child(3) .score-meter i.on {
+  background:var(--red);
+}
+.score:nth-child(3) {
+  border-color:#dba7a7;
+}
+.idea h3 {
+  margin-top:8px;
+}
+.variants {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin:15px 0;
+}
+.variants>div {
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#fff;
+  padding:15px;
+}
+.variants p {
+  color:var(--muted);
+  font-size:14px;
+}
+.flow {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+}
+.flow>div {
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:13px;
+  font-size:14px;
+}
+.linkbar {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.linkbar a {
+  border:1px solid #cbd7e2;
+  border-radius:7px;
+  background:#fff;
+  padding:9px 13px;
+  text-decoration:none;
+  font-weight:650;
+}
+.small-note {
+  font-size:13px;
+  color:var(--muted);
+  margin-top:10px;
+}
+footer {
+  padding:20px 28px;
+  background:white;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:13px;
+}
+@media(max-width:840px) {
+  .grid,.flow {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .variants {
+    grid-template-columns:1fr;
+  }
+  .issues {
+    grid-template-columns:1fr;
+  }
+}
+@media(max-width:520px) {
+  header,main {
+    padding-left:16px;
+    padding-right:16px;
+  }
+  .grid,.flow {
+    grid-template-columns:1fr;
+  }
+  .metric-value {
+    font-size:30px;
+  }
+  .section {
+    margin-top:30px;
+  }
+  .notice {
+    font-size:15px;
+  }
+  .table-wrap {
+    font-size:13px;
+  }
+  .score-label {
+    font-size:14px;
+  }
+}
+@media print {
+  body {
+    background:white;
+  }
+  .nav,footer {
+    display:none;
+  }
+  header {
+    color:#142438;
+    background:white;
+  }
+  header .sub {
+    color:#57677a;
+  }
+  .metric,.issue,.idea,.score {
+    break-inside:avoid;
+  }
+  .grid {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  main {
+    padding:0;
+  }
+  * {
+    print-color-adjust:exact;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="sub">2026-12-22 · main 2f33852 · Plan v2.8 · Godot 4</div>
+<h1>물류왕 프로젝트 현황</h1>
+<nav class="nav" aria-label="페이지 메뉴">
+<a href="https://logis-api-trial.smong2.workers.dev/health">시험 서버 상태 ↗</a>
+<a href="#progress">진척도</a>
+<a href="#screens">화면별 현황</a>
+<a href="#issues">논리 검토</a>
+<a href="#gameplay">게임성</a>
+<a href="api/docs/overview.html">API·저장·DB 요약 ↗</a>
+</nav>
+</div>
+</header>
+<main class="wrap">
+<div class="notice">
+<strong>핵심 판단</strong>
+<br>디자인 원본 600개가 납품되었고 8개 준비 화면이 로컬 Mock으로 연결되어 있다. 메인게임 4개 핵심 씬은 미구현이며 Cloudflare Free에서 API 배포와 D1 저장 검증을 마쳤다. 컨베이어벨트의 재미와 통합 정산 규칙부터 개선할 필요가 있다.</div>
+<section id="progress">
+<div class="section-head">
+<h2>개발 진행률</h2>
+<span class="muted">서로 다른 지표의 비율</span>
+</div>
+<div class="grid">
+<article class="metric coverage">
+<h3>기획 화면 규칙 기재</h3>
+<div class="metric-value">100% <small>12/12</small>
+</div>
+<div class="meter" role="progressbar" aria-valuenow="12" aria-valuemin="0" aria-valuemax="12" aria-label="기획 화면 규칙 기재">
+<i style="width:100.0000%">
+</i>
+</div>
+<p>화면군의 기본 흐름·규칙 존재. 세부 정책 확정도는 별도.</p>
+</article>
+<article class="metric done">
+<h3>디자인 원본 납품</h3>
+<div class="metric-value">100% <small>600/600</small>
+</div>
+<div class="meter" role="progressbar" aria-valuenow="600" aria-valuemin="0" aria-valuemax="600" aria-label="디자인 원본 납품">
+<i style="width:100.0000%">
+</i>
+</div>
+<p>12개 화면군의 PNG 원본</p>
+</article>
+<article class="metric progress">
+<h3>엔진 에셋 이관</h3>
+<div class="metric-value">76.7% <small>460/600</small>
+</div>
+<div class="meter" role="progressbar" aria-valuenow="460" aria-valuemin="0" aria-valuemax="600" aria-label="엔진 에셋 이관">
+<i style="width:76.6667%">
+</i>
+</div>
+<p>동일 상대 경로·파일명 WebP · 140개 남음</p>
+</article>
+<article class="metric progress">
+<h3>엔진 화면 진입점</h3>
+<div class="metric-value">66.7% <small>8/12</small>
+</div>
+<div class="meter" role="progressbar" aria-valuenow="8" aria-valuemin="0" aria-valuemax="12" aria-label="엔진 화면 진입점">
+<i style="width:66.6667%">
+</i>
+</div>
+<p>로컬 Mock 포함. 출시 기능 완성률과 별개</p>
+</article>
+<article class="metric blocked">
+<h3>메인게임 핵심 씬</h3>
+<div class="metric-value">0% <small>0/4</small>
+</div>
+<div class="meter" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="4" aria-label="메인게임 핵심 씬">
+<i style="width:0.0000%">
+</i>
+</div>
+<p>분류·출고·정지·정산</p>
+</article>
+<article class="metric progress">
+<h3>API 시험 경로 구현</h3>
+<div class="metric-value">100% <small>25/25</small>
+</div>
+<div class="meter" role="progressbar" aria-valuenow="25" aria-valuemin="0" aria-valuemax="25" aria-label="API 시험 경로 구현">
+<i style="width:100.0000%">
+</i>
+</div>
+<p>D1 23/23 · Free 배포 완료 · 원격 저장 검증 통과</p>
+</article>
+</div>
+<p class="small-note">기획 화면 기재율·에셋 동명 파일·씬 수·설계 API 경로 수를 각각 집계했다. 최신 Godot 엔진의 실행은 검증하지 않았으며 수치는 전체 출시 개발 공수의 비율을 의미하지 않는다.</p>
+</section>
+<section class="section" id="screens">
+<div class="section-head">
+<h2>12개 화면군</h2>
+<span class="muted">기획 기본 규칙 및 디자인 원본 12/12 존재</span>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>화면</th>
+<th>디자인 → 엔진 에셋</th>
+<th>엔진</th>
+<th>다음 핵심 작업</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">
+<span class="id">#1</span> 타이틀</th>
+<td class="asset">
+<div class="asset-meter">
+<i style="width:100.000%">
+</i>
+</div>
+<span>22/22</span>
+</td>
+<td>
+<span class="pill yellow">Mock</span>
+</td>
+<td>실계정·업데이트</td>
+</tr>
+<tr>
+<th scope="row">
+<span class="id">#2</span> 로비</th>
+<td class="asset">
+<div class="asset-meter">
+<i style="width:100.000%">
+</i>
+</div>
+<span>37/37</span>
+</td>
+<td>
+<span class="pill yellow">Mock</span>
+</td>
+<td>실적·계정 연동</td>
+</tr>
+<tr>
+<th scope="row">
+<span class="id">#2-1</span> 사원증</th>
+<td class="asset">
+<div class="asset-meter">
+<i style="width:100.000%">
+</i>
+</div>
+<span>55/55</span>
+</td>
+<td>
+<span class="pill yellow">Mock</span>
+</td>
+<td>서버 사번·승급</td>
+</tr>
+<tr>
+<th scope="row">
+<span class="id">#2-2</span> 락커룸</th>
+<td class="asset">
+<div class="asset-meter">
+<i style="width:100.000%">
+</i>
+</div>
+<span>117/117</span>
+</td>
+<td>
+<span class="pill yellow">Mock</span>
+</td>
+<td>가격·소유·장착</td>
+</tr>
+<tr>
+<th scope="row">
+<span class="id">#2-3</span> 근무 브리핑</th>
+<td class="asset">
+<div class="asset-meter">
+<i style="width:100.000%">
+</i>
+</div>
+<span>26/26</span>
+</td>
+<td>
+<span class="pill yellow">Mock</span>
+</td>
+<td>실제 근무 진입</td>
+</tr>
+<tr>
+<th scope="row">
+<span class="id">#2-4</span> 탕비실</th>
+<td class="asset">
+<div class="asset-meter">
+<i style="width:96.000%">
+</i>
+</div>
+<span>96/100</span>
+</td>
+<td>
+<span class="pill yellow">부분</span>
+</td>
+<td>필터·광고·거래</td>
+</tr>
+<tr>
+<th scope="row">
+<span class="id">#2-5</span> 랭킹</th>
+<td class="asset">
+<div class="asset-meter">
+<i style="width:100.000%">
+</i>
+</div>
+<span>60/60</span>
+</td>
+<td>
+<span class="pill yellow">Mock</span>
+</td>
+<td>5종 실데이터</td>
+</tr>
+<tr>
+<th scope="row">
+<span class="id">#3</span> 물류대통</th>
+<td class="asset">
+<div class="asset-meter">
+<i style="width:100.000%">
+</i>
+</div>
+<span>47/47</span>
+</td>
+<td>
+<span class="pill yellow">Mock</span>
+</td>
+<td>승급 기준·실적</td>
+</tr>
+<tr>
+<th scope="row">
+<span class="id">#4</span> 물류왕 · 출고</th>
+<td class="asset">
+<div class="asset-meter">
+<i style="width:0.000%">
+</i>
+</div>
+<span>0/51</span>
+</td>
+<td>
+<span class="pill red">미구현</span>
+</td>
+<td>핵심 재미 개선</td>
+</tr>
+<tr>
+<th scope="row">
+<span class="id">#5</span> 분류왕 · 적재</th>
+<td class="asset">
+<div class="asset-meter">
+<i style="width:0.000%">
+</i>
+</div>
+<span>0/52</span>
+</td>
+<td>
+<span class="pill red">미구현</span>
+</td>
+<td>통합 판정·묶음</td>
+</tr>
+<tr>
+<th scope="row">
+<span class="id">공용</span> 일시정지</th>
+<td class="asset">
+<div class="asset-meter">
+<i style="width:0.000%">
+</i>
+</div>
+<span>0/11</span>
+</td>
+<td>
+<span class="pill red">미구현</span>
+</td>
+<td>중단·재개</td>
+</tr>
+<tr>
+<th scope="row">
+<span class="id">#6</span> 근무 결과</th>
+<td class="asset">
+<div class="asset-meter">
+<i style="width:0.000%">
+</i>
+</div>
+<span>0/22</span>
+</td>
+<td>
+<span class="pill red">미구현</span>
+</td>
+<td>정산·복구</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="section" id="issues">
+<div class="section-head">
+<h2>확인해야 할 논리적 충돌</h2>
+<div class="issuetally">
+<span class="pill red">P0 11개</span>
+<span class="pill yellow">P1·P2 10개</span>
+<a class="muted" href="doc_for_ai/GAME_LOGIC.md">전체 상세 검토 ↗</a>
+</div>
+</div>
+<div class="issues">
+<article class="issue p0">
+<div class="issue-top">
+<span class="pill red">P0</span>
+<span>L01 · 기획</span>
+</div>
+<h3>분류와 출고를 모두 하면 물건 하나에 급여를 두 번 주는가?</h3>
+<p>통합 목표 80개와 분류·출고 각각의 목표/실적 정의가 충돌한다. 같은 물품을 두 단계에서 더하면 목표·급여·랭킹·성장이 중복된다.</p>
+<div class="decision">
+<strong>확인·결정</strong>
+<br>단계별 처리량과 보상 인정량을 구분하고, 보상용 물품 ID는 한 번만 인정하도록 확정.</div>
+</article>
+<article class="issue p0">
+<div class="issue-top">
+<span class="pill red">P0</span>
+<span>L02·L04·L05 · 기획·엔진</span>
+</div>
+<h3>근무 종료 직전에 타이머·입고·판정이 겹치면?</h3>
+<p>분류→출고 전환에서 두 시계를 멈추는지, 마감·체력 0%·첫 40개·입고·잔업이 겹치는 일부 상황의 처리 순서가 모호하다.</p>
+<div class="decision">
+<strong>확인·결정</strong>
+<br>행동 판정 → 실제 소모·기록·목표 갱신 → 종료 검사 → 전환·추가 입고 순서 및 전환 시간 확정.</div>
+</article>
+<article class="issue p0">
+<div class="issue-top">
+<span class="pill red">P0</span>
+<span>L03·L20 · 기획·디자인·엔진</span>
+</div>
+<h3>컨베이어벨트의 조작과 명칭을 다시 설계해야 하나?</h3>
+<p>현행은 두 방향을 토글하는 방식이다. 동일 방향이 연속되면 추가 행동이 없고, 지명으로 노선을 판단하는 구조는 선택의 재미와 별개로 지역 구분에 민감한 해석을 만들 수 있다.</p>
+<div class="decision">
+<strong>확인·결정</strong>
+<br>중립적인 도크 번호·아이콘으로 변경하고 입문용 2도크, 본게임 3도크/선택형 특급 처리의 비교 시제품 검증.</div>
+</article>
+<article class="issue p0">
+<div class="issue-top">
+<span class="pill red">P0</span>
+<span>L06·L07·L09 · 기획·API·엔진</span>
+</div>
+<h3>실제 체력·술·보상이 앱 종료와 동시에 사라지는가?</h3>
+<p>완전 종료 시 근무 재개 불가 규칙은 있다. 오프라인 체력 저장, 시작/정산 응답 유실 및 반복 강제 종료 시 보존 규칙은 세부 합의가 필요하다. UI 정수 체력과 소수 판정도 충돌한다.</p>
+<div class="decision">
+<strong>확인·결정</strong>
+<br>근무 ID·행동 로그·고정 소수 체력·멱등 정산을 적용하고 포기/중단/정상 종료를 명확히 구분.</div>
+</article>
+<article class="issue p0">
+<div class="issue-top">
+<span class="pill red">P0</span>
+<span>L08·L10 · 기획·API·엔진</span>
+</div>
+<h3>성장 및 첫 근무 기준이 화면마다 다른가?</h3>
+<p>Lv.2의 다음 승급 목표가 PDF 100개와 엔진 80개로 다르다. 고정 C구역 60개 도전은 일반 80개 목표로 충족될 수 있다. Mock 신규 계정이 2회 완료 상태로 시작한다.</p>
+<div class="decision">
+<strong>확인·결정</strong>
+<br>정상 정산과 서버 누적을 기준으로 승급/첫 근무를 단일화하고 독립적인 도전 조건 및 초기 지급 확정.</div>
+</article>
+<article class="issue p1">
+<div class="issue-top">
+<span class="pill yellow">P1</span>
+<span>L11·L12·L13·L21 · 기획·API</span>
+</div>
+<h3>무료 물·급여·장비가 반복 플레이 동기를 만드는가?</h3>
+<p>20개 목표 첫 급여 25,000원/둘째 40,000원은 시험 산식 결과이며 소비 유인이 미검증이다. 무료 물로 출격 가능하고, 54장비 중 28종의 가격·효과가 미정이다. 구매왕은 실제 구매 원장 기준이어야 한다.</p>
+<div class="decision">
+<strong>확인·결정</strong>
+<br>수익/체력/묶음 효율의 서로 다른 전략을 테스트하고 장비 구매 출처·가격·환불 정책 정리.</div>
+</article>
+<article class="issue p1">
+<div class="issue-top">
+<span class="pill yellow">P1</span>
+<span>L14·L15·L16·L18 · 기획·API·엔진</span>
+</div>
+<h3>랭킹·광고·계정 연동의 최종 상태를 누가 확정하는가?</h3>
+<p>모드별 첫 40개 난이도 차이, 광고 중복 콜백, 계정 복원, 미확정 저장 중 구매·새 판의 동시 처리에 정책이 필요하다.</p>
+<div class="decision">
+<strong>확인·결정</strong>
+<br>승인된 규칙 버전·실적·회복·거래 키를 서버에서 검증하고, 랭킹 지연/정산 지연/인증 실패의 UI 분리.</div>
+</article>
+<article class="issue p2">
+<div class="issue-top">
+<span class="pill yellow">P2</span>
+<span>L17·L19 · 기획·디자인·엔진</span>
+</div>
+<h3>최신 디자인과 기획에 반영되지 않은 시안이 있는가?</h3>
+<p>최신 출고·분류·정지·결과 PNG 136개와 탕비실 4개가 엔진에 미이관 상태다. 구 도식, 대사 조건, 탕비실 필터와 토스트 불일치도 남았다.</p>
+<div class="decision">
+<strong>확인·결정</strong>
+<br>최신 시안을 Plan PDF/HTML의 화면 ID에 맞춰 반영하고 에셋 변환·실제 UI 동작 검수.</div>
+</article>
+</div>
+</section>
+<section class="section" id="gameplay">
+<div class="section-head">
+<h2>게임성 분석</h2>
+<span class="muted">기획 근거의 주관적 5점 평가 · 실측 전</span>
+</div>
+<div class="grid">
+<article class="score">
+<div class="score-label">
+<strong>입문 조작 접근성</strong>
+<b>4/5</b>
+</div>
+<div class="score-meter" role="meter" aria-label="입문 조작 접근성" aria-valuemin="0" aria-valuemax="5" aria-valuenow="4">
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="off">
+</i>
+</div>
+<p>두 방향 탭과 같은 종류 쓸기는 30초 튜토리얼에서 이해하기 쉬운 구조.</p>
+</article>
+<article class="score">
+<div class="score-label">
+<strong>분류왕 전략성</strong>
+<b>3/5</b>
+</div>
+<div class="score-meter" role="meter" aria-label="분류왕 전략성" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3">
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="off">
+</i>
+<i class="off">
+</i>
+</div>
+<p>같은 종류를 묶는 경로 탐색과 묶음 크기·체력 효율 선택이 있다. 배치 패턴이 반복되면 정답 암기 우려.</p>
+</article>
+<article class="score">
+<div class="score-label">
+<strong>출고 컨베이어 재미</strong>
+<b>1/5</b>
+</div>
+<div class="score-meter" role="meter" aria-label="출고 컨베이어 재미" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1">
+<i class="on">
+</i>
+<i class="off">
+</i>
+<i class="off">
+</i>
+<i class="off">
+</i>
+<i class="off">
+</i>
+</div>
+<p>두 상태 토글, 자동 통과, 속도 위주 난이도. 120초 반복을 버틸 선택과 상황 변화가 부족.</p>
+</article>
+<article class="score">
+<div class="score-label">
+<strong>통합 근무 몰입</strong>
+<b>2/5</b>
+</div>
+<div class="score-meter" role="meter" aria-label="통합 근무 몰입" aria-valuemin="0" aria-valuemax="5" aria-valuenow="2">
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="off">
+</i>
+<i class="off">
+</i>
+<i class="off">
+</i>
+</div>
+<p>두 작업의 연결은 컨셉과 맞지만 분류 결과가 출고 경험에 영향을 주는 규칙이 미정.</p>
+</article>
+<article class="score">
+<div class="score-label">
+<strong>성장·재도전 동기</strong>
+<b>2/5</b>
+</div>
+<div class="score-meter" role="meter" aria-label="성장·재도전 동기" aria-valuemin="0" aria-valuemax="5" aria-valuenow="2">
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="off">
+</i>
+<i class="off">
+</i>
+<i class="off">
+</i>
+</div>
+<p>장비·승급·랭킹 외 구체적인 능력 변화와 판별 목표가 부족. 목표 도전과 일반 근무가 겹침.</p>
+</article>
+<article class="score">
+<div class="score-label">
+<strong>피드백·테마 잠재력</strong>
+<b>4/5</b>
+</div>
+<div class="score-meter" role="meter" aria-label="피드백·테마 잠재력" aria-valuemin="0" aria-valuemax="5" aria-valuenow="4">
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="on">
+</i>
+<i class="off">
+</i>
+</div>
+<p>트럭 만차, 황금 상자, 연속 수당, 김반장 대사에 시청각 보상 여지가 있다. 실시간 구현은 아직 없음.</p>
+</article>
+</div>
+<p class="notice" style="margin-top:16px">
+<strong>출고 컨베이어부터 개선</strong>
+<br>분류왕의 묶음 탐색은 전략적 선택이 있지만, 현재 출고는 두 방향의 토글과 자동 통과가 반복된다. 새 판을 시작할 때 달라지는 목표 및 플레이어의 선택이 필요하다.</p>
+<div class="section-head">
+<h2>게임성 개선 제안</h2>
+<span class="muted">기획 승인 전 비교 후보</span>
+</div>
+<div class="grid">
+<article class="idea">
+<span class="id">최우선</span>
+<h3>지역명 제거</h3>
+<p>노선 이름을 도크 01 ○, 도크 02 △, 도크 03 □처럼 중립적인 숫자·형태·텍스트로 표시한다. 색상은 보조. 데이터는 dock_01 등 안정적인 ID를 사용한다.</p>
+</article>
+<article class="idea">
+<span class="id">시제품</span>
+<h3>출고를 두 단계로 구성</h3>
+<p>입문 30초는 2도크 토글. 일반 근무에는 3도크 직접 선택과 다음 상자 2~3개 예고를 도입 후보로 검토한다. 판정 표시, 조작 영역, 경로가 항상 명확해야 한다.</p>
+</article>
+<article class="idea">
+<span class="id">시제품</span>
+<h3>특급의 위험과 선택</h3>
+<p>일반 상자는 지정 도크가 정답. 특급 가능 표시가 있는 상자는 지정 도크에서 기본 보상을 받거나 제한된 특급 슬롯으로 보내 추가 수당을 노린다. 슬롯이 차면 일반 도크는 유효하다.</p>
+</article>
+<article class="idea">
+<span class="id">시제품</span>
+<h3>변화가 있는 벨트</h3>
+<p>일정한 속도만 반복하지 않고 짧은 혼합 패턴·예고된 폭주·여유 구간을 교차한다. 방향을 바꿀 수 없는 입력 간격은 공급 규칙에서 제외한다.</p>
+</article>
+<article class="idea">
+<span class="id">기획 합의</span>
+<h3>분류 결과를 출고와 연결</h3>
+<p>분류한 상자의 ID·종류·황금 속성이 출고 단계에 이어지는 안을 검토한다. 큰 묶음은 운반 시간·체력을 절약하고 출고 대기 물량을 만든다. 이중 급여 금지와 부분 완료 보상 기준은 L01에서 결정한다.</p>
+</article>
+<article class="idea">
+<span class="id">밸런스 검증</span>
+<h3>근무에 다른 목표 부여</h3>
+<p>한 판의 기본 목표 외 오분류 0, 큰 묶음 5회, 특급 성공, 연속 성공, 효율 기록 중 1개를 도전 후보로 둔다. 장비는 예고 범위·묶음 한도·체력 효율처럼 플레이 방식에 영향을 주도록 시험한다.</p>
+</article>
+</div>
+<h3 style="margin-top:20px">비교 시제품</h3>
+<div class="variants">
+<div>
+<strong>A — 현행 대조군</strong>
+<p>2도크 토글 · 고정 목표 · 연속 수당</p>
+</div>
+<div>
+<strong>B — 신규 기본 후보</strong>
+<p>중립 2도크/직접 선택 · 다음 상자 예고 · 패턴 변화</p>
+</div>
+<div>
+<strong>C — 본게임 후보</strong>
+<p>중립 3도크 · 특급 선택 · 패턴 변화</p>
+</div>
+</div>
+<p class="small-note">비교 지표: 첫 판 규칙 이해 및 성공률, 3판 자발적 재도전율, 5판 지루함 점수, 의미 있는 선택 횟수, 실수 원인(정보/조작/전략), 판당 시간·보수·체력 차이.</p>
+</section>
+<section class="section">
+<div class="section-head">
+<h2>개발 순서</h2>
+</div>
+<div class="flow">
+<div>
+<strong>기획</strong>
+<br>중립 도크·통합 수량·정산·성장 결정</div>
+<div>
+<strong>디자인·엔진</strong>
+<br>출고 시제품 및 140개 이관</div>
+<div>
+<strong>API/DB</strong>
+<br>통합 규칙 반영 · Free 사용량 측정</div>
+<div>
+<strong>통합 검증</strong>
+<br>실제 게임 연결 및 회귀 테스트</div>
+</div>
+</section>
+<section class="section">
+<div class="section-head">
+<h2>관련 자료</h2>
+</div>
+<div class="linkbar">
+<a href="README.md">프로젝트 README</a>
+<a href="api/docs/overview.html">API·저장·DB 요약</a>
+<a href="api/README.md">무료 운영·API 실행</a>
+<a href="api/docs/ENGINE_INTEGRATION.md">엔진 AI 연동 가이드</a>
+<a href="doc_for_ai/GAME_LOGIC.md">기획 로직 21개</a>
+<a href="doc_for_ai/AUDIT.md">정합성 보고서</a>
+<a href="Plan/index.html">기획 화면</a>
+<a href="Design/README.md">디자인 에셋</a>
+</div>
+</section>
+</main>
+<footer>
+<div class="wrap">물류왕 개발 현황 · README.md와 같은 기준으로 갱신</div>
+</footer>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # 물류왕 프론트엔드 현황 및 화면 흐름
 
+> 2026-12-22 업데이트 · Cloudflare Free 시험 서버 배포 및 원격 데이터 저장 검증 완료. 기존 화면 구현 기록 아래와 별도로 **[엔진 API 연동 가이드](../../api/docs/ENGINE_INTEGRATION.md)**를 작업 기준으로 사용한다. 엔진 HTTP 연동은 아직 대기 상태다.
+
 - 기준 버전: `0.2.0-dev` · Phase 4-G (12/18 인트로·로비·사원증 마감 반영)
 - 환경: Godot 4.7.2 일반판 · GDScript · 세로 `720×1280` (Compatibility)
 - 기준 문서: [공유 기획안 HTML v2.2](https://codyssey-prj-games.github.io/game_logis/Plan/) · 통합 기획안 PDF 42쪽 (`DEV-01~04` 포함) · `Design/README.md` (`62ad6f8`)

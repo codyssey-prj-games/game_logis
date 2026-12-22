@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "logis-api-trial",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-07",
+  "workers_dev": true,
+  "vars": {
+    "TRIAL_MODE": "true",
+    "TEST_ADS": "false",
+    "ALLOWED_ORIGINS": ""
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "logis-db",
+      "database_id": "57f559fc-a69f-4f02-b069-9405c74fbf09",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

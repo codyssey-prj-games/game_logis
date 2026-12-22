@@ -1,0 +1,144 @@
+# API v1 초안 · 엔진 공용 계약
+
+기준: Plan v2.8, [공통 기준](../../doc_for_ai/WORKING_STANDARD.md), [결정 목록](../../doc_for_ai/GAME_LOGIC.md). 게임 수치와 예시는 시험 데이터다. API 경로·필드·오류 기준 초안이다. Cloudflare Free에 시험 배포했다. 네이티브 시험 주소는 `https://logis-api-trial.smong2.workers.dev/v1`이다. [실행·무료 운영](../README.md).
+
+엔진 작업자는 [엔진 API 연동 가이드](ENGINE_INTEGRATION.md)의 기존 Mock 매핑과 검증 기준을 함께 확인한다.
+
+## 공통
+
+- Base `/v1`, HTTPS, JSON UTF-8. 인증된 계정은 서버 발행 세션 토큰 `Authorization: Bearer ...` 사용. 로그인 공급자는 L18 결정 후 확정한다.
+- 금액 `*_krw` 정수, 수량 정수, `*_ms` 정수, 시각 UTC ISO 8601, 체력 `*_hp_u` 정수(1 = 0.0001%p, 100%=1,000,000). UI는 unit을 %로 변환한다.
+- 응답에는 서버 기준 player revision과 server_time 포함. 쓰기 성공 시 동일 원자적 player 스냅샷을 반환한다. 엔진은 최신 revision만 적용하며 실패 때 마지막 확정값을 유지한다.
+- 모든 상태 변경 POST는 `Idempotency-Key`(UUID, 클라이언트 영속 저장), 예상 player revision 또는 shift seq 포함. 동일 key·내용 재요청은 동일 결과이며 바뀐 내용은 409. 무응답은 같은 key로 조회·재시도하며 UI를 성공 처리하지 않는다.
+- 자산은 앱 번들 asset_id. 카탈로그와 규칙 버전이 맞지 않으면 갱신 안내. 서버에서 화면 배치/텍스처 URL 대신 상태와 ID를 제공한다.
+
+성공 형식 예시:
+
+```json
+{"data":{"player":{"id":"p_123","employee_no":"C-000001","registered":true,"name":"유잭맨","level":1,"rank":"물류 인턴 아조씨","health_u":750000,"balance_krw":1200,"photo_id":"1A","avatar_asset_id":"profile.lv1","equipped_ids":["G00"],"cumulative_delivered":0,"completed_shifts":0,"alcohol_pending":false,"revision":7}},"server_time":"2026-12-22T01:00:00Z"}
+```
+
+오류 형식 `{"error":{"code":"REVISION_CONFLICT","message":"상태를 다시 확인해 주세요","retryable":true},"server_time":"..."}`. 거래 미확정은 HTTP 202 + `operation_id,status:"pending"`. 401 AUTH_REQUIRED, 409 REVISION_CONFLICT/SHIFT_LOCKED/KEY_CONFLICT, 422 INVALID_NAME/DUPLICATE_NAME/BLOCKED_NAME/LOCKED_ITEM/INSUFFICIENT_FUNDS/LOW_HEALTH/FULL_HEALTH/INVALID_EVENT/AD_NOT_VERIFIED, 426 UPDATE_REQUIRED, 429 RATE_LIMITED, 503 TEMPORARY_UNAVAILABLE. 실제 확정 실패와 결과 확인 불가를 구분한다.
+
+## 1. 페이지 진입 조회
+
+각 페이지는 1개 주 API와 로컬 에셋으로 초기 화면을 구성한다. 리스트·상세의 추가 요청은 사용자 행동에 따라 수행한다. 엔진 내부 Mock의 화면 번호가 구 #2-6이어도 API에서는 최신 #2-5 랭킹이다.
+
+| 화면 / GET | data 내부 구조 | 갱신 기준 |
+|---|---|---|
+| #1 `/bootstrap?platform=android&build=10` | `app{min_build,update_required,store_url},session{authenticated},player|null,rule_version,catalog_version,active_shift|null,pending_operations[],features,links{download_url}` | 최초·재접속·백그라운드 복귀 |
+| #2 `/lobby` | `player,actions{can_work,blocked_reason},last_result{result_id,promoted,new_best}|null,active_shift,pending_operations` | 진입·정산·회복·장비/프로필 수정 후 |
+| #2-1 `/badge` | `player,photos[{id,asset_id,required_level,unlocked}],promotion{next_level,next_rank,remaining_delivered,required_challenge,unlock_text},download_url|null` | 진입·사진/이름·승급 후 |
+| #2-2 `/locker` | `player,slot_limit,owned_ids,effects{extra_time_ms,hp_discount_pct,extra_capacity},items[{id,name,category,asset_id,price_krw,effect,owned,equipped,purchasable,blocked_reason}]` | 구매·장착·레벨 변경 후 |
+| #2-3 `/briefing` | `player,offer{offer_id,rule_version,mode,goal,phase_targets,base_time_ms,extra_time_ms,total_time_ms,bundle_limit,alcohol_pending,expires_at},boss{asset_id,name,line},can_start,blocked_reason` | 화면 진입·revision 변경·offer 만료 후 |
+| #2-4 `/pantry` | `player,products[{id,name,asset_id,group,price_krw,gain_hp_u,alcohol,available,blocked_reason}],filters[],rest{options_hp_u,remaining,reset_at},pending_operations` | 회복·구매 후, 재입장·일자 전환 |
+| #2-5 `/rankings?category=delivery&period=weekly&cursor=...` | `category,period,as_of,period_start,period_end,top3[],rows[],my_rank|null,next_cursor|null,update_status` (행: player_id,name,level,rank,metric_value,unit,misses,achieved_at,is_me) | 진입·탭 변경·더보기·다시 확인. collection은 all만 |
+| #3 `/growth` | `player,branches[{id,stage,nodes[{id,title,condition,status,progress}]}],promotion{next_level,remaining_delivered,challenge,goal_count},policy_status` | 진입·정산/승급 후. 미정 노드는 검토 상태 표시 |
+| #4/#5 `/shifts/{shift_id}` | `shift{status,mode,phase,rule_version,seed,phase_targets,limits,initial_hp_u,accepted_seq,checkpoint,alcohol_active,deadline_policy},player` | 시작 승인, 단계 이동 전 확인 필요 시, 연결 복구 |
+| Pause | 같은 실행 내 로컬 `shift_state` 및 서버 `accepted_seq` | 멈춤/재개는 로컬, 저장은 [SAVE](SAVE_AND_RECOVERY.md) |
+| #6 `/shifts/{shift_id}/result` | `status,result|null,player,ranking_status,allowed_actions` | 종료 제출/다시 확인/재실행 복구 |
+
+예시 (필드는 테스트 환경용, 1개의 데이터 객체 안에 위 구조를 사용):
+
+```json
+{
+  "player": {"id":"p_123","revision":7,"health_u":750000,"balance_krw":1200,"completed_shifts":0},
+  "offer": {
+    "offer_id":"offer_01","rule_version":"trial-2026-12-20","mode":"sorting_only","goal":20,
+    "phase_targets":{"sorting":20,"outbound":0},"base_time_ms":30000,"extra_time_ms":0,
+    "total_time_ms":30000,"bundle_limit":6,"alcohol_pending":false,"expires_at":"2026-12-22T01:05:00Z"
+  },
+  "boss":{"asset_id":"brief.boss_lv1","name":"김반장","line":"형님, 첫 근무입니다!"},
+  "can_start":true,"blocked_reason":null
+}
+```
+
+```json
+{
+  "products":[
+    {"id":"snack-1","name":"물","asset_id":"snack.s01","group":"basic","price_krw":0,"gain_hp_u":0,"alcohol":false,"available":false,"blocked_reason":"ABOVE_WATER_THRESHOLD"},
+    {"id":"snack-4","name":"초코바","asset_id":"snack.s04","group":"basic","price_krw":1200,"gain_hp_u":250000,"alcohol":false,"available":true,"blocked_reason":null}
+  ],
+  "filters":["all","basic","alcohol_and_side","comic"],
+  "rest":{"options_hp_u":[100000,300000],"remaining":5,"reset_at":"2026-12-22T15:00:00Z"}
+}
+```
+
+## 2. 상태 변경
+
+| POST | 요청 본문 핵심 | 반환 data |
+|---|---|---|
+| `/auth/session` | provider credential, platform | session/access token, player 또는 등록 요구 |
+| `/players/register` | name | player (고정 player_id·employee_no) |
+| `/players/profile` | revision, name 또는 photo_id | player |
+| `/gear/purchases` | revision, item_id | operation_id,item_id,spent_krw,player |
+| `/gear/equipment` | revision, equipped_ids(최종 목록) | player,effects |
+| `/pantry/purchases` | revision, product_id | operation_id,product_id,before_hp_u,after_hp_u,spent_krw,alcohol,player |
+| `/rest/requests` / `/rest/claim` | revision, selected_reward_hp_u / claim_id,provider_verification | claim_id, status; 검증 성공 시 player, before/after,remaining |
+| `/shifts/prepare` | offer_id,revision | shift_id,status=prepared, config(고정 rule/version/seed/배치/효과) |
+| `/shifts/{id}/start` | prepare_token 또는 준비 식별값,revision | status=active,started_at,player,checkpoint(seq=0) |
+| `/shifts/{id}/cancel` | prepared 상태, reason | status=cancelled,player |
+| `/shifts/{id}/checkpoints` | from_seq, events[], client_checkpoint | status,accepted_seq,checkpoint,player |
+| `/shifts/{id}/finish` | from_seq,events[],end_reason,client_metrics(대조용) | status,result_id?,player; 확정 시 result |
+| `/shifts/{id}/abandon` | from_seq,events[],reason=gave_up 또는 interrupted | status,player,discarded_result |
+| `/operations/{key}` (GET) | 인증 계정 + 저장한 key | pending/succeeded/failed, 이전 응답 또는 미확인 안내 |
+
+prepare는 예약/설정 고정 단계. 카운트다운 끝에서 start 확정 후 GO; 시작 응답이 모호하면 같은 요청을 조회한다. 활성 중 gear/회복/새 판/거래는 SHIFT_LOCKED. 종료 미확정도 동일하다. 랭킹만 지연되면 다음 판을 허용한다.
+
+## 3. 메인게임 전송 계약
+
+클라이언트가 판정 자연 시간·좌표/스위치 등의 행동을 일련번호로 기록하되 서버가 동일 규칙으로 재검산한다. 프레임마다 HTTP 요청하지 않는다. 상세 저장 주기는 [저장 및 복구](SAVE_AND_RECOVERY.md).
+
+```json
+{
+ "from_seq":0,
+ "events":[
+   {"seq":1,"elapsed_ms":1200,"type":"sorting_drop","item_ids":["s1","s2"],"target":"fruit","path":[[12,50],[35,50],[52,60]]},
+   {"seq":2,"elapsed_ms":1900,"type":"pause"},
+   {"seq":3,"elapsed_ms":1900,"type":"resume"}
+ ],
+ "client_checkpoint":{"phase":"sorting","health_u":747000,"delivered":2,"misses":0}
+}
+```
+
+- 이벤트: sorting_drop(item_ids, path, target), cancel_selection(선택 해제/디버그 필요 시), switch_toggle, outbound_judgement(box_id, switch 상태·시간), phase_handoff, pause/resume. 서버는 배치/아이템 ID/종류·경로/경과시간·노선 스케줄·한도·판정 결과·종료 여부를 규칙 버전으로 검증한다. 공급/황금/입고는 seed 기반 결정론적 규칙이며 보상 집계는 서버가 계산한다.
+- checkpoint 요약은 대조용. 중복 seq는 무효화 대신 기존 결과 반환, 누락/다른 내용은 409 또는 INVALID_EVENT. ACK 이후 로컬 기록을 정리한다.
+- 종료 예시: end_reason = time_limit / exhausted / alcohol / gave_up / interrupted. gave_up/interrupted는 abandon, 정상 종료는 finish. 종료 입력 이후 추가 이벤트 거절.
+
+정산 확정 data 예시(100개 통합 시험값 p46):
+
+```json
+{
+ "status":"settled",
+ "result":{
+   "id":"r_01","shift_id":"s_01","rule_version":"trial-2026-12-20","end_reason":"time_limit",
+   "goal_reached":true,"base_count":80,"overtime_count":20,"delivered":100,"misses":1,
+   "max_bundle":6,"hp_before_u":1000000,"hp_after_u":875000,"hp_used_u":125000,
+   "first_40":{"elapsed_ms":39500,"hp_used_u":46000,"misses":0},
+   "wages":{"base_krw":80000,"goal_krw":20000,"overtime_krw":30000,"bundle_krw":10000,"streak_krw":4000,"golden_krw":0,"penalty_krw":2000,"total_krw":142000,"balance_before_krw":32000,"balance_after_krw":174000},
+   "promotion":{"old_level":3,"new_level":4,"new_photo_ids":["4A","4B","4C"]},
+   "new_best_categories":[],
+   "ended_at":"2026-12-22T01:12:00Z"
+ },
+ "ranking_status":"pending",
+ "allowed_actions":["briefing","pantry","ranking","lobby"]
+}
+```
+
+정산 응답에는 앞서 정의한 player 전체를 함께 제공한다. 비확정 상태에서는 result를 null 또는 검토용 임시 통계로 반환하되 급여·순위 확정 표시 금지. 상기 예시의 수량/체력/승급은 계약 설명용, L01에 따른 통합 집계 합의 후 실데이터를 산출한다.
+
+## 4. 엔진 이관 순서
+
+1. MockApi 인터페이스를 유지할 adapter를 정의하고 화면 단위 DTO/health int 변환을 테스트.
+2. bootstrap/auth/player 및 카탈로그, 구매/광고 영수증.
+3. prepare/start/checkpoint/finish/abandon, 결과 조회와 앱 종료 복구.
+4. ranking/growth 실적, 서버 revision 및 ranking_status 갱신.
+
+## 5. 시험 구현의 계약 확장
+
+- `trial-api-2026-12-22` 규칙은 단독 분류/출고(30초+장비효과)만 서버 판정한다. 통합 근무 및 실제 광고는 `RULE_PENDING` / `AD_NOT_CONFIGURED`로 잠근다. 성장 노선과 Lv.6 고정 도전도 기획 승인 대기다.
+- 시험 게스트 로그인은 `provider:"guest"`, 보안 저장소의 32바이트 CSPRNG base64url `credential`, 원격 시험 초대키 `invite`, UUID 헤더를 쓴다. 성공 응답의 `session.access_token`을 Bearer 토큰으로 사용한다.
+- 이벤트는 1~48개 배치이며 `from_seq`와 순차 seq를 확인한다. 분류 시험 `path`는 5열×4행의 **격자 셀 좌표 [x,y]** 순서(건너뛰기 불가), 서버가 현재 board에서 물품 ID·동일 종류·연결을 검증한다. 출고 시험은 server config의 box_schedule과 중립 `dock_01/dock_02` 판정. `switch_toggle` 뒤 정확한 junction_ms에서 `outbound_judgement`를 제출한다. 시험에서는 황금 발생 빈도 미정으로 비활성.
+- 종료 이유는 서버가 체력·술·시계에서 확인한다. time_limit은 클라이언트 `client_metrics.elapsed_ms`가 고정 제한시간과 같고 서버 경과시간도 충족해야 한다. 출고는 마감 전 모든 상자 판정을 제출한다. 지급 근거는 서버 계산이며 클라이언트 급여·총량 보고는 사용하지 않는다.
+- 동일 성공 요청 키는 D1 영수증에서 응답 복구. 검증 실패는 상태 변경 전에 오류로 반환한다. 새 의미의 요청은 새 UUID를 사용한다. 동시 상태 변경은 revision guard로 트랜잭션 전체가 실패한다.
+- 실서비스 로그인·광고 검증·오프라인 부정행위 방지 수준은 기획/운영에서 승인 후 강화한다.
