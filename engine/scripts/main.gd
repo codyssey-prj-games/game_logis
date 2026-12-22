@@ -4,13 +4,18 @@ const Gate := preload("res://scripts/loading_gate.gd")
 const MockApi := preload("res://scripts/mock_api.gd")
 const Rules := preload("res://scripts/rules.gd")
 const Catalog := preload("res://scripts/asset_catalog.gd")
+const Data := preload("res://data/mock_catalog.gd")
+const Gear := preload("res://scripts/equipment.gd")
 const PAGES := {
 	"badge":preload("res://scenes/badge.tscn"),
 	"locker":preload("res://scenes/locker.tscn"),
 	"brief":preload("res://scenes/brief.tscn"),
 	"pantry":preload("res://scenes/pantry.tscn"),
 	"ranking":preload("res://scenes/ranking.tscn"),
-	"growth":preload("res://scenes/growth.tscn")
+	"growth":preload("res://scenes/growth.tscn"),
+	"sorting":preload("res://scenes/sorting.tscn"),
+	"outbound":preload("res://scenes/outbound.tscn"),
+	"result":preload("res://scenes/result.tscn"),
 }
 const ERRORS := {
 	"invalid": "한글·영문·숫자 2~8자만 입력해 주세요.\n공백과 특수문자는 사용할 수 없어요.",
@@ -202,6 +207,15 @@ func _route(id: String) -> void:
 			_lock("rename","이름 변경","한글·영문·숫자 2~8자","확인")
 			modal.set_nickname(AppState.player.name)
 			return
+		if id == "play" and page.name == "Brief":
+			_launch_gameplay()
+			return
+		if page.name == "Result" and id in ["brief", "pantry", "ranking"]:
+			if id == "brief" and not Rules.can_work(AppState.player.health_pct):
+				_lock("recover", "체력 충전 필요!", "체력이 30% 이상이어야 출격할 수 있어요.\n탕비실에서 체력을 회복해 주세요.", "탕비실로 가기")
+				return
+			_swap_page(id)
+			return
 		if page.name != "Ranking" or id not in ["brief","pantry","growth"]:
 			return
 	if id == "settings":
@@ -245,6 +259,14 @@ func _return_to_parent() -> void:
 		catalog.release("ranking.")
 	elif page.name == "Growth":
 		catalog.release("growth.")
+	elif page.name == "Sorting":
+		catalog.release("sorting.")
+		catalog.release("pause.")
+	elif page.name == "Outbound":
+		catalog.release("outbound.")
+		catalog.release("pause.")
+	elif page.name == "Result":
+		catalog.release("result.")
 	page.hide()
 	page.queue_free()
 	page = suspended
@@ -253,6 +275,98 @@ func _return_to_parent() -> void:
 		page.show()
 	else:
 		_unlock()
+
+
+func _swap_page(id: String) -> void:
+	if page:
+		page.hide()
+		page.queue_free()
+		page = null
+	page = PAGES[id].instantiate()
+	page.api = api
+	page.catalog = catalog
+	page.closed.connect(_return_to_parent)
+	page.requested.connect(_route)
+	$Stage.add_child(page)
+	$Stage.move_child(modal, -1)
+
+
+func _launch_gameplay() -> void:
+	var player := AppState.player
+	var sp := Data.shift_plan(player)
+	var eq_ids: Array = player.get("equipped_ids", ["G00"])
+	var stage := int(sp.get("stage", 3))
+	var base_dur := int(sp.get("duration", 120))
+	var total_dur := base_dur + Gear.time_bonus(eq_ids)
+	var target := int(sp.get("target", 80))
+	var shift_cfg := {
+		"shift_id": "shift_%d" % Time.get_ticks_msec(),
+		"mode": "sort_only" if stage == 1 else ("outbound_only" if stage == 2 else "integrated"),
+		"target": target,
+		"sort_goal": target if stage == 1 else maxi(20, target / 2),
+		"duration": total_dur,
+		"health_pct": int(player.get("health_pct", 75)),
+		"stamina_reduction": Gear.stamina_bonus(eq_ids),
+		"capacity_bonus": Gear.capacity_bonus(eq_ids),
+		"alcohol_risk": bool(player.get("alcohol_risk", false)),
+		"first_shift": stage == 1,
+	}
+	if stage == 2:
+		_open_outbound(shift_cfg)
+	else:
+		_open_sorting(shift_cfg)
+
+
+func _open_sorting(cfg: Dictionary) -> void:
+	if page:
+		page.hide()
+		page.queue_free()
+	var sc := PAGES["sorting"].instantiate()
+	sc.api = api
+	sc.catalog = catalog
+	sc.configure(cfg)
+	sc.handoff_outbound.connect(_open_outbound)
+	sc.shift_finished.connect(_on_shift_finished)
+	sc.closed.connect(_return_to_parent)
+	page = sc
+	$Stage.add_child(page)
+	$Stage.move_child(modal, -1)
+
+
+func _open_outbound(cfg: Dictionary) -> void:
+	if page:
+		page.hide()
+		page.queue_free()
+	var oc := PAGES["outbound"].instantiate()
+	oc.api = api
+	oc.catalog = catalog
+	oc.configure(cfg)
+	oc.shift_finished.connect(_on_shift_finished)
+	oc.closed.connect(_return_to_parent)
+	page = oc
+	$Stage.add_child(page)
+	$Stage.move_child(modal, -1)
+
+
+func _on_shift_finished(summary: Dictionary) -> void:
+	var res := api.settle_shift(summary)
+	if res.has("player"):
+		AppState.apply_player(res.player)
+	if bool(summary.get("gave_up", false)):
+		_return_to_parent()
+		return
+	if page:
+		page.hide()
+		page.queue_free()
+	var rc := PAGES["result"].instantiate()
+	rc.api = api
+	rc.catalog = catalog
+	rc.configure(res)
+	rc.closed.connect(_return_to_parent)
+	rc.requested.connect(_route)
+	page = rc
+	$Stage.add_child(page)
+	$Stage.move_child(modal, -1)
 
 
 func _sound() -> void:
@@ -271,6 +385,11 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED:
 		paused_at = Time.get_ticks_msec()
 		AppState.set_audio_paused(true)
+		if page and page.name in ["Sorting", "Outbound"]:
+			if page.has_method("_open_pause"):
+				page._open_pause()
+			if page.get("_pause_overlay"):
+				page._pause_overlay.interrupt_by_os()
 	elif what == NOTIFICATION_APPLICATION_RESUMED and paused_at >= 0:
 		paused_at = -1
 		AppState.set_audio_paused(false)

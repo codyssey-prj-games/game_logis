@@ -7873,6 +7873,2352 @@
     {
       "asset_id": "lobby.hero",
       "local_path": null
+    },
+    {
+      "asset_id": "sorting.bg_sorting_hidden_reveal",
+      "local_path": "res://assets/Sorting/bg/bg_sorting_hidden_reveal.webp",
+      "source": "Sorting/bg/bg_sorting_hidden_reveal.png",
+      "commit": "2f33852",
+      "source_sha256": "6695a89d6644266dd0dddcda805d72c564b95216ac5d71d9bbdef8de4af4d808",
+      "sha256": "2c400ced1f10dbdab74bae2909f45b1de1f4396bb2598ccd06581b732e06cae8",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "bytes_in": 756544,
+      "bytes_out": 185574,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.bg_sorting_warehouse_v2_3x4",
+      "local_path": "res://assets/Sorting/bg/bg_sorting_warehouse_v2_3x4.webp",
+      "source": "Sorting/bg/bg_sorting_warehouse_v2_3x4.png",
+      "commit": "2f33852",
+      "source_sha256": "2e562f585da7da0761c472d0cd569865031e4160a42c34d4065534d6c6cfe8f5",
+      "sha256": "c3d6bbd8659d6c580a7f6294ac2d77d6b128b8817ffdc22cf6a75288449a1f19",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1920,
+        2560
+      ],
+      "alpha": false,
+      "bytes_in": 4300432,
+      "bytes_out": 366592,
+      "alpha_out": false
+    },
+    {
+      "asset_id": "sorting.ui_wood_slot_empty",
+      "local_path": "res://assets/Sorting/bg/ui_wood_slot_empty.webp",
+      "source": "Sorting/bg/ui_wood_slot_empty.png",
+      "commit": "2f33852",
+      "source_sha256": "f8ddeca304f777006c7a8944ff4e2ea2b50a3945fbbcb477741b381843786b13",
+      "sha256": "af770d4f3f5e0a2ec6a4d51d7d3fb16561d61703749fa5f10438f877cd0954e1",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        256,
+        256
+      ],
+      "alpha": true,
+      "bytes_in": 3927,
+      "bytes_out": 2258,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.ui_wood_slot_selected",
+      "local_path": "res://assets/Sorting/bg/ui_wood_slot_selected.webp",
+      "source": "Sorting/bg/ui_wood_slot_selected.png",
+      "commit": "2f33852",
+      "source_sha256": "ca751e6a3052fb7e4b27c34188dfef87ce6e19b0f29921586b85a4aa818f5714",
+      "sha256": "0e543308a31e09cd854948e72ddf27a20d04855274da576c52843b04716aeaa9",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        256,
+        256
+      ],
+      "alpha": true,
+      "bytes_in": 10237,
+      "bytes_out": 3710,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.ui_wood_table_frame_9slice",
+      "local_path": "res://assets/Sorting/bg/ui_wood_table_frame_9slice.webp",
+      "source": "Sorting/bg/ui_wood_table_frame_9slice.png",
+      "commit": "2f33852",
+      "source_sha256": "bd92f57bc0afd578430f5fd3705042b61c2e06c9a867bf47255df9d74df8aaa7",
+      "sha256": "7174d22951a21ed2faadf57f5b174804a2fc0ebfcab0a56fa3483c165a5cb93c",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 305569,
+      "bytes_out": 16812,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.fx_fly_check_green",
+      "local_path": "res://assets/Sorting/fx/fx_fly_check_green.webp",
+      "source": "Sorting/fx/fx_fly_check_green.png",
+      "commit": "2f33852",
+      "source_sha256": "4b040ba59a2ba714d4f4778a7931cc42460484780856c8472cd7578f7aa50e1d",
+      "sha256": "cc0f7211293aa12daa91cc578c492b74b79974f70666c4fd04fe7f2a09ad9539",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        192,
+        192
+      ],
+      "alpha": true,
+      "bytes_in": 11471,
+      "bytes_out": 5256,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.fx_overtime_perfect",
+      "local_path": "res://assets/Sorting/fx/fx_overtime_perfect.webp",
+      "source": "Sorting/fx/fx_overtime_perfect.png",
+      "commit": "2f33852",
+      "source_sha256": "abaabea2eaea4a54e9494de9c249a0444993b7dd3a7b087de0423df8aa5ed62d",
+      "sha256": "0cb64eb41452c5cb38da172b3d1e1f83cc3e2da32b28161c85234c18a6b4122d",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        760,
+        380
+      ],
+      "alpha": true,
+      "bytes_in": 112793,
+      "bytes_out": 41940,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.fx_sorting_complete_stamp",
+      "local_path": "res://assets/Sorting/fx/fx_sorting_complete_stamp.webp",
+      "source": "Sorting/fx/fx_sorting_complete_stamp.png",
+      "commit": "2f33852",
+      "source_sha256": "34db697ad39665d37640950e6e3c7a177df7c6f38747888ff3aeb8a81a553b3a",
+      "sha256": "fd0aade75c4b4dfb29c2a2837e1e00dd6db95ed4eeb237210491cc3ad2df5719",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        560,
+        280
+      ],
+      "alpha": true,
+      "bytes_in": 62273,
+      "bytes_out": 38280,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.fx_sparkle_burst_gold",
+      "local_path": "res://assets/Sorting/fx/fx_sparkle_burst_gold.webp",
+      "source": "Sorting/fx/fx_sparkle_burst_gold.png",
+      "commit": "2f33852",
+      "source_sha256": "df30858ec3fb5f3ffb9fb6dac198a5305ff6b587b616e047517621c4ec76eeb1",
+      "sha256": "53390dacfc09496110f621fc1fa881356c312b88c68860fa9a574ca34c1856ce",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        256,
+        256
+      ],
+      "alpha": true,
+      "bytes_in": 48886,
+      "bytes_out": 19184,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.fx_swipe_trail_gold",
+      "local_path": "res://assets/Sorting/fx/fx_swipe_trail_gold.webp",
+      "source": "Sorting/fx/fx_swipe_trail_gold.png",
+      "commit": "2f33852",
+      "source_sha256": "ccfb3cde97746bf424ef943db1cfa6ec7163fac2f7b4f7ab1ec03b80db9d8a51",
+      "sha256": "bcdd03062effb7a59e01ed0811f48e31cbf04debdfe3d4c6491082c788743f29",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        128
+      ],
+      "alpha": true,
+      "bytes_in": 18831,
+      "bytes_out": 10354,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.icon_drag_check_yellow",
+      "local_path": "res://assets/Sorting/fx/icon_drag_check_yellow.webp",
+      "source": "Sorting/fx/icon_drag_check_yellow.png",
+      "commit": "2f33852",
+      "source_sha256": "8c57e7de8f38b67cc3b4c6f92aa457dd52ec9a2b67e295813a5edd75ee47f969",
+      "sha256": "66b5727c1f3f579eb77adb8c1d3f8fcf058a77bcb5dd1aa7e7ab56a214d67a1c",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        192,
+        192
+      ],
+      "alpha": true,
+      "bytes_in": 16719,
+      "bytes_out": 6828,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.ui_drag_count_bubble_full",
+      "local_path": "res://assets/Sorting/fx/ui_drag_count_bubble_full.webp",
+      "source": "Sorting/fx/ui_drag_count_bubble_full.png",
+      "commit": "2f33852",
+      "source_sha256": "0b0308363d853696d6eb95de463941ea732c500d6af2416a48f72094389076b4",
+      "sha256": "2ed8f1c75d3df1f5c262bf236a864efecc9a19a30fe1502b9fc1ee0182ea3205",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        260,
+        160
+      ],
+      "alpha": true,
+      "bytes_in": 7777,
+      "bytes_out": 3714,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.ui_drag_count_bubble_normal",
+      "local_path": "res://assets/Sorting/fx/ui_drag_count_bubble_normal.webp",
+      "source": "Sorting/fx/ui_drag_count_bubble_normal.png",
+      "commit": "2f33852",
+      "source_sha256": "2db87022928c8961039451e3ec6cbb26e863e80c8a14cefd856683946bcd301f",
+      "sha256": "e9ff5f2fadecd3947e010914d86cac794d2a9e1ccd92799cfbbbfe7603c116ba",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        260,
+        160
+      ],
+      "alpha": true,
+      "bytes_in": 7732,
+      "bytes_out": 3306,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.ui_guide_dotted_arrow",
+      "local_path": "res://assets/Sorting/fx/ui_guide_dotted_arrow.webp",
+      "source": "Sorting/fx/ui_guide_dotted_arrow.png",
+      "commit": "2f33852",
+      "source_sha256": "539a21df7503454a1a13884066438b7ca47db49eba1cafad7909ff1389e0672d",
+      "sha256": "d2ba0a89d2c23a9da3e909e47b37bb8b6ba7ae3bcfafc69b1460b3443f9a0328",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        128
+      ],
+      "alpha": true,
+      "bytes_in": 8309,
+      "bytes_out": 6528,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.ui_guide_hand",
+      "local_path": "res://assets/Sorting/fx/ui_guide_hand.webp",
+      "source": "Sorting/fx/ui_guide_hand.png",
+      "commit": "2f33852",
+      "source_sha256": "79a92dc03a9f9591f9d78c1e041d6ec6d1f999dfc05f4d76a716118c9ac6a503",
+      "sha256": "3139abf8a18703aff248f95e67f3f0da6f66d4092b6f3627273090b4fbed86a0",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        256,
+        256
+      ],
+      "alpha": true,
+      "bytes_in": 25456,
+      "bytes_out": 7682,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.fx_item_gold_frame",
+      "local_path": "res://assets/Sorting/items/fx_item_gold_frame.webp",
+      "source": "Sorting/items/fx_item_gold_frame.png",
+      "commit": "2f33852",
+      "source_sha256": "1a7d0ee404c3c1fb2957d5b945e28f9475a0dc36a1b2bac431f89247efde8e48",
+      "sha256": "f934a9f02500a8e9f0d2020d41b704461232e45bd044a5697a150879bdecf84e",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 38395,
+      "bytes_out": 13980,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.item_ball_basketball",
+      "local_path": "res://assets/Sorting/items/item_ball_basketball.webp",
+      "source": "Sorting/items/item_ball_basketball.png",
+      "commit": "2f33852",
+      "source_sha256": "1c62e3fa9d9cb5ced413fe30694b6778af0ebf2bf888f6d8865893497b8a626b",
+      "sha256": "c5c6d62dae152e5b26cf964fbe780634c7de183fd5a8a89ce0c0960102146109",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 258798,
+      "bytes_out": 43548,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.item_ball_soccer",
+      "local_path": "res://assets/Sorting/items/item_ball_soccer.webp",
+      "source": "Sorting/items/item_ball_soccer.png",
+      "commit": "2f33852",
+      "source_sha256": "53b74f0fc2e23e8663325119a0876fe83ec25e8b06d6d7a219026e0cb63834ce",
+      "sha256": "3328db10ad029275a19c29051f2751be73d21241cf9d2b119f26a5bc41a456a4",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 230528,
+      "bytes_out": 35500,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.item_ball_tennis",
+      "local_path": "res://assets/Sorting/items/item_ball_tennis.webp",
+      "source": "Sorting/items/item_ball_tennis.png",
+      "commit": "2f33852",
+      "source_sha256": "cc81042fc340f32359ad8aef6e57f542258c6137a2b17e6f9dae7d0a0742254e",
+      "sha256": "6f54ff7733d2c4a1be5dc27b9f567fa1ec9e9ecaaa99159f2698c6ef96fae0a3",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 215862,
+      "bytes_out": 32784,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.item_cloth_dress",
+      "local_path": "res://assets/Sorting/items/item_cloth_dress.webp",
+      "source": "Sorting/items/item_cloth_dress.png",
+      "commit": "2f33852",
+      "source_sha256": "59c1a7a948e2c1a070978d3bde9bc2bfd1fbe4bae9b2a61489fe812d2200cc57",
+      "sha256": "7e90fa3580024f60937d89c82c024b6de1f060c9afef39d5d78fc416dc8f186a",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 296476,
+      "bytes_out": 39192,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.item_cloth_jeans",
+      "local_path": "res://assets/Sorting/items/item_cloth_jeans.webp",
+      "source": "Sorting/items/item_cloth_jeans.png",
+      "commit": "2f33852",
+      "source_sha256": "dc9580e03a774114cedfa694f6dc8e3202c0eb91a03de4da222609e580f73a47",
+      "sha256": "2778e6c7c9239de6b8fffdf7701a1e0408a273b34c7839bf7d477dcb99a0a75b",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 295035,
+      "bytes_out": 42576,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.item_cloth_tshirt",
+      "local_path": "res://assets/Sorting/items/item_cloth_tshirt.webp",
+      "source": "Sorting/items/item_cloth_tshirt.png",
+      "commit": "2f33852",
+      "source_sha256": "e1c77cda5d834f7261428cfe8cd37c6239f7a141fbcb6c9f0d0d8a340c8249e6",
+      "sha256": "5db8354c6df3602d35f1c42da2eab286a834e2c0651835eb408c05d0071657dd",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 220207,
+      "bytes_out": 29190,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.item_fruit_apple",
+      "local_path": "res://assets/Sorting/items/item_fruit_apple.webp",
+      "source": "Sorting/items/item_fruit_apple.png",
+      "commit": "2f33852",
+      "source_sha256": "3ddc4484be6496319932d270fc5cff659a5f8715f3c1a7a3b5f474bda08e7029",
+      "sha256": "f1e567c7ee01060ab8199dbcac23e051f68f56090b2f3879774287ac88e8beff",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 265239,
+      "bytes_out": 38240,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.item_fruit_grapes",
+      "local_path": "res://assets/Sorting/items/item_fruit_grapes.webp",
+      "source": "Sorting/items/item_fruit_grapes.png",
+      "commit": "2f33852",
+      "source_sha256": "84ba3ad3e76d1d2451267ac19d8cd141413e7c48c75c2732c03b6b6c50167bdc",
+      "sha256": "d3eae09a822839be0aec4e34f4ea0b9abc696a2d3bf6a8e54ec64ef92d152e6f",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 316440,
+      "bytes_out": 36448,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.item_fruit_watermelon",
+      "local_path": "res://assets/Sorting/items/item_fruit_watermelon.webp",
+      "source": "Sorting/items/item_fruit_watermelon.png",
+      "commit": "2f33852",
+      "source_sha256": "8ce63b52946054af98ccd6bd7ffc0072c7352e7545fee236a8467e70a8abf713",
+      "sha256": "de5327aa5458b29e868c2b3cea8738d192ac1c2c6b46b8f956837c5c93cb2873",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 293083,
+      "bytes_out": 40950,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.item_toy_bear",
+      "local_path": "res://assets/Sorting/items/item_toy_bear.webp",
+      "source": "Sorting/items/item_toy_bear.png",
+      "commit": "2f33852",
+      "source_sha256": "fd3175b38f708f823ca156148dc6d40d7e40c09532dd56647e6e8e590227c532",
+      "sha256": "26b9b385242ba40959a5722c6f51e40dc18795d79f62391cb9fbe0b59ba448b0",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 305818,
+      "bytes_out": 48712,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.item_toy_duck",
+      "local_path": "res://assets/Sorting/items/item_toy_duck.webp",
+      "source": "Sorting/items/item_toy_duck.png",
+      "commit": "2f33852",
+      "source_sha256": "fcab329664419e1d2b7f62b5d88329f23d29eb2759f1aa00c795049b2f236270",
+      "sha256": "715b4d4648199a110d80fe220094a9626001f4ccd9e4af980b9f62541b809612",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 227384,
+      "bytes_out": 33130,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.item_toy_robot",
+      "local_path": "res://assets/Sorting/items/item_toy_robot.webp",
+      "source": "Sorting/items/item_toy_robot.png",
+      "commit": "2f33852",
+      "source_sha256": "6d718ab39bb563cc8009fd996f271a2e7bcff1bcbbbd9b7e878b141b8cbd7f06",
+      "sha256": "511e40d5befa5aae1237ff76816e5fe84a7864ac025735009daaba8be21b75ae",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 265706,
+      "bytes_out": 31068,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.fx_handoff_speedlines",
+      "local_path": "res://assets/Sorting/trucks/fx_handoff_speedlines.webp",
+      "source": "Sorting/trucks/fx_handoff_speedlines.png",
+      "commit": "2f33852",
+      "source_sha256": "2694b1c8a83c13b803792c34db623fd1b8350ae28297698b5a6b16ea50528f54",
+      "sha256": "ac3c7782431ed226b2f2d5a5f947cdedaf7d1906f58a2a423330d7a2202ef3f7",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        320
+      ],
+      "alpha": true,
+      "bytes_in": 16723,
+      "bytes_out": 10874,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.fx_truck_exhaust_puff",
+      "local_path": "res://assets/Sorting/trucks/fx_truck_exhaust_puff.webp",
+      "source": "Sorting/trucks/fx_truck_exhaust_puff.png",
+      "commit": "2f33852",
+      "source_sha256": "9343dc0963b1ac455208ebe483fcc2302af09e5cafe4b842f4842cfa1fe1cb6f",
+      "sha256": "903f272745fb70707ccaf200b38ec4bf40c1b88c413d8a820b805e97467af0ed",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        256,
+        256
+      ],
+      "alpha": true,
+      "bytes_in": 19449,
+      "bytes_out": 7926,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.icon_cat_badge_ball",
+      "local_path": "res://assets/Sorting/trucks/icon_cat_badge_ball.webp",
+      "source": "Sorting/trucks/icon_cat_badge_ball.png",
+      "commit": "2f33852",
+      "source_sha256": "a43f4e5ae4fba9a06e3d4030cb86f2e1f52d54eabbc8a689b64f56ff354d6be5",
+      "sha256": "df8eb66cf99e463d0b77bb9b48785bf2350331a1044e45c05474d878d3b68c25",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        192,
+        192
+      ],
+      "alpha": true,
+      "bytes_in": 40534,
+      "bytes_out": 11698,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.icon_cat_badge_clothes",
+      "local_path": "res://assets/Sorting/trucks/icon_cat_badge_clothes.webp",
+      "source": "Sorting/trucks/icon_cat_badge_clothes.png",
+      "commit": "2f33852",
+      "source_sha256": "bedbc3e0a146ab12eb9e06d92cbb19c6f8727987fa5abc91919af4da4d88b6a1",
+      "sha256": "31fe696739be0847c9b3f1b4660adb07a792119270fffe1a37760174fcb6f20e",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        192,
+        192
+      ],
+      "alpha": true,
+      "bytes_in": 39249,
+      "bytes_out": 10990,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.icon_cat_badge_fruit",
+      "local_path": "res://assets/Sorting/trucks/icon_cat_badge_fruit.webp",
+      "source": "Sorting/trucks/icon_cat_badge_fruit.png",
+      "commit": "2f33852",
+      "source_sha256": "80a3430a263a034870ab535a5d660258b754d527cbbcf5fb8e8cb30d87378dfa",
+      "sha256": "c79251d47dd5d9129ed07132dc796aedc141b357689bc34e7a040765bc6609f0",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        192,
+        192
+      ],
+      "alpha": true,
+      "bytes_in": 44325,
+      "bytes_out": 12226,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.icon_cat_badge_toy",
+      "local_path": "res://assets/Sorting/trucks/icon_cat_badge_toy.webp",
+      "source": "Sorting/trucks/icon_cat_badge_toy.png",
+      "commit": "2f33852",
+      "source_sha256": "01ee05e8225ced0af5de21558ca8a2daffdb66229a0319300039a12cc5d7deb1",
+      "sha256": "0ee66bfacdd75c9512a21328fe8f817ab9d54e45e2f8fc4e98352f026c79cb9c",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        192,
+        192
+      ],
+      "alpha": true,
+      "bytes_in": 47441,
+      "bytes_out": 13002,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.truck_handoff_kim",
+      "local_path": "res://assets/Sorting/trucks/truck_handoff_kim.webp",
+      "source": "Sorting/trucks/truck_handoff_kim.png",
+      "commit": "2f33852",
+      "source_sha256": "0f93b0ab375b77c2eb1e4aa66389c14ad89355a57fa7c9da4cc6bd2d9d25dfc7",
+      "sha256": "58282cd9122b60fa623ebbf785fd91fe48c0188036bcd59838c8077ca0b8a5ef",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        768,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 337481,
+      "bytes_out": 48878,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.truck_sort_empty_ball",
+      "local_path": "res://assets/Sorting/trucks/truck_sort_empty_ball.webp",
+      "source": "Sorting/trucks/truck_sort_empty_ball.png",
+      "commit": "2f33852",
+      "source_sha256": "08b81f27d94106c230e4fc422ddcdd06c4af99820d6d806743b275a22df8f509",
+      "sha256": "30f43213e24f6f616b3b1f15071b8e273f75458fbb79614067a1f059f72c8b6c",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        384,
+        640
+      ],
+      "alpha": true,
+      "bytes_in": 180806,
+      "bytes_out": 17238,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.truck_sort_empty_clothes",
+      "local_path": "res://assets/Sorting/trucks/truck_sort_empty_clothes.webp",
+      "source": "Sorting/trucks/truck_sort_empty_clothes.png",
+      "commit": "2f33852",
+      "source_sha256": "e9d69a2483793036212e213db6436542f24adf61f57bad88d04e32d9443de2f4",
+      "sha256": "9127bb1b2f11a494a7b4c4fb3c8974db20e1a9acc28ad9ed9efb515892cc82d9",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        384,
+        640
+      ],
+      "alpha": true,
+      "bytes_in": 181686,
+      "bytes_out": 17084,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.truck_sort_empty_fruit",
+      "local_path": "res://assets/Sorting/trucks/truck_sort_empty_fruit.webp",
+      "source": "Sorting/trucks/truck_sort_empty_fruit.png",
+      "commit": "2f33852",
+      "source_sha256": "bfa2ea722e8227b53bab8d51ca1e943876dd38d722bb9a62a8de101bc153f226",
+      "sha256": "37cb527b91d1d6129489dcbe6bbd4c5e0292eb84a51ae2f08ce1713713ade5e2",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        384,
+        640
+      ],
+      "alpha": true,
+      "bytes_in": 180149,
+      "bytes_out": 17306,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.truck_sort_empty_toy",
+      "local_path": "res://assets/Sorting/trucks/truck_sort_empty_toy.webp",
+      "source": "Sorting/trucks/truck_sort_empty_toy.png",
+      "commit": "2f33852",
+      "source_sha256": "232cd534adfb9a99062b9113764ab25f33e0ae8cd7ecbe85b365f99e0a179b87",
+      "sha256": "31863429a3b79d9d90d638f4284691ee31cc15c2d8a27df4459cbb3ebb28861f",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        384,
+        640
+      ],
+      "alpha": true,
+      "bytes_in": 188704,
+      "bytes_out": 19066,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.truck_wheel_common",
+      "local_path": "res://assets/Sorting/trucks/truck_wheel_common.webp",
+      "source": "Sorting/trucks/truck_wheel_common.png",
+      "commit": "2f33852",
+      "source_sha256": "1f5455fcb4f77b64712a95802debd2d3368368aba395496c2d85a8c772c6799c",
+      "sha256": "7676605f31954314327847c403ec3a45b3548571b217a09235557b958e24cc40",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        128,
+        128
+      ],
+      "alpha": true,
+      "bytes_in": 25184,
+      "bytes_out": 4850,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.ui_badge_truck_full_depart",
+      "local_path": "res://assets/Sorting/trucks/ui_badge_truck_full_depart.webp",
+      "source": "Sorting/trucks/ui_badge_truck_full_depart.png",
+      "commit": "2f33852",
+      "source_sha256": "362163b9bcafba3ae6779bed3605cee1bac0bcd826c58f80dc45edd41cef1b3e",
+      "sha256": "bcadab199f29b10ca651aa54904d974d271669923010b89a4101f011ebf0c582",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        440,
+        240
+      ],
+      "alpha": true,
+      "bytes_in": 37451,
+      "bytes_out": 15464,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.ui_truck_count_pill",
+      "local_path": "res://assets/Sorting/trucks/ui_truck_count_pill.webp",
+      "source": "Sorting/trucks/ui_truck_count_pill.png",
+      "commit": "2f33852",
+      "source_sha256": "bf36a21bbe404aded52d0a507d484855196f81ee39c7181717dd3a0da5e003f3",
+      "sha256": "8eb508952e6fdfcc18e9e1eea4f54aeca2ec4933d879c49e83a2e3876671996e",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        280,
+        96
+      ],
+      "alpha": true,
+      "bytes_in": 4442,
+      "bytes_out": 2146,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.ui_bottom_guide_bar_bonus",
+      "local_path": "res://assets/Sorting/ui/ui_bottom_guide_bar_bonus.webp",
+      "source": "Sorting/ui/ui_bottom_guide_bar_bonus.png",
+      "commit": "2f33852",
+      "source_sha256": "d7867d8212d998a4c9a1367d1178fce7abc43dfe0451c711efaad3a360f8ca9e",
+      "sha256": "9dfae3e9041aa4a66673a803cc8bbf542ada42703bd1155f0c2d54b07a565c7a",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1760,
+        156
+      ],
+      "alpha": true,
+      "bytes_in": 9447,
+      "bytes_out": 5554,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.ui_bottom_guide_bar_default",
+      "local_path": "res://assets/Sorting/ui/ui_bottom_guide_bar_default.webp",
+      "source": "Sorting/ui/ui_bottom_guide_bar_default.png",
+      "commit": "2f33852",
+      "source_sha256": "c8e7ac8e93fa494f0dd64c6878cad53ffbf35dde173d35027483cf9410783d81",
+      "sha256": "21e69cf79bf8230eccd5fe9121b2806e38b8d52e9ffc13d5c9150757498334c9",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1760,
+        156
+      ],
+      "alpha": true,
+      "bytes_in": 7123,
+      "bytes_out": 4136,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.ui_bottom_guide_bar_error",
+      "local_path": "res://assets/Sorting/ui/ui_bottom_guide_bar_error.webp",
+      "source": "Sorting/ui/ui_bottom_guide_bar_error.png",
+      "commit": "2f33852",
+      "source_sha256": "36f05e129660e33f1800008ba5eb3cd99af2503b0cfe71b45af64e7b9a06748c",
+      "sha256": "d0b3018cb06383104f88cdbfbfb14ef7a9220fc7adaa9242d75c59ed426796ba",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1760,
+        156
+      ],
+      "alpha": true,
+      "bytes_in": 9690,
+      "bytes_out": 5036,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.ui_event_banner_overtime",
+      "local_path": "res://assets/Sorting/ui/ui_event_banner_overtime.webp",
+      "source": "Sorting/ui/ui_event_banner_overtime.png",
+      "commit": "2f33852",
+      "source_sha256": "9964f95914702b533fa410b9fbff658f4d3983b9343daeb3fe42d157ef31338d",
+      "sha256": "7826f52e55405ba3afa1b394f37ae9bd253a00b5f2d3aae76b835a4ffaeaa382",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1080,
+        200
+      ],
+      "alpha": true,
+      "bytes_in": 12619,
+      "bytes_out": 6796,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.ui_event_banner_restock",
+      "local_path": "res://assets/Sorting/ui/ui_event_banner_restock.webp",
+      "source": "Sorting/ui/ui_event_banner_restock.png",
+      "commit": "2f33852",
+      "source_sha256": "183b225a958b9f09d36deb4feb3dce06dfb01767c16d0283393ca980f91dc7cb",
+      "sha256": "4272d6bdbb131192e1c95f9a6bf5cd2c31500068989bf50646e0fbc062eb2619",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1080,
+        200
+      ],
+      "alpha": true,
+      "bytes_in": 11776,
+      "bytes_out": 5856,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.ui_handoff_speech_bubble",
+      "local_path": "res://assets/Sorting/ui/ui_handoff_speech_bubble.webp",
+      "source": "Sorting/ui/ui_handoff_speech_bubble.png",
+      "commit": "2f33852",
+      "source_sha256": "d41ba899d78ba475794c4f87967c79e7b4a12140c90b1ea5a891f25bcc2839b6",
+      "sha256": "65b947e493426e4d1e7ad7c71f1a513b66332fc4efb0df6f05d28c5e84f004cf",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        760,
+        360
+      ],
+      "alpha": true,
+      "bytes_in": 19956,
+      "bytes_out": 9004,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.ui_sort_hud_panel",
+      "local_path": "res://assets/Sorting/ui/ui_sort_hud_panel.webp",
+      "source": "Sorting/ui/ui_sort_hud_panel.png",
+      "commit": "2f33852",
+      "source_sha256": "777a5ced3c7cdcb6a747b1d202637ae11f25d1f3942ada04b1ef2d768afec250",
+      "sha256": "39cd76b0668a8c69059d1e1fe3dc010eda7120b0ca39439b9029fa4bd4214d74",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1760,
+        340
+      ],
+      "alpha": true,
+      "bytes_in": 10331,
+      "bytes_out": 5290,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.ui_sort_progress_fill_normal",
+      "local_path": "res://assets/Sorting/ui/ui_sort_progress_fill_normal.webp",
+      "source": "Sorting/ui/ui_sort_progress_fill_normal.png",
+      "commit": "2f33852",
+      "source_sha256": "8b03559851d05ca49fdf1b52306474157077491032b7752145cb5a0c32c09427",
+      "sha256": "aedf26f747433ac8b3dec30d774711ee12b185389185780fe2745b109093470f",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1560,
+        64
+      ],
+      "alpha": true,
+      "bytes_in": 4871,
+      "bytes_out": 2832,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.ui_sort_progress_fill_overtime",
+      "local_path": "res://assets/Sorting/ui/ui_sort_progress_fill_overtime.webp",
+      "source": "Sorting/ui/ui_sort_progress_fill_overtime.png",
+      "commit": "2f33852",
+      "source_sha256": "c9c676295c901eba2a99a06446770449c91e9402a69d2fa807e90d02cd0671b9",
+      "sha256": "fe3e84aaba3116c75fb4347c1ca65f629e119b93f569e94e7f38387863fb8249",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1560,
+        64
+      ],
+      "alpha": true,
+      "bytes_in": 4890,
+      "bytes_out": 3140,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "sorting.ui_sort_progress_track",
+      "local_path": "res://assets/Sorting/ui/ui_sort_progress_track.webp",
+      "source": "Sorting/ui/ui_sort_progress_track.png",
+      "commit": "2f33852",
+      "source_sha256": "6b0ee43da4d5e38a1ed49da256e8092edb8a3dd03b367bdad6bd7f4f8eed5de3",
+      "sha256": "e219d26706a7480fa8c08e2194ed35e227376f21d9265faa57764daf4b380772",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1560,
+        64
+      ],
+      "alpha": true,
+      "bytes_in": 4369,
+      "bytes_out": 2390,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.belt_entry_gate",
+      "local_path": "res://assets/Outbound/belt/belt_entry_gate.webp",
+      "source": "Outbound/belt/belt_entry_gate.png",
+      "commit": "2f33852",
+      "source_sha256": "7b4cbc969d54082db6f44900a6996a4465124dd15c307273f693fd0456be91de",
+      "sha256": "88f633be83a8efb9e6a03f949a5ffa3ed247efe7e5d313b8117edb5648d1dc07",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        540,
+        120
+      ],
+      "alpha": true,
+      "bytes_in": 6045,
+      "bytes_out": 5086,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.belt_fork_rail_left_active",
+      "local_path": "res://assets/Outbound/belt/belt_fork_rail_left_active.webp",
+      "source": "Outbound/belt/belt_fork_rail_left_active.png",
+      "commit": "2f33852",
+      "source_sha256": "2ae3d01092aba3325fae37c361f4c0f5ed3728463ccddca4e382f028d2ab0213",
+      "sha256": "a6d88d67f182a2b4b8a7ef693c5dec76d56d0cc3bd71596f830574b225ca3699",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        600,
+        560
+      ],
+      "alpha": true,
+      "bytes_in": 205466,
+      "bytes_out": 58696,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.belt_fork_rail_left_inactive",
+      "local_path": "res://assets/Outbound/belt/belt_fork_rail_left_inactive.webp",
+      "source": "Outbound/belt/belt_fork_rail_left_inactive.png",
+      "commit": "2f33852",
+      "source_sha256": "61abb4bc0aa45adc745ccce8392ac193b2fcc1859f7c11e083d33a27ab0528bb",
+      "sha256": "7897e63f050da69dab29534a777d1a9076ad47163ba310e296392df7eeb42233",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        600,
+        560
+      ],
+      "alpha": true,
+      "bytes_in": 109629,
+      "bytes_out": 37294,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.belt_fork_rail_right_active",
+      "local_path": "res://assets/Outbound/belt/belt_fork_rail_right_active.webp",
+      "source": "Outbound/belt/belt_fork_rail_right_active.png",
+      "commit": "2f33852",
+      "source_sha256": "6f451351459aa91c6259d43207e4bd8bb480058a9eec31ab1b977390927df2e4",
+      "sha256": "b031c317509dab773dc7d26d94018867de5688472f114746a06d6f5b85257c95",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        600,
+        560
+      ],
+      "alpha": true,
+      "bytes_in": 207884,
+      "bytes_out": 57282,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.belt_fork_rail_right_inactive",
+      "local_path": "res://assets/Outbound/belt/belt_fork_rail_right_inactive.webp",
+      "source": "Outbound/belt/belt_fork_rail_right_inactive.png",
+      "commit": "2f33852",
+      "source_sha256": "4d7bc5fb51723487688cfb21e8690ca783f8b76414bfa1982a3badfa9467b62f",
+      "sha256": "c8473dac111d0c493c1ce3e170b294c98ac626056708390aa0ef48e9a353eedc",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        600,
+        560
+      ],
+      "alpha": true,
+      "bytes_in": 111903,
+      "bytes_out": 37124,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.belt_main_frame",
+      "local_path": "res://assets/Outbound/belt/belt_main_frame.webp",
+      "source": "Outbound/belt/belt_main_frame.png",
+      "commit": "2f33852",
+      "source_sha256": "89306f4f78592d8ac9f04bc4355f2fa6269626c3527474c537a8b83e034f4927",
+      "sha256": "0df01cfc991bf0a0de6eba7310b504be7993b2fb8c9b6a1fe97bec240b5fb2d5",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        520,
+        1360
+      ],
+      "alpha": true,
+      "bytes_in": 17280,
+      "bytes_out": 11508,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.belt_roller_tile",
+      "local_path": "res://assets/Outbound/belt/belt_roller_tile.webp",
+      "source": "Outbound/belt/belt_roller_tile.png",
+      "commit": "2f33852",
+      "source_sha256": "71d918ffbf97513a35d3b73c949f94a6566140b6886e8e3a51d8c8a3c77566f0",
+      "sha256": "899e3f3514d5e96ebd9f019a4ec7bb9a9de798cf1bafc9343bf3e48c60714070",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        384,
+        256
+      ],
+      "alpha": true,
+      "bytes_in": 6708,
+      "bytes_out": 1882,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_switch_arrow",
+      "local_path": "res://assets/Outbound/belt/ui_switch_arrow.webp",
+      "source": "Outbound/belt/ui_switch_arrow.png",
+      "commit": "2f33852",
+      "source_sha256": "4885f7b02bf830540b8dc79601e4f317640c3b1ae51876e36413c17cdfd9b5e6",
+      "sha256": "91afeac04e70e5bb2bc3d8d3861c854a37e9bbd2a5f8f7293681dadc7cd04dbc",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        220,
+        220
+      ],
+      "alpha": true,
+      "bytes_in": 4852,
+      "bytes_out": 2798,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_switch_hub_base",
+      "local_path": "res://assets/Outbound/belt/ui_switch_hub_base.webp",
+      "source": "Outbound/belt/ui_switch_hub_base.png",
+      "commit": "2f33852",
+      "source_sha256": "f7325f00ebb9ddd36bf8794ccb0bcab73f756403a661b519a46d857d24d165b0",
+      "sha256": "0f234c750c7afc9471505109b013dc52cc0faf488ce70706956ca055e173148a",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        320,
+        320
+      ],
+      "alpha": true,
+      "bytes_in": 20513,
+      "bytes_out": 6878,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.bg_outbound_warehouse_v2_3x4",
+      "local_path": "res://assets/Outbound/bg/bg_outbound_warehouse_v2_3x4.webp",
+      "source": "Outbound/bg/bg_outbound_warehouse_v2_3x4.png",
+      "commit": "2f33852",
+      "source_sha256": "530bfed9e1c1628bdecdb76b063ffbf4fde0dd6c95c8924bcb4fc00107709fb7",
+      "sha256": "979493f45883ef34bbf779c83a37debd2c44492b78782402bed7268dd6b055f9",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1920,
+        2560
+      ],
+      "alpha": false,
+      "bytes_in": 4991387,
+      "bytes_out": 453272,
+      "alpha_out": false
+    },
+    {
+      "asset_id": "outbound.badge_box_check",
+      "local_path": "res://assets/Outbound/boxes/badge_box_check.webp",
+      "source": "Outbound/boxes/badge_box_check.png",
+      "commit": "2f33852",
+      "source_sha256": "852fa1ba62c2cd09684a6a99aff2f2390b17e82cc2f34e0f9c812f747debfa95",
+      "sha256": "e026b1c5d23ed0f544c8446a393b951b4823deed098699ed54c46d56aa909f1b",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        256,
+        256
+      ],
+      "alpha": true,
+      "bytes_in": 20267,
+      "bytes_out": 9180,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.badge_box_wrong",
+      "local_path": "res://assets/Outbound/boxes/badge_box_wrong.webp",
+      "source": "Outbound/boxes/badge_box_wrong.png",
+      "commit": "2f33852",
+      "source_sha256": "3e822d62bb897179dedadc5d1c571f917878e6b78484ef8c5eed100334ed5d34",
+      "sha256": "1e088f6304b8aa1de93c7d29a3a826eba1738aca56b9608a24da9f16d8da3316",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        256,
+        256
+      ],
+      "alpha": true,
+      "bytes_in": 19328,
+      "bytes_out": 9648,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.box_parcel_default",
+      "local_path": "res://assets/Outbound/boxes/box_parcel_default.webp",
+      "source": "Outbound/boxes/box_parcel_default.png",
+      "commit": "2f33852",
+      "source_sha256": "e5ef7fc896283d3de0f83fe5f731a4a10e5128ea237bd9856c44c2a47c0eb431",
+      "sha256": "e79ae26964abfca9522fca55af72b9311e598362fc639123bfc65e3a71165cf4",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 12544,
+      "bytes_out": 6350,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.box_parcel_gold",
+      "local_path": "res://assets/Outbound/boxes/box_parcel_gold.webp",
+      "source": "Outbound/boxes/box_parcel_gold.png",
+      "commit": "2f33852",
+      "source_sha256": "ffa45435afc705304a0f6d6a73c14f71cf007fa627e262621323a957e6930251",
+      "sha256": "61dd10f3092d107575cdcb2cfe9126506b103bbd81795358f5b4ec7d8ca575e3",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 39759,
+      "bytes_out": 15622,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.box_parcel_hint_metro",
+      "local_path": "res://assets/Outbound/boxes/box_parcel_hint_metro.webp",
+      "source": "Outbound/boxes/box_parcel_hint_metro.png",
+      "commit": "2f33852",
+      "source_sha256": "07e7eeffa41330953539bbe176e9be5b8c377f005479508d4964e2b8ffc75a9a",
+      "sha256": "234f436527fcec1e30d530f4394ddd66670b01b1941b43a97293e79320b47a71",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 12519,
+      "bytes_out": 6458,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.box_parcel_hint_other",
+      "local_path": "res://assets/Outbound/boxes/box_parcel_hint_other.webp",
+      "source": "Outbound/boxes/box_parcel_hint_other.png",
+      "commit": "2f33852",
+      "source_sha256": "882e17ffd648dd924be2d10c1214d4c0db0205dc13a31f0b41eb0079aa760ac0",
+      "sha256": "5dbae2197f0d752b360ed19aaba660bc7fe3bf309287109bda840624f8605788",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "bytes_in": 12516,
+      "bytes_out": 6532,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.fx_rush_warning_vignette",
+      "local_path": "res://assets/Outbound/fx/fx_rush_warning_vignette.webp",
+      "source": "Outbound/fx/fx_rush_warning_vignette.png",
+      "commit": "2f33852",
+      "source_sha256": "977b8bbe6bb243a28675ede43c873f3cd7b17a0b2d9d5860b083e39b2cc4b4d6",
+      "sha256": "c6e963cd14cc151f7201561702fc1d6b45c3af3a72a10322dd998a5e28de5c48",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        960,
+        1280
+      ],
+      "alpha": true,
+      "bytes_in": 96789,
+      "bytes_out": 47872,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.fx_drop_arrow_metro",
+      "local_path": "res://assets/Outbound/trucks/fx_drop_arrow_metro.webp",
+      "source": "Outbound/trucks/fx_drop_arrow_metro.png",
+      "commit": "2f33852",
+      "source_sha256": "c86a3b059e467b0bf4e09fdd7cac25121bb31aac69de8aacc9985f344ede0b19",
+      "sha256": "62bcde9b9575bf00f71da119093973dfcd1535c3c153c3c17561f56aebd6359a",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        192,
+        220
+      ],
+      "alpha": true,
+      "bytes_in": 13257,
+      "bytes_out": 6550,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.fx_drop_arrow_other",
+      "local_path": "res://assets/Outbound/trucks/fx_drop_arrow_other.webp",
+      "source": "Outbound/trucks/fx_drop_arrow_other.png",
+      "commit": "2f33852",
+      "source_sha256": "0e4b4439e63fb6549c6c6a8bd2b60800ff7cbe4697c3d133eae8179ea0c2bfb7",
+      "sha256": "267f56118b8d532674207bc6b41d241f45fc2ac10b184a4e49eccea5d199e6ab",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        192,
+        220
+      ],
+      "alpha": true,
+      "bytes_in": 13010,
+      "bytes_out": 6448,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.fx_truck_depart_speedlines",
+      "local_path": "res://assets/Outbound/trucks/fx_truck_depart_speedlines.webp",
+      "source": "Outbound/trucks/fx_truck_depart_speedlines.png",
+      "commit": "2f33852",
+      "source_sha256": "bebc6e40545b66ac2a2236dfe8077f9098860866c592300131974ae15ad78da0",
+      "sha256": "41211d30b34668372d7151187590536ee3f9f558cc890318a02022bfb6a7074f",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        384,
+        256
+      ],
+      "alpha": true,
+      "bytes_in": 9628,
+      "bytes_out": 4740,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.fx_truck_exhaust_puff",
+      "local_path": "res://assets/Outbound/trucks/fx_truck_exhaust_puff.webp",
+      "source": "Outbound/trucks/fx_truck_exhaust_puff.png",
+      "commit": "2f33852",
+      "source_sha256": "9343dc0963b1ac455208ebe483fcc2302af09e5cafe4b842f4842cfa1fe1cb6f",
+      "sha256": "903f272745fb70707ccaf200b38ec4bf40c1b88c413d8a820b805e97467af0ed",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        256,
+        256
+      ],
+      "alpha": true,
+      "bytes_in": 19449,
+      "bytes_out": 7926,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.fx_truck_full_spark",
+      "local_path": "res://assets/Outbound/trucks/fx_truck_full_spark.webp",
+      "source": "Outbound/trucks/fx_truck_full_spark.png",
+      "commit": "2f33852",
+      "source_sha256": "09b1807634a5b9626e07cacfccd6a5c4b1fd15128148fee5a0100ebae3da8cfe",
+      "sha256": "3c8ef518d538ca0401d490833905f34ba3374f322433dee9645ec8d394f7b844",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        384,
+        256
+      ],
+      "alpha": true,
+      "bytes_in": 13205,
+      "bytes_out": 8216,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.icon_truck_selected_check",
+      "local_path": "res://assets/Outbound/trucks/icon_truck_selected_check.webp",
+      "source": "Outbound/trucks/icon_truck_selected_check.png",
+      "commit": "2f33852",
+      "source_sha256": "e30cdbc1a1ae60278fc64cd1de8212ee05f8624ff9831bafdca91b616f3e73c5",
+      "sha256": "4d69c9a30aa891ad315adf232e358d67808210b5fdebca11e6d5c8ff4c14b285",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        192,
+        192
+      ],
+      "alpha": true,
+      "bytes_in": 16622,
+      "bytes_out": 7496,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.truck_outbound_empty_metro",
+      "local_path": "res://assets/Outbound/trucks/truck_outbound_empty_metro.webp",
+      "source": "Outbound/trucks/truck_outbound_empty_metro.png",
+      "commit": "2f33852",
+      "source_sha256": "dae0f5a9c461527eab9032258a84436a8f3ce1f3577c6ca9a9e00dbdcedb980d",
+      "sha256": "481a2683b14ea8332704570d4e86fcd695966ca5047c17ac07080a80ca139a60",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        480,
+        760
+      ],
+      "alpha": true,
+      "bytes_in": 236182,
+      "bytes_out": 20938,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.truck_outbound_empty_other",
+      "local_path": "res://assets/Outbound/trucks/truck_outbound_empty_other.webp",
+      "source": "Outbound/trucks/truck_outbound_empty_other.png",
+      "commit": "2f33852",
+      "source_sha256": "3cf929bf56221a4acd22070db9d781dc988fd8fdc3c80db57665dcd70bae9d15",
+      "sha256": "5f8744d559681310d1e33c3baf9711dfb313546f18d94c4b22160c98488b8d71",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        480,
+        760
+      ],
+      "alpha": true,
+      "bytes_in": 243118,
+      "bytes_out": 22200,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_outbound_dock_pill",
+      "local_path": "res://assets/Outbound/trucks/ui_outbound_dock_pill.webp",
+      "source": "Outbound/trucks/ui_outbound_dock_pill.png",
+      "commit": "2f33852",
+      "source_sha256": "a1ec541f319be9352ccd27202105e3f927f0701a19fc1d9457d78a6ddf190a9a",
+      "sha256": "c84863bd6c6ac55e830e5b92e198be2223daf5edea47e9d10c86fc2c98902224",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        460,
+        136
+      ],
+      "alpha": true,
+      "bytes_in": 5636,
+      "bytes_out": 2306,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_truck_depart_bubble",
+      "local_path": "res://assets/Outbound/trucks/ui_truck_depart_bubble.webp",
+      "source": "Outbound/trucks/ui_truck_depart_bubble.png",
+      "commit": "2f33852",
+      "source_sha256": "e4c456026dc51aa89dc66af2a6fedd6ff32c444ed0b027d9688c99e9ad459d62",
+      "sha256": "f76f2222e5a69674e036907fc25df3a2e111f5940b743526ec444bde56a6edca",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        320,
+        160
+      ],
+      "alpha": true,
+      "bytes_in": 10469,
+      "bytes_out": 5284,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_truck_load_fill",
+      "local_path": "res://assets/Outbound/trucks/ui_truck_load_fill.webp",
+      "source": "Outbound/trucks/ui_truck_load_fill.png",
+      "commit": "2f33852",
+      "source_sha256": "08ec1e419e4cb1389d72fbbf6ac8b8f59c6b6661df4bee2c43cf9e0ab46b4568",
+      "sha256": "bdfbe469f06780ea52be38fb644d5aeb67eb2bb50475e2c61cd8713c60f9c29a",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        540,
+        72
+      ],
+      "alpha": true,
+      "bytes_in": 5249,
+      "bytes_out": 2634,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_truck_load_fill_full",
+      "local_path": "res://assets/Outbound/trucks/ui_truck_load_fill_full.webp",
+      "source": "Outbound/trucks/ui_truck_load_fill_full.png",
+      "commit": "2f33852",
+      "source_sha256": "018fbc297c76bcba63f4fa2f633cbcc9a5fffdcf67beaac22b7dc909ac2cdcb8",
+      "sha256": "14a87b504eb6f60862eb4d90727516b013b8d70c11192bff609da61a2302d7f2",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        540,
+        72
+      ],
+      "alpha": true,
+      "bytes_in": 5097,
+      "bytes_out": 2548,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_truck_load_track",
+      "local_path": "res://assets/Outbound/trucks/ui_truck_load_track.webp",
+      "source": "Outbound/trucks/ui_truck_load_track.png",
+      "commit": "2f33852",
+      "source_sha256": "49cda0511d92953250238db1768dcd467076b889b5d0da06d47d365551b59ac3",
+      "sha256": "61778e93ba8fbe0874ac4d1be0f2c1bad4e894b11d4e4ea363f0366c89537dc8",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        540,
+        72
+      ],
+      "alpha": true,
+      "bytes_in": 4588,
+      "bytes_out": 2046,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.btn_pause_default",
+      "local_path": "res://assets/Outbound/ui/btn_pause_default.webp",
+      "source": "Outbound/ui/btn_pause_default.png",
+      "commit": "2f33852",
+      "source_sha256": "b14e1fed98f75e9a6fb5d7a519e553fb81a101ab574c09d9246c340f790e799d",
+      "sha256": "15171cf6dae2c40add148209322aa67387eb4ea8077c1717739fd9bb8e6ed9bd",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        176,
+        176
+      ],
+      "alpha": true,
+      "bytes_in": 5009,
+      "bytes_out": 2352,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.btn_pause_pressed",
+      "local_path": "res://assets/Outbound/ui/btn_pause_pressed.webp",
+      "source": "Outbound/ui/btn_pause_pressed.png",
+      "commit": "2f33852",
+      "source_sha256": "b90fdb75086f8ac81542e69e3952606961deaf3166ed95ae8305a066334ab7d6",
+      "sha256": "fa32252abbbf2fdd2e7ddcdbbd2c3f47cadf208b23906dc6eab2667d59c0ace2",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        176,
+        176
+      ],
+      "alpha": true,
+      "bytes_in": 4867,
+      "bytes_out": 2270,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.btn_sound_off_default",
+      "local_path": "res://assets/Outbound/ui/btn_sound_off_default.webp",
+      "source": "Outbound/ui/btn_sound_off_default.png",
+      "commit": "2f33852",
+      "source_sha256": "f46c3f3a272277934be374561b76fb5016f26b7e0e2a1a7433b07be4a61c03e2",
+      "sha256": "8cee0ec4cc0d83fd58b9a231c1ef27200ced3461ffb3ae068cd6b5aaa45645c9",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        176,
+        176
+      ],
+      "alpha": true,
+      "bytes_in": 7954,
+      "bytes_out": 3312,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.btn_sound_off_pressed",
+      "local_path": "res://assets/Outbound/ui/btn_sound_off_pressed.webp",
+      "source": "Outbound/ui/btn_sound_off_pressed.png",
+      "commit": "2f33852",
+      "source_sha256": "d09c4cd7c25437f3802a4dffa71e7399162986bd73f5b98453c8de8914369fc4",
+      "sha256": "41ab4ae6ef633852bcbe3a8b87459023fc1cc3ad2c2e2497330d586fdcb57516",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        176,
+        176
+      ],
+      "alpha": true,
+      "bytes_in": 7418,
+      "bytes_out": 3058,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.btn_sound_on_default",
+      "local_path": "res://assets/Outbound/ui/btn_sound_on_default.webp",
+      "source": "Outbound/ui/btn_sound_on_default.png",
+      "commit": "2f33852",
+      "source_sha256": "5c38c94cb5dae5e763a92bc18b0d6cdc5163826db32525edb00a6b6e1ba9e1fe",
+      "sha256": "dfeac0be4450a2d4d0fbcaa6c0e911081579ad553b3b3ed3c1f240fa357a8c23",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        176,
+        176
+      ],
+      "alpha": true,
+      "bytes_in": 8689,
+      "bytes_out": 2974,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.btn_sound_on_pressed",
+      "local_path": "res://assets/Outbound/ui/btn_sound_on_pressed.webp",
+      "source": "Outbound/ui/btn_sound_on_pressed.png",
+      "commit": "2f33852",
+      "source_sha256": "5e399de425c5d639c91a9fdc057a0d82da3ddb24421e135d72619ce5a0b73682",
+      "sha256": "29d281d5b178a352c81cb8ea0e34acc10c1c09766eb837f6fde8185120d6fca3",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        176,
+        176
+      ],
+      "alpha": true,
+      "bytes_in": 8222,
+      "bytes_out": 3022,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_boss_coach_bubble",
+      "local_path": "res://assets/Outbound/ui/ui_boss_coach_bubble.webp",
+      "source": "Outbound/ui/ui_boss_coach_bubble.png",
+      "commit": "2f33852",
+      "source_sha256": "d7f50961411cdfba51360f9c7ef6f37527fca5567458d6a00d05d66a31802480",
+      "sha256": "14837704b2abf42b5aa2b003dc9a1610319727408ce62cc0b0763484bfc41d35",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        340,
+        200
+      ],
+      "alpha": true,
+      "bytes_in": 5630,
+      "bytes_out": 2562,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_boss_coach_frame",
+      "local_path": "res://assets/Outbound/ui/ui_boss_coach_frame.webp",
+      "source": "Outbound/ui/ui_boss_coach_frame.png",
+      "commit": "2f33852",
+      "source_sha256": "a340ae295485656de07aed7e11f4d3d7d7944d0166bc2df8ee28a423cc47fc9e",
+      "sha256": "650a9f29cfb48144da28311536fd369fa445c1efb21cde0235409ad0c295ed1e",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        300,
+        340
+      ],
+      "alpha": true,
+      "bytes_in": 8247,
+      "bytes_out": 2996,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_event_banner_outbound_overtime",
+      "local_path": "res://assets/Outbound/ui/ui_event_banner_outbound_overtime.webp",
+      "source": "Outbound/ui/ui_event_banner_outbound_overtime.png",
+      "commit": "2f33852",
+      "source_sha256": "0c3febb7e1bf420ffce7bf2cdbd987456a440f02a63a6f022d4c055ec489f131",
+      "sha256": "d8b271f2c2414ba5183e5b6326d16aa72323247f2bd34e9100b964cbb4ed4bf2",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1080,
+        200
+      ],
+      "alpha": true,
+      "bytes_in": 12569,
+      "bytes_out": 6150,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_event_banner_rush",
+      "local_path": "res://assets/Outbound/ui/ui_event_banner_rush.webp",
+      "source": "Outbound/ui/ui_event_banner_rush.png",
+      "commit": "2f33852",
+      "source_sha256": "ff9b74bca6df265f425dd79d7ce871636b206c52cd1e6fef4eed34d13ade5d68",
+      "sha256": "f8fa0e0f814c08d69394fc26537bb3974af0d4f994fd5ab0d65278c0325f4edd",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1080,
+        200
+      ],
+      "alpha": true,
+      "bytes_in": 17487,
+      "bytes_out": 13848,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_feedback_ok_panel",
+      "local_path": "res://assets/Outbound/ui/ui_feedback_ok_panel.webp",
+      "source": "Outbound/ui/ui_feedback_ok_panel.png",
+      "commit": "2f33852",
+      "source_sha256": "c02fdba2d33cc7013c0709b07a1c3a141dd475b47990d5a3cf2609396b43bbd7",
+      "sha256": "6eab07fb64e35e07bdd04caf5143e86586639be182f25edd321a0bdf43b448e1",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        360,
+        220
+      ],
+      "alpha": true,
+      "bytes_in": 28032,
+      "bytes_out": 12110,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_feedback_wrong_panel",
+      "local_path": "res://assets/Outbound/ui/ui_feedback_wrong_panel.webp",
+      "source": "Outbound/ui/ui_feedback_wrong_panel.png",
+      "commit": "2f33852",
+      "source_sha256": "ee05b1a7a081c0c6a7cf83217029f0bb2c2baacd754d850ef79e6d045e699a5b",
+      "sha256": "ab88b91d759aff853d84116be43eb0265547b7ba18f9f9c52c432e1d8bef5159",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        360,
+        220
+      ],
+      "alpha": true,
+      "bytes_in": 28189,
+      "bytes_out": 11788,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_guide_tap_banner",
+      "local_path": "res://assets/Outbound/ui/ui_guide_tap_banner.webp",
+      "source": "Outbound/ui/ui_guide_tap_banner.png",
+      "commit": "2f33852",
+      "source_sha256": "afc068d26c3a2af199e93dd482f071a0dc2a8f80065f8130ef5979b626fbc34f",
+      "sha256": "9e79519ac841a96f28525f8b5d9067ec99bea03d18924c98287b426d99541c9d",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1160,
+        160
+      ],
+      "alpha": true,
+      "bytes_in": 36281,
+      "bytes_out": 10650,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_hud_goal_card",
+      "local_path": "res://assets/Outbound/ui/ui_hud_goal_card.webp",
+      "source": "Outbound/ui/ui_hud_goal_card.png",
+      "commit": "2f33852",
+      "source_sha256": "73f02b21a78a2d9b4a2b3e5ba59036248440f6eff383f1a10bda22ba8595fea8",
+      "sha256": "f10593b52e0363d788d880f63bda976d5b32dabdcf1ed816b0fc015cad54d3b3",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        560,
+        176
+      ],
+      "alpha": true,
+      "bytes_in": 4453,
+      "bytes_out": 2212,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_hud_timer_card_normal",
+      "local_path": "res://assets/Outbound/ui/ui_hud_timer_card_normal.webp",
+      "source": "Outbound/ui/ui_hud_timer_card_normal.png",
+      "commit": "2f33852",
+      "source_sha256": "73f02b21a78a2d9b4a2b3e5ba59036248440f6eff383f1a10bda22ba8595fea8",
+      "sha256": "f10593b52e0363d788d880f63bda976d5b32dabdcf1ed816b0fc015cad54d3b3",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        560,
+        176
+      ],
+      "alpha": true,
+      "bytes_in": 4453,
+      "bytes_out": 2212,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_hud_timer_card_urgent",
+      "local_path": "res://assets/Outbound/ui/ui_hud_timer_card_urgent.webp",
+      "source": "Outbound/ui/ui_hud_timer_card_urgent.png",
+      "commit": "2f33852",
+      "source_sha256": "7268d868a4432d39328976d29bab93d2163d98d440478c5a2eba16c5cc6b37d3",
+      "sha256": "cfa888054818cb137278816033d608cc54dfe9d5ecb139489b59a5a4cce09909",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        560,
+        176
+      ],
+      "alpha": true,
+      "bytes_in": 5146,
+      "bytes_out": 2956,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_hud_top_panel",
+      "local_path": "res://assets/Outbound/ui/ui_hud_top_panel.webp",
+      "source": "Outbound/ui/ui_hud_top_panel.png",
+      "commit": "2f33852",
+      "source_sha256": "d49b54bbb8bf7bef39c4f4ec7b011648bfac3d302aca8b9ac0ce2cc87880cb1a",
+      "sha256": "d37673ae916be9ee797616d8062347b8a97d3c4f437b29a03d3a4dab39120e08",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1760,
+        380
+      ],
+      "alpha": true,
+      "bytes_in": 9328,
+      "bytes_out": 5816,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_ingame_hp_fill_critical",
+      "local_path": "res://assets/Outbound/ui/ui_ingame_hp_fill_critical.webp",
+      "source": "Outbound/ui/ui_ingame_hp_fill_critical.png",
+      "commit": "2f33852",
+      "source_sha256": "2a13b0b9fbeaaef993eba794d05546d77597e2e4a4b7f7b0fd84e8d67964af2e",
+      "sha256": "8d25aae54ecac27d8eb4e3c785e2985a867ad88b02ac90827f7e4d6b7633301f",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1120,
+        68
+      ],
+      "alpha": true,
+      "bytes_in": 5045,
+      "bytes_out": 2640,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_ingame_hp_fill_normal",
+      "local_path": "res://assets/Outbound/ui/ui_ingame_hp_fill_normal.webp",
+      "source": "Outbound/ui/ui_ingame_hp_fill_normal.png",
+      "commit": "2f33852",
+      "source_sha256": "7edf835eab498dd030a3dab3f15809c3983f2bc9c282a56ce1bfb2831d15da4e",
+      "sha256": "68f75f4850e783172b24bc554cc7711c6eb8e65893dc26588b39cab8130723a4",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1120,
+        68
+      ],
+      "alpha": true,
+      "bytes_in": 5114,
+      "bytes_out": 2778,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_ingame_hp_fill_warning",
+      "local_path": "res://assets/Outbound/ui/ui_ingame_hp_fill_warning.webp",
+      "source": "Outbound/ui/ui_ingame_hp_fill_warning.png",
+      "commit": "2f33852",
+      "source_sha256": "5ae354bc48bc762d0b50da4908f4a3f42fc284bd20612c71352c9a9c2c33dde2",
+      "sha256": "1f0e6325a23cd12ca91d0f93901387596c884e3ab52fbd625e590061f70b3ff1",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1120,
+        68
+      ],
+      "alpha": true,
+      "bytes_in": 5154,
+      "bytes_out": 2886,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_ingame_hp_track",
+      "local_path": "res://assets/Outbound/ui/ui_ingame_hp_track.webp",
+      "source": "Outbound/ui/ui_ingame_hp_track.png",
+      "commit": "2f33852",
+      "source_sha256": "577cde14723521a92b58d4e18797532a6a611324b50957212307f19b85fa34af",
+      "sha256": "f2d6f736e889f59760c337edeb917d5e0c431748222096fdc82c947dbfc68074",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1120,
+        68
+      ],
+      "alpha": true,
+      "bytes_in": 4538,
+      "bytes_out": 2562,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pause.bg_pause_shutter_3x4",
+      "local_path": "res://assets/Pause/bg/bg_pause_shutter_3x4.webp",
+      "source": "Pause/bg/bg_pause_shutter_3x4.png",
+      "commit": "2f33852",
+      "source_sha256": "47fce03be81bd4ba5f9b65bcdc876461bf93416461d779566cb36dcde5d46c52",
+      "sha256": "1bfbcfb8e47129650c9fb2e4065c62b7313cf6b9c06210dd12031f0d70ce39f6",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1920,
+        2560
+      ],
+      "alpha": false,
+      "bytes_in": 3732557,
+      "bytes_out": 281102,
+      "alpha_out": false
+    },
+    {
+      "asset_id": "pause.btn_confirm_giveup_default",
+      "local_path": "res://assets/Pause/ui/btn_confirm_giveup_default.webp",
+      "source": "Pause/ui/btn_confirm_giveup_default.png",
+      "commit": "2f33852",
+      "source_sha256": "5fb44a242a6d4671e2926e9857f3d37a47e0068dabd490b960d1e5ab6916728b",
+      "sha256": "d0a5e8ca58bfa9570dfd9e995ede8c91e3af88b1a9baaa6737ec798a075576f4",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        620,
+        152
+      ],
+      "alpha": true,
+      "bytes_in": 14983,
+      "bytes_out": 6520,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pause.btn_confirm_giveup_pressed",
+      "local_path": "res://assets/Pause/ui/btn_confirm_giveup_pressed.webp",
+      "source": "Pause/ui/btn_confirm_giveup_pressed.png",
+      "commit": "2f33852",
+      "source_sha256": "451966cf04815d89bedb2d6872292d2c7cc5a18235196753c649ec42d6b9002c",
+      "sha256": "842c4467dd1200f3811a39d6afd88567d747513fd0d67e0d42c6c6c47cd2ad14",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        620,
+        152
+      ],
+      "alpha": true,
+      "bytes_in": 14520,
+      "bytes_out": 6420,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pause.btn_giveup_default",
+      "local_path": "res://assets/Pause/ui/btn_giveup_default.webp",
+      "source": "Pause/ui/btn_giveup_default.png",
+      "commit": "2f33852",
+      "source_sha256": "6b8472ff28b65312dbb5a63df7da26d031572829c497be27b872d6f3c5bf12c9",
+      "sha256": "e1386b11d24c59214c716f93e05e86300c18cab5d67944bcfe6ef569741a0898",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        720,
+        152
+      ],
+      "alpha": true,
+      "bytes_in": 10394,
+      "bytes_out": 3990,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pause.btn_giveup_pressed",
+      "local_path": "res://assets/Pause/ui/btn_giveup_pressed.webp",
+      "source": "Pause/ui/btn_giveup_pressed.png",
+      "commit": "2f33852",
+      "source_sha256": "f41fa754f849e5ce3ed0a13ec922b31fc64998dc15c289aa4852ad77cdaae681",
+      "sha256": "b1cec9a8e3bd7870b0637d8e519c4aa78c1acafd1da948b732a79ed770b0d173",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        720,
+        152
+      ],
+      "alpha": true,
+      "bytes_in": 9677,
+      "bytes_out": 3876,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pause.btn_keep_working_default",
+      "local_path": "res://assets/Pause/ui/btn_keep_working_default.webp",
+      "source": "Pause/ui/btn_keep_working_default.png",
+      "commit": "2f33852",
+      "source_sha256": "08ec97a637a5821692a0b8cfbebf19eae2f5c2b0897d383676e3e2396107b121",
+      "sha256": "00e362b1876e1f87a8ade234572434bb99a27e3612a91f39c032e18fde8a9c21",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        720,
+        168
+      ],
+      "alpha": true,
+      "bytes_in": 11711,
+      "bytes_out": 5638,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pause.btn_keep_working_pressed",
+      "local_path": "res://assets/Pause/ui/btn_keep_working_pressed.webp",
+      "source": "Pause/ui/btn_keep_working_pressed.png",
+      "commit": "2f33852",
+      "source_sha256": "f7502907c98aa0fdcef950b8f1b80ac72c80fcf5905fe520c33bbf4e3d4e8414",
+      "sha256": "9d1b5e7e2a373ba068d795cc0bf913c5dab4e55d1f86416831900a805c63566e",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        720,
+        168
+      ],
+      "alpha": true,
+      "bytes_in": 11105,
+      "bytes_out": 5302,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pause.btn_resume_default",
+      "local_path": "res://assets/Pause/ui/btn_resume_default.webp",
+      "source": "Pause/ui/btn_resume_default.png",
+      "commit": "2f33852",
+      "source_sha256": "f9e2f75377f0cc457e08fe11ddd9a4f93289203e84510310763521b9f042a2b6",
+      "sha256": "fabd6e34bf49e991b79ba1652a88497f34328146006b1acb6c9215a3f077e67d",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        720,
+        168
+      ],
+      "alpha": true,
+      "bytes_in": 15088,
+      "bytes_out": 6072,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pause.btn_resume_pressed",
+      "local_path": "res://assets/Pause/ui/btn_resume_pressed.webp",
+      "source": "Pause/ui/btn_resume_pressed.png",
+      "commit": "2f33852",
+      "source_sha256": "8d024b0572f6753a7d7a26d676f64faf2bf54f6524148b415de0bb3e82c9f1d6",
+      "sha256": "b9c92a00dcd976a657c40d4938c57283e2fc7f6be081d9a4dfce324bcf59ece8",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        720,
+        168
+      ],
+      "alpha": true,
+      "bytes_in": 14480,
+      "bytes_out": 5796,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pause.ui_giveup_confirm_panel",
+      "local_path": "res://assets/Pause/ui/ui_giveup_confirm_panel.webp",
+      "source": "Pause/ui/ui_giveup_confirm_panel.png",
+      "commit": "2f33852",
+      "source_sha256": "9e4aeff84fe16ec846bc529bdfe66e321f471601a7475546969aa8dbe6db67e8",
+      "sha256": "4585dc7349019bd9ee7cfa4d125860451bc74df8c57a6deae060b501586c1db4",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1080,
+        1180
+      ],
+      "alpha": true,
+      "bytes_in": 29906,
+      "bytes_out": 19202,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pause.ui_pause_modal_panel",
+      "local_path": "res://assets/Pause/ui/ui_pause_modal_panel.webp",
+      "source": "Pause/ui/ui_pause_modal_panel.png",
+      "commit": "2f33852",
+      "source_sha256": "8d6b5abfcd945317a39ddc10f0d0b3ce996fd1bce35dad250461213ccc1169ab",
+      "sha256": "804090470cfc8686ad6bb5778b82c8eee570860207429eba78f229c0cd1608e6",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1080,
+        1260
+      ],
+      "alpha": true,
+      "bytes_in": 26575,
+      "bytes_out": 17872,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.bg_result_desk_3x4",
+      "local_path": "res://assets/Result/bg/bg_result_desk_3x4.webp",
+      "source": "Result/bg/bg_result_desk_3x4.png",
+      "commit": "2f33852",
+      "source_sha256": "8d1d7224aff8be5bb9fe38b02790bf7c64b26dbb5d3b0a8deda18a1f8a0f2d09",
+      "sha256": "02ea38a8b4c82c9f54a5d0e53a07a7ff35bdaddfb48396c3ea5c84ba324f8360",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1920,
+        2560
+      ],
+      "alpha": false,
+      "bytes_in": 4049559,
+      "bytes_out": 300098,
+      "alpha_out": false
+    },
+    {
+      "asset_id": "result.fx_result_confetti_gold",
+      "local_path": "res://assets/Result/fx/fx_result_confetti_gold.webp",
+      "source": "Result/fx/fx_result_confetti_gold.png",
+      "commit": "2f33852",
+      "source_sha256": "ee2190d01b352193e351ebff9e2548f3609875d4bb6fa340783b67fd0b58e4e7",
+      "sha256": "612b60c62d1499add3808a1fd791e20dec07c6bf59637f9f1063c38758a507dd",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        192,
+        192
+      ],
+      "alpha": true,
+      "bytes_in": 13022,
+      "bytes_out": 5870,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.fx_result_glow_orb",
+      "local_path": "res://assets/Result/fx/fx_result_glow_orb.webp",
+      "source": "Result/fx/fx_result_glow_orb.png",
+      "commit": "2f33852",
+      "source_sha256": "4ce37a00d9272306396ec7f9c1a21fbec1b3e1f2a39cd809603d57d19b033ee4",
+      "sha256": "34f359fb6b39878dd9e4d085f356476c8fe7d006d47863073b8bd93adc5e112a",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        192,
+        192
+      ],
+      "alpha": true,
+      "bytes_in": 22899,
+      "bytes_out": 8676,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.fx_result_sparkle_gold",
+      "local_path": "res://assets/Result/fx/fx_result_sparkle_gold.webp",
+      "source": "Result/fx/fx_result_sparkle_gold.png",
+      "commit": "2f33852",
+      "source_sha256": "34b64d5ce87c91201d94d903330034a439ebd1cf56bce4fe8b7faf8fe37982b2",
+      "sha256": "63bf9909f3e4b88d03b0d9657896ebfbce2a4db00f43dc0cb829ee287306aac3",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        256,
+        256
+      ],
+      "alpha": true,
+      "bytes_in": 40093,
+      "bytes_out": 16966,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.btn_go_lobby_default",
+      "local_path": "res://assets/Result/ui/btn_go_lobby_default.webp",
+      "source": "Result/ui/btn_go_lobby_default.png",
+      "commit": "2f33852",
+      "source_sha256": "73c49d94e245c75219dc882b4b808729b3542045167d7427419dc818432683ed",
+      "sha256": "42402c867a393892cf30b532aa386402566e3582bc3e7a79953ff46dbd3f5deb",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        620,
+        156
+      ],
+      "alpha": true,
+      "bytes_in": 7290,
+      "bytes_out": 3556,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.btn_go_lobby_pressed",
+      "local_path": "res://assets/Result/ui/btn_go_lobby_pressed.webp",
+      "source": "Result/ui/btn_go_lobby_pressed.png",
+      "commit": "2f33852",
+      "source_sha256": "5236b90222db65287d6711f451c41361f09fe79c5f0d0f8d3bb88379dad63759",
+      "sha256": "78e6bc23ebbbacb6cb607906724cbac2a1c38716579542bd7b7ae03c37a1e5bb",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        620,
+        156
+      ],
+      "alpha": true,
+      "bytes_in": 6530,
+      "bytes_out": 3376,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.btn_go_pantry_default",
+      "local_path": "res://assets/Result/ui/btn_go_pantry_default.webp",
+      "source": "Result/ui/btn_go_pantry_default.png",
+      "commit": "2f33852",
+      "source_sha256": "980f8b42f002f87aed04fd44ec427d83cc598b431c497b9611c33775bc15fb7a",
+      "sha256": "11ec63486a431fb3146987aab03d4d20525cc61cd18f3c87fcb90c170fb681b7",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1280,
+        176
+      ],
+      "alpha": true,
+      "bytes_in": 24860,
+      "bytes_out": 9042,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.btn_go_pantry_pressed",
+      "local_path": "res://assets/Result/ui/btn_go_pantry_pressed.webp",
+      "source": "Result/ui/btn_go_pantry_pressed.png",
+      "commit": "2f33852",
+      "source_sha256": "be363fbcc628956698ca03f36af091f1f2ac19eb0f196ab1b2247f91a76db4dd",
+      "sha256": "9eac3ad007056a53c09ad9087ac1a5cdd9dcb250d07eb3622611a5204d906779",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1280,
+        176
+      ],
+      "alpha": true,
+      "bytes_in": 24352,
+      "bytes_out": 8712,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.btn_go_ranking_default",
+      "local_path": "res://assets/Result/ui/btn_go_ranking_default.webp",
+      "source": "Result/ui/btn_go_ranking_default.png",
+      "commit": "2f33852",
+      "source_sha256": "bc203f18ec5de45e22fc12dc5efdc4933d015493857891610f4ecdf544ba31d4",
+      "sha256": "c51d3e0408f7b6476b8772f415df52319cb78de24c08fdcc9c45a8acf2d72b41",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        620,
+        156
+      ],
+      "alpha": true,
+      "bytes_in": 12194,
+      "bytes_out": 4374,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.btn_go_ranking_pressed",
+      "local_path": "res://assets/Result/ui/btn_go_ranking_pressed.webp",
+      "source": "Result/ui/btn_go_ranking_pressed.png",
+      "commit": "2f33852",
+      "source_sha256": "9d052cc19fd2c2912b91ba8e47b371120b53b6ad54014fda9777559206195c4d",
+      "sha256": "4f5ba6d4b4552fbfb01824a6ad905357ba4c62ec0daffc44d71d2fa9b03fb8ef",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        620,
+        156
+      ],
+      "alpha": true,
+      "bytes_in": 11551,
+      "bytes_out": 4368,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.btn_play_again_default",
+      "local_path": "res://assets/Result/ui/btn_play_again_default.webp",
+      "source": "Result/ui/btn_play_again_default.png",
+      "commit": "2f33852",
+      "source_sha256": "47707dcce01f80a43a33bd3d35566ebb1dbcbad5032d607a651cd20b4acb9e75",
+      "sha256": "2531dde8e673478c7267df743ba2557236b68a062d738be2c5b4c182997d7e95",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1280,
+        176
+      ],
+      "alpha": true,
+      "bytes_in": 20162,
+      "bytes_out": 8536,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.btn_play_again_pressed",
+      "local_path": "res://assets/Result/ui/btn_play_again_pressed.webp",
+      "source": "Result/ui/btn_play_again_pressed.png",
+      "commit": "2f33852",
+      "source_sha256": "2bb3f4e6fa873587d7f4c9f00073fc643294d9fd746eee46e1e5640d8e4fa079",
+      "sha256": "8b5736102b18a74dd88c53e8b77858180c1dd0d59c107176816c6193ba1490f1",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1280,
+        176
+      ],
+      "alpha": true,
+      "bytes_in": 19543,
+      "bytes_out": 8278,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.ui_badge_new_record",
+      "local_path": "res://assets/Result/ui/ui_badge_new_record.webp",
+      "source": "Result/ui/ui_badge_new_record.png",
+      "commit": "2f33852",
+      "source_sha256": "a08dcec0b7161185be85c36e09ccbe48f9c2726e943e70c649ff6d84bdc00400",
+      "sha256": "168a922ffa69c3cf5a5518cd69cb5d98473b90a2f35f81b618bf9c3bb9cabbf6",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        220,
+        96
+      ],
+      "alpha": true,
+      "bytes_in": 9853,
+      "bytes_out": 3574,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.ui_result_envelope_receipt",
+      "local_path": "res://assets/Result/ui/ui_result_envelope_receipt.webp",
+      "source": "Result/ui/ui_result_envelope_receipt.png",
+      "commit": "2f33852",
+      "source_sha256": "7434071f2e95d43075276cde10e721eafdf74feff7da82360eec4b108ed31de4",
+      "sha256": "aa36399f168cc5ce90a6236e24bfd0e23a1d321d06586fc0fbc8acd6666ba0cd",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1480,
+        1560
+      ],
+      "alpha": true,
+      "bytes_in": 34826,
+      "bytes_out": 34192,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.ui_result_reason_pill",
+      "local_path": "res://assets/Result/ui/ui_result_reason_pill.webp",
+      "source": "Result/ui/ui_result_reason_pill.png",
+      "commit": "2f33852",
+      "source_sha256": "230be68fe17ab91345012576b476378a163c10d0f6267096ceac120d1ca6492b",
+      "sha256": "98a970686f0f50eeb8a6438071eed893af1e10776f62eb9ce4440cab0783b1b9",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        520,
+        110
+      ],
+      "alpha": true,
+      "bytes_in": 6786,
+      "bytes_out": 3162,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.ui_result_ribbon_clear",
+      "local_path": "res://assets/Result/ui/ui_result_ribbon_clear.webp",
+      "source": "Result/ui/ui_result_ribbon_clear.png",
+      "commit": "2f33852",
+      "source_sha256": "bce149c0eafd320f6feb0a682e128e2b27f03857747bdf9b1eabca33ea57c7b1",
+      "sha256": "ad5c365bb7eb75ed86e61bb6079b5e33b0b46111b41e4ea7dc03510590118bb2",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1240,
+        280
+      ],
+      "alpha": true,
+      "bytes_in": 43771,
+      "bytes_out": 15824,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.ui_result_ribbon_danger",
+      "local_path": "res://assets/Result/ui/ui_result_ribbon_danger.webp",
+      "source": "Result/ui/ui_result_ribbon_danger.png",
+      "commit": "2f33852",
+      "source_sha256": "a51a8871b75f7fe4df5a8ad39978a140032ab3a8ee493f4e739f6ace7dbf8554",
+      "sha256": "630e70bd363defadcc3fe7828a936b4a31f9d67194bd9bf3a4bf75e6d16488f4",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1240,
+        280
+      ],
+      "alpha": true,
+      "bytes_in": 14296,
+      "bytes_out": 7558,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.ui_result_ribbon_fail",
+      "local_path": "res://assets/Result/ui/ui_result_ribbon_fail.webp",
+      "source": "Result/ui/ui_result_ribbon_fail.png",
+      "commit": "2f33852",
+      "source_sha256": "dab6e98406bceb410287b560366a634bafa4074f67f6f57bf54b541b330c4045",
+      "sha256": "089fd2ca4339748149bf5aebd8e5586ded59ada207aec37a463282f48c916b68",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1240,
+        280
+      ],
+      "alpha": true,
+      "bytes_in": 16184,
+      "bytes_out": 6754,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.ui_result_stat_box",
+      "local_path": "res://assets/Result/ui/ui_result_stat_box.webp",
+      "source": "Result/ui/ui_result_stat_box.png",
+      "commit": "2f33852",
+      "source_sha256": "4f95953c26c00d47b67bd7a8c9abf672dfdd0058aed8ec8f7c7167879bbd9ab0",
+      "sha256": "2616659b084434bee465a639eb365263313eda15cd45a718353ac9cd92660c07",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        420,
+        180
+      ],
+      "alpha": true,
+      "bytes_in": 3624,
+      "bytes_out": 1882,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.ui_result_total_box",
+      "local_path": "res://assets/Result/ui/ui_result_total_box.webp",
+      "source": "Result/ui/ui_result_total_box.png",
+      "commit": "2f33852",
+      "source_sha256": "631f80f38fcd886338fab123fa17284e038fc94043c876682a6b44daa55bd22b",
+      "sha256": "0f761614dbe4dc56133bd07d59ce5305f07dfa01d7f514487f895a34978b35f7",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1240,
+        176
+      ],
+      "alpha": true,
+      "bytes_in": 5114,
+      "bytes_out": 3202,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.ui_settle_pending_modal",
+      "local_path": "res://assets/Result/ui/ui_settle_pending_modal.webp",
+      "source": "Result/ui/ui_settle_pending_modal.png",
+      "commit": "2f33852",
+      "source_sha256": "291acb4c5c8bfb0b3c2530a645fefe772463f792fed3942de2fad540e50c0f0c",
+      "sha256": "18dd1a821cbe00d389b43f273eac91e60eaface499901c142a8441e2f611225f",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        1080,
+        680
+      ],
+      "alpha": true,
+      "bytes_in": 24896,
+      "bytes_out": 15222,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "result.ui_stamp_settled",
+      "local_path": "res://assets/Result/ui/ui_stamp_settled.webp",
+      "source": "Result/ui/ui_stamp_settled.png",
+      "commit": "2f33852",
+      "source_sha256": "92416f6b7eb4b6ff916989d3196fb58cc7b5e0cdd79121cb3c34697808afd716",
+      "sha256": "54dc849fa02c3ad17df02da79e79205e495c85f9c8b3e2f21eafbee9f3ca1fa2",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        420,
+        180
+      ],
+      "alpha": true,
+      "bytes_in": 39131,
+      "bytes_out": 15354,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.filter_chip_default",
+      "local_path": "res://assets/Pantry/ui/ui_filter_chip_default.webp",
+      "source": "Pantry/ui/ui_filter_chip_default.png",
+      "commit": "2f33852",
+      "source_sha256": "8484b9df1e72fca96d6a5c157d687a611105e2ca722f0affbc35d44d68aa154f",
+      "sha256": "d6e67cac246c79c7f916fbfcce6cb6289ef537f0bf9d81a8c64ba57a3194321c",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        260,
+        96
+      ],
+      "alpha": true,
+      "bytes_in": 4439,
+      "bytes_out": 1932,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "pantry.filter_chip_active",
+      "local_path": "res://assets/Pantry/ui/ui_filter_chip_active.webp",
+      "source": "Pantry/ui/ui_filter_chip_active.png",
+      "commit": "2f33852",
+      "source_sha256": "9609cc92bf8089635e1e2a84cd4a8689c98c2b37c5ff528ba860c8f41b487fd1",
+      "sha256": "e61ef62f5ba95c79c7ec39e3d8dfa2a9dfd923a7c4577df6a497a79677e53772",
+      "compression": "q90-m5-pillow",
+      "pixel_size": [
+        260,
+        96
+      ],
+      "alpha": true,
+      "bytes_in": 4217,
+      "bytes_out": 2116,
+      "alpha_out": true
     }
   ]
 }

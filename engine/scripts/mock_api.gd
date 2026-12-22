@@ -5,6 +5,7 @@ const Store := preload("res://scripts/local_store.gd")
 const Data := preload("res://data/mock_catalog.gd")
 const Gear := preload("res://scripts/equipment.gd")
 const Rankings := preload("res://scripts/rankings.gd")
+const ShiftRules := preload("res://scripts/shift_rules.gd")
 const DUPLICATES := ["김반장", "물류왕", "몽듀"]
 const BLOCKED := ["금칙어"] # QA 전용
 var store := Store.new("user://mock_player.json")
@@ -302,3 +303,62 @@ func ranking_category(category: String, weekly: bool) -> Array:
 			return float(a.score) > float(b.score)
 		return int(a.id) < int(b.id))
 	return rows
+
+
+func settle_shift(summary: Dictionary) -> Dictionary:
+	var shift_id := str(summary.get("shift_id", ""))
+	if not shift_id.is_empty() and receipts.has(shift_id):
+		return receipts[shift_id]
+	if scenario == "settle_failure":
+		scenario = ""
+		return {"error": "save"}
+	var gave_up := bool(summary.get("gave_up", false))
+	var first := int(profile.get("completed_shifts", 0)) == 0
+	var wage := ShiftRules.calculate_wage({
+		"delivered": int(summary.get("delivered", 0)),
+		"target": int(summary.get("target", 20)),
+		"first_shift": first,
+		"bundle4_count": int(summary.get("bundle4_count", 0)),
+		"gold_count": int(summary.get("gold_count", 0)),
+		"wrong_count": int(summary.get("wrong_count", 0)),
+		"gave_up": gave_up,
+	})
+	var before_balance := int(profile.get("balance_krw", 0))
+	var before_best := int(profile.get("best_delivered", 0))
+	var delivered := int(summary.get("delivered", 0))
+	var next := profile.duplicate(true)
+	next.health_pct = clampi(int(round(float(summary.get("end_health_pct", profile.get("health_pct", 75))))), 0, 100)
+	if bool(summary.get("alcohol_consumed", false)):
+		next.alcohol_risk = false
+	var new_record := false
+	if not gave_up:
+		next.balance_krw = before_balance + int(wage.total)
+		next.completed_shifts = int(next.get("completed_shifts", 0)) + 1
+		next.first_shift = false
+		if delivered > before_best:
+			next.best_delivered = delivered
+			new_record = delivered > 0
+	var saved := _commit(next)
+	if saved.has("error"):
+		return saved
+	var out := {
+		"shift_id": shift_id,
+		"settled": true,
+		"gave_up": gave_up,
+		"reason": str(summary.get("reason", "time_up")),
+		"reason_text": ShiftRules.reason_label(str(summary.get("reason", "time_up"))),
+		"delivered": delivered,
+		"target": int(summary.get("target", 20)),
+		"wrong_count": int(summary.get("wrong_count", 0)),
+		"max_bundle": int(summary.get("max_bundle", 0)),
+		"used_health": float(summary.get("used_health", 0.0)),
+		"end_health_pct": int(next.health_pct),
+		"before_balance": before_balance,
+		"after_balance": int(next.balance_krw),
+		"new_record": new_record,
+		"wage": wage,
+		"player": saved.player,
+	}
+	if not shift_id.is_empty():
+		receipts[shift_id] = out
+	return out

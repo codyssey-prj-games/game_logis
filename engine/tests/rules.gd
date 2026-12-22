@@ -9,6 +9,7 @@ const Data := preload("res://data/mock_catalog.gd")
 const Gear := preload("res://scripts/equipment.gd")
 const Ranking := preload("res://scripts/rankings.gd")
 const HangulIme := preload("res://ui/hangul_ime.gd")
+const ShiftRules := preload("res://scripts/shift_rules.gd")
 var total := 0
 var errors := 0
 
@@ -90,6 +91,7 @@ func _initialize() -> void:
 	_transactions(store)
 	_ranking()
 	_hangul_ime()
+	_shift_rules()
 	_audio_assets()
 	print("RULES: %d/%d passed" % [total-errors,total])
 	quit(1 if errors else 0)
@@ -262,6 +264,29 @@ func _hangul_ime() -> void:
 	if not ended3.is_empty():
 		out3 += HangulIme.infer_commit(ended3, "", false)
 	check(out3 == "나나나나나", "hangul replay 나나나나나")
+
+
+func _shift_rules() -> void:
+	# Stamina formula (SHIFT-05)
+	check(is_equal_approx(ShiftRules.carry_stamina_cost(4, 0), 0.40), "4-item carry costs 0.40")
+	check(is_equal_approx(ShiftRules.carry_stamina_cost(1, 0) * 4.0, 1.00), "4x 1-item carries cost 1.00")
+	check(is_equal_approx(ShiftRules.mistake_stamina_cost(0), 0.50), "mistake costs 0.50")
+	check(is_equal_approx(ShiftRules.carry_stamina_cost(4, 10), 0.36), "10% stamina reduction")
+	# Wage formula (SHIFT-06: 100 delivered, target 80, 10x bundle4, 1 wrong -> 138,000)
+	var w := ShiftRules.calculate_wage({
+		"delivered": 100, "target": 80, "first_shift": false,
+		"bundle4_count": 10, "gold_count": 0, "wrong_count": 1, "gave_up": false,
+	})
+	check(int(w.total) == 138000 and bool(w.goal_reached), "wage 138,000 example")
+	var w_first := ShiftRules.calculate_wage({
+		"delivered": 20, "target": 20, "first_shift": true,
+		"bundle4_count": 0, "gold_count": 1, "wrong_count": 0, "gave_up": false,
+	})
+	check(int(w_first.goal_bonus) == 5000 and int(w_first.total) == 28000, "first shift goal bonus 5000 + gold 3000")
+	var w_giveup := ShiftRules.calculate_wage({"delivered": 100, "target": 80, "gave_up": true})
+	check(int(w_giveup.total) == 0, "give up yields 0")
+	check(ShiftRules.resolve_end_reason(false, true, true, true) == "alcohol_gameover", "alcohol overrides hp zero")
+	check(ShiftRules.is_metro_address("경기 수원시") and not ShiftRules.is_metro_address("부산 남구"), "metro address check")
 	check(HangulIme.infer_commit("난", "나", true) == "", "backspace 난->나 does not commit")
 	check(HangulIme.infer_commit("하", "핳", false) == "" and HangulIme.infer_commit("핳", "하", false) == "하", "repeated 하하")
 

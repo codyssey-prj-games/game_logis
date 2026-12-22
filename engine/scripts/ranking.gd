@@ -635,11 +635,11 @@ func _open_low_hp_modal() -> void:
 	else:
 		paint(card, PAPER, 20)
 	put(overlay, card, "Card", Rect2(px, py, pw, ph))
-	caption(card, "Title", Rect2(28, 36 if _tall_phone else 30, pw - 56, 48),
-			"체력 충전 필요!", 32 if _tall_phone else 29, Color("9c2b1e"))
-	var body := caption(card, "Body", Rect2(32, 102 if _tall_phone else 90, pw - 64, 130),
+	caption(card, "Title", Rect2(24, 34 if _tall_phone else 28, pw - 48, 56),
+			"체력 충전 필요!", 38 if _tall_phone else 34, Color("9c2b1e"))
+	var body := caption(card, "Body", Rect2(28, 102 if _tall_phone else 92, pw - 56, 136),
 			"체력이 30% 이상이어야 출격할 수 있어요.\n탕비실에서 체력을 회복해 주세요.",
-			25 if _tall_phone else 22, INK)
+			30 if _tall_phone else 27, INK)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# go_pantry & modal_close: 460x132 (3.4848:1)
 	var bw: float = 268.0 if _tall_phone else 246.0

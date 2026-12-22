@@ -1,0 +1,1015 @@
+extends "res://ui/page.gd"
+
+const ShiftRules := preload("res://scripts/shift_rules.gd")
+const PauseOverlayScript := preload("res://scripts/pause_overlay.gd")
+
+signal handoff_outbound(carry_state: Dictionary)
+signal shift_finished(summary: Dictionary)
+
+const CAT_KEYS := ["fruit", "toy", "clothes", "ball"]
+const CAT_LABELS := {"fruit": "과일", "toy": "장난감", "clothes": "옷", "ball": "공"}
+const CAT_ITEMS := {
+	"fruit": ["sorting.item_fruit_apple", "sorting.item_fruit_grapes", "sorting.item_fruit_watermelon"],
+	"toy": ["sorting.item_toy_bear", "sorting.item_toy_duck", "sorting.item_toy_robot"],
+	"clothes": ["sorting.item_cloth_tshirt", "sorting.item_cloth_jeans", "sorting.item_cloth_dress"],
+	"ball": ["sorting.item_ball_soccer", "sorting.item_ball_basketball", "sorting.item_ball_tennis"],
+}
+const BAY_X_FRAC := [0.142, 0.381, 0.620, 0.858]
+
+var plan := {}
+var _tall_phone := false
+var _shift_id := ""
+var _mode := "sort_only" # sort_only | integrated
+var _target := 20
+var _sort_goal := 20
+var _time_left := 30.0
+var _elapsed := 0.0
+var _health_pct := 75.0
+var _start_health := 75.0
+var _used_health := 0.0
+var _stamina_reduction := 0
+var _max_bundle_cap := 4
+var _alcohol_risk := false
+var _first_shift := false
+var _overtime := false
+var _overtime_round := 0
+var _paused := false
+var _finished := false
+var _in_handoff := false
+
+# Stats
+var _delivered := 0
+var _bundle4_count := 0
+var _gold_count := 0
+var _wrong_count := 0
+var _max_bundle := 0
+
+# Grid (5x4)
+var _cols := 5
+var _rows := 4
+var _grid: Array = [] # Dictionary or null
+var _cell_rects: Array = [] # Rect2 in local coordinates of self
+var _dragging := false
+var _drag_cat := ""
+var _drag_indices: Array[int] = []
+var _drag_pos := Vector2.ZERO
+
+# Trucks
+var _truck_counts := [0, 0, 0, 0]
+var _truck_nodes: Array = []
+var _truck_rects: Array = []
+var _truck_beds: Array = []
+var _truck_pills: Array = []
+var _truck_departing := [false, false, false, false]
+var _truck_top_y := 830.0
+
+# UI Nodes
+var _hud: Control
+var _goal_lbl: Label
+var _timer_lbl: Label
+var _hp_lbl: Label
+var _prog_fill: TextureRect
+var _hp_fill: TextureRect
+var _sound_btn: Button
+var _pause_btn: Button
+var _table_rect := Rect2(26, 174, 668, 594)
+var _table_wrap: Control
+var _stencil: TextureRect
+var _slots_layer: Control
+var _trail_line: Line2D
+var _bubble: Control
+var _bubble_bg: TextureRect
+var _bubble_lbl: Label
+var _guide_wrap: Control
+var _guide_hand: TextureRect
+var _guide_bar: Panel
+var _guide_lbl: Label
+var _banner: Control
+var _banner_bg: TextureRect
+var _banner_lbl: Label
+var _fx_layer: Control
+var _pause_overlay: Control
+var _rng := RandomNumberGenerator.new()
+var _cargo_outline_mat: ShaderMaterial
+
+
+func configure(p: Dictionary) -> void:
+	plan = p.duplicate(true)
+
+
+func build() -> void:
+	_rng.randomize()
+	var vp := get_viewport_rect().size
+	_tall_phone = (vp.x / maxf(1.0, vp.y)) < 0.52
+	$BgArt.draw.connect(_draw_bg)
+	_init_state()
+	_build_layout()
+	_spawn_wave(true)
+	_refresh_hud()
+
+
+func _draw_bg() -> void:
+	var tex: Texture2D = catalog.texture("sorting.bg_sorting_warehouse_v2_3x4") if catalog else null
+	if not tex:
+		draw_bg_cover($BgArt, "sorting.bg_sorting_warehouse_v2_3x4")
+		return
+	# Split warehouse floor (0..1910) and asphalt parking bay (1910..2560) so curb aligns right behind truck tops across all 3 resolutions
+	var canvas := stage_canvas()
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	var curb_src := 1910.0
+	var curb_dst := _truck_top_y + 16.0
+	var dst_w := canvas.size.x
+	var scale_x := dst_w / tw
+	var top_h := maxf(10.0, curb_dst - canvas.position.y)
+	var src_top_h := minf(curb_src, top_h / scale_x)
+	var src_top_y := curb_src - src_top_h
+	$BgArt.draw_texture_rect_region(tex, Rect2(canvas.position.x, canvas.position.y, dst_w, top_h),
+			Rect2(0, src_top_y, tw, src_top_h))
+	var bot_h := maxf(10.0, canvas.end.y - curb_dst)
+	$BgArt.draw_texture_rect_region(tex, Rect2(canvas.position.x, curb_dst, dst_w, bot_h),
+			Rect2(0, curb_src, tw, th - curb_src))
+
+
+func _init_state() -> void:
+	_shift_id = str(plan.get("shift_id", "shift_%d" % Time.get_ticks_msec()))
+	_mode = str(plan.get("mode", "sort_only"))
+	_target = maxi(1, int(plan.get("target", 20)))
+	_sort_goal = maxi(1, int(plan.get("sort_goal", _target)))
+	_time_left = maxf(5.0, float(plan.get("duration", 30.0)))
+	_start_health = clampf(float(plan.get("health_pct", AppState.player.get("health_pct", 75))), 0.0, 100.0)
+	_health_pct = _start_health
+	_stamina_reduction = int(plan.get("stamina_reduction", 0))
+	_max_bundle_cap = clampi(4 + int(plan.get("capacity_bonus", 0)), 4, 10)
+	_alcohol_risk = bool(plan.get("alcohol_risk", false))
+	_first_shift = bool(plan.get("first_shift", false))
+
+
+func _build_layout() -> void:
+	var top_y: float = -132.0 if _tall_phone else 14.0
+	var bot_y: float = 1344.0 if _tall_phone else 1204.0
+
+	# --- Top HUD (1760x340 -> 688x133) ---
+	_hud = Control.new()
+	_hud.name = "Hud"
+	put(self, _hud, "Hud", Rect2(16, top_y, 688, 134))
+	var hud_bg := TextureRect.new()
+	hud_bg.texture = catalog.texture("sorting.ui_sort_hud_panel") if catalog else null
+	hud_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	hud_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hud_bg.mouse_filter = MOUSE_FILTER_IGNORE
+	put(_hud, hud_bg, "Bg", Rect2(0, 0, 688, 134))
+
+	_goal_lbl = caption(_hud, "Goal", Rect2(26, 12, 236, 44), "목표 0 / %d" % _sort_goal, 26 if _tall_phone else 23, INK)
+	_goal_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_timer_lbl = caption(_hud, "Timer", Rect2(268, 12, 168, 44), "00:30", 28 if _tall_phone else 25, Color("14535a"))
+
+	# Progress bar inside HUD
+	var ptrack := TextureRect.new()
+	ptrack.texture = catalog.texture("sorting.ui_sort_progress_track") if catalog else null
+	ptrack.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ptrack.stretch_mode = TextureRect.STRETCH_SCALE
+	ptrack.mouse_filter = MOUSE_FILTER_IGNORE
+	put(_hud, ptrack, "ProgTrack", Rect2(26, 58, 412, 20))
+	_prog_fill = TextureRect.new()
+	_prog_fill.texture = catalog.texture("sorting.ui_sort_progress_fill_normal") if catalog else null
+	_prog_fill.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_prog_fill.stretch_mode = TextureRect.STRETCH_SCALE
+	_prog_fill.mouse_filter = MOUSE_FILTER_IGNORE
+	put(_hud, _prog_fill, "ProgFill", Rect2(28, 60, 0, 16))
+
+	# HP bar inside HUD
+	var htrack := TextureRect.new()
+	htrack.texture = catalog.texture("outbound.ui_ingame_hp_track") if catalog else null
+	htrack.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	htrack.stretch_mode = TextureRect.STRETCH_SCALE
+	htrack.mouse_filter = MOUSE_FILTER_IGNORE
+	put(_hud, htrack, "HpTrack", Rect2(26, 88, 326, 26))
+	_hp_fill = TextureRect.new()
+	_hp_fill.texture = catalog.texture("outbound.ui_ingame_hp_fill_normal") if catalog else null
+	_hp_fill.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_hp_fill.stretch_mode = TextureRect.STRETCH_SCALE
+	_hp_fill.mouse_filter = MOUSE_FILTER_IGNORE
+	put(_hud, _hp_fill, "HpFill", Rect2(28, 90, 322, 22))
+	_hp_lbl = caption(_hud, "HpLbl", Rect2(358, 84, 96, 34), "75%", 22 if _tall_phone else 20, INK)
+
+	# Alcohol warning icon if active
+	if _alcohol_risk and catalog:
+		var a19 := TextureRect.new()
+		a19.texture = catalog.texture("pantry.alcohol_19")
+		a19.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		a19.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		a19.mouse_filter = MOUSE_FILTER_IGNORE
+		put(_hud, a19, "Alcohol19", Rect2(458, 36, 56, 56))
+
+	# Sound & Pause buttons (176x176 -> 68x68)
+	_sound_btn = Button.new()
+	_sound_btn.pressed.connect(_toggle_sound)
+	put(_hud, _sound_btn, "Sound", Rect2(524, 30, 68, 68))
+	_sync_sound_btn()
+
+	_pause_btn = Button.new()
+	if catalog and Style.image_button(_pause_btn, catalog, "outbound.btn_pause"):
+		_pause_btn.text = ""
+	else:
+		Style.button(_pause_btn, PAPER)
+		_pause_btn.text = "Ⅱ"
+	_pause_btn.pressed.connect(_open_pause)
+	put(_hud, _pause_btn, "Pause", Rect2(602, 30, 68, 68))
+
+	# --- Wood Table (NinePatchRect, patch_margin=44) — cards comfortably inside inner wood border ---
+	var tbl_top := top_y + 144.0
+	var truck_w := 226.0
+	var truck_h := 377.0
+	var truck_top := bot_y - truck_h - 2.0
+	_truck_top_y = truck_top
+	var max_tbl_h := truck_top - tbl_top - 8.0
+	var max_tbl_w := 688.0
+	var pad_tbl := 104.0
+	var cell := floorf(minf((max_tbl_w - pad_tbl) / float(_cols), (max_tbl_h - pad_tbl) / float(_rows)))
+	var fit_w := cell * float(_cols) + pad_tbl
+	var fit_h := cell * float(_rows) + pad_tbl
+	var fit_x := (720.0 - fit_w) * 0.5
+	var fit_y := tbl_top + (max_tbl_h - fit_h) * 0.5
+	_table_rect = Rect2(fit_x, fit_y, fit_w, fit_h)
+	$BgArt.queue_redraw()
+
+	_table_wrap = Control.new()
+	_table_wrap.name = "TableWrap"
+	_table_wrap.mouse_filter = MOUSE_FILTER_IGNORE
+	put(self, _table_wrap, "TableWrap", _table_rect)
+
+	var table_np := NinePatchRect.new()
+	table_np.texture = catalog.texture("sorting.ui_wood_table_frame_9slice") if catalog else null
+	table_np.patch_margin_left = 44
+	table_np.patch_margin_top = 44
+	table_np.patch_margin_right = 44
+	table_np.patch_margin_bottom = 44
+	table_np.mouse_filter = MOUSE_FILTER_IGNORE
+	put(_table_wrap, table_np, "Frame", Rect2(Vector2.ZERO, _table_rect.size))
+
+	_stencil = TextureRect.new()
+	_stencil.texture = catalog.texture("sorting.bg_sorting_hidden_reveal") if catalog else null
+	_stencil.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_stencil.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_stencil.modulate = Color(1, 1, 1, 0.35)
+	_stencil.mouse_filter = MOUSE_FILTER_IGNORE
+	_stencil.visible = false
+	put(_table_wrap, _stencil, "Stencil", Rect2(54, 46, _table_rect.size.x - 108, _table_rect.size.y - 92))
+
+	_slots_layer = Control.new()
+	_slots_layer.name = "Slots"
+	_slots_layer.mouse_filter = MOUSE_FILTER_IGNORE
+	put(self, _slots_layer, "Slots", Rect2(0, 0, 720, 1280))
+
+	# --- 4 Bottom Trucks (384x640 -> 226x377, 1:1 ratio, tightly packed across 720px like reference art) ---
+	_truck_nodes.clear()
+	_truck_rects.clear()
+	_truck_beds.clear()
+	_truck_pills.clear()
+	var truck_xs := [98.0, 272.0, 448.0, 622.0]
+	for i: int in 4:
+		var cat_key: String = CAT_KEYS[i]
+		var tw := truck_w
+		var th := truck_h
+		var cx: float = truck_xs[i]
+		var rect := Rect2(cx - tw * 0.5, truck_top, tw, th)
+		_truck_rects.append(rect)
+
+		var twrap := Control.new()
+		twrap.name = "Truck_" + cat_key
+		twrap.mouse_filter = MOUSE_FILTER_IGNORE
+		put(self, twrap, twrap.name, rect)
+
+		var timg := TextureRect.new()
+		timg.texture = catalog.texture("sorting.truck_sort_empty_" + cat_key) if catalog else null
+		timg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		timg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		timg.mouse_filter = MOUSE_FILTER_IGNORE
+		put(twrap, timg, "Body", Rect2(0, 0, tw, th))
+
+		# Dynamic bed_rect from Design/README: Rect2(90, 58, 204, 337) on 384x640
+		var bed := Control.new()
+		bed.name = "Bed"
+		bed.clip_contents = true
+		bed.mouse_filter = MOUSE_FILTER_IGNORE
+		var sx := tw / 384.0
+		var sy := th / 640.0
+		put(twrap, bed, "Bed", Rect2(90.0 * sx, 58.0 * sy, 204.0 * sx, 337.0 * sy))
+		_truck_beds.append(bed)
+
+		# Category medallion badge straddling cargo-bed bottom & cab top
+		var cbadge := TextureRect.new()
+		cbadge.texture = catalog.texture("sorting.icon_cat_badge_" + cat_key) if catalog else null
+		cbadge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		cbadge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		cbadge.mouse_filter = MOUSE_FILTER_IGNORE
+		put(twrap, cbadge, "CatBadge", Rect2(tw * 0.5 - 48.0, th * 0.468, 96, 96))
+
+		# Count pill on cab roof (280x96 -> 162x56, ~1:1)
+		var pill := Panel.new()
+		pill.mouse_filter = MOUSE_FILTER_IGNORE
+		var ptex: Texture2D = catalog.texture("sorting.ui_truck_count_pill") if catalog else null
+		if ptex:
+			pill.add_theme_stylebox_override("panel", Style.surface(ptex))
+		else:
+			paint(pill, Color("203040"), 12)
+		put(twrap, pill, "Pill", Rect2(tw * 0.5 - 81.0, th * 0.720, 162, 56))
+		var plbl := caption(pill, "Text", Rect2(0, 0, 162, 56), "%s 0/10" % CAT_LABELS[cat_key], 24, INK)
+		_truck_pills.append(plbl)
+		_truck_nodes.append(twrap)
+
+	# --- Bottom Guide Bar (1760x156 -> 708x68, full surface so baked rounded corners stay intact) ---
+	_guide_bar = Panel.new()
+	_guide_bar.mouse_filter = MOUSE_FILTER_IGNORE
+	var gtex: Texture2D = catalog.texture("sorting.ui_bottom_guide_bar_default") if catalog else null
+	if gtex:
+		_guide_bar.add_theme_stylebox_override("panel", Style.surface(gtex))
+	else:
+		paint(_guide_bar, Color("253445"), 14)
+	put(self, _guide_bar, "GuideBar", Rect2(6, bot_y - 4.0, 708, 68))
+	_guide_lbl = caption(_guide_bar, "Text", Rect2(14, 0, 680, 68),
+			"같은 종류 물건을 이어 쓸어 맞는 트럭에 놓으세요 (최대 %d개)" % _max_bundle_cap,
+			22, INK)
+
+	# --- Swipe Trail + Drag Bubble ---
+	_trail_line = Line2D.new()
+	_trail_line.name = "SwipeTrail"
+	_trail_line.width = 24.0
+	_trail_line.default_color = Color(1, 0.92, 0.45, 0.92)
+	_trail_line.texture = catalog.texture("sorting.fx_swipe_trail_gold") if catalog else null
+	_trail_line.texture_mode = Line2D.LINE_TEXTURE_TILE
+	_trail_line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	_trail_line.end_cap_mode = Line2D.LINE_CAP_ROUND
+	_trail_line.joint_mode = Line2D.LINE_JOINT_ROUND
+	add_child(_trail_line)
+
+	_bubble = Control.new()
+	_bubble.name = "DragBubble"
+	_bubble.mouse_filter = MOUSE_FILTER_IGNORE
+	_bubble.visible = false
+	put(self, _bubble, "DragBubble", Rect2(0, 0, 108, 66))
+	_bubble_bg = TextureRect.new()
+	_bubble_bg.texture = catalog.texture("sorting.ui_drag_count_bubble_normal") if catalog else null
+	_bubble_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bubble_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_bubble_bg.mouse_filter = MOUSE_FILTER_IGNORE
+	put(_bubble, _bubble_bg, "Bg", Rect2(0, 0, 108, 66))
+	_bubble_lbl = caption(_bubble, "Count", Rect2(0, 0, 108, 56), "0/4", 26, INK)
+
+	# --- First-shift guide ---
+	_guide_wrap = Control.new()
+	_guide_wrap.name = "FirstGuide"
+	_guide_wrap.mouse_filter = MOUSE_FILTER_IGNORE
+	_guide_wrap.visible = false
+	put(self, _guide_wrap, "FirstGuide", Rect2(0, 0, 720, 1280))
+
+	# --- Event Banner & FX Layer ---
+	_fx_layer = Control.new()
+	_fx_layer.name = "FxLayer"
+	_fx_layer.mouse_filter = MOUSE_FILTER_IGNORE
+	put(self, _fx_layer, "FxLayer", Rect2(0, 0, 720, 1280))
+
+	_banner = Control.new()
+	_banner.name = "EventBanner"
+	_banner.mouse_filter = MOUSE_FILTER_IGNORE
+	_banner.visible = false
+	put(self, _banner, "EventBanner", Rect2(90, _table_rect.position.y - 26.0, 540, 100))
+	_banner_bg = TextureRect.new()
+	_banner_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_banner_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_banner_bg.mouse_filter = MOUSE_FILTER_IGNORE
+	put(_banner, _banner_bg, "Bg", Rect2(0, 0, 540, 100))
+	_banner_lbl = caption(_banner, "Text", Rect2(20, 10, 500, 80), "", 30, Color("fff8e3"))
+
+	# --- Pause Overlay ---
+	_pause_overlay = PauseOverlayScript.new()
+	add_child(_pause_overlay)
+	_pause_overlay.setup(catalog, _tall_phone)
+	_pause_overlay.resumed.connect(_on_pause_resumed)
+	_pause_overlay.gave_up.connect(_on_pause_gave_up)
+
+
+func _spawn_wave(first_wave: bool) -> void:
+	_grid.clear()
+	_cell_rects.clear()
+	var inner_w := _table_rect.size.x - 104.0
+	var inner_h := _table_rect.size.y - 104.0
+	var cell := floorf(minf(inner_w / float(_cols), inner_h / float(_rows)))
+	var grid_w := cell * float(_cols)
+	var grid_h := cell * float(_rows)
+	var ox := _table_rect.position.x + (_table_rect.size.x - grid_w) * 0.5
+	var oy := _table_rect.position.y + (_table_rect.size.y - grid_h) * 0.5
+
+	# Build balanced 20 items (5 of each category)
+	var cats: Array[String] = []
+	if first_wave and _first_shift:
+		# Neat row-by-row for first shift onboarding (5-1)
+		for r: int in _rows:
+			for _c: int in _cols:
+				cats.append(CAT_KEYS[r % 4])
+	else:
+		# Clustered patterns (straight/corner/group) so multi-drag feels great
+		var pattern := _overtime_round % 3
+		for r: int in _rows:
+			for c: int in _cols:
+				if pattern == 0:
+					cats.append(CAT_KEYS[r % 4])
+				elif pattern == 1:
+					cats.append(CAT_KEYS[(r + (c / 2)) % 4])
+				else:
+					cats.append(CAT_KEYS[(c + r) % 4])
+		if not first_wave:
+			# Shuffle rows mildly
+			for i: int in range(cats.size() - 1, 0, -1):
+				if _rng.randf() < 0.25:
+					var j := _rng.randi_range(0, i)
+					var tmp := cats[i]
+					cats[i] = cats[j]
+					cats[j] = tmp
+
+	for idx: int in (_cols * _rows):
+		var r := idx / _cols
+		var c := idx % _cols
+		var crect := Rect2(ox + c * cell + 3.0, oy + r * cell + 3.0, cell - 6.0, cell - 6.0)
+		_cell_rects.append(crect)
+		var ck: String = cats[idx]
+		var variants: Array = CAT_ITEMS[ck]
+		var tex_id: String = variants[_rng.randi_range(0, variants.size() - 1)]
+		var is_gold := (not first_wave or not _first_shift) and (_rng.randf() < 0.12)
+		_grid.append({"cat": ck, "tex": tex_id, "gold": is_gold})
+	_render_grid()
+	if first_wave and _first_shift:
+		_show_first_guide()
+
+
+func _show_first_guide() -> void:
+	clear_list(_guide_wrap)
+	if _cell_rects.size() < 3:
+		return
+	var p0: Vector2 = _cell_rects[0].get_center()
+	var p2: Vector2 = _cell_rects[2].get_center()
+	var arrow := TextureRect.new()
+	arrow.texture = catalog.texture("sorting.ui_guide_dotted_arrow") if catalog else null
+	arrow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	arrow.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	arrow.mouse_filter = MOUSE_FILTER_IGNORE
+	put(_guide_wrap, arrow, "Arrow", Rect2(p0.x, p0.y - 36.0, p2.x - p0.x, 72.0))
+
+	_guide_hand = TextureRect.new()
+	_guide_hand.texture = catalog.texture("sorting.ui_guide_hand") if catalog else null
+	_guide_hand.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_guide_hand.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_guide_hand.mouse_filter = MOUSE_FILTER_IGNORE
+	put(_guide_wrap, _guide_hand, "Hand", Rect2(p0.x - 10.0, p0.y + 8.0, 74, 74))
+	_guide_wrap.show()
+
+
+func _get_cargo_outline_mat() -> ShaderMaterial:
+	if _cargo_outline_mat == null:
+		var sh := Shader.new()
+		sh.code = """shader_type canvas_item;
+uniform vec4 outline_color : source_color = vec4(0.10, 0.06, 0.04, 1.0);
+uniform vec4 shadow_color : source_color = vec4(0.04, 0.02, 0.01, 0.68);
+uniform float outline_px = 8.0;
+uniform vec2 shadow_offset_px = vec2(20.0, 28.0);
+uniform float shadow_blur_px = 14.0;
+
+float sample_alpha(sampler2D tex, vec2 uv) {
+	if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+		return 0.0;
+	}
+	return texture(tex, uv).a;
+}
+
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	if (c.a >= 0.98) {
+		COLOR = c;
+	} else {
+		vec2 opx = TEXTURE_PIXEL_SIZE * outline_px;
+		float a_out = 0.0;
+		for (int i = 0; i < 12; i++) {
+			float ang = float(i) * 0.52359877;
+			a_out = max(a_out, sample_alpha(TEXTURE, UV + vec2(cos(ang), sin(ang)) * opx));
+		}
+		float edge = smoothstep(0.20, 0.60, a_out);
+		vec4 out_col = vec4(outline_color.rgb, edge * outline_color.a);
+
+		vec2 suv = UV - TEXTURE_PIXEL_SIZE * shadow_offset_px;
+		vec2 bpx = TEXTURE_PIXEL_SIZE * shadow_blur_px;
+		float sh = sample_alpha(TEXTURE, suv);
+		for (int j = 0; j < 8; j++) {
+			float ang = float(j) * 0.78539816;
+			sh += sample_alpha(TEXTURE, suv + vec2(cos(ang), sin(ang)) * bpx);
+		}
+		sh = clamp(sh / 9.0, 0.0, 1.0);
+		vec4 sh_col = vec4(shadow_color.rgb, sh * shadow_color.a);
+
+		float bg_a = out_col.a + sh_col.a * (1.0 - out_col.a);
+		vec3 bg_rgb = bg_a > 0.001 ? (out_col.rgb * out_col.a + sh_col.rgb * sh_col.a * (1.0 - out_col.a)) / bg_a : vec3(0.0);
+
+		float final_a = c.a + bg_a * (1.0 - c.a);
+		vec3 final_rgb = final_a > 0.001 ? (c.rgb * c.a + bg_rgb * bg_a * (1.0 - c.a)) / final_a : vec3(0.0);
+		COLOR = vec4(final_rgb, final_a);
+	}
+}
+"""
+		_cargo_outline_mat = ShaderMaterial.new()
+		_cargo_outline_mat.shader = sh
+	return _cargo_outline_mat
+
+
+func _render_grid() -> void:
+	clear_list(_slots_layer)
+	var gold_tex: Texture2D = catalog.texture("sorting.fx_item_gold_frame") if catalog else null
+	var chk_tex: Texture2D = catalog.texture("sorting.icon_drag_check_yellow") if catalog else null
+	for idx: int in _grid.size():
+		var rect: Rect2 = _cell_rects[idx]
+		var item: Variant = _grid[idx]
+		var is_sel := _drag_indices.has(idx)
+		# Crisp opaque cream card with bold dark outline & bottom shadow (matching game-wide tone & reference art)
+		var slot := Panel.new()
+		slot.mouse_filter = MOUSE_FILTER_IGNORE
+		if item == null:
+			var empty_box := Style.panel(Color(0.28, 0.20, 0.12, 0.20), 14, 2)
+			empty_box.border_color = Color(0.28, 0.20, 0.12, 0.30)
+			slot.add_theme_stylebox_override("panel", empty_box)
+		else:
+			var card_bg := Color(1.0, 0.91, 0.45, 0.94) if is_sel else Color(1.0, 0.98, 0.93, 0.92)
+			var card_box := Style.panel(card_bg, 14, 3)
+			card_box.border_color = INK
+			card_box.border_width_bottom = 5
+			card_box.shadow_color = Color(0.12, 0.08, 0.05, 0.22)
+			card_box.shadow_size = 3
+			card_box.shadow_offset = Vector2(0, 2)
+			slot.add_theme_stylebox_override("panel", card_box)
+		put(_slots_layer, slot, "Slot%d" % idx, rect)
+		if item == null:
+			continue
+		if bool(item.gold) and gold_tex:
+			var gframe := TextureRect.new()
+			gframe.texture = gold_tex
+			gframe.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			gframe.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			gframe.mouse_filter = MOUSE_FILTER_IGNORE
+			put(slot, gframe, "Gold", Rect2(Vector2.ZERO, rect.size))
+		var icon := TextureRect.new()
+		icon.texture = catalog.texture(str(item.tex)) if catalog else null
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = MOUSE_FILTER_IGNORE
+		var pad := rect.size.x * 0.05
+		put(slot, icon, "Item", Rect2(pad, pad, rect.size.x - pad * 2.0, rect.size.y - pad * 2.0 - 2.0))
+		if is_sel and chk_tex:
+			var chk := TextureRect.new()
+			chk.texture = chk_tex
+			chk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			chk.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			chk.mouse_filter = MOUSE_FILTER_IGNORE
+			put(slot, chk, "Chk", Rect2(rect.size.x - 36.0, 2.0, 34, 34))
+
+
+func _process(delta: float) -> void:
+	if _paused or _finished or _in_handoff:
+		return
+	_elapsed += delta
+	_time_left = maxf(0.0, _time_left - delta)
+	_refresh_timer_only()
+	if _guide_wrap.visible and _guide_hand and _cell_rects.size() >= 3:
+		var p0: Vector2 = _cell_rects[0].get_center()
+		var p2: Vector2 = _cell_rects[2].get_center()
+		var u := fmod(_elapsed * 0.7, 1.0)
+		_guide_hand.position = p0.lerp(p2, u) + Vector2(-10, 8)
+	if _time_left <= 0.0:
+		_finish_shift("time_up", false)
+
+
+func _input(event: InputEvent) -> void:
+	if _paused or _finished or _in_handoff or not visible:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var local_pos := get_local_mouse_position()
+		if event.pressed:
+			_begin_drag(local_pos)
+		elif _dragging:
+			_end_drag(local_pos)
+	elif event is InputEventMouseMotion and _dragging:
+		_update_drag(get_local_mouse_position())
+
+
+func _hit_cell(pos: Vector2) -> int:
+	for idx: int in _cell_rects.size():
+		if _cell_rects[idx].has_point(pos):
+			return idx
+	return -1
+
+
+func _hit_truck(pos: Vector2) -> int:
+	for i: int in _truck_rects.size():
+		var expanded: Rect2 = _truck_rects[i].grow(10.0)
+		if expanded.has_point(pos):
+			return i
+	return -1
+
+
+func _begin_drag(pos: Vector2) -> void:
+	var idx := _hit_cell(pos)
+	if idx < 0 or _grid[idx] == null:
+		return
+	_dragging = true
+	_drag_cat = str(_grid[idx].cat)
+	_drag_indices = [idx]
+	_drag_pos = pos
+	_guide_wrap.hide()
+	AppState.play_sfx("S03")
+	_sync_drag_visuals()
+
+
+func _update_drag(pos: Vector2) -> void:
+	_drag_pos = pos
+	var idx := _hit_cell(pos)
+	if idx >= 0 and _grid[idx] != null:
+		var item: Dictionary = _grid[idx]
+		if str(item.cat) == _drag_cat and not _drag_indices.has(idx) and _drag_indices.size() < _max_bundle_cap:
+			_drag_indices.append(idx)
+			AppState.play_sfx("S03")
+	_sync_drag_visuals()
+
+
+func _sync_drag_visuals() -> void:
+	_render_grid()
+	_trail_line.clear_points()
+	for idx: int in _drag_indices:
+		_trail_line.add_point(_cell_rects[idx].get_center())
+	if _dragging:
+		_trail_line.add_point(_drag_pos)
+		_bubble.position = _drag_pos + Vector2(22.0, -78.0)
+		var is_full := _drag_indices.size() >= _max_bundle_cap
+		_bubble_bg.texture = catalog.texture("sorting.ui_drag_count_bubble_full" if is_full else "sorting.ui_drag_count_bubble_normal") if catalog else null
+		_bubble_lbl.text = "%d/%d" % [_drag_indices.size(), _max_bundle_cap]
+		_bubble.show()
+	else:
+		_bubble.hide()
+
+
+func _end_drag(pos: Vector2) -> void:
+	var truck_idx := _hit_truck(pos)
+	var picked := _drag_indices.duplicate()
+	var cat := _drag_cat
+	_dragging = false
+	_drag_indices.clear()
+	_drag_cat = ""
+	_trail_line.clear_points()
+	_bubble.hide()
+	if truck_idx < 0 or picked.is_empty():
+		_render_grid()
+		return
+	var target_cat: String = CAT_KEYS[truck_idx]
+	if target_cat == cat:
+		_apply_correct_drop(truck_idx, picked)
+	else:
+		_apply_wrong_drop(truck_idx)
+	_render_grid()
+
+
+func _apply_correct_drop(truck_idx: int, picked: Array[int]) -> void:
+	var cnt := picked.size()
+	var gold_in_bundle := 0
+	var sample_texs: Array[String] = []
+	for idx: int in picked:
+		var item: Dictionary = _grid[idx]
+		if bool(item.gold):
+			gold_in_bundle += 1
+		sample_texs.append(str(item.tex))
+		_grid[idx] = null
+	_delivered += cnt
+	_gold_count += gold_in_bundle
+	if cnt >= 4:
+		_bundle4_count += 1
+	_max_bundle = maxi(_max_bundle, cnt)
+
+	var cost := ShiftRules.carry_stamina_cost(cnt, _stamina_reduction)
+	var next_hp := ShiftRules.apply_stamina_delta(_health_pct, cost)
+	_used_health += (_health_pct - next_hp)
+	_health_pct = next_hp
+
+	# Load into truck bed & check full (10)
+	for tex_id: String in sample_texs:
+		_truck_counts[truck_idx] += 1
+		_add_item_to_truck_bed(truck_idx, tex_id, _truck_counts[truck_idx] - 1)
+		if _truck_counts[truck_idx] >= 10:
+			_depart_truck(truck_idx)
+
+	AppState.play_sfx("S04")
+	_spawn_drop_fx(_truck_rects[truck_idx].get_center(), true)
+	if cnt >= 4:
+		_set_guide("bonus", "묶음 보너스! %d개 한 번에 적재 (+₩1,000)" % cnt)
+	elif gold_in_bundle > 0:
+		_set_guide("bonus", "황금 물품 적재! (+₩%d)" % (gold_in_bundle * 3000))
+	else:
+		_set_guide("default", "%s +%d 적재 완료! (누적 %d개)" % [CAT_LABELS[CAT_KEYS[truck_idx]], cnt, _delivered])
+
+	_refresh_hud()
+	if _health_pct <= 0.0:
+		_finish_shift("stamina_zero", false)
+		return
+
+	# Check mode transition / overtime / restock
+	if _mode == "integrated" and _delivered >= _sort_goal:
+		_start_handoff_to_outbound()
+		return
+	if _mode == "sort_only" and not _overtime and _delivered >= _sort_goal:
+		_overtime = true
+		_overtime_round = 1
+		_stencil.show()
+		_show_event_banner("sorting.ui_event_banner_overtime", "잔업 1차 시작! (+₩1,500/개)")
+	if _count_remaining_items() == 0:
+		if _overtime:
+			_overtime_round += 1
+			_show_event_banner("sorting.ui_event_banner_overtime", "잔업 %d차 · 새 더미 입고!" % _overtime_round)
+		else:
+			_show_event_banner("sorting.ui_event_banner_restock", "추가 입고 +20개!")
+		_spawn_wave(false)
+
+
+func _apply_wrong_drop(truck_idx: int) -> void:
+	_wrong_count += 1
+	var cost := ShiftRules.mistake_stamina_cost(_stamina_reduction)
+	var next_hp := ShiftRules.apply_stamina_delta(_health_pct, cost)
+	_used_health += (_health_pct - next_hp)
+	_health_pct = next_hp
+	AppState.play_sfx("S18")
+	_set_guide("error", "오분류! %s 트럭이 아니에요 (-₩2,000)" % CAT_LABELS[CAT_KEYS[truck_idx]])
+	_refresh_hud()
+	if _alcohol_risk:
+		_finish_shift("alcohol_gameover", false)
+		return
+	if _health_pct <= 0.0:
+		_finish_shift("stamina_zero", false)
+
+
+func _count_remaining_items() -> int:
+	var c := 0
+	for x in _grid:
+		if x != null:
+			c += 1
+	return c
+
+
+func _add_item_to_truck_bed(truck_idx: int, tex_id: String, slot_no: int) -> void:
+	# Organic piled cargo from bottom (cab side) upward like reference art
+	var bed: Control = _truck_beds[truck_idx]
+	var slots := [
+		Vector2(0.24, 0.80), Vector2(0.74, 0.80), Vector2(0.49, 0.72),
+		Vector2(0.22, 0.56), Vector2(0.76, 0.56), Vector2(0.50, 0.48),
+		Vector2(0.26, 0.34), Vector2(0.72, 0.34), Vector2(0.48, 0.22), Vector2(0.50, 0.62),
+	]
+	var rots := [-10.0, 9.0, -4.0, 8.0, -11.0, 5.0, -7.0, 12.0, -5.0, 3.0]
+	var idx := slot_no % slots.size()
+	var norm: Vector2 = slots[idx]
+	var sz := bed.size.x * 0.64
+	var tr := TextureRect.new()
+	tr.texture = catalog.texture(tex_id) if catalog else null
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.mouse_filter = MOUSE_FILTER_IGNORE
+	tr.material = _get_cargo_outline_mat()
+	var px := norm.x * bed.size.x - sz * 0.5
+	var py := norm.y * bed.size.y - sz * 0.5
+	put(bed, tr, "Cargo%d" % slot_no, Rect2(px, py, sz, sz))
+	tr.pivot_offset = Vector2(sz * 0.5, sz * 0.5)
+	tr.rotation_degrees = rots[idx]
+	tr.scale = Vector2(0.4, 0.4)
+	var tw := create_tween()
+	tw.tween_property(tr, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _depart_truck(truck_idx: int) -> void:
+	_truck_counts[truck_idx] = 0
+	var tnode: Control = _truck_nodes[truck_idx]
+	var bed: Control = _truck_beds[truck_idx]
+	var base_y: float = _truck_rects[truck_idx].position.y
+	# Exhaust puff + Full badge
+	var puff := TextureRect.new()
+	puff.texture = catalog.texture("sorting.fx_truck_exhaust_puff") if catalog else null
+	puff.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	puff.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	puff.mouse_filter = MOUSE_FILTER_IGNORE
+	put(_fx_layer, puff, "Puff%d" % Time.get_ticks_msec(), Rect2(_truck_rects[truck_idx].position + Vector2(36, 170), Vector2(78, 78)))
+	var bdg := TextureRect.new()
+	bdg.texture = catalog.texture("sorting.ui_badge_truck_full_depart") if catalog else null
+	bdg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bdg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	bdg.mouse_filter = MOUSE_FILTER_IGNORE
+	put(_fx_layer, bdg, "FullBdg%d" % Time.get_ticks_msec(), Rect2(_truck_rects[truck_idx].position + Vector2(-10, -44), Vector2(170, 92)))
+
+	var tw := create_tween()
+	tw.tween_property(tnode, "position:y", base_y + 240.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func():
+		clear_list(bed)
+		tnode.position.y = base_y + 240.0)
+	tw.tween_property(tnode, "position:y", base_y, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var tw2 := create_tween()
+	tw2.tween_property(puff, "modulate:a", 0.0, 0.55)
+	tw2.parallel().tween_property(bdg, "modulate:a", 0.0, 0.85)
+	tw2.tween_callback(func():
+		if is_instance_valid(puff): puff.queue_free()
+		if is_instance_valid(bdg): bdg.queue_free())
+
+
+func _spawn_drop_fx(center: Vector2, ok: bool) -> void:
+	if not catalog:
+		return
+	var fx := TextureRect.new()
+	fx.texture = catalog.texture("sorting.fx_fly_check_green" if ok else "sorting.fx_sparkle_burst_gold")
+	fx.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fx.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	fx.mouse_filter = MOUSE_FILTER_IGNORE
+	put(_fx_layer, fx, "DropFx%d" % Time.get_ticks_msec(), Rect2(center - Vector2(36, 36), Vector2(72, 72)))
+	var tw := create_tween()
+	tw.tween_property(fx, "position:y", center.y - 96.0, 0.42).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(fx, "modulate:a", 0.0, 0.42)
+	tw.tween_callback(func():
+		if is_instance_valid(fx): fx.queue_free())
+
+
+func _set_guide(kind: String, msg: String) -> void:
+	var key := "sorting.ui_bottom_guide_bar_" + kind
+	var tex: Texture2D = catalog.texture(key) if catalog else null
+	if tex:
+		_guide_bar.add_theme_stylebox_override("panel", Style.surface(tex))
+	var fg := Color("b01b16") if kind == "error" else (Color("125c42") if kind == "bonus" else INK)
+	_guide_lbl.add_theme_color_override("font_color", fg)
+	_guide_lbl.text = msg
+
+
+func _show_event_banner(tex_id: String, msg: String) -> void:
+	_banner_bg.texture = catalog.texture(tex_id) if catalog else null
+	_banner_lbl.text = msg
+	_banner.modulate.a = 1.0
+	_banner.show()
+	var tw := create_tween()
+	tw.tween_interval(1.3)
+	tw.tween_property(_banner, "modulate:a", 0.0, 0.35)
+	tw.tween_callback(func(): _banner.hide())
+
+
+func _start_handoff_to_outbound() -> void:
+	_in_handoff = true
+	_dragging = false
+	_trail_line.clear_points()
+	_bubble.hide()
+	# Stamp + Kim's handoff truck with spinning wheels (Design/README anchors: 0.276, 0.795 & 0.753, 0.795)
+	var stamp := TextureRect.new()
+	stamp.texture = catalog.texture("sorting.fx_sorting_complete_stamp") if catalog else null
+	stamp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	stamp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	put(_fx_layer, stamp, "Stamp", Rect2(140, 340, 440, 220))
+
+	var truck := Control.new()
+	put(_fx_layer, truck, "HandoffTruck", Rect2(-460, 560, 420, 280))
+	var timg := TextureRect.new()
+	timg.texture = catalog.texture("sorting.truck_handoff_kim") if catalog else null
+	timg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	timg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	put(truck, timg, "Body", Rect2(0, 0, 420, 280))
+	var wtex: Texture2D = catalog.texture("sorting.truck_wheel_common") if catalog else null
+	var wheels: Array[TextureRect] = []
+	for anch: Vector2 in [Vector2(0.276, 0.795), Vector2(0.753, 0.795)]:
+		var w := TextureRect.new()
+		w.texture = wtex
+		w.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		w.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var wsz := 70.0
+		put(truck, w, "Wheel", Rect2(anch.x * 420.0 - wsz * 0.5, anch.y * 280.0 - wsz * 0.5, wsz, wsz))
+		w.pivot_offset = Vector2(wsz * 0.5, wsz * 0.5)
+		wheels.append(w)
+
+	var sb := Panel.new()
+	var sbtex: Texture2D = catalog.texture("sorting.ui_handoff_speech_bubble") if catalog else null
+	if sbtex:
+		sb.add_theme_stylebox_override("panel", Style.surface(sbtex))
+	put(_fx_layer, sb, "Speech", Rect2(120, 210, 480, 140))
+	caption(sb, "Text", Rect2(20, 10, 440, 100), "분류 끝! 출고장으로 출발한다!", 28, INK)
+
+	var tw := create_tween()
+	tw.tween_property(truck, "position:x", 820.0, 1.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	for w: TextureRect in wheels:
+		tw.parallel().tween_property(w, "rotation", TAU * 3.0, 1.35)
+	await tw.finished
+	if not is_inside_tree():
+		return
+	handoff_outbound.emit({
+		"shift_id": _shift_id,
+		"mode": "integrated",
+		"target": _target,
+		"duration": _time_left,
+		"health_pct": _health_pct,
+		"start_health": _start_health,
+		"used_health": _used_health,
+		"stamina_reduction": _stamina_reduction,
+		"alcohol_risk": _alcohol_risk,
+		"first_shift": _first_shift,
+		"delivered": _delivered,
+		"bundle4_count": _bundle4_count,
+		"gold_count": _gold_count,
+		"wrong_count": _wrong_count,
+		"max_bundle": _max_bundle,
+		"elapsed": _elapsed,
+	})
+
+
+func _refresh_hud() -> void:
+	_goal_lbl.text = ("잔업 +%d" % (_delivered - _sort_goal)) if _overtime else ("목표 %d / %d" % [_delivered, _sort_goal])
+	var ratio := clampf(float(_delivered) / maxf(1.0, float(_sort_goal)), 0.0, 1.0)
+	_prog_fill.size.x = 408.0 * ratio
+	_prog_fill.texture = catalog.texture("sorting.ui_sort_progress_fill_overtime" if _overtime else "sorting.ui_sort_progress_fill_normal") if catalog else null
+	var hp_i := clampi(int(round(_health_pct)), 0, 100)
+	_hp_lbl.text = "%d%%" % hp_i
+	_hp_fill.size.x = 322.0 * clampf(_health_pct / 100.0, 0.0, 1.0)
+	var hp_tex_id := "outbound.ui_ingame_hp_fill_critical" if hp_i <= 10 else (
+			"outbound.ui_ingame_hp_fill_normal" if hp_i >= 30 else "outbound.ui_ingame_hp_fill_warning")
+	_hp_fill.texture = catalog.texture(hp_tex_id) if catalog else null
+	for i: int in 4:
+		_truck_pills[i].text = "%s %d/10" % [CAT_LABELS[CAT_KEYS[i]], _truck_counts[i]]
+	_refresh_timer_only()
+
+
+func _refresh_timer_only() -> void:
+	var sec := ceili(_time_left)
+	_timer_lbl.text = "%02d:%02d" % [sec / 60, sec % 60]
+	_timer_lbl.add_theme_color_override("font_color", Color("c92f25") if sec <= 10 else Color("14535a"))
+
+
+func _toggle_sound() -> void:
+	AppState.toggle_sound()
+	_sync_sound_btn()
+
+
+func _sync_sound_btn() -> void:
+	var slot := "outbound.btn_sound_off" if AppState.muted else "outbound.btn_sound_on"
+	if catalog and Style.image_button(_sound_btn, catalog, slot):
+		_sound_btn.text = ""
+	else:
+		Style.button(_sound_btn, PAPER)
+		_sound_btn.text = "🔇" if AppState.muted else "🔊"
+
+
+func _open_pause() -> void:
+	if _paused or _finished or _in_handoff:
+		return
+	AppState.play_sfx("S03")
+	_paused = true
+	_dragging = false
+	_drag_indices.clear()
+	_trail_line.clear_points()
+	_bubble.hide()
+	_render_grid()
+	_pause_overlay.open_pause({
+		"delivered": _delivered,
+		"target": _target,
+		"time_left": _time_left,
+		"health_pct": _health_pct,
+		"overtime": _overtime,
+		"alcohol": _alcohol_risk,
+	})
+
+
+func _on_pause_resumed() -> void:
+	_paused = false
+
+
+func _on_pause_gave_up() -> void:
+	_finish_shift("give_up", true)
+
+
+func back() -> void:
+	if _pause_overlay and _pause_overlay.visible:
+		_pause_overlay.handle_back()
+		return
+	_open_pause()
+
+
+func _finish_shift(reason: String, gave_up: bool) -> void:
+	if _finished:
+		return
+	_finished = true
+	_dragging = false
+	_trail_line.clear_points()
+	_bubble.hide()
+	shift_finished.emit({
+		"shift_id": _shift_id,
+		"delivered": _delivered,
+		"target": _target,
+		"bundle4_count": _bundle4_count,
+		"gold_count": _gold_count,
+		"wrong_count": _wrong_count,
+		"max_bundle": _max_bundle,
+		"end_health_pct": _health_pct,
+		"used_health": _used_health,
+		"reason": reason,
+		"gave_up": gave_up,
+		"alcohol_consumed": _alcohol_risk,
+		"elapsed_sec": _elapsed,
+	})

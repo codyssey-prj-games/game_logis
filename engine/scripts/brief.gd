@@ -218,13 +218,5 @@ func _prepare() -> void:
 		return
 	$Countdown.hide()
 	started = true
-	$Note.text = "근무 시작 완료 · %s 작업장 연결 예정" % str(shift_plan.get("mode", "통합 근무"))
-	$Note.show()
-	Style.place($Start, 225, 804, 270, 89)
-	if catalog and Style.image_button($Start, catalog, "brief.back_lobby"):
-		$Start.text = ""
-	else:
-		$Start.text = "로비로 돌아가기"
-	$Start.disabled = false
-	$Close.disabled = false
 	busy = false
+	requested.emit("play")

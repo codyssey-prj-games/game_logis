@@ -1,0 +1,264 @@
+extends "res://ui/page.gd"
+
+var receipt := {}
+var _tall_phone := false
+var _fx_time := 0.0
+var _fx_items: Array = []
+
+
+func configure(data: Dictionary) -> void:
+	receipt = data.duplicate(true)
+
+
+func build() -> void:
+	var vp := get_viewport_rect().size
+	_tall_phone = (vp.x / maxf(1.0, vp.y)) < 0.52
+	$BgArt.draw.connect(_draw_bg)
+	_build_ui()
+
+
+func _draw_bg() -> void:
+	draw_bg_cover($BgArt, "result.bg_result_desk_3x4")
+
+
+func _build_ui() -> void:
+	var wage: Dictionary = receipt.get("wage", {})
+	var goal_reached := bool(wage.get("goal_reached", false))
+	var reason := str(receipt.get("reason", "time_up"))
+	var reason_text := str(receipt.get("reason_text", "시간 마감"))
+	var delivered := int(receipt.get("delivered", 0))
+	var target := int(receipt.get("target", 20))
+	var wrong := int(receipt.get("wrong_count", 0))
+	var max_b := int(receipt.get("max_bundle", 0))
+	var end_hp := int(receipt.get("end_health_pct", 75))
+	var used_hp := float(receipt.get("used_health", 0.0))
+	var total_pay := int(wage.get("total", 0))
+	var before_bal := int(receipt.get("before_balance", 0))
+	var after_bal := int(receipt.get("after_balance", before_bal + total_pay))
+	var new_record := bool(receipt.get("new_record", false))
+
+	var top_y: float = -124.0 if _tall_phone else 16.0
+
+	# --- Celebration gold FX (behind receipt if goal_reached) ---
+	var fx_layer := Control.new()
+	fx_layer.mouse_filter = MOUSE_FILTER_IGNORE
+	put(self, fx_layer, "Fx", Rect2(0, 0, 720, 1280))
+	if goal_reached and catalog:
+		_build_gold_fx(fx_layer, top_y)
+
+	# --- Top Ribbon (1240x280 -> 620x140, 1:1) ---
+	var ribbon_id := "result.ui_result_ribbon_clear" if goal_reached else (
+			"result.ui_result_ribbon_danger" if reason == "alcohol_gameover" else "result.ui_result_ribbon_fail")
+	var ribbon := Panel.new()
+	ribbon.mouse_filter = MOUSE_FILTER_IGNORE
+	var rtex: Texture2D = catalog.texture(ribbon_id) if catalog else null
+	if rtex:
+		ribbon.add_theme_stylebox_override("panel", Style.surface(rtex))
+	else:
+		paint(ribbon, GOLD if goal_reached else Color("b83226"), 18)
+	put(self, ribbon, "Ribbon", Rect2(50, top_y, 620, 140))
+	if not goal_reached:
+		var rtxt := "음주 근무 종료!" if reason == "alcohol_gameover" else "목표 미달"
+		caption(ribbon, "Label", Rect2(30, 22, 560, 88), rtxt, 40 if _tall_phone else 36, Color("fff8e3"))
+
+	# --- Reason Pill (520x110 -> 280x59, 1:1) ---
+	var pill := Panel.new()
+	pill.mouse_filter = MOUSE_FILTER_IGNORE
+	var ptex: Texture2D = catalog.texture("result.ui_result_reason_pill") if catalog else null
+	if ptex:
+		pill.add_theme_stylebox_override("panel", Style.surface(ptex))
+	else:
+		paint(pill, Color("3c2d22"), 16)
+	put(self, pill, "ReasonPill", Rect2(220, top_y + 132.0, 280, 59))
+	caption(pill, "Text", Rect2(10, 4, 260, 51), reason_text, 24 if _tall_phone else 22, INK)
+
+	# --- Kraft Envelope Receipt (1480x1560 -> 668x704, exact 1:1 ratio across all 3 resolutions) ---
+	var rec_y := top_y + (220.0 if _tall_phone else 198.0)
+	var rec_w := 668.0
+	var rec_h := 704.0
+	var rec := Panel.new()
+	rec.mouse_filter = MOUSE_FILTER_IGNORE
+	var etex: Texture2D = catalog.texture("result.ui_result_envelope_receipt") if catalog else null
+	if etex:
+		rec.add_theme_stylebox_override("panel", Style.surface(etex))
+	else:
+		paint(rec, PAPER, 20)
+	put(self, rec, "Receipt", Rect2(26, rec_y, rec_w, rec_h))
+
+	# Top 3 stat boxes cleanly inside inner white paper (x=70..598, w=528)
+	var stat_tex: Texture2D = catalog.texture("result.ui_result_stat_box") if catalog else null
+	var stats := [
+		["총 운반", "%d개" % delivered],
+		["최대 묶음", "%d개" % max_b],
+		["남은 체력", "%d%%" % end_hp],
+	]
+	var sy := 172.0
+	for i: int in 3:
+		var sbox := Panel.new()
+		sbox.mouse_filter = MOUSE_FILTER_IGNORE
+		if stat_tex:
+			sbox.add_theme_stylebox_override("panel", Style.surface(stat_tex))
+		else:
+			paint(sbox, Color("f6ebd0"), 12)
+		var bx := 70.0 + i * 180.0
+		put(rec, sbox, "Stat%d" % i, Rect2(bx, sy, 168, 78))
+		caption(sbox, "K", Rect2(4, 6, 160, 26), stats[i][0], 20, Color("6e553e"))
+		caption(sbox, "V", Rect2(4, 32, 160, 40), stats[i][1], 26 if not _tall_phone else 28, INK)
+
+	# Wage breakdown rows with dotted leader lines connecting label & amount (matching reference art)
+	var rows := [
+		["기본 작업비 (%d개)" % int(wage.get("base_count", 0)), Rules.won(int(wage.get("base_pay", 0))), INK],
+		["목표 달성 수당", ("+" + Rules.won(int(wage.get("goal_bonus", 0)))) if int(wage.get("goal_bonus", 0)) > 0 else "₩0", Color("186e56")],
+		["잔업 수당 (%d개)" % int(wage.get("overtime_count", 0)), ("+" + Rules.won(int(wage.get("overtime_pay", 0)))) if int(wage.get("overtime_pay", 0)) > 0 else "₩0", Color("186e56")],
+		["묶음 · 황금 수당", ("+" + Rules.won(int(wage.get("bundle_bonus", 0)) + int(wage.get("gold_bonus", 0)))) if (int(wage.get("bundle_bonus", 0)) + int(wage.get("gold_bonus", 0))) > 0 else "₩0", Color("186e56")],
+		["오분류 차감 (%d회)" % wrong, ("-" + Rules.won(int(wage.get("wrong_penalty", 0)))) if int(wage.get("wrong_penalty", 0)) > 0 else "₩0", Color("b83226")],
+	]
+	var row_y := 268.0
+	var row_step := 43.0
+	var row_font := 25 if not _tall_phone else 27
+	var ref_font: Font = get_theme_default_font()
+	var leader_layer := Control.new()
+	leader_layer.mouse_filter = MOUSE_FILTER_IGNORE
+	put(rec, leader_layer, "Leaders", Rect2(0, 0, rec_w, rec_h))
+	var leader_segs: Array = []
+	for idx: int in rows.size():
+		var r: Array = rows[idx]
+		var ry := row_y + idx * row_step
+		var kl := caption(rec, "Key%d" % idx, Rect2(76, ry, 310, 38), r[0], row_font, Color("463427") if idx < 4 else Color("a8251e"))
+		kl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var vl := caption(rec, "Val%d" % idx, Rect2(400, ry, 194, 38), r[1], row_font, r[2])
+		vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		var kw := ref_font.get_string_size(r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, row_font).x
+		var vw := ref_font.get_string_size(r[1], HORIZONTAL_ALIGNMENT_RIGHT, -1, row_font).x
+		var x0 := 76.0 + kw + 14.0
+		var x1 := 594.0 - vw - 14.0
+		if x1 > x0 + 12.0:
+			leader_segs.append([x0, x1, ry + 22.0])
+	leader_layer.draw.connect(func():
+		for seg: Array in leader_segs:
+			var x: float = seg[0]
+			var x_end: float = seg[1]
+			var y: float = seg[2]
+			while x < x_end:
+				leader_layer.draw_circle(Vector2(x, y), 1.8, Color("b9a892"))
+				x += 8.0)
+
+	# Total payout box raised to give generous bottom margin below balance line
+	var tot_y := 498.0
+	var tot := Panel.new()
+	tot.mouse_filter = MOUSE_FILTER_IGNORE
+	var ttex: Texture2D = catalog.texture("result.ui_result_total_box") if catalog else null
+	if ttex:
+		tot.add_theme_stylebox_override("panel", Style.surface(ttex))
+	else:
+		paint(tot, Color("fff1b8"), 14)
+	put(rec, tot, "TotalBox", Rect2(70, tot_y, 528, 82))
+	var tl := caption(tot, "Label", Rect2(22, 0, 210, 82), "오늘 입금액", 29 if not _tall_phone else 31, INK)
+	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var tv := caption(tot, "Amount", Rect2(236, 0, 270, 82), Rules.won(total_pay), 38 if not _tall_phone else 40, Color("c47112"))
+	tv.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+	# Balance delta text + inline NEW! badge with ample bottom margin above serrated edge
+	var bal_w := 436.0 if new_record else 528.0
+	caption(rec, "Balance", Rect2(70, tot_y + 92.0, bal_w, 42),
+			"잔고  %s → %s" % [Rules.won(before_bal), Rules.won(after_bal)],
+			24 if not _tall_phone else 26, Color("4a3828"))
+	if new_record and catalog:
+		var nbdg := TextureRect.new()
+		nbdg.texture = catalog.texture("result.ui_badge_new_record")
+		nbdg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		nbdg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		nbdg.mouse_filter = MOUSE_FILTER_IGNORE
+		put(rec, nbdg, "NewBadge", Rect2(506, tot_y + 95.0, 88, 38))
+
+	# Settled red stamp at top-right corner of receipt paper (matching reference art)
+	if catalog:
+		var stamp := TextureRect.new()
+		stamp.texture = catalog.texture("result.ui_stamp_settled")
+		stamp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		stamp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		stamp.mouse_filter = MOUSE_FILTER_IGNORE
+		put(rec, stamp, "Stamp", Rect2(448, 88, 176, 76))
+		stamp.pivot_offset = Vector2(88, 38)
+		stamp.rotation_degrees = 12.0
+		stamp.scale = Vector2(1.8, 1.8)
+		stamp.modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_interval(0.22)
+		tw.tween_property(stamp, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(stamp, "modulate:a", 1.0, 0.14)
+
+	# --- Bottom CTA Buttons ---
+	var btn_y := rec_y + rec_h + 18.0
+	var can_work := Rules.can_work(end_hp)
+	# Main CTA (1280x176 -> 640x88, 1:1)
+	var main_btn := Button.new()
+	var main_slot := "result.btn_play_again" if can_work else "result.btn_go_pantry"
+	if catalog and Style.image_button(main_btn, catalog, main_slot):
+		main_btn.text = ""
+	else:
+		Style.button(main_btn, GOLD if can_work else TEAL, not can_work)
+		main_btn.text = "형님, 한 판 더!" if can_work else "탕비실 가기"
+		main_btn.add_theme_font_size_override("font_size", 30)
+	main_btn.pressed.connect(func():
+		AppState.play_sfx("S04")
+		requested.emit("brief" if can_work else "pantry"))
+	put(self, main_btn, "PrimaryCta", Rect2(40, btn_y, 640, 88))
+
+	# Secondary 2 buttons (620x156 -> 310x78, 1:1)
+	var sub_y := btn_y + 100.0
+	var rank_btn := Button.new()
+	if catalog and Style.image_button(rank_btn, catalog, "result.btn_go_ranking"):
+		rank_btn.text = ""
+	else:
+		Style.button(rank_btn, PAPER)
+		rank_btn.text = "랭킹"
+	rank_btn.pressed.connect(func():
+		AppState.play_sfx("S03")
+		requested.emit("ranking"))
+	put(self, rank_btn, "RankingBtn", Rect2(40, sub_y, 310, 78))
+
+	var lobby_btn := Button.new()
+	if catalog and Style.image_button(lobby_btn, catalog, "result.btn_go_lobby"):
+		lobby_btn.text = ""
+	else:
+		Style.button(lobby_btn, PAPER)
+		lobby_btn.text = "로비로"
+	lobby_btn.pressed.connect(func():
+		AppState.play_sfx("S05")
+		closed.emit())
+	put(self, lobby_btn, "LobbyBtn", Rect2(370, sub_y, 310, 78))
+
+
+func _build_gold_fx(layer: Control, top_y: float) -> void:
+	_fx_items.clear()
+	var ids := ["result.fx_result_sparkle_gold", "result.fx_result_glow_orb", "result.fx_result_confetti_gold"]
+	var positions := [
+		Vector2(64, top_y + 40), Vector2(610, top_y + 30), Vector2(130, top_y + 170),
+		Vector2(570, top_y + 160), Vector2(36, top_y + 420), Vector2(640, top_y + 450),
+	]
+	for idx: int in positions.size():
+		var tex: Texture2D = catalog.texture(ids[idx % ids.size()])
+		if not tex:
+			continue
+		var sp := TextureRect.new()
+		sp.texture = tex
+		sp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		sp.mouse_filter = MOUSE_FILTER_IGNORE
+		put(layer, sp, "GoldFx%d" % idx, Rect2(positions[idx], Vector2(56, 56)))
+		sp.pivot_offset = Vector2(28, 28)
+		_fx_items.append({"node": sp, "phase": float(idx) * 1.1})
+
+
+func _process(delta: float) -> void:
+	if _fx_items.is_empty():
+		return
+	_fx_time += delta
+	for item: Dictionary in _fx_items:
+		var node: TextureRect = item.node
+		if not is_instance_valid(node):
+			continue
+		var w := 0.5 + 0.5 * sin(_fx_time * 2.8 + float(item.phase))
+		node.scale = Vector2.ONE * lerpf(0.7, 1.15, w)
+		node.modulate.a = lerpf(0.35, 0.95, w)

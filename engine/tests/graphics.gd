@@ -225,10 +225,40 @@ func _ready() -> void:
 	await click(app.page.get_node("FailBox/Retry"))
 	await get_tree().create_timer(0.6).timeout
 	await snap("brief_cd")
-	await get_tree().create_timer(3.2).timeout
-	await snap("brief_done")
-	await click(app.page.get_node("Start"))
-	check(app.page == null, "close brief")
+	await get_tree().create_timer(3.4).timeout
+	check(app.page != null and app.page.name == "Sorting", "brief launches sorting gameplay")
+	# Preview piled cargo in sorting trucks
+	for t_i: int in 4:
+		var ck: String = app.page.CAT_KEYS[t_i]
+		var items_arr: Array = app.page.CAT_ITEMS[ck]
+		var sample_cnt: int = [5, 7, 4, 3][t_i]
+		for k: int in sample_cnt:
+			app.page._truck_counts[t_i] += 1
+			app.page._add_item_to_truck_bed(t_i, items_arr[k % items_arr.size()], k)
+	app.page._refresh_hud()
+	await get_tree().create_timer(0.22).timeout
+	await snap("sorting")
+	await click(app.page.get_node("Hud/Pause"))
+	check(app.page._pause_overlay.visible, "sorting pause shutter opens")
+	await snap("pause_shutter")
+	app._open_outbound({
+		"shift_id": "qa_out_1", "mode": "integrated", "target": 80,
+		"duration": 90.0, "health_pct": 82.0, "delivered": 40,
+		"bundle4_count": 6, "gold_count": 2, "wrong_count": 1, "max_bundle": 5, "used_health": 8.4,
+	})
+	await get_tree().create_timer(0.25).timeout
+	check(app.page != null and app.page.name == "Outbound", "open outbound gameplay")
+	for k: int in 4:
+		app.page._box_arrived_at_truck({"ok": true, "routed_left": false, "gold": k == 3})
+	await get_tree().create_timer(0.22).timeout
+	await snap("outbound")
+	app.page._delivered = 85
+	app.page._finish_shift("time_up", false)
+	await get_tree().create_timer(0.45).timeout
+	check(app.page != null and app.page.name == "Result", "open result receipt")
+	await snap("result")
+	await click(app.page.get_node("LobbyBtn"))
+	check(app.page == null, "close result to lobby")
 	# Pantry v1.5 captures (Design vending UI + chute toast + alcohol & rest modals)
 	app.api.profile.health_pct = 25
 	app.api.profile.balance_krw = 25000
