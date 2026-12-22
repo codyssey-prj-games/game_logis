@@ -1,61 +1,61 @@
 # 물류왕 · 프로젝트 현황
 
-> **2026-12-22 기준** · main `2f33852` · Plan v2.8(54쪽) · Godot 4 · **[그래픽 대시보드 열기](https://codyssey-prj-games.github.io/game_logis/dashboard.html)**
+> **수동 검토 기준 2026-12-22** · Plan v2.8(54쪽) · Godot 4 · **[그래픽 대시보드 열기](https://codyssey-prj-games.github.io/game_logis/dashboard.html)**
 
-**현재 판단** · 디자인 원본과 준비 화면 Mock 구현은 상당 부분 진행되었다. 엔진 핵심 작업장은 미구현이고, Cloudflare Free 시험 서버는 배포와 원격 저장 검증을 마쳤다. 컨베이어벨트의 게임성 개선 및 통합 정산 규칙 확정이 다음 단계의 최우선 과제다.
+**최근 수동 검토** · 컨베이어벨트의 게임성 개선과 통합 정산 규칙 확정이 최우선 과제다. 아래 역할·파일 지표는 main 푸시 후 자동 집계하며, 수동 검토의 세부 판단은 별도로 갱신한다.
 
-## 1. 진행률 대시보드
+<!-- PROJECT_STATUS:START -->
+## 1. 진행률 대시보드 · 자동 갱신
 
-| 지표 | 진행 그래프 | 수치 | 상태 설명 |
+**집계 기준** · main [6101109](https://github.com/codyssey-prj-games/game_logis/commit/6101109c12022592d2dda6cac4f2be3ad0c0e766) · 2026-12-22 15:11 KST · Record verified GitHub Pages deployment timing
+
+### 역할별 최근 작업
+
+| 역할 | 최근 변경 | 주요 변경 파일 | 진척도 |
+|---|---|---|---|
+| 기획 | [59d1048](https://github.com/codyssey-prj-games/game_logis/commit/59d104834057f2359403f6983e275ff5af1cb343) · 2026-12-22 14:30 KST<br>smong2 · Backend 개발 반영, readme, dashboard, document for ai 추가 | AGENTS.md, CLAUDE.md 외 1개 | 기획 화면 규칙 기재 12/12 (100%) |
+| 디자인 | [59d1048](https://github.com/codyssey-prj-games/game_logis/commit/59d104834057f2359403f6983e275ff5af1cb343) · 2026-12-22 14:30 KST<br>smong2 · Backend 개발 반영, readme, dashboard, document for ai 추가 | AGENTS.md, CLAUDE.md 외 1개 | 디자인 원본 화면군 12/12 (100%) |
+| 엔진 | [59d1048](https://github.com/codyssey-prj-games/game_logis/commit/59d104834057f2359403f6983e275ff5af1cb343) · 2026-12-22 14:30 KST<br>smong2 · Backend 개발 반영, readme, dashboard, document for ai 추가 | AGENTS.md, CLAUDE.md 외 3개 | 엔진 에셋 이관 460/600 (76.7%) · 엔진 화면 씬 8/12 (66.7%) · 메인게임 핵심 씬 0/4 (0%) |
+| API/DB | [8983acb](https://github.com/codyssey-prj-games/game_logis/commit/8983acb23bf7b5cca6694488e014e4bc0a11343f) · 2026-12-22 14:38 KST<br>smong2 · dashboard link 수정 완료 | docs/README.md | API 계약 경로 감지 25/25 (100%) |
+
+### 자동 집계 지표
+
+| 지표 | 진행 그래프 | 수치 | 측정 기준 |
 |---|---|---:|---|
-| 기획 화면 규칙 기재 | `████████████████████` | **100%** (12/12) | 화면군의 기본 흐름·규칙 존재. 세부 정책 확정도는 별도. |
-| 디자인 원본 납품 | `████████████████████` | **100%** (600/600) | 12개 화면군의 PNG 원본 |
-| 엔진 에셋 이관 | `███████████████░░░░░` | **76.7%** (460/600) | 동일 상대 경로·파일명 WebP · 140개 남음 |
-| 엔진 화면 진입점 | `█████████████░░░░░░░` | **66.7%** (8/12) | 로컬 Mock 포함. 출시 기능 완성률과 별개 |
-| 메인게임 핵심 씬 | `░░░░░░░░░░░░░░░░░░░░` | **0%** (0/4) | 분류·출고·정지·정산 |
-| API 시험 경로 구현 | `████████████████████` | **100%** (25/25) | D1 테이블 23/23 · Free 배포 완료 · 통합/실광고 정책 대기 |
+| 기획 화면 규칙 기재 | `████████████████████` | **100%** (12/12) | Plan HTML의 지정 화면/공용 규칙 ID 존재 여부 |
+| 디자인 원본 화면군 | `████████████████████` | **100%** (12/12) | 원본 PNG 600개 · 12개 지정 폴더에 파일 존재 여부 |
+| 엔진 에셋 이관 | `███████████████░░░░░` | **76.7%** (460/600) | Design PNG와 engine WebP의 동일 상대 경로·파일명 · 140개 남음 |
+| 엔진 화면 씬 | `█████████████░░░░░░░` | **66.7%** (8/12) | 지정 .tscn 파일 존재 · 실제 화면 진입 및 동작은 별도 |
+| 메인게임 핵심 씬 | `░░░░░░░░░░░░░░░░░░░░` | **0%** (0/4) | 분류·출고·정지·정산 씬 파일 존재 |
+| API 계약 경로 감지 | `████████████████████` | **100%** (25/25) | 문서 GET/POST 대비 Worker 라우팅 코드 · D1 CREATE TABLE 선언 23개 |
 
-※ 진행률은 서로 다른 객관적 지표의 비율이다. 기획의 정책 완결성, 실제 엔진 동작, 전체 개발 공수는 별도 검증 대상이다. 최신 Godot 엔진 실행 검증 미실시. API는 로컬·원격 통합 검증 통과.
+### 화면별 파일 현황
 
-**시험 서버** · [상태 확인](https://logis-api-trial.smong2.workers.dev/health) · [초기 데이터](https://logis-api-trial.smong2.workers.dev/v1/bootstrap) · [접속·검증 방법](api/README.md) · **[엔진 AI 연동 가이드](api/docs/ENGINE_INTEGRATION.md)**<br>
+| 화면 | 기획 HTML | 디자인→엔진 에셋 | 엔진 씬 파일 |
+|---|---|---:|---|
+| #1 타이틀 | ✅ 기재 | `████████` 22/22 | [✅ 존재](engine/scenes/title.tscn) |
+| #2 로비 | ✅ 기재 | `████████` 37/37 | [✅ 존재](engine/scenes/lobby.tscn) |
+| #2-1 사원증 | ✅ 기재 | `████████` 55/55 | [✅ 존재](engine/scenes/badge.tscn) |
+| #2-2 락커룸 | ✅ 기재 | `████████` 117/117 | [✅ 존재](engine/scenes/locker.tscn) |
+| #2-3 근무 브리핑 | ✅ 기재 | `████████` 26/26 | [✅ 존재](engine/scenes/brief.tscn) |
+| #2-4 탕비실 | ✅ 기재 | `████████` 96/100 | [✅ 존재](engine/scenes/pantry.tscn) |
+| #2-5 랭킹 | ✅ 기재 | `████████` 60/60 | [✅ 존재](engine/scenes/ranking.tscn) |
+| #3 물류대통 | ✅ 기재 | `████████` 47/47 | [✅ 존재](engine/scenes/growth.tscn) |
+| #4 출고 | ✅ 기재 | `░░░░░░░░` 0/51 | ⏳ 미검출 |
+| #5 분류 | ✅ 기재 | `░░░░░░░░` 0/52 | ⏳ 미검출 |
+| 공용 일시정지 | ✅ 기재 | `░░░░░░░░` 0/11 | ⏳ 미검출 |
+| #6 근무 결과 | ✅ 기재 | `░░░░░░░░` 0/22 | ⏳ 미검출 |
+
+> 자동 집계는 Git에 포함된 파일·화면 ID·라우팅 코드의 정적 증거를 사용한다. 디자인 납품 승인, 씬 실행/연결, 실제 서버 배포·테스트, 게임 로직의 정합성 및 출시 완성도는 별도 검증한다. 화면이나 API 구조가 변경되면 측정 기준을 함께 갱신한다.
+
+기준은 [자동 집계 규칙](.github/scripts/update_project_status.py)에서 관리한다.
+<!-- PROJECT_STATUS:END -->
+
+### 최근 서버 원격 검증 (2026-12-22)
+
+[시험 서버 상태 확인](https://logis-api-trial.smong2.workers.dev/health) · [초기 데이터](https://logis-api-trial.smong2.workers.dev/v1/bootstrap) · [접속·검증 방법](api/README.md) · **[엔진 AI 연동 가이드](api/docs/ENGINE_INTEGRATION.md)**
+
 근무 2건 정산 · 중복 지급 0건 · 재로그인 잔액·체력과 원격 D1 원장 일치.
-
-### 화면별 구현 현황
-
-🟢 기본 규칙 있음 · 🟡 Mock/부분 구현 · 🔴 미구현
-
-| 화면 | 기획 규칙 | 디자인→엔진 에셋 | 엔진 | 남은 핵심 |
-|---|:---:|---:|:---:|---|
-| #1 타이틀 | 🟢 | `████████` 22/22 | 🟡 Mock | 실계정·업데이트 |
-| #2 로비 | 🟢 | `████████` 37/37 | 🟡 Mock | 실적·계정 연동 |
-| #2-1 사원증 | 🟢 | `████████` 55/55 | 🟡 Mock | 서버 사번·승급 |
-| #2-2 락커룸 | 🟢 | `████████` 117/117 | 🟡 Mock | 가격·소유·장착 |
-| #2-3 근무 브리핑 | 🟢 | `████████` 26/26 | 🟡 Mock | 실제 근무 진입 |
-| #2-4 탕비실 | 🟢 | `███████░` 96/100 | 🟡 부분 | 필터·광고·거래 |
-| #2-5 랭킹 | 🟢 | `████████` 60/60 | 🟡 Mock | 5종 실데이터 |
-| #3 물류대통 | 🟢 | `████████` 47/47 | 🟡 Mock | 승급 기준·실적 |
-| #4 물류왕 · 출고 | 🟢 | `░░░░░░░░` 0/51 | 🔴 미구현 | 핵심 재미 개선 |
-| #5 분류왕 · 적재 | 🟢 | `░░░░░░░░` 0/52 | 🔴 미구현 | 통합 판정·묶음 |
-| 공용 일시정지 | 🟢 | `░░░░░░░░` 0/11 | 🔴 미구현 | 중단·재개 |
-| #6 근무 결과 | 🟢 | `░░░░░░░░` 0/22 | 🔴 미구현 | 정산·복구 |
-
-### 작업 흐름
-
-```mermaid
-flowchart LR
- P["기획 & 디자인<br/>기본 규칙·원본 12/12"] --> E["엔진 UI<br/>8/12 Mock"]
- E --> M["핵심 메인게임<br/>0/4"]
- M --> T["통합 테스트<br/>미검증"]
- P --> A["API 시험 구현<br/>25/25 경로"]
- A --> D["Cloudflare API·D1<br/>Free 시험 배포 · 저장 검증 완료"]
- D --> T
- classDef green fill:#d8f3dc,stroke:#388e3c,color:#143d1b
- classDef yellow fill:#fff3cd,stroke:#c69214,color:#6a4d00
- classDef red fill:#fee2e2,stroke:#c24141,color:#831d1d
- class P green
- class E,A,D yellow
- class M,T red
-```
 
 ## 2. 확인해야 할 논리적 충돌 및 결정
 
@@ -169,7 +169,7 @@ flowchart LR
 ## 4. 다음 개발 순서
 
 1. **기획** — 컨베이어 재미/중립 도크, 통합 물량·정산·성장 확정.
-2. **디자인·엔진** — 핵심 작업장 시제품 비교 → 승인 시안 반영과 140개 이미지 이관.
+2. **디자인·엔진** — 핵심 작업장 시제품 비교 → 승인 시안 반영과 남은 이미지 이관.
 3. **API/DB** — 배포한 시험 서버에 승인된 통합 규칙을 반영하고 무료 한도 내 사용량을 측정한다.
 4. **엔진·API** — 실제 화면 진입·진행/정산·앱 종료 복구 연결 및 최신 버전 통합 테스트.
 
@@ -182,11 +182,13 @@ flowchart LR
 | **[API·저장·DB 한눈에 보기](api/docs/README.md) · [그래픽 요약](https://codyssey-prj-games.github.io/game_logis/api/docs/overview.html)** | [전체 로직 검토·결정 목록](doc_for_ai/GAME_LOGIC.md) |
 | [그래픽 대시보드](https://codyssey-prj-games.github.io/game_logis/dashboard.html) · [무료 운영·API 실행](api/README.md) | [역할 작업 시작 지침](AGENTS.md) · [Godot 엔진](engine/) |
 
-상태가 변경되면 README와 그래픽 대시보드를 동일 기준으로 갱신한다.
+main 푸시 시 자동 집계 스크립트가 README와 그래픽 대시보드의 PROJECT_STATUS 영역을 동시에 갱신한다. 기획·게임성·정합성에 대한 수동 분석은 담당 AI가 근거와 함께 갱신한다.
 
 ### GitHub Pages 게시
 
 - [정적 문서 배포 상태](https://github.com/codyssey-prj-games/game_logis/actions/workflows/pages.yml) · Jekyll 없이 필요한 HTML, Plan PDF와 미리보기 PNG만 Actions에서 게시한다.
-- 배포 스크립트는 HTML의 문서 링크를 GitHub Markdown 열람 주소로 연결하며 로컬 원본의 상대경로는 유지한다. 새 공개 HTML·에셋을 추가할 때 `.github/scripts/build_pages.py`와 `.github/workflows/pages.yml`의 게시 대상 및 트리거를 같이 갱신한다.
+- 배포 스크립트는 HTML의 문서 링크를 GitHub Markdown 열람 주소로 연결하며 로컬 원본의 상대경로는 유지한다. 새 공개 HTML·에셋을 추가할 때 `.github/scripts/build_pages.py`와 `.github/workflows/pages.yml`의 게시 대상 목록을 갱신한다.
 - [웹사이트 첫 화면](https://codyssey-prj-games.github.io/game_logis/)은 그래픽 대시보드로 연결된다.
-- 2026-12-22 최초 정적 게시 [실행 기록](https://github.com/codyssey-prj-games/game_logis/actions/runs/50987480273) · 전체 43초(기존 약 47분), 13개 파일 67.27 MiB. 게시 HTML·PDF·PNG와 GitHub Markdown 링크 HTTP 200 확인. README 등 게시 대상 외 변경 시 Pages를 다시 빌드하지 않는다.
+- 2026-12-22 최초 정적 게시 [실행 기록](https://github.com/codyssey-prj-games/game_logis/actions/runs/50987480273) · 전체 43초(기존 약 47분), 13개 파일 67.27 MiB. 게시 HTML·PDF·PNG와 GitHub Markdown 링크 HTTP 200 확인. 이 값은 당시 정적 게시 실측이다.
+
+- main에 누가 푸시하든 Actions가 최신 소스 커밋 및 역할별 변경을 읽고 진행 지표를 재계산해 README·대시보드 두 파일을 자동 커밋한 뒤 Pages를 게시한다. GitHub Actions의 자동 커밋은 재귀 실행하지 않는다. 작업자는 새 작업 전 최신 main을 동기화한다.

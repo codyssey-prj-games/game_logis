@@ -1,22 +1,12 @@
-name: Deploy static documentation
+name: Update project status and deploy static documentation
 
 on:
   push:
     branches: [main]
-    paths:
-      - 'dashboard.html'
-      - 'api/docs/overview.html'
-      - 'Plan/index.html'
-      - 'Plan/demo/**'
-      - 'Plan/*.pdf'
-      - 'Plan/assets/images/**'
-      - '.nojekyll'
-      - '.github/scripts/build_pages.py'
-      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -26,13 +16,48 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
+      - name: Checkout latest main
         uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Refresh status and publish generated commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            # Other roles may have pushed while this run was queued.
+            git fetch origin main
+            git switch --detach origin/main
+            python3 -m unittest discover -s .github/scripts -p 'test_project_status.py'
+            python3 .github/scripts/update_project_status.py
+            python3 .github/scripts/update_project_status.py --check
+            git diff --check
+            if git diff --quiet -- README.md dashboard.html; then
+              echo "Status already current."
+              break
+            fi
+            git add -- README.md dashboard.html
+            git commit -m "chore: refresh generated project status"
+            # Ordinary non-force push; if main has moved, recompute from current main.
+            if git push origin HEAD:refs/heads/main; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Unable to publish status after three attempts."
+              exit 1
+            fi
+          done
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Stage required files and validate links

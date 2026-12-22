@@ -448,11 +448,12 @@ footer {
 <body>
 <header>
 <div class="wrap">
-<div class="sub">2026-12-22 · main 2f33852 · Plan v2.8 · Godot 4</div>
+<div class="sub">수동 검토 기준 2026-12-22 · Plan v2.8 · Godot 4</div>
 <h1>물류왕 프로젝트 현황</h1>
 <nav class="nav" aria-label="페이지 메뉴">
 <a href="https://logis-api-trial.smong2.workers.dev/health">시험 서버 상태 ↗</a>
 <a href="#progress">진척도</a>
+<a href="#roles">역할별 현황</a>
 <a href="#screens">화면별 현황</a>
 <a href="#issues">논리 검토</a>
 <a href="#gameplay">게임성</a>
@@ -462,277 +463,63 @@ footer {
 </header>
 <main class="wrap">
 <div class="notice">
-<strong>핵심 판단</strong>
-<br>디자인 원본 600개가 납품되었고 8개 준비 화면이 로컬 Mock으로 연결되어 있다. 메인게임 4개 핵심 씬은 미구현이며 Cloudflare Free에서 API 배포와 D1 저장 검증을 마쳤다. 컨베이어벨트의 재미와 통합 정산 규칙부터 개선할 필요가 있다.</div>
+<strong>최근 수동 검토</strong>
+<br>컨베이어벨트의 재미와 통합 정산 규칙부터 개선할 필요가 있다. 아래 지표는 main 푸시 후 자동 집계하며, 논리·게임성 판단은 별도 검토 후 갱신한다.</div>
+<!-- PROJECT_STATUS:START -->
 <section id="progress">
-<div class="section-head">
-<h2>개발 진행률</h2>
-<span class="muted">서로 다른 지표의 비율</span>
-</div>
+<div class="section-head"><h2>개발 진행률</h2><span class="muted">main 푸시 자동 갱신</span></div>
+<p class="small-note">집계 기준 <a href="https://github.com/codyssey-prj-games/game_logis/commit/6101109c12022592d2dda6cac4f2be3ad0c0e766">6101109</a> · 2026-12-22 15:11 KST · Record verified GitHub Pages deployment timing</p>
 <div class="grid">
-<article class="metric coverage">
-<h3>기획 화면 규칙 기재</h3>
-<div class="metric-value">100% <small>12/12</small>
+<article class="metric done"><h3>기획 화면 규칙 기재</h3>
+<div class="metric-value">100% <small>12/12</small></div>
+<div class="meter" role="progressbar" aria-valuenow="12" aria-valuemin="0" aria-valuemax="12" aria-label="기획 화면 규칙 기재"><i style="width:100.0000%"></i></div>
+<p>Plan HTML의 지정 화면/공용 규칙 ID 존재 여부</p></article>
+<article class="metric done"><h3>디자인 원본 화면군</h3>
+<div class="metric-value">100% <small>12/12</small></div>
+<div class="meter" role="progressbar" aria-valuenow="12" aria-valuemin="0" aria-valuemax="12" aria-label="디자인 원본 화면군"><i style="width:100.0000%"></i></div>
+<p>원본 PNG 600개 · 12개 지정 폴더에 파일 존재 여부</p></article>
+<article class="metric progress"><h3>엔진 에셋 이관</h3>
+<div class="metric-value">76.7% <small>460/600</small></div>
+<div class="meter" role="progressbar" aria-valuenow="460" aria-valuemin="0" aria-valuemax="600" aria-label="엔진 에셋 이관"><i style="width:76.6667%"></i></div>
+<p>Design PNG와 engine WebP의 동일 상대 경로·파일명 · 140개 남음</p></article>
+<article class="metric progress"><h3>엔진 화면 씬</h3>
+<div class="metric-value">66.7% <small>8/12</small></div>
+<div class="meter" role="progressbar" aria-valuenow="8" aria-valuemin="0" aria-valuemax="12" aria-label="엔진 화면 씬"><i style="width:66.6667%"></i></div>
+<p>지정 .tscn 파일 존재 · 실제 화면 진입 및 동작은 별도</p></article>
+<article class="metric blocked"><h3>메인게임 핵심 씬</h3>
+<div class="metric-value">0% <small>0/4</small></div>
+<div class="meter" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="4" aria-label="메인게임 핵심 씬"><i style="width:0.0000%"></i></div>
+<p>분류·출고·정지·정산 씬 파일 존재</p></article>
+<article class="metric done"><h3>API 계약 경로 감지</h3>
+<div class="metric-value">100% <small>25/25</small></div>
+<div class="meter" role="progressbar" aria-valuenow="25" aria-valuemin="0" aria-valuemax="25" aria-label="API 계약 경로 감지"><i style="width:100.0000%"></i></div>
+<p>문서 GET/POST 대비 Worker 라우팅 코드 · D1 CREATE TABLE 선언 23개</p></article>
 </div>
-<div class="meter" role="progressbar" aria-valuenow="12" aria-valuemin="0" aria-valuemax="12" aria-label="기획 화면 규칙 기재">
-<i style="width:100.0000%">
-</i>
-</div>
-<p>화면군의 기본 흐름·규칙 존재. 세부 정책 확정도는 별도.</p>
-</article>
-<article class="metric done">
-<h3>디자인 원본 납품</h3>
-<div class="metric-value">100% <small>600/600</small>
-</div>
-<div class="meter" role="progressbar" aria-valuenow="600" aria-valuemin="0" aria-valuemax="600" aria-label="디자인 원본 납품">
-<i style="width:100.0000%">
-</i>
-</div>
-<p>12개 화면군의 PNG 원본</p>
-</article>
-<article class="metric progress">
-<h3>엔진 에셋 이관</h3>
-<div class="metric-value">76.7% <small>460/600</small>
-</div>
-<div class="meter" role="progressbar" aria-valuenow="460" aria-valuemin="0" aria-valuemax="600" aria-label="엔진 에셋 이관">
-<i style="width:76.6667%">
-</i>
-</div>
-<p>동일 상대 경로·파일명 WebP · 140개 남음</p>
-</article>
-<article class="metric progress">
-<h3>엔진 화면 진입점</h3>
-<div class="metric-value">66.7% <small>8/12</small>
-</div>
-<div class="meter" role="progressbar" aria-valuenow="8" aria-valuemin="0" aria-valuemax="12" aria-label="엔진 화면 진입점">
-<i style="width:66.6667%">
-</i>
-</div>
-<p>로컬 Mock 포함. 출시 기능 완성률과 별개</p>
-</article>
-<article class="metric blocked">
-<h3>메인게임 핵심 씬</h3>
-<div class="metric-value">0% <small>0/4</small>
-</div>
-<div class="meter" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="4" aria-label="메인게임 핵심 씬">
-<i style="width:0.0000%">
-</i>
-</div>
-<p>분류·출고·정지·정산</p>
-</article>
-<article class="metric progress">
-<h3>API 시험 경로 구현</h3>
-<div class="metric-value">100% <small>25/25</small>
-</div>
-<div class="meter" role="progressbar" aria-valuenow="25" aria-valuemin="0" aria-valuemax="25" aria-label="API 시험 경로 구현">
-<i style="width:100.0000%">
-</i>
-</div>
-<p>D1 23/23 · Free 배포 완료 · 원격 저장 검증 통과</p>
-</article>
-</div>
-<p class="small-note">기획 화면 기재율·에셋 동명 파일·씬 수·설계 API 경로 수를 각각 집계했다. 최신 Godot 엔진의 실행은 검증하지 않았으며 수치는 전체 출시 개발 공수의 비율을 의미하지 않는다.</p>
+<p class="small-note">자동 집계는 Git에 포함된 파일·화면 ID·라우팅 코드의 정적 증거를 사용한다. 디자인 납품 승인, 씬 실행/연결, 실제 서버 배포·테스트, 게임 로직의 정합성 및 출시 완성도는 별도 검증한다. 화면이나 API 구조가 변경되면 측정 기준을 함께 갱신한다.</p>
 </section>
-<section class="section" id="screens">
-<div class="section-head">
-<h2>12개 화면군</h2>
-<span class="muted">기획 기본 규칙 및 디자인 원본 12/12 존재</span>
-</div>
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>화면</th>
-<th>디자인 → 엔진 에셋</th>
-<th>엔진</th>
-<th>다음 핵심 작업</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<th scope="row">
-<span class="id">#1</span> 타이틀</th>
-<td class="asset">
-<div class="asset-meter">
-<i style="width:100.000%">
-</i>
-</div>
-<span>22/22</span>
-</td>
-<td>
-<span class="pill yellow">Mock</span>
-</td>
-<td>실계정·업데이트</td>
-</tr>
-<tr>
-<th scope="row">
-<span class="id">#2</span> 로비</th>
-<td class="asset">
-<div class="asset-meter">
-<i style="width:100.000%">
-</i>
-</div>
-<span>37/37</span>
-</td>
-<td>
-<span class="pill yellow">Mock</span>
-</td>
-<td>실적·계정 연동</td>
-</tr>
-<tr>
-<th scope="row">
-<span class="id">#2-1</span> 사원증</th>
-<td class="asset">
-<div class="asset-meter">
-<i style="width:100.000%">
-</i>
-</div>
-<span>55/55</span>
-</td>
-<td>
-<span class="pill yellow">Mock</span>
-</td>
-<td>서버 사번·승급</td>
-</tr>
-<tr>
-<th scope="row">
-<span class="id">#2-2</span> 락커룸</th>
-<td class="asset">
-<div class="asset-meter">
-<i style="width:100.000%">
-</i>
-</div>
-<span>117/117</span>
-</td>
-<td>
-<span class="pill yellow">Mock</span>
-</td>
-<td>가격·소유·장착</td>
-</tr>
-<tr>
-<th scope="row">
-<span class="id">#2-3</span> 근무 브리핑</th>
-<td class="asset">
-<div class="asset-meter">
-<i style="width:100.000%">
-</i>
-</div>
-<span>26/26</span>
-</td>
-<td>
-<span class="pill yellow">Mock</span>
-</td>
-<td>실제 근무 진입</td>
-</tr>
-<tr>
-<th scope="row">
-<span class="id">#2-4</span> 탕비실</th>
-<td class="asset">
-<div class="asset-meter">
-<i style="width:96.000%">
-</i>
-</div>
-<span>96/100</span>
-</td>
-<td>
-<span class="pill yellow">부분</span>
-</td>
-<td>필터·광고·거래</td>
-</tr>
-<tr>
-<th scope="row">
-<span class="id">#2-5</span> 랭킹</th>
-<td class="asset">
-<div class="asset-meter">
-<i style="width:100.000%">
-</i>
-</div>
-<span>60/60</span>
-</td>
-<td>
-<span class="pill yellow">Mock</span>
-</td>
-<td>5종 실데이터</td>
-</tr>
-<tr>
-<th scope="row">
-<span class="id">#3</span> 물류대통</th>
-<td class="asset">
-<div class="asset-meter">
-<i style="width:100.000%">
-</i>
-</div>
-<span>47/47</span>
-</td>
-<td>
-<span class="pill yellow">Mock</span>
-</td>
-<td>승급 기준·실적</td>
-</tr>
-<tr>
-<th scope="row">
-<span class="id">#4</span> 물류왕 · 출고</th>
-<td class="asset">
-<div class="asset-meter">
-<i style="width:0.000%">
-</i>
-</div>
-<span>0/51</span>
-</td>
-<td>
-<span class="pill red">미구현</span>
-</td>
-<td>핵심 재미 개선</td>
-</tr>
-<tr>
-<th scope="row">
-<span class="id">#5</span> 분류왕 · 적재</th>
-<td class="asset">
-<div class="asset-meter">
-<i style="width:0.000%">
-</i>
-</div>
-<span>0/52</span>
-</td>
-<td>
-<span class="pill red">미구현</span>
-</td>
-<td>통합 판정·묶음</td>
-</tr>
-<tr>
-<th scope="row">
-<span class="id">공용</span> 일시정지</th>
-<td class="asset">
-<div class="asset-meter">
-<i style="width:0.000%">
-</i>
-</div>
-<span>0/11</span>
-</td>
-<td>
-<span class="pill red">미구현</span>
-</td>
-<td>중단·재개</td>
-</tr>
-<tr>
-<th scope="row">
-<span class="id">#6</span> 근무 결과</th>
-<td class="asset">
-<div class="asset-meter">
-<i style="width:0.000%">
-</i>
-</div>
-<span>0/22</span>
-</td>
-<td>
-<span class="pill red">미구현</span>
-</td>
-<td>정산·복구</td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
+<section class="section" id="roles"><div class="section-head"><h2>역할별 최근 작업</h2><span class="muted">역할 디렉토리의 마지막 커밋</span></div>
+<div class="table-wrap"><table><thead><tr><th>역할</th><th>최근 변경</th><th>주요 변경 파일</th><th>진척도</th></tr></thead><tbody>
+<tr><th scope="row">기획</th><td><a href="https://github.com/codyssey-prj-games/game_logis/commit/59d104834057f2359403f6983e275ff5af1cb343">59d1048</a> · 2026-12-22 14:30 KST<br><strong>smong2</strong> · Backend 개발 반영, readme, dashboard, document for ai 추가</td><td>AGENTS.md, CLAUDE.md 외 1개</td><td>기획 화면 규칙 기재 12/12 (100%)</td></tr>
+<tr><th scope="row">디자인</th><td><a href="https://github.com/codyssey-prj-games/game_logis/commit/59d104834057f2359403f6983e275ff5af1cb343">59d1048</a> · 2026-12-22 14:30 KST<br><strong>smong2</strong> · Backend 개발 반영, readme, dashboard, document for ai 추가</td><td>AGENTS.md, CLAUDE.md 외 1개</td><td>디자인 원본 화면군 12/12 (100%)</td></tr>
+<tr><th scope="row">엔진</th><td><a href="https://github.com/codyssey-prj-games/game_logis/commit/59d104834057f2359403f6983e275ff5af1cb343">59d1048</a> · 2026-12-22 14:30 KST<br><strong>smong2</strong> · Backend 개발 반영, readme, dashboard, document for ai 추가</td><td>AGENTS.md, CLAUDE.md 외 3개</td><td>엔진 에셋 이관 460/600 (76.7%) · 엔진 화면 씬 8/12 (66.7%) · 메인게임 핵심 씬 0/4 (0%)</td></tr>
+<tr><th scope="row">API/DB</th><td><a href="https://github.com/codyssey-prj-games/game_logis/commit/8983acb23bf7b5cca6694488e014e4bc0a11343f">8983acb</a> · 2026-12-22 14:38 KST<br><strong>smong2</strong> · dashboard link 수정 완료</td><td>docs/README.md</td><td>API 계약 경로 감지 25/25 (100%)</td></tr>
+</tbody></table></div></section>
+<section class="section" id="screens"><div class="section-head"><h2>화면별 파일 현황</h2><span class="muted">기획 · 디자인 · 엔진</span></div>
+<div class="table-wrap"><table><thead><tr><th>화면</th><th>기획 HTML</th><th>디자인 → 엔진 에셋</th><th>엔진 씬 파일</th></tr></thead><tbody>
+<tr><th scope="row">#1 타이틀</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>22/22</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/title.tscn">존재</a></td></tr>
+<tr><th scope="row">#2 로비</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>37/37</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/lobby.tscn">존재</a></td></tr>
+<tr><th scope="row">#2-1 사원증</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>55/55</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/badge.tscn">존재</a></td></tr>
+<tr><th scope="row">#2-2 락커룸</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>117/117</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/locker.tscn">존재</a></td></tr>
+<tr><th scope="row">#2-3 근무 브리핑</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>26/26</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/brief.tscn">존재</a></td></tr>
+<tr><th scope="row">#2-4 탕비실</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:96.0000%"></i></div>96/100</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/pantry.tscn">존재</a></td></tr>
+<tr><th scope="row">#2-5 랭킹</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>60/60</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/ranking.tscn">존재</a></td></tr>
+<tr><th scope="row">#3 물류대통</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>47/47</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/growth.tscn">존재</a></td></tr>
+<tr><th scope="row">#4 출고</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:0.0000%"></i></div>0/51</td><td><span class="pill red">미검출</span></td></tr>
+<tr><th scope="row">#5 분류</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:0.0000%"></i></div>0/52</td><td><span class="pill red">미검출</span></td></tr>
+<tr><th scope="row">공용 일시정지</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:0.0000%"></i></div>0/11</td><td><span class="pill red">미검출</span></td></tr>
+<tr><th scope="row">#6 근무 결과</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:0.0000%"></i></div>0/22</td><td><span class="pill red">미검출</span></td></tr>
+</tbody></table></div></section>
+<!-- PROJECT_STATUS:END -->
 <section class="section" id="issues">
 <div class="section-head">
 <h2>확인해야 할 논리적 충돌</h2>
@@ -1020,7 +807,7 @@ footer {
 <br>중립 도크·통합 수량·정산·성장 결정</div>
 <div>
 <strong>디자인·엔진</strong>
-<br>출고 시제품 및 140개 이관</div>
+<br>출고 시제품 및 남은 에셋 이관</div>
 <div>
 <strong>API/DB</strong>
 <br>통합 규칙 반영 · Free 사용량 측정</div>
