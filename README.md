@@ -1,6 +1,6 @@
 # 물류왕 · 프로젝트 현황
 
-> **2026-12-22 기준** · main `2f33852` · Plan v2.8(54쪽) · Godot 4 · **[그래픽 대시보드 열기](dashboard.html)**
+> **2026-12-22 기준** · main `2f33852` · Plan v2.8(54쪽) · Godot 4 · **[그래픽 대시보드 열기](https://codyssey-prj-games.github.io/game_logis/dashboard.html)**
 
 **현재 판단** · 디자인 원본과 준비 화면 Mock 구현은 상당 부분 진행되었다. 엔진 핵심 작업장은 미구현이고, Cloudflare Free 시험 서버는 배포와 원격 저장 검증을 마쳤다. 컨베이어벨트의 게임성 개선 및 통합 정산 규칙 확정이 다음 단계의 최우선 과제다.
 
@@ -177,9 +177,9 @@ flowchart LR
 
 | 사람용 | 개발·AI 기준 |
 |---|---|
-| [기획 PDF](Plan/물류왕_화면기획_통합기획안.pdf) · [기획 화면 HTML](Plan/index.html) | [공통 AI 기준](doc_for_ai/WORKING_STANDARD.md) |
+| [기획 PDF](Plan/물류왕_화면기획_통합기획안.pdf) · [기획 화면 HTML](https://codyssey-prj-games.github.io/game_logis/Plan/index.html) | [공통 AI 기준](doc_for_ai/WORKING_STANDARD.md) |
 | [디자인 에셋 가이드](Design/README.md) | [역할별 정합성 근거](doc_for_ai/AUDIT.md) |
-| **[API·저장·DB 한눈에 보기](api/docs/README.md) · [그래픽 요약](api/docs/overview.html)** | [전체 로직 검토·결정 목록](doc_for_ai/GAME_LOGIC.md) |
-| [그래픽 대시보드](dashboard.html) · [무료 운영·API 실행](api/README.md) | [역할 작업 시작 지침](AGENTS.md) · [Godot 엔진](engine/) |
+| **[API·저장·DB 한눈에 보기](api/docs/README.md) · [그래픽 요약](https://codyssey-prj-games.github.io/game_logis/api/docs/overview.html)** | [전체 로직 검토·결정 목록](doc_for_ai/GAME_LOGIC.md) |
+| [그래픽 대시보드](https://codyssey-prj-games.github.io/game_logis/dashboard.html) · [무료 운영·API 실행](api/README.md) | [역할 작업 시작 지침](AGENTS.md) · [Godot 엔진](engine/) |
 
 상태가 변경되면 README와 그래픽 대시보드를 동일 기준으로 갱신한다.

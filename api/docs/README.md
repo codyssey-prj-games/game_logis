@@ -5,7 +5,7 @@
 >
 > 시험 주소 `https://logis-api-trial.smong2.workers.dev/v1` · [상태 확인](https://logis-api-trial.smong2.workers.dev/health) · [초기 데이터](https://logis-api-trial.smong2.workers.dev/v1/bootstrap)
 
-**[엔진 AI 연동 가이드](ENGINE_INTEGRATION.md)** · [그래픽 요약 열기](overview.html) · [프로젝트 현황](../../README.md) · [무료 운영·실행 가이드](../README.md) · [API 전체 계약](API_CONTRACT.md) · [저장 전체 규칙](SAVE_AND_RECOVERY.md) · [DB 전체 스키마](DATA_MODEL.md)
+**[엔진 AI 연동 가이드](ENGINE_INTEGRATION.md)** · [그래픽 요약 열기](https://codyssey-prj-games.github.io/game_logis/api/docs/overview.html) · [프로젝트 현황](../../README.md) · [무료 운영·실행 가이드](../README.md) · [API 전체 계약](API_CONTRACT.md) · [저장 전체 규칙](SAVE_AND_RECOVERY.md) · [DB 전체 스키마](DATA_MODEL.md)
 
 ## 1. API는 어떤 화면에서 쓰는가?
 
