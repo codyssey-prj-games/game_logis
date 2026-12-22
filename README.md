@@ -7,7 +7,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [6101109](https://github.com/codyssey-prj-games/game_logis/commit/6101109c12022592d2dda6cac4f2be3ad0c0e766) · 2026-12-22 15:11 KST · Record verified GitHub Pages deployment timing
+**집계 기준** · main [7c6b9b5](https://github.com/codyssey-prj-games/game_logis/commit/7c6b9b573225cc45da5d6328b9b314fbcf4acb27) · 2026-12-22 15:19 KST · Automate role progress reports on main pushes
 
 ### 역할별 최근 작업
 
