@@ -216,12 +216,6 @@ func _build_ui() -> void:
 		tv.text = Rules.won(0)
 		var ctw := tv.create_tween()
 		ctw.tween_method(func(v: float): tv.text = Rules.won(int(round(v))), 0.0, float(total_pay), 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	if _animate_stamp:
-		rec.position.y = rec_y + 32.0
-		rec.modulate.a = 0.0
-		var rtw := rec.create_tween().set_parallel(true)
-		rtw.tween_property(rec, "position:y", rec_y, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		rtw.tween_property(rec, "modulate:a", 1.0, 0.18)
 
 	# Balance delta text + inline NEW! or '랭킹 갱신 중' pill with ample bottom margin above serrated edge
 	var show_right_tag := ranking_pending or (new_record and catalog != null)
