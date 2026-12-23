@@ -192,6 +192,24 @@ func _confirm(value: String) -> void:
 		_boot()
 	elif mode == "recover":
 		_route("pantry")
+	elif mode == "pending_settle":
+		var res := api.resolve_pending_settlement()
+		if res.has("player"):
+			AppState.apply_player(res.player)
+		if res.has("settled"):
+			if page:
+				page.hide()
+				page.queue_free()
+				page = null
+			var rc := PAGES["result"].instantiate()
+			rc.api = api
+			rc.catalog = catalog
+			rc.configure(res)
+			rc.closed.connect(_return_to_parent)
+			rc.requested.connect(_route)
+			page = rc
+			$Stage.add_child(page)
+			$Stage.move_child(modal, -1)
 	elif mode == "settings":
 		var preview := api.preview_threshold()
 		if preview.has("player"):
@@ -222,6 +240,9 @@ func _route(id: String) -> void:
 	if id == "settings":
 		var hp := 29 if AppState.player.health_pct >= 30 else 30
 		_lock("settings", "설정", "", "[개발용] 체력 %d%%로 변경" % hp)
+		return
+	if api.has_pending_settlement() and id in ["brief", "locker", "pantry"]:
+		_lock("pending_settle", "급여 입금 확인 중", "이전 근무의 정산이 완료되기 전까지\n새 근무와 구매·체력 회복이 잠시 제한됩니다.", "정산 다시 확인")
 		return
 	if id == "brief" and not Rules.can_work(AppState.player.health_pct):
 		_lock("recover", "체력 충전 필요!", "체력이 30% 이상이어야 출격할 수 있어요.\n탕비실에서 체력을 회복해 주세요.", "탕비실로 가기")

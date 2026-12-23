@@ -4,6 +4,9 @@ var receipt := {}
 var _tall_phone := false
 var _fx_time := 0.0
 var _fx_items: Array = []
+var _pending_status: Label
+var _recheck_btn: Button
+var _pending_busy := false
 
 
 func configure(data: Dictionary) -> void:
@@ -14,7 +17,18 @@ func build() -> void:
 	var vp := get_viewport_rect().size
 	_tall_phone = (vp.x / maxf(1.0, vp.y)) < 0.52
 	$BgArt.draw.connect(_draw_bg)
-	_build_ui()
+	_build_content()
+
+
+func _build_content() -> void:
+	for c in get_children():
+		if c.name not in ["Backdrop", "BgArt"]:
+			c.queue_free()
+	_fx_items.clear()
+	if bool(receipt.get("pending", false)) or not bool(receipt.get("settled", true)):
+		_build_pending_ui()
+	else:
+		_build_ui()
 
 
 func _draw_bg() -> void:
@@ -273,3 +287,105 @@ func _process(delta: float) -> void:
 		var w := 0.5 + 0.5 * sin(_fx_time * 2.8 + float(item.phase))
 		node.scale = Vector2.ONE * lerpf(0.7, 1.15, w)
 		node.modulate.a = lerpf(0.35, 0.95, w)
+
+
+func _build_pending_ui() -> void:
+	# PDF p.53 & SHIFT-13: Deferred settlement recovery modal ("급여 입금 확인 중...")
+	var dim := ColorRect.new()
+	dim.name = "PendingDim"
+	dim.color = Color(0.08, 0.06, 0.04, 0.72)
+	dim.mouse_filter = MOUSE_FILTER_STOP
+	put(self, dim, "PendingDim", Rect2(-240, -240, 1200, 1800))
+
+	# 1080x680 exact 1:1 ratio
+	var mw := 600.0 if _tall_phone else 560.0
+	var mh := roundf(mw * 680.0 / 1080.0)
+	var mx := (720.0 - mw) * 0.5
+	var my := 640.0 - mh * 0.5
+	var card := Panel.new()
+	card.name = "PendingModal"
+	card.mouse_filter = MOUSE_FILTER_STOP
+	var mtex: Texture2D = catalog.texture("result.ui_settle_pending_modal") if catalog else null
+	if mtex:
+		card.add_theme_stylebox_override("panel", Style.surface(mtex))
+	else:
+		paint(card, PAPER, 20)
+	put(self, card, "PendingModal", Rect2(mx, my, mw, mh))
+
+	if not mtex:
+		caption(card, "Heading", Rect2(24, mh * 0.05, mw - 48, 52), "급여 입금 확인 중...", 30, PAPER)
+
+	var body := caption(card, "Body", Rect2(32, mh * 0.27, mw - 64, mh * 0.25),
+			"서버 응답이 늦어져 급여 입금을 확인하고 있어요.\n확인 전까지 미확정 급여는 잔고에 반영되지 않으며,\n새 근무 출격과 구매는 잠시 제한됩니다.",
+			21 if _tall_phone else 19, INK)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+	_pending_status = caption(card, "Status", Rect2(32, mh * 0.54, mw - 64, mh * 0.11),
+			"다시 확인을 누르면 같은 근무 기록을 재조회합니다.",
+			19 if _tall_phone else 18, TEAL)
+
+	var bw := 248.0 if _tall_phone else 232.0
+	var bh := roundf(bw * 156.0 / 620.0)
+	var gap := 22.0
+	var bx0 := (mw - (bw * 2.0 + gap)) * 0.5
+	var by := mh * 0.70
+
+	_recheck_btn = Button.new()
+	_recheck_btn.name = "ReCheckBtn"
+	var rbox := Style.panel(GOLD, 16, 3)
+	rbox.border_color = INK
+	rbox.border_width_bottom = 6
+	for st: String in ["normal", "hover", "focus"]:
+		_recheck_btn.add_theme_stylebox_override(st, rbox)
+	var rpress := rbox.duplicate()
+	rpress.bg_color = Color("e8b92e")
+	rpress.border_width_bottom = 3
+	_recheck_btn.add_theme_stylebox_override("pressed", rpress)
+	_recheck_btn.add_theme_color_override("font_color", INK)
+	_recheck_btn.add_theme_color_override("font_hover_color", INK)
+	_recheck_btn.add_theme_color_override("font_pressed_color", INK)
+	_recheck_btn.text = "다시 확인"
+	_recheck_btn.add_theme_font_size_override("font_size", 25 if _tall_phone else 23)
+	_recheck_btn.pressed.connect(_on_recheck_pressed)
+	put(card, _recheck_btn, "ReCheckBtn", Rect2(bx0, by, bw, bh))
+
+	var lobby_btn := Button.new()
+	lobby_btn.name = "PendingLobbyBtn"
+	if catalog and Style.image_button(lobby_btn, catalog, "result.btn_go_lobby"):
+		lobby_btn.text = ""
+	else:
+		Style.button(lobby_btn, PAPER)
+		lobby_btn.text = "로비로"
+		lobby_btn.add_theme_font_size_override("font_size", 25 if _tall_phone else 23)
+	lobby_btn.pressed.connect(func():
+		AppState.play_sfx("S05")
+		closed.emit())
+	put(card, lobby_btn, "PendingLobbyBtn", Rect2(bx0 + bw + gap, by, bw, bh))
+
+
+func _on_recheck_pressed() -> void:
+	if _pending_busy or api == null:
+		return
+	_pending_busy = true
+	if is_instance_valid(_recheck_btn):
+		_recheck_btn.disabled = true
+	if is_instance_valid(_pending_status):
+		_pending_status.text = "입금 상태를 다시 확인하고 있어요…"
+	AppState.play_sfx("S03")
+	await get_tree().create_timer(0.35).timeout
+	if not is_inside_tree():
+		return
+	var res: Dictionary = api.resolve_pending_settlement()
+	_pending_busy = false
+	if bool(res.get("settled", false)):
+		if res.has("player"):
+			AppState.apply_player(res.player)
+		receipt = res.duplicate(true)
+		AppState.play_sfx("S04")
+		_build_content()
+		return
+	if is_instance_valid(_recheck_btn):
+		_recheck_btn.disabled = false
+	if is_instance_valid(_pending_status):
+		_pending_status.text = "아직 확인 중이에요. 잠시 후 다시 확인해 주세요."
+	AppState.play_sfx("S18")

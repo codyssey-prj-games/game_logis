@@ -269,6 +269,18 @@ func _ready() -> void:
 	})
 	await get_tree().create_timer(0.55).timeout
 	await snap("result_alcohol")
+	app.api.scenario = "settle_pending"
+	app._on_shift_finished({
+		"shift_id": "qa_pend_1", "delivered": 40, "target": 80, "bundle4_count": 2, "gold_count": 1,
+		"wrong_count": 0, "max_bundle": 5, "end_health_pct": 72.0, "used_health": 8.0,
+		"reason": "time_up", "gave_up": false, "alcohol_consumed": false, "elapsed_sec": 120.0,
+	})
+	await get_tree().create_timer(0.25).timeout
+	check(app.page.get_node_or_null("PendingModal") != null, "result shows pending modal on delay")
+	await snap("result_pending")
+	await click(app.page.get_node("PendingModal/ReCheckBtn"))
+	await get_tree().create_timer(0.6).timeout
+	check(app.page.get_node_or_null("PendingModal") == null and app.page.get_node_or_null("Receipt") != null, "recheck resolves into receipt")
 	await click(app.page.get_node("LobbyBtn"))
 	check(app.page == null, "close result to lobby")
 	# Pantry v1.5 captures (Design vending UI + chute toast + alcohol & rest modals)

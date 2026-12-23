@@ -49,7 +49,7 @@ const BRANCHES := [
 
 const BRANCH_PROGRESS := {
 	1: {"stamina": 1, "income": 1, "speed": 0, "accuracy": 0, "delivered": 12, "goal_req": 25, "done_goals": 1, "req_goals": 2},
-	2: {"stamina": 1, "income": 2, "speed": 1, "accuracy": 1, "delivered": 54, "goal_req": 80, "done_goals": 1, "req_goals": 2},
+	2: {"stamina": 1, "income": 2, "speed": 1, "accuracy": 1, "delivered": 54, "goal_req": 100, "done_goals": 1, "req_goals": 2},
 	3: {"stamina": 2, "income": 3, "speed": 2, "accuracy": 1, "delivered": 210, "goal_req": 250, "done_goals": 1, "req_goals": 2},
 	4: {"stamina": 3, "income": 3, "speed": 2, "accuracy": 2, "delivered": 420, "goal_req": 500, "done_goals": 2, "req_goals": 3},
 	5: {"stamina": 3, "income": 4, "speed": 3, "accuracy": 3, "delivered": 820, "goal_req": 1000, "done_goals": 2, "req_goals": 3},
@@ -352,7 +352,8 @@ func _sync_promotion(lv: int) -> void:
 	if is_top:
 		$Promotion/TopRank.text = "최고 직급 달성  ·  Lv.6 %s" % Data.RANKS[5]
 	else:
+		var promo_target := int(Data.PROMOTIONS[lv].get("target", _progress.goal_req)) if lv < Data.PROMOTIONS.size() else int(_progress.goal_req)
 		$Promotion/NextRank.text = "다음 직급   Lv.%d %s" % [lv + 1, Data.RANKS[lv]]
 		$Promotion/Progress.text = "운반량 %d/%d개   ·   목표 달성 %d/%d종" % [
-				int(_progress.delivered), int(_progress.goal_req),
+				int(_progress.delivered), promo_target,
 				int(_progress.done_goals), int(_progress.req_goals)]

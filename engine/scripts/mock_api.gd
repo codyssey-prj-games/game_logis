@@ -17,6 +17,7 @@ var first_shift := false
 var completed_shifts := -1
 var profile := {}
 var receipts := {}
+var pending_settlement := {}
 var query_count := 0
 
 
@@ -309,9 +310,18 @@ func settle_shift(summary: Dictionary) -> Dictionary:
 	var shift_id := str(summary.get("shift_id", ""))
 	if not shift_id.is_empty() and receipts.has(shift_id):
 		return receipts[shift_id]
-	if scenario == "settle_failure":
+	if scenario in ["settle_failure", "settle_pending"]:
+		var was_failure := (scenario == "settle_failure")
 		scenario = ""
-		return {"error": "save"}
+		pending_settlement = summary.duplicate(true)
+		return {
+			"shift_id": shift_id,
+			"settled": false,
+			"pending": true,
+			"error": "save" if was_failure else "",
+			"before_balance": int(profile.get("balance_krw", 0)),
+			"player": profile.duplicate(true),
+		}
 	var gave_up := bool(summary.get("gave_up", false))
 	var first := int(profile.get("completed_shifts", 0)) == 0
 	var wage := ShiftRules.calculate_wage({
@@ -361,4 +371,25 @@ func settle_shift(summary: Dictionary) -> Dictionary:
 	}
 	if not shift_id.is_empty():
 		receipts[shift_id] = out
+	pending_settlement.clear()
 	return out
+
+
+func has_pending_settlement() -> bool:
+	return not pending_settlement.is_empty()
+
+
+func resolve_pending_settlement() -> Dictionary:
+	query_count += 1
+	if pending_settlement.is_empty():
+		return {"error": "none"}
+	if scenario in ["settle_failure", "settle_pending"]:
+		return {
+			"shift_id": str(pending_settlement.get("shift_id", "")),
+			"settled": false,
+			"pending": true,
+			"player": profile.duplicate(true),
+		}
+	var pending := pending_settlement.duplicate(true)
+	pending_settlement.clear()
+	return settle_shift(pending)

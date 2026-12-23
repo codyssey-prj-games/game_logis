@@ -297,6 +297,24 @@ func _shift_rules() -> void:
 	ShiftRules.apply_column_gravity(g, 2, 3)
 	check(g[0] == null and g[2] == "A" and g[4] == "D", "col 0 drops A above D")
 	check(g[1] == null and g[3] == "B" and g[5] == "C", "col 1 drops B above C")
+	# Growth promotion target alignment (PROMOTIONS: Lv.2=25, Lv.3=100, Lv.4=250, Lv.5=500, Lv.6=1000)
+	check(int(Data.PROMOTIONS[1].target) == 25 and int(Data.PROMOTIONS[2].target) == 100, "PROMOTIONS Lv.2=25, Lv.3=100")
+	# Deferred settlement / recovery flow (SHIFT-13, PDF p.53)
+	var mock_path := "user://rules_mock_%d.json" % Time.get_ticks_usec()
+	var m := Mock.new()
+	m.store = Store.new(mock_path)
+	m.bootstrap()
+	m.profile.balance_krw = 5000
+	m.profile.completed_shifts = 1
+	m.scenario = "settle_pending"
+	var p_res: Dictionary = m.settle_shift({"shift_id": "s_pend_1", "delivered": 20, "target": 20, "bundle4_count": 0, "gold_count": 0, "wrong_count": 0, "gave_up": false, "end_health_pct": 70})
+	check(bool(p_res.pending) and not bool(p_res.settled) and m.has_pending_settlement(), "pending settlement defers payout")
+	check(int(m.profile.balance_krw) == 5000 and int(m.profile.completed_shifts) == 1, "pending settlement does not mutate balance or shifts")
+	var r_res: Dictionary = m.resolve_pending_settlement()
+	check(bool(r_res.settled) and not m.has_pending_settlement() and int(m.profile.balance_krw) == 45000, "resolve pending pays 40000 once")
+	var r_dup: Dictionary = m.settle_shift({"shift_id": "s_pend_1", "delivered": 20, "target": 20, "gave_up": false})
+	check(int(r_dup.after_balance) == 45000 and int(m.profile.balance_krw) == 45000, "idempotent settlement by shift_id")
+	DirAccess.remove_absolute(mock_path)
 	check(HangulIme.infer_commit("난", "나", true) == "", "backspace 난->나 does not commit")
 	check(HangulIme.infer_commit("하", "핳", false) == "" and HangulIme.infer_commit("핳", "하", false) == "하", "repeated 하하")
 
