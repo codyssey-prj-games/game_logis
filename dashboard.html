@@ -448,7 +448,7 @@ footer {
 <body>
 <header>
 <div class="wrap">
-<div class="sub">수동 검토 기준 2026-12-22 · Plan v2.8 · Godot 4</div>
+<div class="sub">수동 검토 기준 2026-12-23 · Plan v2.8 (Git) · Design v2.10 (609 PNG) · Godot 4</div>
 <h1>물류왕 프로젝트 현황</h1>
 <nav class="nav" aria-label="페이지 메뉴">
 <a href="https://logis-api-trial.smong2.workers.dev/health">시험 서버 상태 ↗</a>
@@ -464,7 +464,7 @@ footer {
 <main class="wrap">
 <div class="notice">
 <strong>최근 수동 검토</strong>
-<br>컨베이어벨트의 재미와 통합 정산 규칙부터 개선할 필요가 있다. 아래 지표는 main 푸시 후 자동 집계하며, 논리·게임성 판단은 별도 검토 후 갱신한다.</div>
+<br>디자인이 v2.10(454c635·fa82a8f, 중립 도형 배지·순수 도형 박스·가속 x2·하이-탑뷰 배경, 609 PNG)까지 선반영되었다. 이제 Plan/엔진/API의 중립 도크·통합 정산 규칙 동기화와 149개 미이관·교체 에셋 반영이 최우선 과제다. 아래 지표는 main 푸시 후 자동 집계하며, 논리·게임성 판단은 별도 검토 후 갱신한다.</div>
 <!-- PROJECT_STATUS:START -->
 <section id="progress">
 <div class="section-head"><h2>개발 진행률</h2><span class="muted">main 푸시 자동 갱신</span></div>
@@ -558,10 +558,10 @@ footer {
 <span>L03·L20 · 기획·디자인·엔진</span>
 </div>
 <h3>컨베이어벨트의 조작과 명칭을 다시 설계해야 하나?</h3>
-<p>현행은 두 방향을 토글하는 방식이다. 동일 방향이 연속되면 추가 행동이 없고, 지명으로 노선을 판단하는 구조는 선택의 재미와 별개로 지역 구분에 민감한 해석을 만들 수 있다.</p>
+<p>현행은 두 방향을 토글하는 방식이다. 동일 방향이 연속되면 추가 행동이 없고, 지명으로 노선을 판단하는 구조는 지역 구분에 민감한 해석을 만들 수 있다. 디자인 v2.10(454c635·fa82a8f)에는 중립 도형(● ▲ ■ ★) 배지·순수 도형 박스와 가속 x2 표시가 선반영되었다.</p>
 <div class="decision">
 <strong>확인·결정</strong>
-<br>중립적인 도크 번호·아이콘으로 변경하고 입문용 2도크, 본게임 3도크/선택형 특급 처리의 비교 시제품 검증.</div>
+<br>Plan/엔진/API의 노선 ID·규칙을 중립적인 도크 번호·도형 기준으로 동기화하고, 입문용 2도크·본게임 3도크/선택형 특급 처리의 비교 시제품 검증.</div>
 </article>
 <article class="issue p0">
 <div class="issue-top">
@@ -613,10 +613,10 @@ footer {
 <span>L17·L19 · 기획·디자인·엔진</span>
 </div>
 <h3>최신 디자인과 기획에 반영되지 않은 시안이 있는가?</h3>
-<p>최신 출고·분류·정지·결과 PNG 136개와 탕비실 4개가 엔진에 미이관 상태다. 구 도식, 대사 조건, 탕비실 필터와 토스트 불일치도 남았다.</p>
+<p>최신 출고 60·분류 52·정지 11·결과 22(145개)와 탕비실 4개, 총 149개 PNG가 엔진에 미이관 상태다. 또한 v2.10(454c635·fa82a8f)에서 탕비실 무료 물 배지(무문구화), 일시정지 2종, 결과 봉투 1종, 출고 배경·박스 5종, 분류 배경 1종이 교체·수정되었으며 Plan PDF/HTML(Git 반영 v2.8)과의 동기화도 남았다.</p>
 <div class="decision">
 <strong>확인·결정</strong>
-<br>최신 시안을 Plan PDF/HTML의 화면 ID에 맞춰 반영하고 에셋 변환·실제 UI 동작 검수.</div>
+<br>최신 v2.10 시안을 Plan PDF/HTML의 화면 ID에 맞춰 반영하고 149개 신규 이관·수정 에셋 재변환 및 실제 UI 동작 검수.</div>
 </article>
 </div>
 </section>
@@ -804,10 +804,10 @@ footer {
 <div class="flow">
 <div>
 <strong>기획</strong>
-<br>중립 도크·통합 수량·정산·성장 결정</div>
+<br>v2.10 디자인 반영분·통합 수량·정산·성장 결정</div>
 <div>
 <strong>디자인·엔진</strong>
-<br>출고 시제품 및 남은 에셋 이관</div>
+<br>출고 시제품 · 149개 이관 및 수정 에셋 재변환</div>
 <div>
 <strong>API/DB</strong>
 <br>통합 규칙 반영 · Free 사용량 측정</div>
