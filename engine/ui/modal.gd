@@ -324,10 +324,21 @@ func _flush_ime_pending() -> void:
 	ime_guard_busy = false
 
 
+func relayout() -> void:
+	if visible and not kind.is_empty():
+		_layout()
+
+
+func _is_tall_phone() -> bool:
+	var vp := get_viewport_rect().size
+	return (vp.x / maxf(1.0, vp.y)) < 0.52
+
+
 func _layout() -> void:
 	var rename := kind == "rename"
 	var settings := kind == "settings"
 	var intro := kind in ["name", "retry", "release", "update"]
+	var tall := _is_tall_phone()
 	$Dim.color = catalog.dim("badge.dim" if rename else "title.dim" if intro else "lobby.dim")
 	$Alert.visible = intro and not $Input.visible
 	$Close.visible = rename or settings
@@ -343,11 +354,14 @@ func _layout() -> void:
 		else:
 			$Card.add_theme_stylebox_override("panel", UiStyle.panel(UiStyle.CREAM, 32, 8, 12))
 		var show_vib := OS.has_feature("mobile") or OS.is_debug_build()
-		var card_h := 574.0 if settings_tex else (560.0 if OS.is_debug_build() else 450.0)
+		var card_w := 676.0 if tall else 604.0
+		var card_h := (642.0 if settings_tex else (620.0 if OS.is_debug_build() else 500.0)) if tall else (574.0 if settings_tex else (560.0 if OS.is_debug_build() else 450.0))
+		var card_x := (720.0 - card_w) * 0.5
 		var card_y := 640.0 - card_h * 0.5
-		UiStyle.place($Card, 58, card_y, 604, card_h)
-		UiStyle.place($Heading, 80, card_y + 24, 560, 62)
-		UiStyle.place($Close, 578, card_y + 10, 76, 76)
+		UiStyle.place($Card, card_x, card_y, card_w, card_h)
+		UiStyle.place($Heading, card_x + 22.0, card_y + (26.0 if tall else 24.0), card_w - 44.0, 68.0 if tall else 62.0)
+		var close_sz := 84.0 if tall else 76.0
+		UiStyle.place($Close, card_x + card_w - close_sz - (10.0 if tall else 8.0), card_y + (12.0 if tall else 10.0), close_sz, close_sz)
 		if UiStyle.image_button($Close, catalog, "lobby.settings_close", true, Vector2(8, 8)):
 			$Close.text = ""
 		elif UiStyle.image_button($Close, catalog, "badge.close", true, Vector2(10, 9)):
@@ -355,19 +369,33 @@ func _layout() -> void:
 		else:
 			UiStyle.button($Close, UiStyle.INK, true)
 			$Close.text = "×"
-		UiStyle.place(settings_box, 98, card_y + 124, 524, 300)
+		var pad_x := 44.0 if tall else 40.0
+		var row_w := card_w - pad_x * 2.0
+		var row_h := 88.0 if tall else 78.0
+		var row_step := 104.0 if tall else 92.0
+		UiStyle.place(settings_box, card_x + pad_x, card_y + (138.0 if tall else 124.0), row_w, 340.0 if tall else 300.0)
 		for row: Panel in [sound_row, vibration_row, version_row]:
 			row.add_theme_stylebox_override("panel", UiStyle.surface(row_tex) if row_tex else UiStyle.panel(Color.WHITE, 14, 3))
-		UiStyle.place(sound_row, 0, 0, 524, 78)
-		UiStyle.place(sound_toggle, 378, 12, 126, 54)
+			var rl: Label = row.get_node("Label")
+			rl.add_theme_font_size_override("font_size", 30 if tall else 25)
+			UiStyle.place(rl, 28 if tall else 26, 0, 260 if tall else 220, row_h)
+		var tog_w := 142.0 if tall else 126.0
+		var tog_h := 60.0 if tall else 54.0
+		var tog_x := row_w - tog_w - (22.0 if tall else 20.0)
+		var tog_y := (row_h - tog_h) * 0.5
+		UiStyle.place(sound_row, 0, 0, row_w, row_h)
+		UiStyle.place(sound_toggle, tog_x, tog_y, tog_w, tog_h)
 		vibration_row.visible = show_vib
-		UiStyle.place(vibration_row, 0, 92, 524, 78)
-		UiStyle.place(vibration_toggle, 378, 12, 126, 54)
-		UiStyle.place(version_row, 0, 184 if show_vib else 92, 524, 78)
-		UiStyle.place(version_label, 240, 0, 260, 78)
-		UiStyle.place($Message, 98, card_y + 402, 524, 40)
-		$Message.add_theme_font_size_override("font_size", 19)
-		UiStyle.place($Confirm, 98, card_y + card_h - 102, 524, 72)
+		UiStyle.place(vibration_row, 0, row_step, row_w, row_h)
+		UiStyle.place(vibration_toggle, tog_x, tog_y, tog_w, tog_h)
+		UiStyle.place(version_row, 0, row_step * 2.0 if show_vib else row_step, row_w, row_h)
+		version_label.add_theme_font_size_override("font_size", 26 if tall else 22)
+		UiStyle.place(version_label, row_w - 280.0, 0, 256.0, row_h)
+		UiStyle.place($Message, card_x + pad_x, card_y + (454.0 if tall else 402.0), row_w, 44.0 if tall else 40.0)
+		$Message.add_theme_font_size_override("font_size", 22 if tall else 19)
+		var conf_h := 80.0 if tall else 72.0
+		UiStyle.place($Confirm, card_x + pad_x, card_y + card_h - conf_h - (32.0 if tall else 30.0), row_w, conf_h)
+		$Confirm.add_theme_font_size_override("font_size", 26 if tall else 22)
 		UiStyle.button($Confirm, UiStyle.CREAM)
 		_sync_settings()
 		return

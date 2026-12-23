@@ -45,7 +45,45 @@ func build() -> void:
 		AppState.play_sfx("S03")
 		_zoom())
 	AppState.player_changed.connect(refresh)
+	get_viewport().size_changed.connect(_on_viewport_resized)
+	_apply_responsive_layout()
 	refresh()
+
+
+func _on_viewport_resized() -> void:
+	if not is_inside_tree():
+		return
+	_apply_responsive_layout()
+	refresh()
+
+
+func _apply_responsive_layout() -> void:
+	var big := _is_tall_phone()
+	var nodes := [$Card, $Close, $Photo, $PickPhoto, $Employee, $Edit, $Rank, $Help, $Battery, $Health, $Qr, $Enlarge]
+	for n: Control in nodes:
+		if not n.has_meta("orig_pos"):
+			n.set_meta("orig_pos", n.position)
+			n.set_meta("orig_size", n.size)
+	var center := Vector2(360.0, 588.0)
+	var k := 1.035 if big else 1.0
+	var dy := 36.0 if big else 0.0
+	for n: Control in nodes:
+		var op: Vector2 = n.get_meta("orig_pos")
+		var os: Vector2 = n.get_meta("orig_size")
+		n.position = center + (op - center) * k + Vector2(0.0, dy)
+		n.size = os * k
+	$Edit/Pencil.position = Vector2(236.0, 15.0) * k
+	$Edit/Pencil.size = Vector2(48.0, 48.0) * k
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		var link := StyleBoxEmpty.new()
+		link.content_margin_right = 28.0 * k
+		link.content_margin_top = 140.0 * k
+		$Enlarge.add_theme_stylebox_override(state, link)
+	$Employee.add_theme_font_size_override("font_size", 20 if big else 18)
+	$Enlarge.add_theme_font_size_override("font_size", 20 if big else 18)
+	$Health.add_theme_font_size_override("font_size", 29 if big else 25)
+	$Photo.queue_redraw()
+	$Qr.queue_redraw()
 
 
 func _portrait() -> void:
@@ -55,19 +93,21 @@ func _portrait() -> void:
 	if not lens:
 		lens = catalog.texture("badge.magnifier")
 	if lens:
-		$Photo.draw_texture_rect(lens, Rect2(100, 98, 46, 46), false)
+		var s: Vector2 = Vector2($Photo.size) / Vector2(144.0, 144.0)
+		$Photo.draw_texture_rect(lens, Rect2(100.0 * s.x, 98.0 * s.y, 46.0 * s.x, 46.0 * s.y), false)
 
 
 func _qr() -> void:
 	Style.picture($Qr, catalog.texture("badge.qr_frame"))
+	var s: Vector2 = Vector2($Qr.size) / Vector2(132.0, 136.0)
 	var qr: Texture2D = catalog.texture("badge.qr")
 	if qr:
-		$Qr.draw_texture_rect(qr, Rect2(13, 12, 106, 106), false)
+		$Qr.draw_texture_rect(qr, Rect2(13.0 * s.x, 12.0 * s.y, 106.0 * s.x, 106.0 * s.y), false)
 	else:
 		Art.render($Qr, "qr")
 	var lens: Texture2D = catalog.texture("badge.magnifier")
 	if lens:
-		$Qr.draw_texture_rect(lens, Rect2(94, 92, 44, 47), false)
+		$Qr.draw_texture_rect(lens, Rect2(94.0 * s.x, 92.0 * s.y, 44.0 * s.x, 47.0 * s.y), false)
 
 
 func _close_button(btn: Button) -> void:
@@ -239,7 +279,7 @@ func _open_photo_picker() -> void:
 			lv_lbl.clip_text = false
 		else:
 			var lv_lbl := caption(content, "Level_%d" % lv, Rect2(8.0, base_y, pill_w, pill_h),
-					"Lv.%d %s" % [lv, Data.RANKS[lv - 1]], 16, Color.WHITE)
+					"Lv.%d %s" % [lv, Data.RANKS[lv - 1]], 18, Color.WHITE)
 			if pill_tex:
 				lv_lbl.add_theme_stylebox_override("normal", Style.surface(pill_tex))
 			else:
@@ -262,13 +302,13 @@ func _open_photo_picker() -> void:
 				thumb.modulate = Color(1, 1, 1, 0.36)
 			thumb.draw.connect(_draw_picker_slot.bind(thumb, photo_id))
 			var slot_text := "%s · Lv.%d 잠금" % [photo_id, lv] if locked_lv else photo_id
-			var lbl_sz := (20 if locked_lv else 24) if big else (15 if locked_lv else 17)
+			var lbl_sz := (20 if locked_lv else 24) if big else 18
 			caption(btn, "Label", Rect2(0.0, thumb_sz + (4.0 if big else 2.0), slot_w, 34.0 if big else 26.0), slot_text,
 					lbl_sz, Color("7d7265") if locked_lv else INK)
 			picker_thumbs[photo_id] = thumb
 
 	picker_error = caption(card, "Error",
-			Rect2(scroll_x, 800.0 if big else 616.0, scroll_w, 30.0 if big else 28.0), "", 21 if big else 17, Color("b73827"))
+			Rect2(scroll_x, 800.0 if big else 616.0, scroll_w, 30.0 if big else 28.0), "", 21 if big else 18, Color("b73827"))
 	var btn_w := 276.0 if big else 226.0
 	var btn_h := 111.0 if big else 91.0
 	var btn_gap := 36.0 if big else 50.0
@@ -340,15 +380,16 @@ func _apply_photo() -> void:
 
 func refresh() -> void:
 	var player := AppState.player
+	var big := _is_tall_phone()
 	$Edit.text = player.name
 	var name_len: int = player.name.length()
-	$Edit.add_theme_font_size_override("font_size", 31 if name_len > 6 else (36 if name_len > 5 else 45))
+	$Edit.add_theme_font_size_override("font_size", (33 if name_len > 6 else (38 if name_len > 5 else 47)) if big else (31 if name_len > 6 else (36 if name_len > 5 else 45)))
 	$Rank.text = "Lv.%d %s" % [player.level,player.rank]
 	$Health.text = "%d%%" % player.health_pct
 	$Battery.value = player.health_pct
 	Style.gauge($Battery, catalog, "badge", player.health_pct)
 	$Photo.queue_redraw()
-	$Rank.add_theme_font_size_override("font_size", 17 if player.level == 4 else 18)
+	$Rank.add_theme_font_size_override("font_size", (19 if player.level == 4 else 21) if big else 18)
 
 
 func _promotion() -> void:

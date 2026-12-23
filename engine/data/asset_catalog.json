@@ -5724,17 +5724,17 @@
       "asset_id": "pantry.badge_water",
       "local_path": "res://assets/Pantry/ui/ui_badge_free_water.webp",
       "source": "Pantry/ui/ui_badge_free_water.png",
-      "commit": "a2eac2e63daab673c50d034f30bf234a6f5751bf",
-      "source_sha256": "f63fdcf7237a3c6e59c061f47ebf30f5f986a349e4c2630afdf31ceea51c074d",
-      "sha256": "abba380ff377f539ce4cbe66b11887b725800e45faa7f9d8d682ef48fb9e045e",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "dcb2a0c54610315486c23fc68e47e76cc3441acc0149520a008ecddefe8eac79",
+      "sha256": "0f57aa1f0ef45f8ad36e0d48775f19cba6c57e137a01f9ed26c2e746e6f4cb33",
       "compression": "lossless-exact-m5-libwebp1.6.0",
       "pixel_size": [
         204,
         56
       ],
       "alpha": true,
-      "bytes_in": 2801,
-      "bytes_out": 1598,
+      "bytes_in": 557,
+      "bytes_out": 282,
       "alpha_out": true
     },
     {
@@ -7895,18 +7895,21 @@
       "asset_id": "sorting.bg_sorting_warehouse_v2_3x4",
       "local_path": "res://assets/Sorting/bg/bg_sorting_warehouse_v2_3x4.webp",
       "source": "Sorting/bg/bg_sorting_warehouse_v2_3x4.png",
-      "commit": "2f33852",
-      "source_sha256": "2e562f585da7da0761c472d0cd569865031e4160a42c34d4065534d6c6cfe8f5",
-      "sha256": "c3d6bbd8659d6c580a7f6294ac2d77d6b128b8817ffdc22cf6a75288449a1f19",
-      "compression": "q90-m5-pillow",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "7ceb7034506da8000727df371125306a9b48548780f5321f38518c66191f660b",
+      "sha256": "4dc98f2f063855c5657a0a239e8420a9b138bfc7039a4444e35f5b07f3321dc5",
+      "compression": "q90-m5-libwebp1.6.0",
       "pixel_size": [
         1920,
         2560
       ],
       "alpha": false,
-      "bytes_in": 4300432,
-      "bytes_out": 366592,
-      "alpha_out": false
+      "bytes_in": 3942914,
+      "bytes_out": 310506,
+      "alpha_out": false,
+      "psnr": 43.67,
+      "q82_bytes": 184040,
+      "q82_psnr": 41.79
     },
     {
       "asset_id": "sorting.ui_wood_slot_empty",
@@ -8915,18 +8918,21 @@
       "asset_id": "outbound.bg_outbound_warehouse_v2_3x4",
       "local_path": "res://assets/Outbound/bg/bg_outbound_warehouse_v2_3x4.webp",
       "source": "Outbound/bg/bg_outbound_warehouse_v2_3x4.png",
-      "commit": "2f33852",
-      "source_sha256": "530bfed9e1c1628bdecdb76b063ffbf4fde0dd6c95c8924bcb4fc00107709fb7",
-      "sha256": "979493f45883ef34bbf779c83a37debd2c44492b78782402bed7268dd6b055f9",
-      "compression": "q90-m5-pillow",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "55ef0af3e9af5979023dde04515eacbcd3c632f1ad1ddca344cb93c5b53321e4",
+      "sha256": "e4db88e07255a4586d43a51365f16570b83776c2f6011b0cbc22df926faa90fa",
+      "compression": "q90-m5-libwebp1.6.0",
       "pixel_size": [
         1920,
         2560
       ],
       "alpha": false,
-      "bytes_in": 4991387,
-      "bytes_out": 453272,
-      "alpha_out": false
+      "bytes_in": 3959668,
+      "bytes_out": 316454,
+      "alpha_out": false,
+      "psnr": 43.52,
+      "q82_bytes": 188990,
+      "q82_psnr": 41.55
     },
     {
       "asset_id": "outbound.badge_box_check",
@@ -8966,68 +8972,68 @@
       "asset_id": "outbound.box_parcel_default",
       "local_path": "res://assets/Outbound/boxes/box_parcel_default.webp",
       "source": "Outbound/boxes/box_parcel_default.png",
-      "commit": "2f33852",
-      "source_sha256": "e5ef7fc896283d3de0f83fe5f731a4a10e5128ea237bd9856c44c2a47c0eb431",
-      "sha256": "e79ae26964abfca9522fca55af72b9311e598362fc639123bfc65e3a71165cf4",
-      "compression": "q90-m5-pillow",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "cc6aacb6b25acfdfabfaf244a8380a0c2a975c2f3e8d03606bdb00a3fbed4a28",
+      "sha256": "a1a338b4ef7253c60a5055edf3ea5924905511086dfdb3e9aa7e456889392144",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
       "pixel_size": [
         512,
         512
       ],
       "alpha": true,
-      "bytes_in": 12544,
-      "bytes_out": 6350,
+      "bytes_in": 11151,
+      "bytes_out": 6186,
       "alpha_out": true
     },
     {
       "asset_id": "outbound.box_parcel_gold",
       "local_path": "res://assets/Outbound/boxes/box_parcel_gold.webp",
       "source": "Outbound/boxes/box_parcel_gold.png",
-      "commit": "2f33852",
-      "source_sha256": "ffa45435afc705304a0f6d6a73c14f71cf007fa627e262621323a957e6930251",
-      "sha256": "61dd10f3092d107575cdcb2cfe9126506b103bbd81795358f5b4ec7d8ca575e3",
-      "compression": "q90-m5-pillow",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "2038566d017a7c887b48a287cf50b2cd2cdb5632b2e02bead2aae82badf189f1",
+      "sha256": "03325809b52a92e9cf014c5d424e755fe0b1562bdc29013e9dc0f6cbfac3a1cc",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
       "pixel_size": [
         512,
         512
       ],
       "alpha": true,
-      "bytes_in": 39759,
-      "bytes_out": 15622,
+      "bytes_in": 37502,
+      "bytes_out": 25544,
       "alpha_out": true
     },
     {
       "asset_id": "outbound.box_parcel_hint_metro",
       "local_path": "res://assets/Outbound/boxes/box_parcel_hint_metro.webp",
       "source": "Outbound/boxes/box_parcel_hint_metro.png",
-      "commit": "2f33852",
-      "source_sha256": "07e7eeffa41330953539bbe176e9be5b8c377f005479508d4964e2b8ffc75a9a",
-      "sha256": "234f436527fcec1e30d530f4394ddd66670b01b1941b43a97293e79320b47a71",
-      "compression": "q90-m5-pillow",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "3156ab9ec8305420834e0fb4c74e7e4ff081cd22c08ebdbdb4abdb962955179a",
+      "sha256": "ca1ba28e36f3be9e7389206dac31c7c90a8bba3c854b9a587a483827faa8bec9",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
       "pixel_size": [
         512,
         512
       ],
       "alpha": true,
-      "bytes_in": 12519,
-      "bytes_out": 6458,
+      "bytes_in": 11107,
+      "bytes_out": 6236,
       "alpha_out": true
     },
     {
       "asset_id": "outbound.box_parcel_hint_other",
       "local_path": "res://assets/Outbound/boxes/box_parcel_hint_other.webp",
       "source": "Outbound/boxes/box_parcel_hint_other.png",
-      "commit": "2f33852",
-      "source_sha256": "882e17ffd648dd924be2d10c1214d4c0db0205dc13a31f0b41eb0079aa760ac0",
-      "sha256": "5dbae2197f0d752b360ed19aaba660bc7fe3bf309287109bda840624f8605788",
-      "compression": "q90-m5-pillow",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "61b5570047b9b351ddaa6cd04c2081b00665229405fb5c9f07966e6d431d80b7",
+      "sha256": "b24367990c1521679a22fb4c38c8f525248fbf8da54e9f70172634208c467f03",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
       "pixel_size": [
         512,
         512
       ],
       "alpha": true,
-      "bytes_in": 12516,
-      "bytes_out": 6532,
+      "bytes_in": 11097,
+      "bytes_out": 6256,
       "alpha_out": true
     },
     {
@@ -9782,34 +9788,34 @@
       "asset_id": "pause.ui_giveup_confirm_panel",
       "local_path": "res://assets/Pause/ui/ui_giveup_confirm_panel.webp",
       "source": "Pause/ui/ui_giveup_confirm_panel.png",
-      "commit": "2f33852",
-      "source_sha256": "9e4aeff84fe16ec846bc529bdfe66e321f471601a7475546969aa8dbe6db67e8",
-      "sha256": "4585dc7349019bd9ee7cfa4d125860451bc74df8c57a6deae060b501586c1db4",
-      "compression": "q90-m5-pillow",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "b037335c9fcdd41a2cefcd634538b311618f0d831d80e80af8b7d3bd80a9ebd3",
+      "sha256": "4e1de4731fae7ba9f06a628a5683761f4d4aa65699c940a656174442f772021d",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
       "pixel_size": [
         1080,
         1180
       ],
       "alpha": true,
-      "bytes_in": 29906,
-      "bytes_out": 19202,
+      "bytes_in": 33389,
+      "bytes_out": 15318,
       "alpha_out": true
     },
     {
       "asset_id": "pause.ui_pause_modal_panel",
       "local_path": "res://assets/Pause/ui/ui_pause_modal_panel.webp",
       "source": "Pause/ui/ui_pause_modal_panel.png",
-      "commit": "2f33852",
-      "source_sha256": "8d6b5abfcd945317a39ddc10f0d0b3ce996fd1bce35dad250461213ccc1169ab",
-      "sha256": "804090470cfc8686ad6bb5778b82c8eee570860207429eba78f229c0cd1608e6",
-      "compression": "q90-m5-pillow",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "3c791f5d1b1193693794b97b8112a8bf433be20a2c120ce0c7350423599251a1",
+      "sha256": "4c071d961c22c8aa3c68478fba561610889e75f7a343bc4103c785e0ad8eb2a6",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
       "pixel_size": [
         1080,
         1260
       ],
       "alpha": true,
-      "bytes_in": 26575,
-      "bytes_out": 17872,
+      "bytes_in": 29099,
+      "bytes_out": 11806,
       "alpha_out": true
     },
     {
@@ -10037,17 +10043,17 @@
       "asset_id": "result.ui_result_envelope_receipt",
       "local_path": "res://assets/Result/ui/ui_result_envelope_receipt.webp",
       "source": "Result/ui/ui_result_envelope_receipt.png",
-      "commit": "2f33852",
-      "source_sha256": "7434071f2e95d43075276cde10e721eafdf74feff7da82360eec4b108ed31de4",
-      "sha256": "aa36399f168cc5ce90a6236e24bfd0e23a1d321d06586fc0fbc8acd6666ba0cd",
-      "compression": "q90-m5-pillow",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "a8dac169da971bb9f4022a27be877bfaa156191205522aa5b26f275594ad8b9f",
+      "sha256": "9e19556a65309fe8ebe2b127390ddf91142e05d1aa47f77b101900590afb8c39",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
       "pixel_size": [
         1480,
         1560
       ],
       "alpha": true,
-      "bytes_in": 34826,
-      "bytes_out": 34192,
+      "bytes_in": 34316,
+      "bytes_out": 19522,
       "alpha_out": true
     },
     {
@@ -10250,6 +10256,159 @@
       "alpha": true,
       "bytes_in": 48634,
       "bytes_out": 30076,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.icon_box_shape_01",
+      "local_path": "res://assets/Outbound/boxes/icon_box_shape_01.webp",
+      "source": "Outbound/boxes/icon_box_shape_01.png",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "e698e2e17cc36b0141ff10cf8bec7f41501cf975868be8650c17253cbdbef370",
+      "sha256": "f8b1f679290bdf7a39b1d4248da0e8c8977a3809d32058364a96f939f62c1b04",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        160,
+        160
+      ],
+      "alpha": true,
+      "bytes_in": 10424,
+      "bytes_out": 6998,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.icon_box_shape_02",
+      "local_path": "res://assets/Outbound/boxes/icon_box_shape_02.webp",
+      "source": "Outbound/boxes/icon_box_shape_02.png",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "3596d5b492d9976b11b3c7d7b050304969e38c11109a82b3e69842a9e5647fd7",
+      "sha256": "e97973bc624535a1fbe3981a27d596ea36b428a6fcbb6e614ab8ab93348d7311",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        160,
+        160
+      ],
+      "alpha": true,
+      "bytes_in": 4907,
+      "bytes_out": 2982,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.icon_box_shape_03",
+      "local_path": "res://assets/Outbound/boxes/icon_box_shape_03.webp",
+      "source": "Outbound/boxes/icon_box_shape_03.png",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "b19b3a704a9d8630c3f9bfb583064ae477e434cdd8b81a77d394bf059759e457",
+      "sha256": "b3ce54b624c7d64a0f21662629ec30d53b035f56aa2d2c7508ae2703220c314f",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        160,
+        160
+      ],
+      "alpha": true,
+      "bytes_in": 2555,
+      "bytes_out": 1712,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.icon_box_shape_04",
+      "local_path": "res://assets/Outbound/boxes/icon_box_shape_04.webp",
+      "source": "Outbound/boxes/icon_box_shape_04.png",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "3ce92089242a29839729065fc9bfcb04dc1c09703d919887df4d4db0bda72743",
+      "sha256": "86042795a828ab10b018bcaa570a541aa88c7ea7c8437f11db56b3203a719f25",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        160,
+        160
+      ],
+      "alpha": true,
+      "bytes_in": 12388,
+      "bytes_out": 7090,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.icon_dock_shape_01",
+      "local_path": "res://assets/Outbound/ui/icon_dock_shape_01.webp",
+      "source": "Outbound/ui/icon_dock_shape_01.png",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "3ffc9ff0b0209932ff7da70e979a8dd0d30b8770999c8a603189c800947d997b",
+      "sha256": "1c339339d4bff1535d75d9a6345a6835a6a8f7f8aa01e5e0e5f446b83cedf9ee",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        160,
+        160
+      ],
+      "alpha": true,
+      "bytes_in": 21915,
+      "bytes_out": 14198,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.icon_dock_shape_02",
+      "local_path": "res://assets/Outbound/ui/icon_dock_shape_02.webp",
+      "source": "Outbound/ui/icon_dock_shape_02.png",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "c30088a772247b1eba33d201179fbe350432555f6b0e787c72db1a14cc5a1b53",
+      "sha256": "e7df10b1adaf71d8acf48f683261b09ead992cf1e478ec597d180af8ed0d785a",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        160,
+        160
+      ],
+      "alpha": true,
+      "bytes_in": 18975,
+      "bytes_out": 11830,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.icon_dock_shape_03",
+      "local_path": "res://assets/Outbound/ui/icon_dock_shape_03.webp",
+      "source": "Outbound/ui/icon_dock_shape_03.png",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "237e5d94a6edf45ee8170edaa6dd159d7a0bb1b21e5fe9e95688771630ce964c",
+      "sha256": "b9f5757a1cf9935a0b5b90507200146d40cb3f8fd18c1f38821b4be102c5850b",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        160,
+        160
+      ],
+      "alpha": true,
+      "bytes_in": 16992,
+      "bytes_out": 10950,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.icon_dock_shape_04",
+      "local_path": "res://assets/Outbound/ui/icon_dock_shape_04.webp",
+      "source": "Outbound/ui/icon_dock_shape_04.png",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "1171e9e49290529916ba33e2ec40cb7d9ab786cc94b9fbbca1420f4024864442",
+      "sha256": "7a531db1e2bc4e2a618ff7db6ecb70a2bab04fb2a9cbf006a9e8d4cf5d9c8ded",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        160,
+        160
+      ],
+      "alpha": true,
+      "bytes_in": 23765,
+      "bytes_out": 15784,
+      "alpha_out": true
+    },
+    {
+      "asset_id": "outbound.ui_boost_indicator_x2",
+      "local_path": "res://assets/Outbound/ui/ui_boost_indicator_x2.webp",
+      "source": "Outbound/ui/ui_boost_indicator_x2.png",
+      "commit": "f9a22f343f6468507f1b88675d894f2007df1ec8",
+      "source_sha256": "883c32caf33f195c6f291d50ff25e19943eb8260f176b2cb8c85bbd6237ffdda",
+      "sha256": "950051928e304d80aae7c649cb98af804e6d21467eda69ccd5d90e8f941990fe",
+      "compression": "lossless-exact-m5-libwebp1.6.0",
+      "pixel_size": [
+        256,
+        256
+      ],
+      "alpha": true,
+      "bytes_in": 49950,
+      "bytes_out": 38122,
       "alpha_out": true
     }
   ]

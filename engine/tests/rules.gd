@@ -70,6 +70,12 @@ func _initialize() -> void:
 	var assets := Catalog.new()
 	assets.prepare()
 	check(assets.missing.has("lobby.hero") and assets.texture("lobby.hero") == null, "missing")
+	for new_id: String in [
+		"outbound.ui_boost_indicator_x2",
+		"outbound.icon_dock_shape_01", "outbound.icon_dock_shape_04",
+		"outbound.icon_box_shape_01", "outbound.icon_box_shape_04",
+	]:
+		check(assets.paths.has(new_id), "v2.10 asset registered: " + new_id)
 	for path in ["user://test.png", "res://assets/../ui/theme.tres", "res://ui/theme.tres", null]:
 		assets.add_texture("invalid",path)
 		check(assets.texture("invalid") == null, "path restriction")

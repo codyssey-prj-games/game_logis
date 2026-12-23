@@ -103,10 +103,66 @@ func build() -> void:
 	var vp := get_viewport_rect().size
 	_tall_phone = (vp.x / maxf(1.0, vp.y)) < 0.52
 	$BgArt.draw.connect(_draw_bg)
+	get_viewport().size_changed.connect(_on_viewport_resized)
 	_init_state()
 	_build_layout()
 	_spawn_wave(true)
 	_refresh_hud()
+
+
+func _on_viewport_resized() -> void:
+	if not is_inside_tree() or _hud == null:
+		return
+	var vp := get_viewport_rect().size
+	_tall_phone = (vp.x / maxf(1.0, vp.y)) < 0.52
+	var safe := safe_canvas()
+	var top_y: float = (safe.position.y + 28.0) if _tall_phone else maxf(14.0, safe.position.y + 14.0)
+	var bot_y: float = (safe.end.y - 96.0) if _tall_phone else minf(safe.end.y - 76.0, 1204.0)
+	_hud.position.y = top_y
+	_goal_lbl.add_theme_font_size_override("font_size", 26 if _tall_phone else 23)
+	_timer_lbl.add_theme_font_size_override("font_size", 28 if _tall_phone else 25)
+	_hp_lbl.add_theme_font_size_override("font_size", 22 if _tall_phone else 20)
+	var tbl_top := top_y + 144.0
+	var truck_w := 226.0
+	var truck_h := 377.0
+	var truck_top := bot_y - truck_h - 2.0
+	_truck_top_y = truck_top
+	var max_tbl_h := maxf(240.0, truck_top - tbl_top - 8.0)
+	var max_tbl_w := 688.0
+	var pad_tbl := 104.0
+	var cell := floorf(minf((max_tbl_w - pad_tbl) / float(_cols), (max_tbl_h - pad_tbl) / float(_rows)))
+	var fit_w := cell * float(_cols) + pad_tbl
+	var fit_h := cell * float(_rows) + pad_tbl
+	_table_rect = Rect2((720.0 - fit_w) * 0.5, tbl_top + (max_tbl_h - fit_h) * 0.5, fit_w, fit_h)
+	_table_wrap.position = _table_rect.position
+	_table_wrap.size = _table_rect.size
+	var frame_node: Control = _table_wrap.get_node_or_null("Frame")
+	if frame_node:
+		frame_node.size = _table_rect.size
+	_stencil.position = Vector2(54, 46)
+	_stencil.size = Vector2(_table_rect.size.x - 108.0, _table_rect.size.y - 92.0)
+	var grid_w := cell * float(_cols)
+	var grid_h := cell * float(_rows)
+	var ox := _table_rect.position.x + (_table_rect.size.x - grid_w) * 0.5
+	var oy := _table_rect.position.y + (_table_rect.size.y - grid_h) * 0.5
+	_cell_rects.clear()
+	for idx: int in (_cols * _rows):
+		var r := idx / _cols
+		var c := idx % _cols
+		_cell_rects.append(Rect2(ox + c * cell + 3.0, oy + r * cell + 3.0, cell - 6.0, cell - 6.0))
+	_render_grid()
+	var canvas_bays := stage_canvas()
+	for i: int in _truck_nodes.size():
+		var cx: float = canvas_bays.position.x + canvas_bays.size.x * BAY_X_FRAC[i]
+		var rect := Rect2(cx - truck_w * 0.5, truck_top, truck_w, truck_h)
+		_truck_rects[i] = rect
+		if not _truck_departing[i]:
+			_truck_nodes[i].position = rect.position
+	_guide_bar.position.y = bot_y - 4.0
+	_banner.position.y = _table_rect.position.y - 26.0
+	if _guide_wrap.visible:
+		_show_first_guide()
+	$BgArt.queue_redraw()
 
 
 func _draw_bg() -> void:
@@ -114,11 +170,11 @@ func _draw_bg() -> void:
 	if not tex:
 		draw_bg_cover($BgArt, "sorting.bg_sorting_warehouse_v2_3x4")
 		return
-	# Split warehouse floor (0..1910) and asphalt parking bay (1910..2560) so curb aligns right behind truck tops across all 3 resolutions
+	# Split warehouse floor (0..1930) and asphalt parking bay (1930..2560) so curb aligns right behind truck tops across all 3 resolutions
 	var canvas := stage_canvas()
 	var tw := float(tex.get_width())
 	var th := float(tex.get_height())
-	var curb_src := 1910.0
+	var curb_src := 1930.0
 	var curb_dst := _truck_top_y + 16.0
 	var dst_w := canvas.size.x
 	var scale_x := dst_w / tw
@@ -147,8 +203,9 @@ func _init_state() -> void:
 
 
 func _build_layout() -> void:
-	var top_y: float = -132.0 if _tall_phone else 14.0
-	var bot_y: float = 1344.0 if _tall_phone else 1204.0
+	var safe := safe_canvas()
+	var top_y: float = (safe.position.y + 28.0) if _tall_phone else maxf(14.0, safe.position.y + 14.0)
+	var bot_y: float = (safe.end.y - 96.0) if _tall_phone else minf(safe.end.y - 76.0, 1204.0)
 
 	# --- Top HUD (1760x340 -> 688x133) ---
 	_hud = Control.new()
@@ -263,17 +320,17 @@ func _build_layout() -> void:
 	_slots_layer.mouse_filter = MOUSE_FILTER_IGNORE
 	put(self, _slots_layer, "Slots", Rect2(0, 0, 720, 1280))
 
-	# --- 4 Bottom Trucks (384x640 -> 226x377, 1:1 ratio, tightly packed across 720px like reference art) ---
+	# --- 4 Bottom Trucks (384x640 -> 226x377, centered in background parking bays across all 3 resolutions) ---
 	_truck_nodes.clear()
 	_truck_rects.clear()
 	_truck_beds.clear()
 	_truck_pills.clear()
-	var truck_xs := [98.0, 272.0, 448.0, 622.0]
+	var canvas_bays := stage_canvas()
 	for i: int in 4:
 		var cat_key: String = CAT_KEYS[i]
 		var tw := truck_w
 		var th := truck_h
-		var cx: float = truck_xs[i]
+		var cx: float = canvas_bays.position.x + canvas_bays.size.x * BAY_X_FRAC[i]
 		var rect := Rect2(cx - tw * 0.5, truck_top, tw, th)
 		_truck_rects.append(rect)
 

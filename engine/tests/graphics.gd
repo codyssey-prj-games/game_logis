@@ -250,12 +250,21 @@ func _ready() -> void:
 	})
 	await get_tree().create_timer(0.25).timeout
 	check(app.page != null and app.page.name == "Outbound", "open outbound gameplay")
+	check(app.page.get_node_or_null("BoostIndicator") != null, "outbound has boost indicator")
+	check(app.page.get_node_or_null("Truck_metro/DockShape0") != null and app.page.get_node_or_null("Truck_other/DockShape1") != null, "outbound trucks have cab dock shapes")
+	app.page._starting_cd = false
+	app.page._cd_wrap.hide()
+	app.page._set_boost(true)
+	app.page._spawn_box("서울 마포구", true, true, app.page._belt_top_y + 280.0)
+	var chute_box: Dictionary = app.page._boxes[0]
+	app.page._resolve_box_at_fork(chute_box)
+	chute_box.t = 0.50
 	for k: int in 6:
-		app.page._box_arrived_at_truck({"ok": true, "routed_left": true, "gold": k == 4})
+		app.page._box_arrived_at_truck({"ok": true, "routed_left": true, "gold": k == 4, "shape_id": 1 if k % 2 == 0 else 2})
 	for k: int in 4:
-		app.page._box_arrived_at_truck({"ok": true, "routed_left": false, "gold": k == 3})
+		app.page._box_arrived_at_truck({"ok": true, "routed_left": false, "gold": k == 3, "shape_id": 3 if k % 2 == 0 else 4})
 	app.page._show_feedback(true, "+1개 · 5연속!\n+₩1,000")
-	await get_tree().create_timer(0.22).timeout
+	await get_tree().create_timer(0.10).timeout
 	await snap("outbound")
 	app.page._delivered = 85
 	app.page._finish_shift("time_up", false)
@@ -289,6 +298,7 @@ func _ready() -> void:
 	AppState.apply_player(app.api.profile)
 	await click(lobby.get_node("Pantry"))
 	check(app.page != null and app.page.name == "Pantry", "open pantry")
+	check(app.page.get_node_or_null("Stock/Products/snack-1/WaterBadge") != null, "pantry water card has WaterBadge")
 	await snap("pantry")
 	await click(app.page.get_node("Stock/Products/snack-4"))
 	await get_tree().create_timer(0.85).timeout

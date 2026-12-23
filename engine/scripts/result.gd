@@ -7,6 +7,7 @@ var _fx_items: Array = []
 var _pending_status: Label
 var _recheck_btn: Button
 var _pending_busy := false
+var _animate_stamp := true
 
 
 func configure(data: Dictionary) -> void:
@@ -17,7 +18,18 @@ func build() -> void:
 	var vp := get_viewport_rect().size
 	_tall_phone = (vp.x / maxf(1.0, vp.y)) < 0.52
 	$BgArt.draw.connect(_draw_bg)
+	get_viewport().size_changed.connect(_on_viewport_resized)
 	_build_content()
+
+
+func _on_viewport_resized() -> void:
+	if not is_inside_tree():
+		return
+	var vp := get_viewport_rect().size
+	_tall_phone = (vp.x / maxf(1.0, vp.y)) < 0.52
+	_animate_stamp = false
+	_build_content()
+	$BgArt.queue_redraw()
 
 
 func _build_content() -> void:
@@ -51,7 +63,8 @@ func _build_ui() -> void:
 	var after_bal := int(receipt.get("after_balance", before_bal + total_pay))
 	var new_record := bool(receipt.get("new_record", false))
 
-	var top_y: float = -124.0 if _tall_phone else 16.0
+	var safe := safe_canvas()
+	var top_y: float = maxf(safe.position.y + 20.0, 80.0 if _tall_phone else 90.0)
 
 	# --- Celebration gold FX (behind receipt if goal_reached) ---
 	var fx_layer := Control.new()
@@ -121,7 +134,7 @@ func _build_ui() -> void:
 		caption(sbox, "K", Rect2(4, 6, 160, 26), stats[i][0], 20, Color("6e553e"))
 		caption(sbox, "V", Rect2(4, 32, 160, 40), stats[i][1], 26 if not _tall_phone else 28, INK)
 
-	# Wage breakdown rows with dotted leader lines connecting label & amount (matching reference art)
+	# Wage breakdown rows with dotted leader lines inside ScrollContainer (v2.10 empty receipt paper)
 	var rows := [
 		["기본 작업비 (%d개)" % int(wage.get("base_count", 0)), Rules.won(int(wage.get("base_pay", 0))), INK],
 		["목표 달성 수당", ("+" + Rules.won(int(wage.get("goal_bonus", 0)))) if int(wage.get("goal_bonus", 0)) > 0 else "₩0", Color("186e56")],
@@ -129,20 +142,29 @@ func _build_ui() -> void:
 		["묶음 · 황금 수당", ("+" + Rules.won(int(wage.get("bundle_bonus", 0)) + int(wage.get("gold_bonus", 0)))) if (int(wage.get("bundle_bonus", 0)) + int(wage.get("gold_bonus", 0))) > 0 else "₩0", Color("186e56")],
 		["오분류 차감 (%d회)" % wrong, ("-" + Rules.won(int(wage.get("wrong_penalty", 0)))) if int(wage.get("wrong_penalty", 0)) > 0 else "₩0", Color("b83226")],
 	]
-	var row_y := 268.0
+	var row_scroll := ScrollContainer.new()
+	row_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	row_scroll.mouse_filter = MOUSE_FILTER_PASS
+	put(rec, row_scroll, "RowsScroll", Rect2(0, 262, rec_w, 230))
 	var row_step := 43.0
+	var rows_inner := Control.new()
+	rows_inner.name = "RowsInner"
+	rows_inner.custom_minimum_size = Vector2(rec_w, maxf(226.0, float(rows.size()) * row_step + 10.0))
+	rows_inner.mouse_filter = MOUSE_FILTER_IGNORE
+	row_scroll.add_child(rows_inner)
+	var row_y := 6.0
 	var row_font := 25 if not _tall_phone else 27
 	var ref_font: Font = get_theme_default_font()
 	var leader_layer := Control.new()
 	leader_layer.mouse_filter = MOUSE_FILTER_IGNORE
-	put(rec, leader_layer, "Leaders", Rect2(0, 0, rec_w, rec_h))
+	put(rows_inner, leader_layer, "Leaders", Rect2(Vector2.ZERO, rows_inner.custom_minimum_size))
 	var leader_segs: Array = []
 	for idx: int in rows.size():
 		var r: Array = rows[idx]
 		var ry := row_y + idx * row_step
-		var kl := caption(rec, "Key%d" % idx, Rect2(76, ry, 310, 38), r[0], row_font, Color("463427") if idx < 4 else Color("a8251e"))
+		var kl := caption(rows_inner, "Key%d" % idx, Rect2(76, ry, 310, 38), r[0], row_font, Color("463427") if idx < 4 else Color("a8251e"))
 		kl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var vl := caption(rec, "Val%d" % idx, Rect2(400, ry, 194, 38), r[1], row_font, r[2])
+		var vl := caption(rows_inner, "Val%d" % idx, Rect2(400, ry, 194, 38), r[1], row_font, r[2])
 		vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		var kw := ref_font.get_string_size(r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, row_font).x
 		var vw := ref_font.get_string_size(r[1], HORIZONTAL_ALIGNMENT_RIGHT, -1, row_font).x
@@ -171,7 +193,7 @@ func _build_ui() -> void:
 	put(rec, tot, "TotalBox", Rect2(70, tot_y, 528, 82))
 	var tl := caption(tot, "Label", Rect2(22, 0, 210, 82), "오늘 입금액", 29 if not _tall_phone else 31, INK)
 	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var tv := caption(tot, "Amount", Rect2(236, 0, 270, 82), Rules.won(total_pay), 38 if not _tall_phone else 40, Color("c47112"))
+	var tv := caption(tot, "Amount", Rect2(236, 0, 270, 82), Rules.won(total_pay), 38 if not _tall_phone else 40, Color("a85b0a"))
 	tv.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 	# Balance delta text + inline NEW! badge with ample bottom margin above serrated edge
@@ -197,21 +219,22 @@ func _build_ui() -> void:
 		put(rec, stamp, "Stamp", Rect2(432, 62, 248, 106))
 		stamp.pivot_offset = Vector2(124, 53)
 		stamp.rotation_degrees = 0.0
-		stamp.scale = Vector2(2.6, 2.6)
-		stamp.modulate.a = 0.0
-		var base_rec_y := rec.position.y
-		var tw := create_tween()
-		tw.tween_interval(0.20)
-		tw.tween_property(stamp, "scale", Vector2(0.90, 0.90), 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-		tw.parallel().tween_property(stamp, "modulate:a", 1.0, 0.10)
-		tw.tween_callback(func():
-			AppState.play_sfx("S04")
-			if is_instance_valid(rec):
-				var shake := create_tween()
-				shake.tween_property(rec, "position:y", base_rec_y + 5.0, 0.04)
-				shake.tween_property(rec, "position:y", base_rec_y - 3.0, 0.04)
-				shake.tween_property(rec, "position:y", base_rec_y, 0.05))
-		tw.tween_property(stamp, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if _animate_stamp:
+			stamp.scale = Vector2(2.6, 2.6)
+			stamp.modulate.a = 0.0
+			var base_rec_y := rec.position.y
+			var tw := create_tween()
+			tw.tween_interval(0.20)
+			tw.tween_property(stamp, "scale", Vector2(0.90, 0.90), 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+			tw.parallel().tween_property(stamp, "modulate:a", 1.0, 0.10)
+			tw.tween_callback(func():
+				AppState.play_sfx("S04")
+				if is_instance_valid(rec):
+					var shake := create_tween()
+					shake.tween_property(rec, "position:y", base_rec_y + 5.0, 0.04)
+					shake.tween_property(rec, "position:y", base_rec_y - 3.0, 0.04)
+					shake.tween_property(rec, "position:y", base_rec_y, 0.05))
+			tw.tween_property(stamp, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	# --- Bottom CTA Buttons ---
 	var btn_y := rec_y + rec_h + 18.0
@@ -297,38 +320,56 @@ func _build_pending_ui() -> void:
 	dim.mouse_filter = MOUSE_FILTER_STOP
 	put(self, dim, "PendingDim", Rect2(-240, -240, 1200, 1800))
 
-	# 1080x680 exact 1:1 ratio
-	var mw := 600.0 if _tall_phone else 560.0
-	var mh := roundf(mw * 680.0 / 1080.0)
+	# Expanded card with 1:1 vertical 3-slice draw so blue header stays crisp while cream interior gains ample height
+	var mw := 656.0 if _tall_phone else 636.0
+	var mh := 456.0 if _tall_phone else 432.0
 	var mx := (720.0 - mw) * 0.5
 	var my := 640.0 - mh * 0.5
 	var card := Panel.new()
 	card.name = "PendingModal"
 	card.mouse_filter = MOUSE_FILTER_STOP
-	var mtex: Texture2D = catalog.texture("result.ui_settle_pending_modal") if catalog else null
-	if mtex:
-		card.add_theme_stylebox_override("panel", Style.surface(mtex))
-	else:
-		paint(card, PAPER, 20)
+	card.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	put(self, card, "PendingModal", Rect2(mx, my, mw, mh))
 
-	if not mtex:
+	var mtex: Texture2D = catalog.texture("result.ui_settle_pending_modal") if catalog else null
+	var header_h := roundf(205.0 * (mw / 1080.0))
+	if mtex:
+		var frame := Control.new()
+		frame.name = "Frame3Slice"
+		frame.mouse_filter = MOUSE_FILTER_IGNORE
+		put(card, frame, "Frame3Slice", Rect2(0, 0, mw, mh))
+		frame.draw.connect(func():
+			var tw := float(mtex.get_width())
+			var th := float(mtex.get_height())
+			var s := mw / tw
+			var top_src := 205.0
+			var bot_src := 60.0
+			var top_dst := top_src * s
+			var bot_dst := bot_src * s
+			var mid_dst := maxf(4.0, mh - top_dst - bot_dst)
+			frame.draw_texture_rect_region(mtex, Rect2(0, 0, mw, top_dst), Rect2(0, 0, tw, top_src))
+			frame.draw_texture_rect_region(mtex, Rect2(0, top_dst, mw, mid_dst), Rect2(0, top_src, tw, th - top_src - bot_src))
+			frame.draw_texture_rect_region(mtex, Rect2(0, top_dst + mid_dst, mw, bot_dst), Rect2(0, th - bot_src, tw, bot_src)))
+	else:
+		paint(card, PAPER, 20)
 		caption(card, "Heading", Rect2(24, mh * 0.05, mw - 48, 52), "급여 입금 확인 중...", 30, PAPER)
+		header_h = 84.0
 
-	var body := caption(card, "Body", Rect2(32, mh * 0.27, mw - 64, mh * 0.25),
-			"서버 응답이 늦어져 급여 입금을 확인하고 있어요.\n확인 전까지 미확정 급여는 잔고에 반영되지 않으며,\n새 근무 출격과 구매는 잠시 제한됩니다.",
-			21 if _tall_phone else 19, INK)
+	var body := caption(card, "Body", Rect2(32, header_h + 24.0, mw - 64.0, 102.0),
+			"서버 응답이 지연되어 정산을 확인하고 있어요.\n확인 전까지 출격과 구매가 잠시 제한됩니다.",
+			27 if _tall_phone else 25, INK)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_theme_constant_override("line_spacing", 8)
 
-	_pending_status = caption(card, "Status", Rect2(32, mh * 0.54, mw - 64, mh * 0.11),
-			"다시 확인을 누르면 같은 근무 기록을 재조회합니다.",
-			19 if _tall_phone else 18, TEAL)
+	_pending_status = caption(card, "Status", Rect2(32, header_h + 136.0, mw - 64.0, 44.0),
+			"잠시 후 [다시 확인]을 눌러 주세요.",
+			24 if _tall_phone else 22, TEAL)
 
-	var bw := 248.0 if _tall_phone else 232.0
+	var bw := 268.0 if _tall_phone else 258.0
 	var bh := roundf(bw * 156.0 / 620.0)
-	var gap := 22.0
+	var gap := 24.0
 	var bx0 := (mw - (bw * 2.0 + gap)) * 0.5
-	var by := mh * 0.70
+	var by := mh - bh - 34.0
 
 	_recheck_btn = Button.new()
 	_recheck_btn.name = "ReCheckBtn"
@@ -381,6 +422,7 @@ func _on_recheck_pressed() -> void:
 		if res.has("player"):
 			AppState.apply_player(res.player)
 		receipt = res.duplicate(true)
+		_animate_stamp = true
 		AppState.play_sfx("S04")
 		_build_content()
 		return

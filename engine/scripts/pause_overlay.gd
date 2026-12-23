@@ -80,16 +80,16 @@ func _build_ui() -> void:
 
 	if not ptex:
 		_make_label(_pause_card, "Heading", Rect2(24, ph * 0.14, pw - 48, 56), "일시정지", 36 if _tall_phone else 32, INK)
-	_status_lbl = _make_label(_pause_card, "Status", Rect2(44, ph * 0.330, pw - 88, ph * 0.067), "", 24 if _tall_phone else 21, INK)
+	_status_lbl = _make_label(_pause_card, "Status", Rect2(48, ph * 0.332, pw - 96, ph * 0.114), "", 23 if _tall_phone else 21, INK)
 	_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_make_label(_pause_card, "SubNote", Rect2(44, ph * 0.412, pw - 88, 42), "작업장을 가리고 시계를 멈췄어요", 23 if _tall_phone else 20, INK)
+	_make_label(_pause_card, "SubNote", Rect2(44, ph * 0.464, pw - 88, 38), "작업장을 가리고 시계를 멈췄어요", 22 if _tall_phone else 20, INK)
 
-	# Resume button: 720x168 (1:1) — tightened directly beneath subtitle like reference #7
-	var rw := 450.0 if _tall_phone else 410.0
+	# Resume button: 720x168 (1:1) — snug below expanded 2-line status box
+	var rw := 446.0 if _tall_phone else 406.0
 	var rh := roundf(rw * 168.0 / 720.0)
 	var resume_btn := Button.new()
 	resume_btn.name = "Resume"
-	resume_btn.position = Vector2((pw - rw) * 0.5, ph * 0.492)
+	resume_btn.position = Vector2((pw - rw) * 0.5, ph * 0.534)
 	resume_btn.size = Vector2(rw, rh)
 	if catalog and Style.image_button(resume_btn, catalog, "pause.btn_resume"):
 		resume_btn.text = ""
@@ -104,7 +104,7 @@ func _build_ui() -> void:
 	var gh := roundf(rw * 152.0 / 720.0)
 	var giveup_btn := Button.new()
 	giveup_btn.name = "GiveUp"
-	giveup_btn.position = Vector2((pw - rw) * 0.5, ph * 0.492 + rh + 18.0)
+	giveup_btn.position = Vector2((pw - rw) * 0.5, ph * 0.534 + rh + 16.0)
 	giveup_btn.size = Vector2(rw, gh)
 	if catalog and Style.image_button(giveup_btn, catalog, "pause.btn_giveup"):
 		giveup_btn.text = ""
@@ -115,10 +115,10 @@ func _build_ui() -> void:
 	giveup_btn.pressed.connect(_show_confirm)
 	_pause_card.add_child(giveup_btn)
 
-	_make_label(_pause_card, "BottomHint", Rect2(44, ph * 0.835, pw - 88, 38), "이어하기 누르면 3 · 2 · 1 후 재개!", 20 if _tall_phone else 18, Color("6e5b4b"))
+	_make_label(_pause_card, "BottomHint", Rect2(44, ph * 0.872, pw - 88, 36), "이어하기 누르면 3 · 2 · 1 후 재개!", 20 if _tall_phone else 18, Color("6e5b4b"))
 
-	# --- 2) Give-up confirm modal (1080x1180 -> 1:1) ---
-	var cw := 590.0 if _tall_phone else 540.0
+	# --- 2) Give-up confirm modal (1080x1180 -> 1:1, enlarged for >=body-sized warning text) ---
+	var cw := 648.0 if _tall_phone else 604.0
 	var ch := roundf(cw * 1180.0 / 1080.0)
 	_confirm_card = Panel.new()
 	_confirm_card.name = "ConfirmCard"
@@ -134,22 +134,24 @@ func _build_ui() -> void:
 
 	if not ctex:
 		_make_label(_confirm_card, "Heading", Rect2(24, ch * 0.08, cw - 48, 56), "근무를 포기할까요?", 34 if _tall_phone else 30, Color("fff8e3"))
-	# Main warning ABOVE the baked pink box (y=0.205..0.335), matching reference #7
-	_confirm_body = _make_label(_confirm_card, "Body", Rect2(40, ch * 0.205, cw - 80, ch * 0.132),
+	# Main warning ABOVE the baked pink box (y=0.205..0.335)
+	_confirm_body = _make_label(_confirm_card, "Body", Rect2(40, ch * 0.205, cw - 80, ch * 0.125),
 			"이번 판 급여와 운반 기록은 남지 않아요.\n사용한 체력은 돌아오지 않아요.", 23 if _tall_phone else 21, INK)
 	_confirm_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
-	# Conditional bullet notices INSIDE the baked pale-pink box (y=0.352..0.520)
-	_confirm_warn = _make_label(_confirm_card, "WarnBullets", Rect2(cw * 0.125, ch * 0.356, cw * 0.75, ch * 0.162),
-			"", 19 if _tall_phone else 18, Color("8f2920"))
+	# Conditional bullet notices INSIDE the expanded v2.10 pale-pink box — generous left/right margin & >= Body size
+	_confirm_warn = _make_label(_confirm_card, "WarnBullets", Rect2(cw * 0.122, ch * 0.354, cw * 0.756, ch * 0.220),
+			"", 23 if _tall_phone else 21, Color("8f2920"))
 	_confirm_warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_confirm_warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
-	# Keep working: 720x168 (1:1) — snug below the pink box
+	# Keep working: 720x168 (1:1) — snug below the expanded coral warning box
+	var crw := 436.0 if _tall_phone else 404.0
+	var crh := roundf(crw * 168.0 / 720.0)
 	var keep_btn := Button.new()
 	keep_btn.name = "KeepWorking"
-	keep_btn.position = Vector2((cw - rw) * 0.5, ch * 0.562)
-	keep_btn.size = Vector2(rw, rh)
+	keep_btn.position = Vector2((cw - crw) * 0.5, ch * 0.602)
+	keep_btn.size = Vector2(crw, crh)
 	if catalog and Style.image_button(keep_btn, catalog, "pause.btn_keep_working"):
 		keep_btn.text = ""
 	else:
@@ -164,11 +166,11 @@ func _build_ui() -> void:
 	_confirm_card.add_child(keep_btn)
 
 	# Confirm give up: 620x152 (1:1) — guarded with 0.6s input lock against accidental double-tap
-	var fw := 388.0 if _tall_phone else 354.0
+	var fw := 378.0 if _tall_phone else 350.0
 	var fh := roundf(fw * 152.0 / 620.0)
 	_confirm_giveup_btn = Button.new()
 	_confirm_giveup_btn.name = "ConfirmGiveUp"
-	_confirm_giveup_btn.position = Vector2((cw - fw) * 0.5, ch * 0.562 + rh + 18.0)
+	_confirm_giveup_btn.position = Vector2((cw - fw) * 0.5, ch * 0.602 + crh + 16.0)
 	_confirm_giveup_btn.size = Vector2(fw, fh)
 	if catalog and Style.image_button(_confirm_giveup_btn, catalog, "pause.btn_confirm_giveup"):
 		_confirm_giveup_btn.text = ""
@@ -224,7 +226,8 @@ func open_pause(info: Dictionary) -> void:
 	var hp := clampi(int(round(float(info.get("health_pct", 100.0)))), 0, 100)
 	var mins := int(time_left) / 60
 	var secs := int(time_left) % 60
-	_status_lbl.text = "진행 %d/%d개  ·  %02d:%02d  ·  체력 %d%%" % [delivered, target, mins, secs, hp]
+	var head := "잔업 +%d개" % maxi(0, delivered - target) if _overtime else "진행 %d / %d개" % [delivered, target]
+	_status_lbl.text = "%s  ·  남은 시간 %02d:%02d\n현재 체력 %d%%" % [head, mins, secs, hp]
 	_state = "pause"
 	_pause_card.show()
 	_confirm_card.hide()
@@ -236,12 +239,12 @@ func _show_confirm() -> void:
 	AppState.play_sfx("S03")
 	var bullets: Array[String] = []
 	if _overtime:
-		bullets.append("• 잔업 중 포기 시: 기본 근무 급여도 받지 못해요.")
+		bullets.append("• 잔업 중 포기 시: 기본 급여도 받지 못해요.")
 	if _alcohol:
-		bullets.append("• 술 적용 중 포기 시: 사용한 음주 조건은 돌아오지 않아요.")
+		bullets.append("• 술 적용 중 포기: 음주 조건은 복구 안 돼요.")
 	if bullets.is_empty():
-		bullets.append("• 잔업 중 포기 시: 기본 근무 급여도 받지 못해요.")
-		bullets.append("• 술 적용 중 포기 시: 사용한 음주 조건은 돌아오지 않아요.")
+		bullets.append("• 잔업 중 포기 시: 기본 급여도 받지 못해요.")
+		bullets.append("• 술 적용 중 포기: 음주 조건은 복구 안 돼요.")
 	_confirm_warn.text = "\n".join(bullets)
 	_state = "confirm"
 	_pause_card.hide()

@@ -67,52 +67,101 @@ func build() -> void:
 	_tall_phone = (vp.x / maxf(1.0, vp.y)) < 0.52
 	$BgArt.draw.connect(_draw_bg)
 	$RouteMap/Lines.draw.connect(_draw_lines)
+	get_viewport().size_changed.connect(_on_viewport_resized)
 	_apply_responsive_layout()
 	_apply_chrome()
-	refresh()
+	refresh(true)
+
+
+func _on_viewport_resized() -> void:
+	if not is_inside_tree():
+		return
+	var vp := get_viewport_rect().size
+	_tall_phone = (vp.x / maxf(1.0, vp.y)) < 0.52
+	_apply_responsive_layout()
+	_apply_chrome()
+	refresh(false)
+	$BgArt.queue_redraw()
 
 
 func _apply_responsive_layout() -> void:
+	var safe := safe_canvas()
 	if not _tall_phone:
-		$StatBar.position = Vector2(25, 142)
+		var top_y := maxf(20.0, safe.position.y + 12.0)
+		var bot_end := minf(safe.end.y - 34.0, 1246.0)
+		$Header.position = Vector2(25, top_y)
+		$Header.size = Vector2(670, 74)
+		$Back.position = Vector2(36, top_y + 8.0)
+		$Back.size = Vector2(58, 59)
+		$Title.position = Vector2(120, top_y + 4.0)
+		$Title.size = Vector2(480, 66)
+		$Title.add_theme_font_size_override("font_size", 34)
+		$CurrentRank.position = Vector2(25, top_y + 82.0)
+		$CurrentRank.size = Vector2(670, 34)
+		$CurrentRank.add_theme_font_size_override("font_size", 24)
+		$StatBar.position = Vector2(25, top_y + 122.0)
 		$StatBar.size = Vector2(670, 76)
-		$RouteMap.position = Vector2(25, 228)
-		$RouteMap.size = Vector2(670, 804)
-		$RouteMap/Lines.size = Vector2(670, 804)
-		$RouteMap/Nodes.size = Vector2(670, 804)
-		$RouteMap/Hub.position = Vector2(335 - 52, 402 - 52)
-		$GoalDetail.position = Vector2(25, 1046)
+		var promo_y := bot_end - 94.0
+		var detail_y := promo_y - 106.0
+		var map_y := top_y + 208.0
+		var map_h := maxf(440.0, detail_y - 14.0 - map_y)
+		$RouteMap.position = Vector2(25, map_y)
+		$RouteMap.size = Vector2(670, map_h)
+		$RouteMap/Lines.size = Vector2(670, map_h)
+		$RouteMap/Nodes.size = Vector2(670, map_h)
+		$RouteMap/Hub.size = Vector2(104, 104)
+		$RouteMap/Hub.position = Vector2(335 - 52, map_h * 0.5 - 52)
+		$RouteMap/SelectedRing.size = Vector2(84, 84)
+		$GoalDetail.position = Vector2(25, detail_y)
 		$GoalDetail.size = Vector2(670, 92)
+		$GoalDetail/GoalTitle.position = Vector2(24, 12)
+		$GoalDetail/GoalTitle.size = Vector2(472, 36)
+		$GoalDetail/GoalTitle.add_theme_font_size_override("font_size", 24)
 		$GoalDetail/StatePill.position = Vector2(512, 13)
 		$GoalDetail/StatePill.size = Vector2(134, 34)
 		$GoalDetail/StatePill/GoalState.size = Vector2(134, 34)
 		$GoalDetail/StatePill/GoalState.add_theme_font_size_override("font_size", 19)
+		$GoalDetail/GoalCond.position = Vector2(24, 50)
+		$GoalDetail/GoalCond.size = Vector2(622, 34)
 		$GoalDetail/GoalCond.add_theme_font_size_override("font_size", 20)
-		$Promotion.position = Vector2(25, 1152)
+		$Promotion.position = Vector2(25, promo_y)
 		$Promotion.size = Vector2(670, 92)
+		$Promotion/NextRank.position = Vector2(24, 12)
+		$Promotion/NextRank.size = Vector2(622, 36)
 		$Promotion/NextRank.add_theme_font_size_override("font_size", 23)
+		$Promotion/Progress.position = Vector2(24, 50)
+		$Promotion/Progress.size = Vector2(622, 34)
 		$Promotion/Progress.add_theme_font_size_override("font_size", 20)
+		$Promotion/TopRank.position = Vector2(24, 16)
+		$Promotion/TopRank.size = Vector2(622, 62)
+		$Promotion/TopRank.add_theme_font_size_override("font_size", 26)
 		return
-	$Header.position = Vector2(25, -142)
+	var top_y := safe.position.y + 18.0
+	var bot_end := safe.end.y - 28.0
+	$Header.position = Vector2(25, top_y)
 	$Header.size = Vector2(670, 92)
-	$Back.position = Vector2(36, -132)
+	$Back.position = Vector2(36, top_y + 10.0)
 	$Back.size = Vector2(72, 73)
-	$Title.position = Vector2(120, -138)
+	$Title.position = Vector2(120, top_y + 4.0)
 	$Title.size = Vector2(480, 84)
 	$Title.add_theme_font_size_override("font_size", 42)
-	$CurrentRank.position = Vector2(25, -42)
+	$CurrentRank.position = Vector2(25, top_y + 100.0)
 	$CurrentRank.size = Vector2(670, 44)
 	$CurrentRank.add_theme_font_size_override("font_size", 34)
-	$StatBar.position = Vector2(25, 4)
+	$StatBar.position = Vector2(25, top_y + 146.0)
 	$StatBar.size = Vector2(670, 92)
-	$RouteMap.position = Vector2(25, 110)
-	$RouteMap.size = Vector2(670, 1018)
-	$RouteMap/Lines.size = Vector2(670, 1018)
-	$RouteMap/Nodes.size = Vector2(670, 1018)
+	var promo_y := bot_end - 128.0
+	var detail_y := promo_y - 142.0
+	var map_y := top_y + 252.0
+	var map_h := maxf(520.0, detail_y - 14.0 - map_y)
+	$RouteMap.position = Vector2(25, map_y)
+	$RouteMap.size = Vector2(670, map_h)
+	$RouteMap/Lines.size = Vector2(670, map_h)
+	$RouteMap/Nodes.size = Vector2(670, map_h)
 	$RouteMap/Hub.size = Vector2(128, 128)
-	$RouteMap/Hub.position = Vector2(335 - 64, 509 - 64)
+	$RouteMap/Hub.position = Vector2(335 - 64, map_h * 0.5 - 64)
 	$RouteMap/SelectedRing.size = Vector2(104, 104)
-	$GoalDetail.position = Vector2(25, 1142)
+	$GoalDetail.position = Vector2(25, detail_y)
 	$GoalDetail.size = Vector2(670, 128)
 	$GoalDetail/GoalTitle.position = Vector2(24, 16)
 	$GoalDetail/GoalTitle.size = Vector2(452, 46)
@@ -124,7 +173,7 @@ func _apply_responsive_layout() -> void:
 	$GoalDetail/GoalCond.position = Vector2(24, 68)
 	$GoalDetail/GoalCond.size = Vector2(622, 46)
 	$GoalDetail/GoalCond.add_theme_font_size_override("font_size", 28)
-	$Promotion.position = Vector2(25, 1284)
+	$Promotion.position = Vector2(25, promo_y)
 	$Promotion.size = Vector2(670, 128)
 	$Promotion/NextRank.position = Vector2(24, 16)
 	$Promotion/NextRank.size = Vector2(622, 46)
@@ -230,7 +279,7 @@ func _draw_lines() -> void:
 			prev = pt
 
 
-func refresh() -> void:
+func refresh(reset_selection := true) -> void:
 	var player := AppState.player
 	var lv := clampi(int(player.get("level", 1)), 1, 6)
 	_progress = BRANCH_PROGRESS.get(lv, BRANCH_PROGRESS[1])
@@ -254,9 +303,10 @@ func refresh() -> void:
 		caption(chip, "Level", Rect2(4, 44 if _tall_phone else 36, 147, 40 if _tall_phone else 34),
 				"Lv.%d" % blv, 32 if _tall_phone else 26, INK)
 	# Default selected node: first active node on stamina branch (or 4th if max)
-	var default_stamina_step := mini(4, int(_progress.get("stamina", 0)) + 1)
-	selected_key = "stamina"
-	selected_step = default_stamina_step
+	if reset_selection:
+		var default_stamina_step := mini(4, int(_progress.get("stamina", 0)) + 1)
+		selected_key = "stamina"
+		selected_step = default_stamina_step
 	# Route nodes & branch labels
 	clear_list($RouteMap/Nodes)
 	var tag_w: float = 154.0 if _tall_phone else 132.0

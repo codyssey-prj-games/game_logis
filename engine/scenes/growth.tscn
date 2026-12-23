@@ -151,7 +151,7 @@ mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 text = "진행 중"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 theme_override_colors/font_color = Color(0.1255, 0.4549, 0.3333, 1)
 
 [node name="GoalCond" type="Label" parent="GoalDetail"]

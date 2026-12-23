@@ -1,24 +1,27 @@
-# 물류왕 검증 보고서 (2026-12-22 · 12개 화면 & 핵심 플레이 루프 반영)
+# 물류왕 검증 보고서 (2026-12-23 · v2.10 디자인 애셋 609종 & 핵심 플레이 루프 반영)
 
 - 기준 환경: Windows · Godot `4.7.2.stable.official.ed1daf0bf` · Compatibility (OpenGL 3.3 · RTX 3090)
-- 기준 원본: 통합 기획안 `v2.8`(54쪽) · `Design/README.md`(600 PNG 납품분 중 엔진 WebP 599종 매핑)
+- 기준 원본: `Design/README.md` (`v2.10` · 609 PNG 전량 WebP 변환 / `asset_catalog.json` 610슬롯)
 - 테스트 격리: 자동 검사는 별도 QA `user://` 디렉터리(`engine/.godot/qa_run`)를 사용하며, 캡처는 Git 제외 경로(`engine/.godot/qa/phase4g/`)에만 저장합니다.
 
 ## 1. 최신 검증 결과 요약
 
 | 검사 항목 | 결과 | 검증 내용 |
 |---|---:|---|
-| 도메인·인게임 규칙 (`rules.gd`) | **Pass 161/161** | 로딩·닉네임·한글 IME·장비·탕비실·랭킹·체력 소모(`0.20 + 0.05×n`, 오분류 `0.50`)·일당 급여·종료 우선순위(`술 > 체력 0`)·수도권 송장·8방향 인접 드래그·분기·중력 낙하·**승급 목표(`25/100`)·정산 지연/복구 멱등성**·`B01.ogg` 루프 |
-| 그래픽 630×1400 (`graphics.tscn`) | **Pass 161/161** | 9:20 세로 긴 폰 비율 · 전 화면(`#1`~`#6`, `sorting`, `pause_shutter`, `pause_confirm`, `outbound`, `result`, `result_alcohol`, `result_pending`, `pantry`, `ranking`, `growth`) 캡처 및 육안 검수 |
-| 그래픽 720×1280 (`graphics.tscn`) | **Pass 161/161** | 9:16 기준 해상도 · 전 화면 캡처 및 육안 검수 |
-| 그래픽 960×1280 (`graphics.tscn`) | **Pass 161/161** | 3:4 태블릿 비율 · 전 화면 캡처 및 육안 검수 |
+| 도메인·인게임 규칙 (`rules.gd`) | **Pass 166/166** | 로딩·닉네임·한글 IME·장비·탕비실·랭킹·체력 소모·일당 급여·종료 우선순위·8방향 인접 드래그·중력 낙하·승급 목표(`25/100`)·정산 지연/복구·**v2.10 신규 9애셋 카탈로그 등록**·`B01.ogg` 루프 |
+| 그래픽 630×1400 (`graphics.tscn`) | **Pass 164/164** | 9:20 세로 긴 폰 비율 · 전 화면(`#1`~`#6`, `sorting`, `pause_shutter`, `pause_confirm`, `outbound`, `result`, `result_alcohol`, `result_pending`, `pantry`, `ranking`, `growth`) 캡처 및 육안 검수 |
+| 그래픽 720×1280 (`graphics.tscn`) | **Pass 164/164** | 9:16 기준 해상도 · 전 화면 캡처 및 육안 검수 |
+| 그래픽 960×1280 (`graphics.tscn`) | **Pass 164/164** | 3:4 태블릿 비율 · 전 화면 캡처 및 육안 검수 (분기 레일·4트럭/2트럭 주차 베이 정렬 확인) |
 | Android 실기기 · 서버 HTTP 연동 | Not Run | 실기기 터치/노치/성능, APK/AAB 빌드, Cloudflare Workers 시험 API 실연동 (`api/docs/ENGINE_INTEGRATION.md` 대기) |
 
-### 주요 인게임 검증 반영 사항 (2026-12-22)
-- **`#5 분류왕` (`sorting.gd`)**: 9-slice 원목 작업대, 8방향 인접 드래그(빠른 스와이프 경로 보간)·기본 6개(도구 최대 12개)·같은 열 중력 낙하, 4대 탑뷰 트럭 적재(`outline_px = 8.0` + 드롭 섀도우 분리), 배경 경계선 정렬, 배지(`96×96`)·카테고리 필(`162×56`, `24px`)·하단 안내바(`708×68`, `22px`) 3개 해상도 검수 완료.
-- **`#5-5` 전환 & `#4 물류왕` (`main.gd`, `outbound.gd`)**: `'분류 완료!'` 도장 → 김반장 트럭 `0.85초` 좌→우 와이프 전환(트럭 뒤로 출고 벨트 실시간 노출, 첫 연결 대사 분기, 두 번째 카운트다운 생략), 상단 HUD 최상위 레이어(`z_index = 20`), 송장 박스(`184×184`) 흰 영역 정렬, 트럭 적재·폭주·잔업 구현.
-- **공용 `Pause` (`pause_overlay.gd`) & `#6 결과` (`result.gd`, `mock_api.gd`, `main.gd`)**: 셔터·모달·포기 확인(`0.6초` 잠금)·3·2·1 재개·OS 일시정지 연결, 크라프트 명세서·점선 리더·정산 도장·`NEW!` 배지·금빛 FX·**`급여 입금 확인 중...` 지연/복구 모달 및 미확정 중 출격/상점 잠금** 반영.
-- **`#3 물류대통` (`growth.gd`)**: Lv.2 다음 직급 목표(`80개 → 100개`)를 `Data.PROMOTIONS` (`25/100/250/500/1,000개`) 기준으로 통일.
+### 주요 인게임 · v2.10 애셋 검증 반영 사항 (2026-12-23)
+- **Design v2.10 WebP 일괄 반영 (`asset_catalog.json`, `engine/assets/`)**: 신규 9종(`icon_box_shape_01~04`, `icon_dock_shape_01~04`, `ui_boost_indicator_x2`) + 교체 10종(`bg_outbound_warehouse_v2_3x4`, `bg_sorting_warehouse_v2_3x4`, `box_parcel_{default,gold,hint_metro,hint_other}`, `ui_badge_free_water`, `ui_pause_modal_panel`, `ui_giveup_confirm_panel`, `ui_result_envelope_receipt`) 변환 및 Godot 임포트 완료.
+- **`#4 물류왕` (`outbound.gd`)**: 손그림 하이-탑뷰 배경 경계선(`curb_src=1930`) 및 2베이(`22.6%`/`77.4%`) 트럭·분기 레일 정렬, 상단 HUD 라벨(`출고 목표`·`남은 시간`·`체력`)·숫자 프레임 중앙 정렬, **안 2-B 대형 도형(`01~04`) 송장 박스(지역명 제거)**, 트럭 지붕 도형(`01~04`) 2개씩 분리 배치, 활성 도크 낙하 화살표(`fx_drop_arrow`), 좌측 `김반장` 상시 카드 + 우측 피드백·`x2 가속`(`ui_boost_indicator_x2`), 곡선 분기 레일 궤적, 하단 `0 / 10` 필, 짧은 탭(전환)/길게 누르기(`x2`·오분류 시 복귀) 구현.
+- **`#5 분류왕` (`sorting.gd`)**: 손그림 하이-탑뷰 배경 경계선(`curb_src=1930`) 및 4베이(`BAY_X_FRAC`) 트럭 위치 3해상도 정렬.
+- **공용 `Pause` (`pause_overlay.gd`), `#6 결과` (`result.gd`), `#2-4 탕비실` (`pantry.gd`)**: 확대된 2줄 현황 박스·3줄 경고 박스 내 문구 정렬, 고정 점선 제거 명세서 내부 `ScrollContainer` 적용, 무료 물 카드 상단 `ui_badge_free_water`(`WaterBadge`) 배지 배치. (※ 무료 물 10%p×3회·18~24%p 체력 소모 등 미확정 서버 정책은 [결정 목록](../../doc_for_ai/GAME_LOGIC.md) 및 `mock_api.gd`/`api/` 동기화 대기 유지)
+- **다해상도 UI/UX·접근성 P0+P1 일괄 반영 (`main.gd`, `page.gd`, `skin.gd`, `modal.gd`, 10개 화면)**:
+  - P0: `630×1400` 락커룸 상단 스크림·외곽선/그림자 대비 보강, `TEAL(#187e80 → #146d6f)`·결과 총액(`#c47112 → #a85b0a`) WCAG AA 대비 상향, 18px 미만 라벨(`outbound` HUD 제목·`pantry` `WaterBadge`·`lobby` 직급 배지·`badge` 사번/QR/피커·`growth` 상태 필) 최소 18px+ 보강.
+  - P1: `main.gd`·`page.gd` `safe_canvas()` 도입 및 5개 화면(`ranking`, `growth`, `sorting`, `outbound`, `locker`) 음수 `top_y` 안전영역 기반 전환, `630×1400` `settings`/`badge`/`brief` 모달 확대 보정, `ranking` 리스트 높이 행 간격 정수배 정렬(11위 하단 절반 잘림 제거), 나머지 7개 화면 + 모달 `size_changed` 동적 리사이즈 연결.
 
 ## 2. 재현 명령 (`engine/` 상위 루트에서 실행)
 

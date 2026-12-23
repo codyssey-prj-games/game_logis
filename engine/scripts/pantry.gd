@@ -263,6 +263,21 @@ func _rebuild_cards() -> void:
 		put(card, price_box, "PriceBox", Rect2((card_w - price_w) * 0.5, price_y, price_w, price_h))
 		caption(price_box, "Price", Rect2(4.0, 0.0, price_w - 8.0, price_h), "",
 				28 if tall_phone else 21, Color("2b1e17"))
+		if bool(product.get("water", false)):
+			var bw := 148.0 if tall_phone else 132.0
+			var bh := roundf(bw * 56.0 / 204.0)
+			var wbadge := Panel.new()
+			wbadge.name = "WaterBadge"
+			wbadge.mouse_filter = MOUSE_FILTER_IGNORE
+			var wtex: Texture2D = catalog.texture("pantry.badge_water") if catalog else null
+			if wtex:
+				wbadge.add_theme_stylebox_override("panel", Style.surface(wtex))
+			else:
+				paint(wbadge, TEAL, 12)
+			put(card, wbadge, "WaterBadge", Rect2(card_w - bw - 8.0, 8.0, bw, bh))
+			var wlbl := caption(wbadge, "BadgeText", Rect2(4.0, 0.0, bw - 8.0, bh), "무료 · 30%", 20 if tall_phone else 18, Color("fffdf0"))
+			wlbl.add_theme_color_override("font_outline_color", Color("133b37"))
+			wlbl.add_theme_constant_override("outline_size", 3)
 		if col == 1 and catalog:
 			var shelf_tex: Texture2D = catalog.texture("pantry.shelf")
 			if shelf_tex:
@@ -529,6 +544,8 @@ func refresh() -> void:
 		var price_text := ""
 		var price_color := Color("6e6257")
 		if is_water:
+			var wbadge: Control = card.get_node_or_null("WaterBadge")
+			var wlbl: Label = wbadge.get_node_or_null("BadgeText") if wbadge else null
 			if hp < 30:
 				disabled = false
 				var gain := 30 - hp
@@ -536,9 +553,17 @@ func refresh() -> void:
 				price_tex_id = "pantry.buy_price_default"
 				price_text = "무료 보충"
 				price_color = Color("2b1e17")
+				if wbadge:
+					wbadge.modulate = Color.WHITE
+				if wlbl:
+					wlbl.text = "무료 · 30%"
 			else:
 				rec_lbl.text = "체력 30% 미만 전용"
 				price_text = "무료 · 30% 미만"
+				if wbadge:
+					wbadge.modulate = Color(1, 1, 1, 0.72)
+				if wlbl:
+					wlbl.text = "30% 미만"
 		elif hp >= 100:
 			rec_lbl.text = "체력 가득"
 			price_text = "체력 100%"

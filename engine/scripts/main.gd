@@ -76,11 +76,14 @@ func _fit() -> void:
 	var factor := minf(area.size.x / 720, area.size.y / 1280)
 	$Stage.scale = Vector2.ONE * factor
 	$Stage.position = area.get_center() - $Stage.size * factor * 0.5
+	$Stage.set_meta("safe_rect", Rect2((area.position - $Stage.position) / factor, area.size / factor))
 	art.canvas = Rect2(-$Stage.position / factor, size / factor)
 	art.queue_redraw()
 	var inset: Vector2 = (area.size / factor - $Stage.size) / 2
 	title.fit(inset)
 	lobby.fit(inset)
+	if modal.visible:
+		modal.relayout()
 
 
 func _boot() -> void:

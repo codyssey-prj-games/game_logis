@@ -3,7 +3,7 @@ extends RefCounted
 const INK := Color("122b36")
 const CREAM := Color("fff1ca")
 const GOLD := Color("ffcb38")
-const TEAL := Color("187e80")
+const TEAL := Color("146d6f")
 
 
 static func panel(fill: Color, radius := 18, rim := 5, depth := 0) -> StyleBoxFlat:

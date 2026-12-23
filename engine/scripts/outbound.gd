@@ -2,11 +2,17 @@ extends "res://ui/page.gd"
 
 const ShiftRules := preload("res://scripts/shift_rules.gd")
 const PauseOverlayScript := preload("res://scripts/pause_overlay.gd")
+const BAY_X_FRAC := [0.226, 0.774]
+const BOOST_HOLD_SEC := 0.18
+const BOX_SZ := 196.0
+const BOX_HALF := 98.0
 
 signal shift_finished(summary: Dictionary)
 
 var plan := {}
 var _tall_phone := false
+var _wide_tablet := false
+var _dock_fill_max_w := 184.0
 var _shift_id := ""
 var _target := 20
 var _time_left := 30.0
@@ -42,16 +48,24 @@ var _spawn_timer := 0.0
 var _rush_queue := 0
 var _rush_active := false
 var _rush_pulse := 0.0
+var _press_active := false
+var _press_hold_sec := 0.0
+var _press_used_boost := false
+var _boost_active := false
+var _boost_pulse := 0.0
 var _belt_top_y := 180.0
 var _fork_y := 648.0
 var _boxes: Array = [] # Array[Dictionary]
 
 # Trucks (0 = metro/left, 1 = other/right)
+var _bay_xs := [163.0, 557.0]
 var _truck_counts := [0, 0]
 var _truck_nodes: Array = []
 var _truck_beds: Array = []
 var _truck_fills: Array = []
 var _truck_lbls: Array = []
+var _truck_arrows: Array = []
+var _drop_arrow_pulse := 0.0
 var _truck_base_y := 860.0
 
 # UI Nodes
@@ -69,15 +83,15 @@ var _roller_b: TextureRect
 var _rail_l: TextureRect
 var _rail_r: TextureRect
 var _switch_arrow: TextureRect
-var _check_l: TextureRect
-var _check_r: TextureRect
 var _box_layer: Control
 var _fx_layer: Control
 var _feedback_box: Panel
 var _feedback_lbl: Label
 var _feedback_tween: Tween
 var _coach_wrap: Control
+var _coach_bubble: Panel
 var _coach_lbl: Label
+var _boost_badge: TextureRect
 var _guide_banner: TextureRect
 var _rush_vignette: TextureRect
 var _event_banner: Control
@@ -97,8 +111,11 @@ func configure(p: Dictionary) -> void:
 func build() -> void:
 	_rng.randomize()
 	var vp := get_viewport_rect().size
-	_tall_phone = (vp.x / maxf(1.0, vp.y)) < 0.52
+	var aspect := vp.x / maxf(1.0, vp.y)
+	_tall_phone = aspect < 0.52
+	_wide_tablet = aspect > 0.64
 	$BgArt.draw.connect(_draw_bg)
+	get_viewport().size_changed.connect(_on_viewport_resized)
 	_init_state()
 	_build_layout()
 	_sync_switch_visuals(true)
@@ -114,13 +131,123 @@ func build() -> void:
 		_run_start_countdown()
 
 
+func _on_viewport_resized() -> void:
+	if not is_inside_tree() or _hud == null:
+		return
+	var vp := get_viewport_rect().size
+	var aspect := vp.x / maxf(1.0, vp.y)
+	_tall_phone = aspect < 0.52
+	_wide_tablet = aspect > 0.64
+	var safe := safe_canvas()
+	var top_y: float = (safe.position.y + 28.0) if _tall_phone else maxf(12.0, safe.position.y + 12.0)
+	_belt_top_y = top_y + 154.0
+	_truck_base_y = minf(safe.end.y - 438.0, 930.0) if _tall_phone else minf(safe.end.y - 428.0, 852.0)
+	_fork_y = _truck_base_y - 192.0
+	_hud.position.y = top_y
+	var belt_h := _fork_y - _belt_top_y + 18.0
+	_roller_clip.position = Vector2(264, _belt_top_y)
+	_roller_clip.size = Vector2(192, belt_h)
+	_roller_a.size = Vector2(192, belt_h)
+	_roller_b.size = Vector2(192, belt_h)
+	var bf: Control = get_node_or_null("BeltFrame")
+	if bf:
+		bf.position = Vector2(238, _belt_top_y - 4.0)
+		bf.size = Vector2(244, belt_h + 12.0)
+	var eg: Control = get_node_or_null("EntryGate")
+	if eg:
+		eg.position = Vector2(230, _belt_top_y - 26.0)
+	var rail_w := 296.0 if _wide_tablet else 264.0
+	var rail_h := roundf(rail_w * 560.0 / 600.0)
+	_rail_l.position = Vector2(378.0 - rail_w, _fork_y - 12.0)
+	_rail_l.size = Vector2(rail_w, rail_h)
+	_rail_r.position = Vector2(342.0, _fork_y - 12.0)
+	_rail_r.size = Vector2(rail_w, rail_h)
+	var hub_cy := _fork_y + 32.0
+	var hub: Control = get_node_or_null("SwitchHub")
+	if hub:
+		hub.position = Vector2(360.0 - 76.0, hub_cy - 76.0)
+	var arrow_sz := 92.0
+	var arrow_piv := Vector2(arrow_sz * 0.527, arrow_sz * 0.500)
+	_switch_arrow.position = Vector2(360.0 - arrow_piv.x, hub_cy - arrow_piv.y)
+	var canvas_bays := stage_canvas()
+	if _wide_tablet:
+		_bay_xs = [136.0, 584.0]
+	else:
+		_bay_xs = [
+			canvas_bays.position.x + canvas_bays.size.x * BAY_X_FRAC[0],
+			canvas_bays.position.x + canvas_bays.size.x * BAY_X_FRAC[1],
+		]
+	var keys := ["metro", "other"]
+	var tw := 228.0
+	var th := 361.0
+	var dsh_sz := 64.0 if _tall_phone else (58.0 if _wide_tablet else 52.0)
+	var pill_w := 260.0 if _tall_phone else (268.0 if _wide_tablet else 220.0)
+	var pill_h := roundf(pill_w * 136.0 / 460.0)
+	var track_w := pill_w - 32.0
+	_dock_fill_max_w = track_w - 4.0
+	for i: int in _truck_nodes.size():
+		var twrap: Control = _truck_nodes[i]
+		twrap.position = Vector2(_bay_xs[i] - tw * 0.5, _truck_base_y)
+		for si: int in 2:
+			var sicon: Control = twrap.get_node_or_null("DockShape%d" % si)
+			if sicon:
+				var bx := (tw * 0.5 - dsh_sz - 2.0) if si == 0 else (tw * 0.5 + 2.0)
+				sicon.position = Vector2(bx, th * 0.635 if _tall_phone else th * 0.648)
+				sicon.size = Vector2(dsh_sz, dsh_sz)
+		var pill: Control = get_node_or_null("DockPill_" + keys[i])
+		if pill:
+			pill.position = Vector2(_bay_xs[i] - pill_w * 0.5, _truck_base_y + th - 14.0)
+			pill.size = Vector2(pill_w, pill_h)
+			var plbl: Label = pill.get_node_or_null("Label")
+			if plbl:
+				plbl.size = Vector2(pill_w - 20.0, pill_h * 0.55)
+				plbl.add_theme_font_size_override("font_size", 28 if (_tall_phone or _wide_tablet) else 22)
+			var track_y := roundf(pill_h * 0.65)
+			var track_h := roundf(pill_h * 0.22)
+			var trk: Control = pill.get_node_or_null("Track")
+			if trk:
+				trk.position = Vector2(16, track_y)
+				trk.size = Vector2(track_w, track_h)
+			var fl: Control = pill.get_node_or_null("Fill")
+			if fl:
+				fl.position = Vector2(18, track_y + 2.0)
+				fl.size.y = maxf(8.0, track_h - 4.0)
+	_coach_wrap.position = Vector2(-72.0 if _wide_tablet else 18.0, _fork_y - 310.0)
+	_feedback_box.position = Vector2(556.0 if _wide_tablet else 474.0, _fork_y - 336.0)
+	_boost_badge.position = Vector2(604.0 if _wide_tablet else 522.0, _fork_y - 160.0)
+	_guide_banner.position = Vector2(70, _fork_y + 114.0)
+	_event_banner.position = Vector2(90, _belt_top_y + 8.0)
+	_cd_wrap.position = Vector2(270, _fork_y - 220.0)
+	_refresh_hud()
+	$BgArt.queue_redraw()
+
+
 func begin_after_handoff() -> void:
 	_starting_cd = false
 	_spawn_timer = 0.75
 
 
 func _draw_bg() -> void:
-	draw_bg_cover($BgArt, "outbound.bg_outbound_warehouse_v2_3x4")
+	var tex: Texture2D = catalog.texture("outbound.bg_outbound_warehouse_v2_3x4") if catalog else null
+	if not tex:
+		draw_bg_cover($BgArt, "outbound.bg_outbound_warehouse_v2_3x4")
+		return
+	# Split warehouse floor (0..1930) and asphalt parking bay (1930..2560) so curb aligns right behind truck tops across all 3 resolutions
+	var canvas := stage_canvas()
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	var curb_src := 1930.0
+	var curb_dst := _truck_base_y + 12.0
+	var dst_w := canvas.size.x
+	var scale_x := dst_w / tw
+	var top_h := maxf(10.0, curb_dst - canvas.position.y)
+	var src_top_h := minf(curb_src, top_h / scale_x)
+	var src_top_y := curb_src - src_top_h
+	$BgArt.draw_texture_rect_region(tex, Rect2(canvas.position.x, canvas.position.y, dst_w, top_h),
+			Rect2(0, src_top_y, tw, src_top_h))
+	var bot_h := maxf(10.0, canvas.end.y - curb_dst)
+	$BgArt.draw_texture_rect_region(tex, Rect2(canvas.position.x, curb_dst, dst_w, bot_h),
+			Rect2(0, curb_src, tw, th - curb_src))
 
 
 func _init_state() -> void:
@@ -142,10 +269,12 @@ func _init_state() -> void:
 
 
 func _build_layout() -> void:
-	var top_y: float = -132.0 if _tall_phone else 12.0
+	var safe := safe_canvas()
+	var top_y: float = (safe.position.y + 28.0) if _tall_phone else maxf(12.0, safe.position.y + 12.0)
 	_belt_top_y = top_y + 154.0
-	_fork_y = 660.0 if not _tall_phone else 700.0
-	_truck_base_y = 852.0 if not _tall_phone else 930.0
+	_truck_base_y = minf(safe.end.y - 438.0, 930.0) if _tall_phone else minf(safe.end.y - 428.0, 852.0)
+	# Keep fork-to-truck gap fixed at 192px so curved rails connect cleanly to truck tops on all 3 resolutions
+	_fork_y = _truck_base_y - 192.0
 
 	# --- Top HUD (1760x380 -> 688x148) — always above belt/entry gate/boxes ---
 	_hud = Control.new()
@@ -165,7 +294,8 @@ func _build_layout() -> void:
 	gcard.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	gcard.mouse_filter = MOUSE_FILTER_IGNORE
 	put(_hud, gcard, "GoalCard", Rect2(20, 14, 220, 69))
-	_goal_lbl = caption(gcard, "Goal", Rect2(8, 18, 204, 42), "0 / %d" % _target, 28 if _tall_phone else 25, INK)
+	caption(gcard, "Title", Rect2(8, 3, 204, 24), "출고 목표", 19 if _tall_phone else 18, Color("6e553e"))
+	_goal_lbl = caption(gcard, "Goal", Rect2(8, 26, 204, 38), "0 / %d" % _target, 26 if _tall_phone else 24, INK)
 
 	# Timer card (560x176 -> 220x69)
 	_timer_bg = TextureRect.new()
@@ -174,7 +304,8 @@ func _build_layout() -> void:
 	_timer_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_timer_bg.mouse_filter = MOUSE_FILTER_IGNORE
 	put(_hud, _timer_bg, "TimerCard", Rect2(250, 14, 220, 69))
-	_timer_lbl = caption(_timer_bg, "Timer", Rect2(8, 18, 204, 42), "00:30", 28 if _tall_phone else 25, Color("14535a"))
+	caption(_timer_bg, "Title", Rect2(8, 3, 204, 24), "남은 시간", 19 if _tall_phone else 18, Color("6e553e"))
+	_timer_lbl = caption(_timer_bg, "Timer", Rect2(8, 26, 204, 38), "00:30", 26 if _tall_phone else 24, Color("14535a"))
 
 	# Sound & Pause (176x176 -> 72x72)
 	_sound_btn = Button.new()
@@ -191,20 +322,21 @@ func _build_layout() -> void:
 	_pause_btn.pressed.connect(_open_pause)
 	put(_hud, _pause_btn, "Pause", Rect2(598, 16, 70, 70))
 
-	# HP bar
+	# HP bar with left '체력' label centered cleanly inside panel
+	caption(_hud, "HpTitle", Rect2(20, 92, 54, 40), "체력", 22 if _tall_phone else 20, INK)
 	var htrack := TextureRect.new()
 	htrack.texture = catalog.texture("outbound.ui_ingame_hp_track") if catalog else null
 	htrack.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	htrack.stretch_mode = TextureRect.STRETCH_SCALE
 	htrack.mouse_filter = MOUSE_FILTER_IGNORE
-	put(_hud, htrack, "HpTrack", Rect2(24, 98, 520, 32))
+	put(_hud, htrack, "HpTrack", Rect2(78, 100, 468, 26))
 	_hp_fill = TextureRect.new()
 	_hp_fill.texture = catalog.texture("outbound.ui_ingame_hp_fill_normal") if catalog else null
 	_hp_fill.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_hp_fill.stretch_mode = TextureRect.STRETCH_SCALE
 	_hp_fill.mouse_filter = MOUSE_FILTER_IGNORE
-	put(_hud, _hp_fill, "HpFill", Rect2(26, 100, 516, 28))
-	_hp_lbl = caption(_hud, "HpLbl", Rect2(552, 94, 114, 40), "75%", 25 if _tall_phone else 22, INK)
+	put(_hud, _hp_fill, "HpFill", Rect2(80, 102, 464, 22))
+	_hp_lbl = caption(_hud, "HpLbl", Rect2(552, 92, 114, 40), "75%", 25 if _tall_phone else 22, INK)
 	if _alcohol_risk and catalog:
 		var a19 := TextureRect.new()
 		a19.texture = catalog.texture("pantry.alcohol_19")
@@ -247,18 +379,20 @@ func _build_layout() -> void:
 	entry_gate.mouse_filter = MOUSE_FILTER_IGNORE
 	put(self, entry_gate, "EntryGate", Rect2(230, _belt_top_y - 26.0, 260, 58))
 
-	# --- Option 1 Curved Glowing Fork Rails (600x560 -> 264x246) ---
+	# --- Option 1 Curved Glowing Fork Rails (600x560 exact 1:1 ratio — never distorted) ---
+	var rail_w := 296.0 if _wide_tablet else 264.0
+	var rail_h := roundf(rail_w * 560.0 / 600.0)
 	_rail_l = TextureRect.new()
 	_rail_l.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_rail_l.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_rail_l.mouse_filter = MOUSE_FILTER_IGNORE
-	put(self, _rail_l, "RailLeft", Rect2(114, _fork_y - 10.0, 264, 246))
+	put(self, _rail_l, "RailLeft", Rect2(378.0 - rail_w, _fork_y - 12.0, rail_w, rail_h))
 
 	_rail_r = TextureRect.new()
 	_rail_r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_rail_r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_rail_r.mouse_filter = MOUSE_FILTER_IGNORE
-	put(self, _rail_r, "RailRight", Rect2(342, _fork_y - 10.0, 264, 246))
+	put(self, _rail_r, "RailRight", Rect2(342.0, _fork_y - 12.0, rail_w, rail_h))
 
 	# --- Independent Diverter Switch Hub + Rotating Arrow (dead-center on fork junction) ---
 	var hub_cy := _fork_y + 32.0
@@ -280,14 +414,25 @@ func _build_layout() -> void:
 	put(self, _switch_arrow, "SwitchArrow", Rect2(360.0 - arrow_piv.x, hub_cy - arrow_piv.y, arrow_sz, arrow_sz))
 	_switch_arrow.pivot_offset = arrow_piv
 
-	# --- 2 Bottom Open Top-Down Trucks (480x760 -> 228x361, 1:1) ---
+	# --- 2 Bottom Open Top-Down Trucks (480x760 -> 228x361, aligned to 22.6% / 77.4% parking bays) ---
 	_truck_nodes.clear()
 	_truck_beds.clear()
 	_truck_fills.clear()
 	_truck_lbls.clear()
+	_truck_arrows.clear()
+	var canvas_bays := stage_canvas()
+	if _wide_tablet:
+		# Keep trucks inside outer yellow bays while aligned directly under 1:1 curved fork rail exits
+		_bay_xs = [136.0, 584.0]
+	else:
+		_bay_xs = [
+			canvas_bays.position.x + canvas_bays.size.x * BAY_X_FRAC[0],
+			canvas_bays.position.x + canvas_bays.size.x * BAY_X_FRAC[1],
+		]
+	$BgArt.queue_redraw()
 	var specs := [
-		{"key": "metro", "name": "수도권", "cx": 184.0},
-		{"key": "other", "name": "그 외 국내", "cx": 536.0},
+		{"key": "metro", "name": "수도권", "cx": _bay_xs[0], "shapes": [1, 2]},
+		{"key": "other", "name": "그 외 국내", "cx": _bay_xs[1], "shapes": [3, 4]},
 	]
 	for i: int in 2:
 		var sp: Dictionary = specs[i]
@@ -312,7 +457,23 @@ func _build_layout() -> void:
 		put(twrap, bed, "Bed", Rect2(119.0 * sx, 70.0 * sy, 242.0 * sx, 391.0 * sy))
 		_truck_beds.append(bed)
 
-		# Compact Dock Pill (460x136 -> 220x65) + Active Route Selected Check (PDF p.15-17)
+		# v2.10 High-contrast paired dock shape badges on painted cab roof (larger on 630/960)
+		var dsh_sz := 64.0 if _tall_phone else (58.0 if _wide_tablet else 52.0)
+		for si: int in 2:
+			var shape_num: int = sp.shapes[si]
+			var sicon := TextureRect.new()
+			sicon.texture = catalog.texture("outbound.icon_dock_shape_%02d" % shape_num) if catalog else null
+			sicon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			sicon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			sicon.mouse_filter = MOUSE_FILTER_IGNORE
+			var bx := (tw * 0.5 - dsh_sz - 2.0) if si == 0 else (tw * 0.5 + 2.0)
+			put(twrap, sicon, "DockShape%d" % si, Rect2(bx, th * 0.635 if _tall_phone else th * 0.648, dsh_sz, dsh_sz))
+
+		# Compact Dock Pill (enlarged on 630 & 960 for readability) — clean count only ("7 / 10")
+		var pill_w := 260.0 if _tall_phone else (268.0 if _wide_tablet else 220.0)
+		var pill_h := roundf(pill_w * 136.0 / 460.0)
+		var track_w := pill_w - 32.0
+		_dock_fill_max_w = track_w - 4.0
 		var pill := Panel.new()
 		pill.mouse_filter = MOUSE_FILTER_IGNORE
 		var ptex: Texture2D = catalog.texture("outbound.ui_outbound_dock_pill") if catalog else null
@@ -320,34 +481,33 @@ func _build_layout() -> void:
 			pill.add_theme_stylebox_override("panel", Style.surface(ptex))
 		else:
 			paint(pill, Color("1f3246"), 14)
-		put(self, pill, "DockPill_" + sp.key, Rect2(float(sp.cx) - 110.0, _truck_base_y + th - 14.0, 220, 66))
-		var lbl := caption(pill, "Label", Rect2(10, 4, 200, 32), "%s  0/10" % sp.name, 22 if _tall_phone else 20, INK)
+		put(self, pill, "DockPill_" + sp.key, Rect2(float(sp.cx) - pill_w * 0.5, _truck_base_y + th - 14.0, pill_w, pill_h))
+		var lbl := caption(pill, "Label", Rect2(10, 4, pill_w - 20.0, pill_h * 0.55), "0 / 10", 28 if (_tall_phone or _wide_tablet) else 22, INK)
 		_truck_lbls.append(lbl)
 
+		var track_y := roundf(pill_h * 0.65)
+		var track_h := roundf(pill_h * 0.22)
 		var ltrack := TextureRect.new()
 		ltrack.texture = catalog.texture("outbound.ui_truck_load_track") if catalog else null
 		ltrack.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ltrack.stretch_mode = TextureRect.STRETCH_SCALE
 		ltrack.mouse_filter = MOUSE_FILTER_IGNORE
-		put(pill, ltrack, "Track", Rect2(16, 38, 188, 18))
+		put(pill, ltrack, "Track", Rect2(16, track_y, track_w, track_h))
 		var lfill := TextureRect.new()
 		lfill.texture = catalog.texture("outbound.ui_truck_load_fill") if catalog else null
 		lfill.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		lfill.stretch_mode = TextureRect.STRETCH_SCALE
 		lfill.mouse_filter = MOUSE_FILTER_IGNORE
-		put(pill, lfill, "Fill", Rect2(18, 40, 0, 14))
+		put(pill, lfill, "Fill", Rect2(18, track_y + 2.0, 0, maxf(8.0, track_h - 4.0)))
 		_truck_fills.append(lfill)
 
-		var chk := TextureRect.new()
-		chk.texture = catalog.texture("outbound.icon_truck_selected_check") if catalog else null
-		chk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		chk.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		chk.mouse_filter = MOUSE_FILTER_IGNORE
-		put(pill, chk, "SelectedCheck", Rect2(174, -22, 52, 52))
-		if i == 0:
-			_check_l = chk
-		else:
-			_check_r = chk
+		var darrow := TextureRect.new()
+		darrow.texture = catalog.texture("outbound.fx_drop_arrow_" + sp.key) if catalog else null
+		darrow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		darrow.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		darrow.mouse_filter = MOUSE_FILTER_IGNORE
+		put(twrap, darrow, "DropArrow", Rect2(tw * 0.5 - 30.0, -8.0, 60, 68))
+		_truck_arrows.append(darrow)
 		_truck_nodes.append(twrap)
 
 	# --- Boxes Layer ---
@@ -356,35 +516,49 @@ func _build_layout() -> void:
 	_box_layer.mouse_filter = MOUSE_FILTER_IGNORE
 	put(self, _box_layer, "Boxes", Rect2(0, 0, 720, 1280))
 
-	# --- Left Feedback & Boss Coach (large punchy starburst with bold readable text) ---
-	_feedback_box = Panel.new()
-	_feedback_box.visible = false
-	_feedback_box.z_index = 12
-	_feedback_box.mouse_filter = MOUSE_FILTER_IGNORE
-	put(self, _feedback_box, "Feedback", Rect2(2, _belt_top_y + 188.0, 252, 174))
-	_feedback_box.pivot_offset = Vector2(126, 87)
-	_feedback_lbl = caption(_feedback_box, "Text", Rect2(26, 28, 200, 118), "", 27 if _tall_phone else 25, INK)
-
+	# --- Left Boss Card (김반장, always visible) & Right Starburst Feedback + Boost (x2) ---
+	var boss_x := -72.0 if _wide_tablet else 18.0
 	_coach_wrap = Control.new()
-	_coach_wrap.visible = false
 	_coach_wrap.mouse_filter = MOUSE_FILTER_IGNORE
-	put(self, _coach_wrap, "BossCoach", Rect2(14, _belt_top_y + 14.0, 210, 240))
+	put(self, _coach_wrap, "BossCoach", Rect2(boss_x, _fork_y - 310.0, 200, 304))
 	var cframe := TextureRect.new()
 	cframe.texture = catalog.texture("outbound.ui_boss_coach_frame") if catalog else null
 	cframe.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	cframe.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	put(_coach_wrap, cframe, "Frame", Rect2(10, 0, 120, 136))
+	put(_coach_wrap, cframe, "Frame", Rect2(0, 0, 176, 198))
 	var cbust := TextureRect.new()
 	cbust.texture = catalog.texture("brief.boss_lv1") if catalog else null
 	cbust.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	cbust.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	put(cframe, cbust, "Bust", Rect2(12, 12, 96, 96))
-	var cbub := Panel.new()
+	put(cframe, cbust, "Bust", Rect2(20, 14, 136, 130))
+	caption(cframe, "Name", Rect2(18, 154, 140, 30), "김반장", 21, INK)
+	_coach_bubble = Panel.new()
+	_coach_bubble.visible = false
 	var cbtex: Texture2D = catalog.texture("outbound.ui_boss_coach_bubble") if catalog else null
 	if cbtex:
-		cbub.add_theme_stylebox_override("panel", Style.surface(cbtex))
-	put(_coach_wrap, cbub, "Bubble", Rect2(0, 126, 208, 110))
-	_coach_lbl = caption(cbub, "Text", Rect2(14, 12, 180, 86), "물량 폭주!\n집중하십쇼!", 21, INK)
+		_coach_bubble.add_theme_stylebox_override("panel", Style.surface(cbtex))
+	put(_coach_wrap, _coach_bubble, "Bubble", Rect2(0, 202, 198, 96))
+	_coach_lbl = caption(_coach_bubble, "Text", Rect2(12, 10, 174, 76), "물량 폭주!\n집중하십쇼!", 20, INK)
+
+	var fb_x := 556.0 if _wide_tablet else 474.0
+	_feedback_box = Panel.new()
+	_feedback_box.visible = false
+	_feedback_box.z_index = 12
+	_feedback_box.mouse_filter = MOUSE_FILTER_IGNORE
+	put(self, _feedback_box, "Feedback", Rect2(fb_x, _fork_y - 336.0, 234, 162))
+	_feedback_box.pivot_offset = Vector2(117, 81)
+	_feedback_lbl = caption(_feedback_box, "Text", Rect2(24, 24, 186, 114), "", 26 if _tall_phone else 24, INK)
+
+	var boost_x := 604.0 if _wide_tablet else 522.0
+	_boost_badge = TextureRect.new()
+	_boost_badge.name = "BoostIndicator"
+	_boost_badge.texture = catalog.texture("outbound.ui_boost_indicator_x2") if catalog else null
+	_boost_badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_boost_badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_boost_badge.mouse_filter = MOUSE_FILTER_IGNORE
+	_boost_badge.modulate = Color(1, 1, 1, 0.34)
+	put(self, _boost_badge, "BoostIndicator", Rect2(boost_x, _fork_y - 160.0, 144, 144))
+	_boost_badge.pivot_offset = Vector2(72, 72)
 
 	# --- Guide Tap Banner (1160x160 -> 580x80) ---
 	_guide_banner = TextureRect.new()
@@ -392,7 +566,7 @@ func _build_layout() -> void:
 	_guide_banner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_guide_banner.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_guide_banner.mouse_filter = MOUSE_FILTER_IGNORE
-	put(self, _guide_banner, "GuideTap", Rect2(70, _fork_y + 92.0, 580, 80))
+	put(self, _guide_banner, "GuideTap", Rect2(70, _fork_y + 114.0, 580, 80))
 
 	# --- Rush Warning Vignette (full screen) ---
 	_rush_vignette = TextureRect.new()
@@ -464,23 +638,42 @@ func _run_start_countdown() -> void:
 func _input(event: InputEvent) -> void:
 	if _paused or _finished or _starting_cd or not visible:
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		var pos := get_local_mouse_position()
-		# Ignore taps on top HUD buttons
-		if Rect2(_hud.position, _hud.size).has_point(pos):
-			return
-		_switch_left = not _switch_left
-		AppState.play_sfx("S03")
-		_sync_switch_visuals(false)
+		if event.pressed:
+			# Ignore taps on top HUD buttons
+			if Rect2(_hud.position, _hud.size).has_point(pos):
+				return
+			_press_active = true
+			_press_hold_sec = 0.0
+			_press_used_boost = false
+		elif _press_active:
+			if not _press_used_boost:
+				_switch_left = not _switch_left
+				AppState.play_sfx("S03")
+				_sync_switch_visuals(false)
+			_press_active = false
+			_press_hold_sec = 0.0
+			_press_used_boost = false
+			_set_boost(false)
+
+
+func _set_boost(active: bool) -> void:
+	if _boost_active == active:
+		return
+	_boost_active = active
+	_boost_pulse = 0.0
+	if _boost_badge:
+		_boost_badge.modulate = Color.WHITE if active else Color(1, 1, 1, 0.34)
+		_boost_badge.scale = Vector2.ONE
 
 
 func _sync_switch_visuals(instant: bool) -> void:
 	_rail_l.texture = catalog.texture("outbound.belt_fork_rail_left_active" if _switch_left else "outbound.belt_fork_rail_left_inactive") if catalog else null
 	_rail_r.texture = catalog.texture("outbound.belt_fork_rail_right_inactive" if _switch_left else "outbound.belt_fork_rail_right_active") if catalog else null
-	if _check_l:
-		_check_l.visible = _switch_left
-	if _check_r:
-		_check_r.visible = not _switch_left
+	if _truck_arrows.size() >= 2:
+		_truck_arrows[0].visible = _switch_left
+		_truck_arrows[1].visible = not _switch_left
 	# Design/README: default arrow points right -> 145 deg left, 35 deg right
 	var target_deg := 145.0 if _switch_left else 35.0
 	if instant:
@@ -493,6 +686,11 @@ func _sync_switch_visuals(instant: bool) -> void:
 func _process(delta: float) -> void:
 	if _paused or _finished or _starting_cd:
 		return
+	if _press_active:
+		_press_hold_sec += delta
+		if not _press_used_boost and _press_hold_sec >= BOOST_HOLD_SEC:
+			_press_used_boost = true
+			_set_boost(true)
 	_elapsed += delta
 	_time_left = maxf(0.0, _time_left - delta)
 	_refresh_timer_only()
@@ -500,9 +698,20 @@ func _process(delta: float) -> void:
 		_finish_shift("time_up", false)
 		return
 
+	var speed_mult := 2.0 if _boost_active else 1.0
+	if _boost_active and _boost_badge:
+		_boost_pulse += delta * 9.0
+		var s := 1.03 + 0.06 * sin(_boost_pulse)
+		_boost_badge.scale = Vector2(s, s)
+	_drop_arrow_pulse += delta * 5.0
+	for a_idx: int in _truck_arrows.size():
+		var arr_n: Control = _truck_arrows[a_idx]
+		if arr_n.visible:
+			arr_n.position.y = -8.0 + 4.0 * sin(_drop_arrow_pulse)
+
 	# Scroll roller tile continuously
 	var bh := _roller_clip.size.y
-	_roller_offset = fmod(_roller_offset + _belt_speed * delta, bh)
+	_roller_offset = fmod(_roller_offset + _belt_speed * speed_mult * delta, bh)
 	_roller_a.position.y = _roller_offset
 	_roller_b.position.y = _roller_offset - bh
 
@@ -512,7 +721,7 @@ func _process(delta: float) -> void:
 		_rush_vignette.modulate.a = 0.45 + 0.35 * sin(_rush_pulse)
 
 	# Spawn parcels
-	_spawn_timer -= delta
+	_spawn_timer -= delta * speed_mult
 	if _spawn_timer <= 0.0:
 		_spawn_next_box()
 		if _rush_queue > 0:
@@ -529,16 +738,19 @@ func _process(delta: float) -> void:
 		var b: Dictionary = _boxes[i]
 		var node: Control = b.node
 		if b.state == "belt":
-			b.y = float(b.y) + _belt_speed * delta
-			node.position.y = float(b.y) - 92.0
+			b.y = float(b.y) + _belt_speed * speed_mult * delta
+			node.position.y = float(b.y) - BOX_HALF
 			if float(b.y) >= _fork_y:
 				_resolve_box_at_fork(b)
 		elif b.state == "chute":
-			b.t = float(b.t) + delta * 3.1
+			b.t = float(b.t) + delta * 3.1 * speed_mult
 			var u := clampf(float(b.t), 0.0, 1.0)
-			var dest_x := 184.0 if bool(b.routed_left) else 536.0
-			var dest_y := _truck_base_y + 90.0
-			node.position = Vector2(lerpf(360.0, dest_x, u) - 92.0, lerpf(_fork_y, dest_y, u) - 92.0)
+			var dest_x := float(_bay_xs[0]) if bool(b.routed_left) else float(_bay_xs[1])
+			var p0 := Vector2(360.0, _fork_y + 12.0)
+			var p1 := Vector2(dest_x, _fork_y + 38.0)
+			var p2 := Vector2(dest_x, _truck_base_y + 36.0)
+			var pt := p0.lerp(p1, u).lerp(p1.lerp(p2, u), u)
+			node.position = pt - Vector2(BOX_HALF, BOX_HALF)
 			if u >= 1.0:
 				_box_arrived_at_truck(b)
 				node.queue_free()
@@ -557,12 +769,21 @@ func _spawn_next_box() -> void:
 	_spawn_box(addr, is_metro, is_gold, _belt_top_y + 20.0)
 
 
+func _shape_for_address(addr: String, is_metro: bool) -> int:
+	if is_metro:
+		var idx := ShiftRules.METRO_ADDRESSES.find(addr)
+		return 1 + posmod(maxi(0, idx), 2)
+	var idx2 := ShiftRules.OTHER_ADDRESSES.find(addr)
+	return 3 + posmod(maxi(0, idx2), 2)
+
+
 func _spawn_box(addr: String, is_metro: bool, is_gold: bool, start_y: float) -> void:
-	# Enlarged 184x184 parcel box; white waybill label spans x=0.219..0.779, y=0.486..0.675 (above barcode)
-	var bsz := 184.0
+	# Option 2-B box with huge pure shape centered inside expanded white waybill (no region text)
+	var bsz := BOX_SZ
+	var shape_id := _shape_for_address(addr, is_metro)
 	var wrap := Control.new()
 	wrap.mouse_filter = MOUSE_FILTER_IGNORE
-	put(_box_layer, wrap, "Box%d" % Time.get_ticks_msec(), Rect2(360.0 - bsz * 0.5, start_y - bsz * 0.5, bsz, bsz))
+	put(_box_layer, wrap, "Box%d" % Time.get_ticks_msec(), Rect2(360.0 - BOX_HALF, start_y - BOX_HALF, bsz, bsz))
 	var tex_id := "outbound.box_parcel_gold" if is_gold else "outbound.box_parcel_default"
 	var img := TextureRect.new()
 	img.texture = catalog.texture(tex_id) if catalog else null
@@ -570,13 +791,15 @@ func _spawn_box(addr: String, is_metro: bool, is_gold: bool, start_y: float) -> 
 	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	img.mouse_filter = MOUSE_FILTER_IGNORE
 	put(wrap, img, "Img", Rect2(0, 0, bsz, bsz))
-	var fsz := 18 if addr.length() > 5 else 20
-	var lbl := caption(wrap, "Addr", Rect2(38, 90, 108, 34), addr, fsz, INK)
-	lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
-	lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_CHAR
+	var shape := TextureRect.new()
+	shape.texture = catalog.texture("outbound.icon_box_shape_%02d" % shape_id) if catalog else null
+	shape.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shape.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	shape.mouse_filter = MOUSE_FILTER_IGNORE
+	put(wrap, shape, "Shape", Rect2(BOX_HALF - 31.0, bsz * 0.635 - 31.0, 62, 62))
 	_boxes.append({
 		"node": wrap, "addr": addr, "is_metro": is_metro, "gold": is_gold,
-		"y": start_y, "state": "belt", "routed_left": true, "ok": false, "t": 0.0,
+		"shape_id": shape_id, "y": start_y, "state": "belt", "routed_left": true, "ok": false, "t": 0.0,
 	})
 
 
@@ -585,12 +808,12 @@ func _resolve_box_at_fork(b: Dictionary) -> void:
 	b.routed_left = _switch_left
 	var ok: bool = (_switch_left == bool(b.is_metro))
 	b.ok = ok
-	# Stamp check/wrong badge on box
+	# Stamp check/wrong badge at top-right corner of parcel box
 	var bdg := TextureRect.new()
 	bdg.texture = catalog.texture("outbound.badge_box_check" if ok else "outbound.badge_box_wrong") if catalog else null
 	bdg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bdg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	put(b.node, bdg, "ResultBadge", Rect2(88, 6, 54, 54))
+	put(b.node, bdg, "ResultBadge", Rect2(BOX_SZ - 52.0, -4.0, 54, 54))
 
 	if ok:
 		_delivered += 1
@@ -616,6 +839,8 @@ func _resolve_box_at_fork(b: Dictionary) -> void:
 	else:
 		_wrong_count += 1
 		_combo = 0
+		_press_used_boost = true
+		_set_boost(false)
 		var cost := ShiftRules.mistake_stamina_cost(_stamina_reduction)
 		var next_hp := ShiftRules.apply_stamina_delta(_health_pct, cost)
 		_used_health += (_health_pct - next_hp)
@@ -698,15 +923,15 @@ func _box_arrived_at_truck(b: Dictionary) -> void:
 	var tidx := 0 if bool(b.routed_left) else 1
 	_truck_counts[tidx] += 1
 	var bed: Control = _truck_beds[tidx]
-	# Sequential bottom-up (inner cab wall -> tailgate) neatly packed rows, then 2nd tier stacked on top
+	# Sequential bottom-up (inner cab wall -> tailgate) neatly packed 2-column rows on both 1st and 2nd tiers
 	var slots := [
 		Vector3(0.28, 0.83, 0.72), Vector3(0.72, 0.83, 0.72),
 		Vector3(0.28, 0.56, 0.72), Vector3(0.72, 0.56, 0.72),
-		Vector3(0.28, 0.29, 0.70), Vector3(0.72, 0.29, 0.70),
-		Vector3(0.34, 0.72, 0.68), Vector3(0.67, 0.71, 0.68),
-		Vector3(0.34, 0.44, 0.68), Vector3(0.67, 0.43, 0.68),
+		Vector3(0.28, 0.29, 0.72), Vector3(0.72, 0.29, 0.72),
+		Vector3(0.28, 0.77, 0.70), Vector3(0.72, 0.77, 0.70),
+		Vector3(0.28, 0.50, 0.70), Vector3(0.72, 0.50, 0.70),
 	]
-	var rots := [-2.0, 2.0, -1.5, 2.0, -2.0, 1.5, -3.5, 3.0, -3.0, 3.5]
+	var rots := [-1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.5, 1.5, -1.5, 1.5]
 	var slot_no: int = _truck_counts[tidx] - 1
 	var sp: Vector3 = slots[slot_no % slots.size()]
 	var sz := bed.size.x * sp.z
@@ -719,6 +944,13 @@ func _box_arrived_at_truck(b: Dictionary) -> void:
 	var px := sp.x * bed.size.x - sz * 0.5
 	var py := sp.y * bed.size.y - sz * 0.5
 	put(bed, bx, "Parcel%d" % slot_no, Rect2(px, py, sz, sz))
+	var sid := int(b.get("shape_id", 1 if tidx == 0 else 3))
+	var bshape := TextureRect.new()
+	bshape.texture = catalog.texture("outbound.icon_box_shape_%02d" % sid) if catalog else null
+	bshape.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bshape.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	bshape.mouse_filter = MOUSE_FILTER_IGNORE
+	put(bx, bshape, "Shape", Rect2(sz * 0.30, sz * 0.44, sz * 0.40, sz * 0.40))
 	bx.pivot_offset = Vector2(sz * 0.5, sz * 0.5)
 	bx.rotation_degrees = rots[slot_no % rots.size()]
 	bx.scale = Vector2(0.45, 0.45)
@@ -733,7 +965,7 @@ func _depart_truck(tidx: int) -> void:
 	_truck_counts[tidx] = 0
 	var tnode: Control = _truck_nodes[tidx]
 	var bed: Control = _truck_beds[tidx]
-	var cx := 184.0 if tidx == 0 else 536.0
+	var cx := float(_bay_xs[tidx])
 
 	var spark := TextureRect.new()
 	spark.texture = catalog.texture("outbound.fx_truck_full_spark") if catalog else null
@@ -772,24 +1004,24 @@ func _start_rush() -> void:
 	_rush_queue = 3
 	_rush_vignette.show()
 	_coach_lbl.text = "물량 폭주!\n집중하십쇼!"
-	_coach_wrap.show()
+	_coach_bubble.show()
 	_show_event_banner("outbound.ui_event_banner_rush", "물량 폭주! 3연속 집중!")
 
 
 func _end_rush() -> void:
 	_rush_active = false
 	_rush_vignette.hide()
-	_coach_wrap.hide()
+	_coach_bubble.hide()
 
 
 func _show_mistake_coach(msg: String) -> void:
 	_coach_lbl.text = msg
-	_coach_wrap.show()
+	_coach_bubble.show()
 	var tw := create_tween()
 	tw.tween_interval(1.6)
 	tw.tween_callback(func():
-		if not _rush_active and is_instance_valid(_coach_wrap):
-			_coach_wrap.hide())
+		if not _rush_active and is_instance_valid(_coach_bubble):
+			_coach_bubble.hide())
 
 
 func _show_feedback(ok: bool, msg: String) -> void:
@@ -825,14 +1057,13 @@ func _refresh_hud() -> void:
 	_goal_lbl.text = ("잔업 +%d" % (_delivered - _target)) if _overtime else ("%d / %d" % [_delivered, _target])
 	var hp_i := clampi(int(round(_health_pct)), 0, 100)
 	_hp_lbl.text = "%d%%" % hp_i
-	_hp_fill.size.x = 516.0 * clampf(_health_pct / 100.0, 0.0, 1.0)
+	_hp_fill.size.x = 464.0 * clampf(_health_pct / 100.0, 0.0, 1.0)
 	var hp_tex_id := "outbound.ui_ingame_hp_fill_critical" if hp_i <= 10 else (
 			"outbound.ui_ingame_hp_fill_normal" if hp_i >= 30 else "outbound.ui_ingame_hp_fill_warning")
 	_hp_fill.texture = catalog.texture(hp_tex_id) if catalog else null
-	var names := ["수도권", "그 외 국내"]
 	for i: int in 2:
-		_truck_lbls[i].text = "%s  %d/10" % [names[i], _truck_counts[i]]
-		_truck_fills[i].size.x = 184.0 * clampf(float(_truck_counts[i]) / 10.0, 0.0, 1.0)
+		_truck_lbls[i].text = "%d / 10" % _truck_counts[i]
+		_truck_fills[i].size.x = _dock_fill_max_w * clampf(float(_truck_counts[i]) / 10.0, 0.0, 1.0)
 		_truck_fills[i].texture = catalog.texture("outbound.ui_truck_load_fill_full" if _truck_counts[i] >= 9 else "outbound.ui_truck_load_fill") if catalog else null
 	_refresh_timer_only()
 
@@ -864,6 +1095,10 @@ func _open_pause() -> void:
 		return
 	AppState.play_sfx("S03")
 	_paused = true
+	_press_active = false
+	_press_hold_sec = 0.0
+	_press_used_boost = false
+	_set_boost(false)
 	_pause_overlay.open_pause({
 		"delivered": _delivered,
 		"target": _target,
@@ -893,6 +1128,10 @@ func _finish_shift(reason: String, gave_up: bool) -> void:
 	if _finished:
 		return
 	_finished = true
+	_press_active = false
+	_press_hold_sec = 0.0
+	_press_used_boost = false
+	_set_boost(false)
 	shift_finished.emit({
 		"shift_id": _shift_id,
 		"delivered": _delivered,

@@ -25,6 +25,7 @@ func build() -> void:
 	var vp := get_viewport_rect().size
 	_tall_phone = (vp.x / maxf(1.0, vp.y)) < 0.52
 	$BgArt.draw.connect(_draw_bg)
+	get_viewport().size_changed.connect(_on_viewport_resized)
 	_apply_responsive_layout()
 	_apply_chrome()
 	_build_fx()
@@ -65,75 +66,131 @@ func back() -> void:
 	super.back()
 
 
+func _on_viewport_resized() -> void:
+	if not is_inside_tree():
+		return
+	_save_scroll()
+	var vp := get_viewport_rect().size
+	_tall_phone = (vp.x / maxf(1.0, vp.y)) < 0.52
+	_apply_responsive_layout()
+	_apply_chrome()
+	_build_fx()
+	_build_category_tabs()
+	_render()
+	$List.scroll_vertical = int(_scroll_by_key.get(_state_key(), 0))
+	$BgArt.queue_redraw()
+	if _low_hp_modal and is_instance_valid(_low_hp_modal):
+		_open_low_hp_modal()
+
+
 func _apply_responsive_layout() -> void:
+	var safe := safe_canvas()
 	if not _tall_phone:
-		$CatTrack.position = Vector2(25, 106)
+		var top_y := maxf(20.0, safe.position.y + 12.0)
+		var dy := top_y - 20.0
+		$Header.position = Vector2(25, top_y)
+		$Header.size = Vector2(670, 78)
+		$Back.position = Vector2(36, top_y + 10.0)
+		$Back.size = Vector2(58, 59)
+		$Title.position = Vector2(120, top_y + 4.0)
+		$Title.size = Vector2(480, 70)
+		$Title.text = "랭킹"
+		$Title.add_theme_font_size_override("font_size", 38)
+		$Growth.position = Vector2(626, top_y + 10.0)
+		$Growth.size = Vector2(58, 59)
+		$CatTrack.position = Vector2(25, 106 + dy)
 		$CatTrack.size = Vector2(670, 58)
-		$CatTabs.position = Vector2(31, 112)
+		$CatTabs.position = Vector2(31, 112 + dy)
 		$CatTabs.size = Vector2(658, 46)
-		$PeriodTrack.position = Vector2(25, 172)
+		$PeriodTrack.position = Vector2(25, 172 + dy)
 		$PeriodTrack.size = Vector2(670, 58)
-		$Week.position = Vector2(33, 177)
+		$Week.position = Vector2(33, 177 + dy)
 		$Week.size = Vector2(323, 48)
-		$All.position = Vector2(364, 177)
+		$All.position = Vector2(364, 177 + dy)
 		$All.size = Vector2(323, 48)
-		$AllTimeOnly.position = Vector2(25, 172)
+		$AllTimeOnly.position = Vector2(25, 172 + dy)
 		$AllTimeOnly.size = Vector2(670, 58)
-		$CaptionPill.position = Vector2(50, 238)
+		$CaptionPill.position = Vector2(50, 238 + dy)
 		$CaptionPill.size = Vector2(620, 38)
-		$Caption.position = Vector2(60, 238)
+		$Caption.position = Vector2(60, 238 + dy)
 		$Caption.size = Vector2(600, 38)
 		$Caption.add_theme_font_size_override("font_size", 21)
-		$Podium.position = Vector2(25, 282)
+		$ErrorBanner.position = Vector2(25, 236 + dy)
+		$ErrorBanner.size = Vector2(670, 56)
+		$Podium.position = Vector2(25, 282 + dy)
 		$Podium.size = Vector2(670, 304)
-		$Table.position = Vector2(25, 594)
-		$Table.size = Vector2(670, 474)
-		$List.position = Vector2(41, 608)
-		$List.size = Vector2(638, 446)
+		var bot_end := minf(safe.end.y - 24.0, 1256.0)
+		var chall_y := bot_end - 92.0
+		var strip_y := chall_y - 86.0
+		var tbl_y := 594.0 + dy
+		var max_list_h := maxf(220.0, strip_y - 10.0 - tbl_y - 28.0)
+		var vis_rows := maxi(3, int(floorf((max_list_h + 8.0 - 6.0) / 74.0)))
+		var list_h := float(vis_rows) * 74.0 - 8.0 + 6.0
+		var tbl_h := list_h + 28.0
+		$Table.position = Vector2(25, tbl_y)
+		$Table.size = Vector2(670, tbl_h)
+		$List.position = Vector2(41, tbl_y + 14.0)
+		$List.size = Vector2(638, list_h)
+		$Strip.position = Vector2(25, strip_y)
+		$Strip.size = Vector2(670, 74)
+		$Self.position = Vector2(144, strip_y + 6.0)
+		$Self.size = Vector2(536, 62)
 		$Self.add_theme_font_size_override("font_size", 26)
+		$Challenge.position = Vector2(25, chall_y)
+		$Challenge.size = Vector2(670, 92)
 		return
-	$Header.position = Vector2(25, -142)
+	var top_y := safe.position.y + 18.0
+	var bot_end := safe.end.y - 28.0
+	$Header.position = Vector2(25, top_y)
 	$Header.size = Vector2(670, 94)
-	$Back.position = Vector2(36, -132)
+	$Back.position = Vector2(36, top_y + 10.0)
 	$Back.size = Vector2(72, 73)
-	$Title.position = Vector2(120, -138)
+	$Title.position = Vector2(120, top_y + 4.0)
 	$Title.size = Vector2(480, 86)
 	$Title.text = "✦ 랭킹 ✦"
 	$Title.add_theme_font_size_override("font_size", 44)
-	$Growth.position = Vector2(612, -132)
+	$Growth.position = Vector2(612, top_y + 10.0)
 	$Growth.size = Vector2(72, 73)
-	$CatTrack.position = Vector2(25, -38)
+	$CatTrack.position = Vector2(25, top_y + 104.0)
 	$CatTrack.size = Vector2(670, 68)
-	$CatTabs.position = Vector2(31, -32)
+	$CatTabs.position = Vector2(31, top_y + 110.0)
 	$CatTabs.size = Vector2(658, 56)
-	$PeriodTrack.position = Vector2(25, 38)
+	$PeriodTrack.position = Vector2(25, top_y + 180.0)
 	$PeriodTrack.size = Vector2(670, 68)
-	$Week.position = Vector2(33, 44)
+	$Week.position = Vector2(33, top_y + 186.0)
 	$Week.size = Vector2(323, 56)
-	$All.position = Vector2(364, 44)
+	$All.position = Vector2(364, top_y + 186.0)
 	$All.size = Vector2(323, 56)
-	$AllTimeOnly.position = Vector2(25, 38)
+	$AllTimeOnly.position = Vector2(25, top_y + 180.0)
 	$AllTimeOnly.size = Vector2(670, 68)
-	$CaptionPill.position = Vector2(40, 114)
+	$CaptionPill.position = Vector2(40, top_y + 256.0)
 	$CaptionPill.size = Vector2(640, 46)
-	$Caption.position = Vector2(50, 114)
+	$Caption.position = Vector2(50, top_y + 256.0)
 	$Caption.size = Vector2(620, 46)
 	$Caption.add_theme_font_size_override("font_size", 27)
-	$ErrorBanner.position = Vector2(25, 112)
+	$ErrorBanner.position = Vector2(25, top_y + 254.0)
 	$ErrorBanner.size = Vector2(670, 56)
 	$ErrorBanner/ErrorText.add_theme_font_size_override("font_size", 22)
-	$Podium.position = Vector2(25, 164)
+	$Podium.position = Vector2(25, top_y + 306.0)
 	$Podium.size = Vector2(670, 336)
-	$Table.position = Vector2(25, 508)
-	$Table.size = Vector2(670, 704)
-	$List.position = Vector2(41, 522)
-	$List.size = Vector2(638, 676)
-	$Strip.position = Vector2(25, 1224)
+	var chall_y := bot_end - 92.0
+	var strip_y := chall_y - 96.0
+	var tbl_y := top_y + 650.0
+	var max_list_h := maxf(280.0, strip_y - 12.0 - tbl_y - 28.0)
+	# Exact integer multiple of tall-phone row stride (row_h=86, row_step=96) so no row is half-sliced at bottom
+	var vis_rows := maxi(3, int(floorf((max_list_h + 10.0 - 6.0) / 96.0)))
+	var list_h := float(vis_rows) * 96.0 - 10.0 + 6.0
+	var tbl_h := list_h + 28.0
+	$Table.position = Vector2(25, tbl_y)
+	$Table.size = Vector2(670, tbl_h)
+	$List.position = Vector2(41, tbl_y + 14.0)
+	$List.size = Vector2(638, list_h)
+	$Strip.position = Vector2(25, strip_y)
 	$Strip.size = Vector2(670, 84)
-	$Self.position = Vector2(148, 1230)
+	$Self.position = Vector2(148, strip_y + 6.0)
 	$Self.size = Vector2(532, 72)
 	$Self.add_theme_font_size_override("font_size", 30)
-	$Challenge.position = Vector2(25, 1320)
+	$Challenge.position = Vector2(25, chall_y)
 	$Challenge.size = Vector2(670, 92)
 
 
@@ -498,8 +555,8 @@ func _render() -> void:
 	var list := Control.new()
 	list.name = "Rows"
 	var extra_count := maxi(0, rows.size() - 3)
-	var row_h: float = 82.0 if _tall_phone else 66.0
-	var row_step: float = 90.0 if _tall_phone else 74.0
+	var row_h: float = 86.0 if _tall_phone else 66.0
+	var row_step: float = 96.0 if _tall_phone else 74.0
 	list.custom_minimum_size = Vector2(626, maxi(420, int(extra_count * row_step + 12)))
 	$List.add_child(list)
 	$List.scroll_vertical = 0

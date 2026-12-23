@@ -19,20 +19,16 @@ func build() -> void:
 	var bonus: int = Gear.time_bonus(player.equipped_ids)
 	$Name.text = str(boss_info.name)
 	$Job.text = str(boss_info.job)
-	$Line.text = _wrap_korean(Data.manager_line(lv, player.equipped_ids), $Line)
 	$Target.text = "물건 %d개" % target
 	$ShiftMode.text = str(shift_plan.label)
 	$Duration.text = "%d초" % (base_duration + bonus)
 	if bonus > 0:
 		$TimeBonus.text = "장비 보너스 +%d초" % bonus
 		$TimeBonus.show()
-		$Duration.position.y = 690.0
 	else:
 		$TimeBonus.hide()
-		$Duration.position.y = 700.0
-	var canvas := stage_canvas()
-	var tall_phone := (canvas.size.x / maxf(1.0, canvas.size.y)) < 0.52
-	$FailBox/FailMsg.add_theme_font_size_override("font_size", 27 if tall_phone else 25)
+	get_viewport().size_changed.connect(_on_viewport_resized)
+	_apply_responsive_layout()
 	$Start.pressed.connect(_prepare)
 	$FailBox/Retry.pressed.connect(func():
 		AppState.play_sfx("S04")
@@ -40,6 +36,61 @@ func build() -> void:
 	$FailBox/BackLobby.pressed.connect(func():
 		AppState.play_sfx("S05")
 		closed.emit())
+
+
+func _on_viewport_resized() -> void:
+	if not is_inside_tree():
+		return
+	_apply_responsive_layout()
+
+
+func _apply_responsive_layout() -> void:
+	var canvas := stage_canvas()
+	var tall_phone := (canvas.size.x / maxf(1.0, canvas.size.y)) < 0.52
+	var nodes := [
+		$Card, $Title, $Close, $Manager, $Name, $Job, $Speech, $Line,
+		$GoalBox, $TimeBox, $GoalTitle, $TimeTitle, $Target, $ShiftMode,
+		$Duration, $TimeBonus, $Note, $Start, $FailBox,
+	]
+	for n: Control in nodes:
+		if not n.has_meta("orig_pos"):
+			n.set_meta("orig_pos", n.position)
+			n.set_meta("orig_size", n.size)
+	var center := Vector2(360.0, 604.0)
+	var k := 1.045 if tall_phone else 1.0
+	var dy := 18.0 if tall_phone else 0.0
+	for n: Control in nodes:
+		var op: Vector2 = n.get_meta("orig_pos")
+		var os: Vector2 = n.get_meta("orig_size")
+		if n == $Duration and not $TimeBonus.visible:
+			op = Vector2(op.x, 700.0)
+		n.position = center + (op - center) * k + Vector2(0.0, dy)
+		n.size = os * k
+	$Name.add_theme_font_size_override("font_size", 25 if tall_phone else 22)
+	$Job.add_theme_font_size_override("font_size", 21 if tall_phone else 18)
+	$Line.add_theme_font_size_override("font_size", 23 if tall_phone else 20)
+	$Target.add_theme_font_size_override("font_size", 36 if tall_phone else 33)
+	$ShiftMode.add_theme_font_size_override("font_size", 22 if tall_phone else 19)
+	$Duration.add_theme_font_size_override("font_size", 36 if tall_phone else 33)
+	$TimeBonus.add_theme_font_size_override("font_size", 22 if tall_phone else 19)
+	$Note.add_theme_font_size_override("font_size", 23 if tall_phone else 21)
+	$FailBox/FailMsg.add_theme_font_size_override("font_size", 27 if tall_phone else 25)
+	var fail_w := float($FailBox.size.x)
+	var fail_h := float($FailBox.size.y)
+	$FailBox/FailMsg.position = Vector2(0.0, 0.0)
+	$FailBox/FailMsg.size = Vector2(fail_w, 34.0 * k)
+	var btn_w := 270.0 * k
+	var btn_h := 89.0 * k
+	var btn_y := 34.0 * k
+	$FailBox/Retry.position = Vector2(10.0 * k, btn_y)
+	$FailBox/Retry.size = Vector2(btn_w, minf(btn_h, fail_h - btn_y))
+	$FailBox/BackLobby.position = Vector2(fail_w - 10.0 * k - btn_w, btn_y)
+	$FailBox/BackLobby.size = Vector2(btn_w, minf(btn_h, fail_h - btn_y))
+	var player := AppState.player
+	var lv := int(player.get("level", 1))
+	$Line.text = _wrap_korean(Data.manager_line(lv, player.equipped_ids), $Line)
+	if catalog:
+		_build_manager_portrait()
 
 
 func _apply_art() -> void:

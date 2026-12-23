@@ -50,140 +50,154 @@ func _on_viewport_resized() -> void:
 
 func _apply_responsive_layout() -> void:
 	var canvas := stage_canvas()
+	var safe := safe_canvas()
 	var aspect := canvas.size.x / maxf(1.0, canvas.size.y)
 	_tall_phone = aspect < 0.52
 	if _tall_phone:
-		# 630x1400 (tall phone): utilize top/bottom headroom to enlarge all text, tabs & 3-row cards like Pantry 630
+		# 630x1400 (tall phone): honor mobile safe area while enlarging text, tabs & 3-row cards
+		var hdr_top := maxf(-58.0, safe.position.y + 18.0)
+		var dy := hdr_top + 58.0
 		_content_x = 24.0
 		_content_w = 668.0
-		_scroll_bottom = minf(canvas.end.y - 110.0, 1328.0)
+		_scroll_bottom = minf(safe.end.y - 110.0, 1328.0)
 		$ScrimTop.position.y = canvas.position.y
-		$ScrimTop.size.y = 260.0
-		$Back.position = Vector2(24.0, -58.0)
+		$ScrimTop.size.y = 320.0 + dy
+		$ScrimTop.modulate = Color(1, 1, 1, 0.82)
+		$Back.position = Vector2(24.0, hdr_top)
 		$Back.size = Vector2(72.0, 76.0)
 		$Back.add_theme_font_size_override("font_size", 34)
-		$Title.position = Vector2(108.0, -56.0)
+		$Title.position = Vector2(108.0, hdr_top + 2.0)
 		$Title.size = Vector2(204.0, 72.0)
 		$Title.add_theme_font_size_override("font_size", 42)
-		$BalancePill.position = Vector2(324.0, -50.0)
+		$BalancePill.position = Vector2(324.0, hdr_top + 8.0)
 		$BalancePill.size = Vector2(224.0, 60.0)
 		$BalancePill/BalanceValue.position = Vector2(56.0, 2.0)
 		$BalancePill/BalanceValue.size = Vector2(152.0, 56.0)
 		$BalancePill/BalanceValue.add_theme_font_size_override("font_size", 25)
-		$Level.position = Vector2(560.0, -53.0)
+		$Level.position = Vector2(560.0, hdr_top + 5.0)
 		$Level.size = Vector2(132.0, 66.0)
 		$Level.add_theme_font_size_override("font_size", 29)
-		$Slots.position.y = 26.0
+		$Slots.position.y = 26.0 + dy
 		$Slots.size.y = 36.0
 		$Slots.add_theme_font_size_override("font_size", 25)
-		$SaveStatus.position.y = 26.0
+		$Slots.add_theme_constant_override("outline_size", 7)
+		$Slots.add_theme_color_override("font_shadow_color", Color(0.04, 0.08, 0.12, 0.90))
+		$Slots.add_theme_constant_override("shadow_offset_y", 2)
+		$SaveStatus.position.y = 26.0 + dy
 		$SaveStatus.size.y = 36.0
 		$SaveStatus.add_theme_font_size_override("font_size", 22)
-		$Summary.position.y = 70.0
+		$SaveStatus.add_theme_constant_override("outline_size", 7)
+		$SaveStatus.add_theme_color_override("font_shadow_color", Color(0.04, 0.08, 0.12, 0.90))
+		$SaveStatus.add_theme_constant_override("shadow_offset_y", 2)
+		$Summary.position.y = 70.0 + dy
 		$Summary.size.y = 88.0
-		$Tabs.position.y = 166.0
+		$Tabs.position.y = 166.0 + dy
 		$Tabs.size.y = 90.0
-		$MetaRow.position.y = 264.0
+		$MetaRow.position.y = 264.0 + dy
 		$MetaRow.size.y = 46.0
 		$MetaRow/MetaLeft.size.y = 44.0
 		$MetaRow/MetaRight.size.y = 44.0
 		$MetaRow/MetaLeft.add_theme_font_size_override("font_size", 23)
 		$MetaRow/MetaRight.add_theme_font_size_override("font_size", 22)
-		$ReplaceBanner.position.y = 260.0
+		$ReplaceBanner.position.y = 260.0 + dy
 		$ReplaceBanner.size.y = 52.0
 		$ReplaceBanner/ReplaceText.size.y = 44.0
 		$ReplaceBanner/ReplaceText.add_theme_font_size_override("font_size", 22)
 		$ReplaceBanner/ReplaceCancel.size.y = 44.0
 		$ReplaceBanner/ReplaceCancel.add_theme_font_size_override("font_size", 22)
-		$Scroll.position.y = 318.0
+		$Scroll.position.y = 318.0 + dy
 	elif aspect > 0.64:
 		# 960x1280 (tablet): top menu fixed (24..692), widen BG & locker opening, exact 3-row viewport with zero bottom slice
+		var dy := maxf(0.0, safe.position.y)
 		_content_x = 24.0
 		_content_w = 668.0
-		_scroll_bottom = 1248.0
-		$ScrimTop.position.y = 0.0
-		$ScrimTop.size.y = 170.0
-		$Back.position = Vector2(24.0, 20.0)
+		_scroll_bottom = minf(safe.end.y - 32.0, 1248.0)
+		$ScrimTop.position.y = canvas.position.y
+		$ScrimTop.size.y = 170.0 + dy
+		$ScrimTop.modulate = Color(1, 1, 1, 0.56)
+		$Back.position = Vector2(24.0, 20.0 + dy)
 		$Back.size = Vector2(62.0, 64.0)
 		$Back.add_theme_font_size_override("font_size", 28)
-		$Title.position = Vector2(98.0, 22.0)
+		$Title.position = Vector2(98.0, 22.0 + dy)
 		$Title.size = Vector2(212.0, 60.0)
 		$Title.add_theme_font_size_override("font_size", 34)
-		$BalancePill.position = Vector2(374.0, 28.0)
+		$BalancePill.position = Vector2(374.0, 28.0 + dy)
 		$BalancePill.size = Vector2(192.0, 50.0)
 		$BalancePill/BalanceValue.position = Vector2(46.0, 2.0)
 		$BalancePill/BalanceValue.size = Vector2(134.0, 46.0)
 		$BalancePill/BalanceValue.add_theme_font_size_override("font_size", 20)
-		$Level.position = Vector2(578.0, 24.0)
+		$Level.position = Vector2(578.0, 24.0 + dy)
 		$Level.size = Vector2(114.0, 56.0)
 		$Level.add_theme_font_size_override("font_size", 23)
-		$Slots.position.y = 90.0
+		$Slots.position.y = 90.0 + dy
 		$Slots.size.y = 32.0
 		$Slots.add_theme_font_size_override("font_size", 19)
-		$SaveStatus.position.y = 90.0
+		$SaveStatus.position.y = 90.0 + dy
 		$SaveStatus.size.y = 32.0
 		$SaveStatus.add_theme_font_size_override("font_size", 18)
-		$Summary.position.y = 130.0
+		$Summary.position.y = 130.0 + dy
 		$Summary.size.y = 70.0
-		$Tabs.position.y = 208.0
+		$Tabs.position.y = 208.0 + dy
 		$Tabs.size.y = 76.0
-		$MetaRow.position.y = 290.0
+		$MetaRow.position.y = 290.0 + dy
 		$MetaRow.size.y = 42.0
 		$MetaRow/MetaLeft.size.y = 38.0
 		$MetaRow/MetaRight.size.y = 38.0
 		$MetaRow/MetaLeft.add_theme_font_size_override("font_size", 18)
 		$MetaRow/MetaRight.add_theme_font_size_override("font_size", 18)
-		$ReplaceBanner.position.y = 288.0
+		$ReplaceBanner.position.y = 288.0 + dy
 		$ReplaceBanner.size.y = 46.0
 		$ReplaceBanner/ReplaceText.size.y = 38.0
 		$ReplaceBanner/ReplaceText.add_theme_font_size_override("font_size", 18)
 		$ReplaceBanner/ReplaceCancel.size.y = 38.0
 		$ReplaceBanner/ReplaceCancel.add_theme_font_size_override("font_size", 18)
-		$Scroll.position.y = 338.0
+		$Scroll.position.y = 338.0 + dy
 	else:
 		# 720x1280 (9:16 default): BG fixed, align top header to locker inner content width (68..652)
+		var dy := maxf(0.0, safe.position.y)
 		_content_x = 68.0
 		_content_w = 584.0
-		_scroll_bottom = 1188.0
-		$ScrimTop.position.y = 0.0
-		$ScrimTop.size.y = 170.0
-		$Back.position = Vector2(68.0, 22.0)
+		_scroll_bottom = minf(safe.end.y - 92.0, 1188.0)
+		$ScrimTop.position.y = canvas.position.y
+		$ScrimTop.size.y = 170.0 + dy
+		$ScrimTop.modulate = Color(1, 1, 1, 0.56)
+		$Back.position = Vector2(68.0, 22.0 + dy)
 		$Back.size = Vector2(58.0, 60.0)
 		$Back.add_theme_font_size_override("font_size", 28)
-		$Title.position = Vector2(136.0, 22.0)
+		$Title.position = Vector2(136.0, 22.0 + dy)
 		$Title.size = Vector2(186.0, 60.0)
 		$Title.add_theme_font_size_override("font_size", 34)
-		$BalancePill.position = Vector2(334.0, 27.0)
+		$BalancePill.position = Vector2(334.0, 27.0 + dy)
 		$BalancePill.size = Vector2(192.0, 50.0)
 		$BalancePill/BalanceValue.position = Vector2(46.0, 2.0)
 		$BalancePill/BalanceValue.size = Vector2(134.0, 46.0)
 		$BalancePill/BalanceValue.add_theme_font_size_override("font_size", 20)
-		$Level.position = Vector2(538.0, 24.0)
+		$Level.position = Vector2(538.0, 24.0 + dy)
 		$Level.size = Vector2(114.0, 56.0)
 		$Level.add_theme_font_size_override("font_size", 23)
-		$Slots.position.y = 90.0
+		$Slots.position.y = 90.0 + dy
 		$Slots.size.y = 32.0
 		$Slots.add_theme_font_size_override("font_size", 19)
-		$SaveStatus.position.y = 90.0
+		$SaveStatus.position.y = 90.0 + dy
 		$SaveStatus.size.y = 32.0
 		$SaveStatus.add_theme_font_size_override("font_size", 18)
-		$Summary.position.y = 130.0
+		$Summary.position.y = 130.0 + dy
 		$Summary.size.y = 70.0
-		$Tabs.position.y = 208.0
+		$Tabs.position.y = 208.0 + dy
 		$Tabs.size.y = 76.0
-		$MetaRow.position.y = 290.0
+		$MetaRow.position.y = 290.0 + dy
 		$MetaRow.size.y = 42.0
 		$MetaRow/MetaLeft.size.y = 38.0
 		$MetaRow/MetaRight.size.y = 38.0
 		$MetaRow/MetaLeft.add_theme_font_size_override("font_size", 18)
 		$MetaRow/MetaRight.add_theme_font_size_override("font_size", 18)
-		$ReplaceBanner.position.y = 288.0
+		$ReplaceBanner.position.y = 288.0 + dy
 		$ReplaceBanner.size.y = 46.0
 		$ReplaceBanner/ReplaceText.size.y = 38.0
 		$ReplaceBanner/ReplaceText.add_theme_font_size_override("font_size", 18)
 		$ReplaceBanner/ReplaceCancel.size.y = 38.0
 		$ReplaceBanner/ReplaceCancel.add_theme_font_size_override("font_size", 18)
-		$Scroll.position.y = 338.0
+		$Scroll.position.y = 338.0 + dy
 	$Slots.position.x = _content_x
 	$Slots.size.x = _content_w - 170.0
 	$SaveStatus.position.x = _content_x + _content_w - 170.0

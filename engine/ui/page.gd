@@ -50,6 +50,13 @@ func stage_canvas() -> Rect2:
 	return Rect2(0, 0, 720, 1280)
 
 
+func safe_canvas() -> Rect2:
+	var stage := get_parent() as Control
+	if stage and stage.has_meta("safe_rect"):
+		return stage.get_meta("safe_rect")
+	return stage_canvas()
+
+
 func draw_bg_cover(node: Control, asset_id: String) -> void:
 	var tex: Texture2D = catalog.texture(asset_id) if catalog else null
 	if not tex:
