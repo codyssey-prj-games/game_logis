@@ -68,6 +68,11 @@ static func carry_stamina_cost(count: int, reduction_pct: int) -> float:
 	return base * factor
 
 
+static func outbound_stamina_cost(reduction_pct: int) -> float:
+	var factor := 1.0 - clampf(float(reduction_pct), 0.0, 90.0) / 100.0
+	return 0.35 * factor
+
+
 static func mistake_stamina_cost(reduction_pct: int) -> float:
 	var factor := 1.0 - clampf(float(reduction_pct), 0.0, 90.0) / 100.0
 	return 0.50 * factor
@@ -124,6 +129,7 @@ static func calculate_wage(stats: Dictionary) -> Dictionary:
 			"goal_bonus": 0,
 			"overtime_pay": 0,
 			"bundle_bonus": 0,
+			"combo_bonus": 0,
 			"gold_bonus": 0,
 			"wrong_penalty": 0,
 			"total": 0,
@@ -131,10 +137,11 @@ static func calculate_wage(stats: Dictionary) -> Dictionary:
 	var base_pay := base_count * 1000
 	var goal_bonus := (5000 if first_shift else 20000) if goal_reached else 0
 	var overtime_pay := overtime_count * 1500
-	var bundle_bonus := (bundle4 + combo5) * 1000
+	var bundle_bonus := bundle4 * 1000
+	var combo_bonus := combo5 * 1000
 	var gold_bonus := gold * 3000
 	var wrong_penalty := wrong * 2000
-	var total := maxi(0, base_pay + goal_bonus + overtime_pay + bundle_bonus + gold_bonus - wrong_penalty)
+	var total := maxi(0, base_pay + goal_bonus + overtime_pay + bundle_bonus + combo_bonus + gold_bonus - wrong_penalty)
 	return {
 		"goal_reached": goal_reached,
 		"base_count": base_count,
@@ -143,6 +150,7 @@ static func calculate_wage(stats: Dictionary) -> Dictionary:
 		"goal_bonus": goal_bonus,
 		"overtime_pay": overtime_pay,
 		"bundle_bonus": bundle_bonus,
+		"combo_bonus": combo_bonus,
 		"gold_bonus": gold_bonus,
 		"wrong_penalty": wrong_penalty,
 		"total": total,

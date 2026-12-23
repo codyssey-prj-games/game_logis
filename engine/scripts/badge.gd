@@ -266,7 +266,7 @@ func _open_photo_picker() -> void:
 	for lv in range(1, 7):
 		var locked_lv: bool = lv > level
 		var base_y := (lv - 1) * row_stride + 4
-		if big and pill_tex:
+		if pill_tex:
 			var pill_bg := Panel.new()
 			pill_bg.mouse_filter = MOUSE_FILTER_IGNORE
 			pill_bg.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
@@ -275,15 +275,12 @@ func _open_photo_picker() -> void:
 				pill_bg.modulate = Color(1, 1, 1, 0.55)
 			put(content, pill_bg, "LevelBg_%d" % lv, Rect2(8.0, base_y, pill_w, pill_h))
 			var lv_lbl := caption(pill_bg, "Level_%d" % lv, Rect2(14.0, 0.0, pill_w - 28.0, pill_h - 4.0),
-					"Lv.%d %s" % [lv, Data.RANKS[lv - 1]], 24, Color.WHITE)
+					"Lv.%d %s" % [lv, Data.RANKS[lv - 1]], 24 if big else 18, Color.WHITE)
 			lv_lbl.clip_text = false
 		else:
 			var lv_lbl := caption(content, "Level_%d" % lv, Rect2(8.0, base_y, pill_w, pill_h),
-					"Lv.%d %s" % [lv, Data.RANKS[lv - 1]], 18, Color.WHITE)
-			if pill_tex:
-				lv_lbl.add_theme_stylebox_override("normal", Style.surface(pill_tex))
-			else:
-				lv_lbl.add_theme_stylebox_override("normal", Style.panel(TEAL, 18, 3))
+					"Lv.%d %s" % [lv, Data.RANKS[lv - 1]], 24 if big else 18, Color.WHITE)
+			lv_lbl.add_theme_stylebox_override("normal", Style.panel(TEAL, 18, 3))
 			if locked_lv:
 				lv_lbl.modulate = Color(1, 1, 1, 0.55)
 		for v_idx in range(3):

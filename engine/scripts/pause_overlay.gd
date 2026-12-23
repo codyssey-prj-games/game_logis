@@ -27,6 +27,8 @@ var _confirm_giveup_btn: Button
 var _confirm_lock_token := 0
 var _cd_wrap: Control
 var _cd_badge: TextureRect
+var _cd_tween: Tween
+var _shutter_tween: Tween
 
 
 func setup(cat, tall_phone: bool) -> void:
@@ -160,9 +162,8 @@ func _build_ui() -> void:
 		keep_btn.add_theme_font_size_override("font_size", 28)
 	keep_btn.pressed.connect(func():
 		AppState.play_sfx("S05")
-		_state = "pause"
-		_confirm_card.hide()
-		_pause_card.show())
+		# Plan v2.11 SHIFT-11: '계속 근무' resumes immediately via 3-2-1 without re-opening pause card
+		_start_resume_countdown())
 	_confirm_card.add_child(keep_btn)
 
 	# Confirm give up: 620x152 (1:1) — guarded with 0.6s input lock against accidental double-tap
@@ -190,7 +191,7 @@ func _build_ui() -> void:
 	_cd_wrap.name = "CountdownWrap"
 	_cd_wrap.size = Vector2(200, 200)
 	_cd_wrap.position = Vector2(cx - 100.0, cy - 100.0)
-	_cd_wrap.pivot_offset = Vector2(100, 100)
+	_cd_wrap.pivot_offset_ratio = Vector2(0.5, 0.5)
 	_cd_wrap.visible = false
 	add_child(_cd_wrap)
 
@@ -218,20 +219,28 @@ func _make_label(parent: Node, node_name: String, rect: Rect2, text: String, sz:
 
 func open_pause(info: Dictionary) -> void:
 	_countdown_token += 1
+	if _cd_tween and _cd_tween.is_valid():
+		_cd_tween.kill()
 	_overtime = bool(info.get("overtime", false))
 	_alcohol = bool(info.get("alcohol", false))
+	var job_name := str(info.get("job_name", "근무"))
 	var delivered := int(info.get("delivered", 0))
 	var target := int(info.get("target", 20))
 	var time_left := maxf(0.0, float(info.get("time_left", 0.0)))
 	var hp := clampi(int(round(float(info.get("health_pct", 100.0)))), 0, 100)
 	var mins := int(time_left) / 60
 	var secs := int(time_left) % 60
-	var head := "잔업 +%d개" % maxi(0, delivered - target) if _overtime else "진행 %d / %d개" % [delivered, target]
-	_status_lbl.text = "%s  ·  남은 시간 %02d:%02d\n현재 체력 %d%%" % [head, mins, secs, hp]
+	var head := ("%s · 잔업 +%d개" % [job_name, maxi(0, delivered - target)]) if _overtime else ("%s %d / %d개" % [job_name, delivered, target])
+	_status_lbl.text = "%s\n남은 시간 %02d:%02d  ·  체력 %d%%" % [head, mins, secs, hp]
 	_state = "pause"
 	_pause_card.show()
 	_confirm_card.hide()
 	_cd_wrap.hide()
+	if _shutter_tween and _shutter_tween.is_valid():
+		_shutter_tween.kill()
+	_shutter.position.y = 0.0
+	_pause_card.scale = Vector2.ONE
+	_pause_card.modulate.a = 1.0
 	visible = true
 
 
@@ -243,9 +252,10 @@ func _show_confirm() -> void:
 	if _alcohol:
 		bullets.append("• 술 적용 중 포기: 음주 조건은 복구 안 돼요.")
 	if bullets.is_empty():
-		bullets.append("• 잔업 중 포기 시: 기본 급여도 받지 못해요.")
-		bullets.append("• 술 적용 중 포기: 음주 조건은 복구 안 돼요.")
+		bullets.append("• 지금 포기하면 이번 판 진행 내역이 모두 초기화됩니다.")
+		bullets.append("• 일반 근무 포기 시 급여와 성장 기록이 남지 않아요.")
 	_confirm_warn.text = "\n".join(bullets)
+	_confirm_warn.show()
 	_state = "confirm"
 	_pause_card.hide()
 	_confirm_card.show()
@@ -273,13 +283,23 @@ func _start_resume_countdown() -> void:
 		var tex: Texture2D = catalog.texture("brief.cd%d" % num) if catalog else null
 		_cd_badge.texture = tex
 		_cd_wrap.scale = Vector2(0.7, 0.7)
-		var tw := create_tween()
-		tw.tween_property(_cd_wrap, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if _cd_tween and _cd_tween.is_valid():
+			_cd_tween.kill()
+		_cd_tween = _cd_wrap.create_tween()
+		_cd_tween.tween_property(_cd_wrap, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		AppState.play_sfx("S13")
 		await get_tree().create_timer(0.75).timeout
 		if not is_inside_tree() or tok != _countdown_token:
 			return
 	_cd_wrap.hide()
+	if _shutter_tween and _shutter_tween.is_valid():
+		_shutter_tween.kill()
+	_shutter_tween = create_tween()
+	_shutter_tween.tween_property(_shutter, "position:y", -size.y, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	await _shutter_tween.finished
+	if not is_inside_tree() or tok != _countdown_token:
+		return
+	_shutter.position.y = 0.0
 	_state = "hidden"
 	visible = false
 	resumed.emit()

@@ -329,7 +329,8 @@ func _shift_rules() -> void:
 	m.scenario = "ranking_pending"
 	var rk_res: Dictionary = m.settle_shift({"shift_id": "s_rank_delay", "mode": "outbound_only", "delivered": 25, "target": 20, "combo5_count": 2, "max_combo": 11, "gave_up": false, "end_health_pct": 60})
 	check(bool(rk_res.settled) and bool(rk_res.ranking_pending) and not bool(rk_res.new_record), "ranking delay settles payout without new_record")
-	check(int(rk_res.wage.bundle_bonus) == 2000 and str(rk_res.mode) == "outbound_only" and int(rk_res.max_combo) == 11, "combo5 bonus and outbound mode forwarded")
+	check(int(rk_res.wage.combo_bonus) == 2000 and str(rk_res.mode) == "outbound_only" and int(rk_res.max_combo) == 11, "combo5 bonus and outbound mode forwarded")
+	check(is_equal_approx(ShiftRules.outbound_stamina_cost(0), 0.35), "outbound stamina cost 0.35%p per box")
 	DirAccess.remove_absolute(mock_path)
 	check(HangulIme.infer_commit("난", "나", true) == "", "backspace 난->나 does not commit")
 	check(HangulIme.infer_commit("하", "핳", false) == "" and HangulIme.infer_commit("핳", "하", false) == "하", "repeated 하하")

@@ -285,6 +285,16 @@ func _build_fx() -> void:
 	if not catalog:
 		return
 	var fx_dy := -144.0 if _tall_phone else 0.0
+	var sun_tex: Texture2D = catalog.texture("ranking.fx_sunburst_rays_gold")
+	if sun_tex:
+		var sun := TextureRect.new()
+		sun.texture = sun_tex
+		sun.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sun.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		sun.mouse_filter = MOUSE_FILTER_IGNORE
+		put($Fx, sun, "Sunburst", Rect2(190, 210 + fx_dy, 340, 340))
+		sun.pivot_offset_ratio = Vector2(0.5, 0.5)
+		_fx_items.append({"node": sun, "kind": "sunburst", "delay": 0.0, "dur": 24.0})
 	var fireworks := [
 		["ranking.fx_firework_gold", Rect2(10, 236 + fx_dy, 148, 148), 0.0],
 		["ranking.fx_firework_coral", Rect2(562, 244 + fx_dy, 148, 148), 1.2],
@@ -359,7 +369,10 @@ func _update_fx() -> void:
 		var dur: float = entry.dur
 		var t: float = fposmod(_fx_time + float(entry.delay), dur) / dur
 		var kind: String = entry.kind
-		if kind == "fw":
+		if kind == "sunburst":
+			node.rotation = t * TAU
+			node.modulate.a = 0.44 + 0.16 * sin(_fx_time * 1.8)
+		elif kind == "fw":
 			var sc: float
 			var deg: float
 			var al: float
@@ -524,8 +537,9 @@ func select(period: bool) -> void:
 		$CaptionPill.hide()
 		$Caption.hide()
 		$ErrorBanner.show()
-		var cached: Array = _cached_rows.get("%s:%s" % [target_cat, "week" if target_weekly else "all"], rows)
-		rows = cached
+		var cache_key := "%s:%s" % [target_cat, "week" if target_weekly else "all"]
+		# Never display stale rows from a different category when switching tabs fails
+		rows = _cached_rows.get(cache_key, []) if _cached_rows.has(cache_key) else []
 		_render()
 		return
 	weekly = target_weekly
@@ -663,10 +677,12 @@ func _podium(index: int, nickname: String, entry: Dictionary, mine: bool) -> voi
 
 func _open_low_hp_modal() -> void:
 	_close_low_hp_modal()
+	freeze_input(true)
+	var canvas := stage_canvas()
 	var overlay := Control.new()
 	overlay.name = "LowHpModal"
 	overlay.mouse_filter = MOUSE_FILTER_STOP
-	put(self, overlay, "LowHpModal", Rect2(-240, -240, 1200, 1800))
+	put(self, overlay, "LowHpModal", canvas)
 	var dim_tex: Texture2D = catalog.texture("ranking.dim") if catalog else null
 	if dim_tex:
 		var dim_tr := TextureRect.new()
@@ -674,17 +690,17 @@ func _open_low_hp_modal() -> void:
 		dim_tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		dim_tr.stretch_mode = TextureRect.STRETCH_SCALE
 		dim_tr.mouse_filter = MOUSE_FILTER_STOP
-		put(overlay, dim_tr, "Dim", Rect2(0, 0, 1200, 1800))
+		put(overlay, dim_tr, "Dim", Rect2(Vector2.ZERO, canvas.size))
 	else:
 		var dim_rect := ColorRect.new()
 		dim_rect.color = Color(0.05, 0.08, 0.12, 0.72)
 		dim_rect.mouse_filter = MOUSE_FILTER_STOP
-		put(overlay, dim_rect, "Dim", Rect2(0, 0, 1200, 1800))
+		put(overlay, dim_rect, "Dim", Rect2(Vector2.ZERO, canvas.size))
 	# low_hp_panel: 1120x680 (1.6471:1)
 	var pw: float = 640.0 if _tall_phone else 588.0
 	var ph: float = roundf(pw * 680.0 / 1120.0)
-	var px: float = 240.0 + (720.0 - pw) * 0.5
-	var py: float = 240.0 + (1280.0 - ph) * 0.5
+	var px: float = (canvas.size.x - pw) * 0.5
+	var py: float = (canvas.size.y - ph) * 0.5
 	var card := Panel.new()
 	var panel_tex: Texture2D = catalog.texture("ranking.low_hp_panel") if catalog else null
 	if panel_tex:
@@ -726,6 +742,8 @@ func _open_low_hp_modal() -> void:
 		_save_scroll()
 		requested.emit("pantry"))
 	put(card, pantry_btn, "GoPantry", Rect2(bx0 + bw + gap, by, bw, bh))
+	overlay.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_ENABLED)
+	overlay.set_mouse_behavior_recursive(Control.MOUSE_BEHAVIOR_ENABLED)
 	_low_hp_modal = overlay
 
 
@@ -733,3 +751,4 @@ func _close_low_hp_modal() -> void:
 	if _low_hp_modal and is_instance_valid(_low_hp_modal):
 		_low_hp_modal.queue_free()
 	_low_hp_modal = null
+	freeze_input(false)

@@ -376,8 +376,13 @@ func _sync_selection() -> void:
 		var info: Dictionary = branch.nodes[selected_step - 1]
 		var pt := _map_pt(info.pos)
 		var ring_r: float = $RouteMap/SelectedRing.size.x * 0.5
-		$RouteMap/SelectedRing.position = Vector2(pt.x - ring_r, pt.y - ring_r)
-		$RouteMap/SelectedRing.show()
+		var target_pos := Vector2(pt.x - ring_r, pt.y - ring_r)
+		if $RouteMap/SelectedRing.visible:
+			var rtw := $RouteMap/SelectedRing.create_tween()
+			rtw.tween_property($RouteMap/SelectedRing, "position", target_pos, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		else:
+			$RouteMap/SelectedRing.position = target_pos
+			$RouteMap/SelectedRing.show()
 		var state_text := "달성 완료" if selected_step <= done_lv else (
 				"진행 중" if selected_step == done_lv + 1 else "미달성")
 		var tone: Color = branch.tone

@@ -328,8 +328,20 @@ func refresh() -> void:
 	for idx: int in EFFECT_META.size():
 		var meta: Dictionary = EFFECT_META[idx]
 		var key: String = meta.key
-		var cell := Control.new()
-		cell.mouse_filter = MOUSE_FILTER_IGNORE
+		var cell := Button.new()
+		cell.text = ""
+		cell.flat = true
+		var empty_sb := StyleBoxEmpty.new()
+		var hover_sb := StyleBoxFlat.new()
+		hover_sb.bg_color = Color(0.25, 0.18, 0.10, 0.08)
+		hover_sb.set_corner_radius_all(10)
+		cell.add_theme_stylebox_override("normal", empty_sb)
+		cell.add_theme_stylebox_override("focus", empty_sb)
+		cell.add_theme_stylebox_override("hover", hover_sb)
+		cell.add_theme_stylebox_override("pressed", hover_sb)
+		cell.pressed.connect(func():
+			AppState.play_sfx("S03")
+			_open_effect_guide(idx))
 		put($Summary, cell, "Effect%d" % idx, Rect2(2.0 + idx * cell_w, 2.0, cell_w, sum_h - 4.0))
 		if _tall_phone:
 			caption(cell, "Name", Rect2(4.0, 5.0, cell_w - 8.0, 32.0), meta.title, 24, Color("5a4638"))
@@ -762,7 +774,7 @@ func _info(id: String) -> void:
 	put(card, cat_pill, "CatPill", Rect2(pill_x0, pill_y, pill_w, pill_h))
 	caption(cat_pill, "Text", Rect2(0, 0, pill_w, pill_h), "%s 장비" % Data.TYPES[id[0]], 23 if big else 19, Color.WHITE)
 	var tag_pill := Panel.new()
-	tag_pill.add_theme_stylebox_override("panel", _locker_pill_style(Color("f5ebd2"), 16, 3, 2))
+	tag_pill.add_theme_stylebox_override("panel", _locker_pill_style(Color("f5ebd2"), roundi(pill_h * 0.5), 3, 0))
 	put(card, tag_pill, "TagPill", Rect2(pill_x0 + pill_w + pill_gap, pill_y, pill_w, pill_h))
 	caption(tag_pill, "Text", Rect2(4, 0, pill_w - 8.0, pill_h), Data.gear_tag(id), 22 if big else 18, Color("2b1e17"))
 	# Icon inside panel's baked rounded box (x: 32.5%..67.5%, y: 15.5%..56.5%)
@@ -851,7 +863,9 @@ func _open_purchase(id: String) -> void:
 	caption(card, "Title", Rect2(28, 250 if big else 220, cw - 56.0, 46 if big else 40), Data.GEAR[id], 33 if big else 26, INK)
 	caption(card, "Effect", Rect2(28, 296 if big else 260, cw - 56.0, 38 if big else 34), "%s  ·  %s" % [Data.TYPES[id[0]], Gear.effect_text(id)], 25 if big else 20, TEAL)
 	var summary_box := Panel.new()
-	summary_box.add_theme_stylebox_override("panel", Style.panel(Color("f5e8c8"), 16, 2))
+	var sum_sb := Style.panel(Color("f5e8c8"), 16, 2)
+	sum_sb.border_color = Color("2b1e17")
+	summary_box.add_theme_stylebox_override("panel", sum_sb)
 	var sum_w := 556.0 if big else 468.0
 	var sum_h := 104.0 if big else 92.0
 	put(card, summary_box, "Summary", Rect2((cw - sum_w) * 0.5, 342 if big else 304, sum_w, sum_h))

@@ -35,6 +35,7 @@ var paused_at := -1
 var page: Control
 var suspended: Control
 var _seen_handoff_line := false
+var _handoff_active := false
 var _handoff_tween: Tween
 
 
@@ -85,6 +86,8 @@ func _fit() -> void:
 	lobby.fit(inset)
 	if modal.visible:
 		modal.relayout()
+	if page and is_instance_valid(page) and page.has_method("_on_viewport_resized"):
+		page.call_deferred("_on_viewport_resized")
 
 
 func _boot() -> void:
@@ -157,10 +160,10 @@ func _lock(mode: String, heading: String, body: String, action: String, tag := "
 		page.freeze_input(true)
 	if lobby.visible:
 		lobby.suspend_poses()
-	lobby.process_mode = Node.PROCESS_MODE_DISABLED
-	title.process_mode = Node.PROCESS_MODE_DISABLED
-	lobby.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_DISABLED)
-	title.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_DISABLED)
+	for screen in [lobby, title]:
+		screen.process_mode = Node.PROCESS_MODE_DISABLED
+		screen.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_DISABLED)
+		screen.set_mouse_behavior_recursive(Control.MOUSE_BEHAVIOR_DISABLED)
 	modal.open(mode, heading, body, action, tag)
 
 
@@ -172,6 +175,7 @@ func _unlock() -> void:
 	for screen in [lobby, title]:
 		screen.process_mode = Node.PROCESS_MODE_INHERIT
 		screen.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_INHERITED)
+		screen.set_mouse_behavior_recursive(Control.MOUSE_BEHAVIOR_INHERITED)
 	if lobby.visible and AppState.player.get("registered", false):
 		lobby.resume_poses()
 
@@ -213,6 +217,10 @@ func _confirm(value: String) -> void:
 			if page:
 				_dispose_page(page)
 				page = null
+			lobby.suspend_poses()
+			lobby.process_mode = Node.PROCESS_MODE_DISABLED
+			lobby.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_DISABLED)
+			lobby.set_mouse_behavior_recursive(Control.MOUSE_BEHAVIOR_DISABLED)
 			var rc := PAGES["result"].instantiate()
 			rc.api = api
 			rc.catalog = catalog
@@ -279,7 +287,8 @@ func _route(id: String) -> void:
 			_dispose_page(page)
 	lobby.suspend_poses()
 	lobby.process_mode = Node.PROCESS_MODE_DISABLED
-	lobby.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	lobby.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_DISABLED)
+	lobby.set_mouse_behavior_recursive(Control.MOUSE_BEHAVIOR_DISABLED)
 	page = PAGES[id].instantiate()
 	page.api = api
 	page.catalog = catalog
@@ -311,7 +320,12 @@ func _return_to_parent() -> void:
 		catalog.release("outbound.")
 		catalog.release("pause.")
 	elif page.name == "Result":
+		var celebrate_id := ""
+		if bool(page.receipt.get("settled", false)) and bool(page.receipt.get("wage", {}).get("goal_reached", false)):
+			celebrate_id = str(page.receipt.get("shift_id", ""))
 		catalog.release("result.")
+		if not celebrate_id.is_empty():
+			lobby.trigger_celebration(celebrate_id)
 	_dispose_page(page)
 	page = suspended
 	suspended = null
@@ -357,6 +371,7 @@ func _launch_gameplay() -> void:
 		"first_shift": stage == 1,
 	}
 	if stage == 2:
+		shift_cfg["from_brief"] = true
 		_open_outbound(shift_cfg)
 	else:
 		_open_sorting(shift_cfg)
@@ -393,9 +408,12 @@ func _open_outbound(cfg: Dictionary) -> void:
 
 func _handoff_to_outbound(cfg: Dictionary) -> void:
 	# Fixed-page wipe: Sorting & Outbound stay rock-steady at (0,0); Kim's truck + safety hazard bar sweep left -> right
+	if _handoff_active:
+		return
 	if page == null:
 		_open_outbound(cfg)
 		return
+	_handoff_active = true
 	var old_page := page
 	var oc := PAGES["outbound"].instantiate()
 	oc.api = api
@@ -547,10 +565,12 @@ func _handoff_to_outbound(cfg: Dictionary) -> void:
 
 	# Let Outbound textures finish GPU upload & frame delta stabilize before starting motion (eliminates frame-0 hitch)
 	await get_tree().process_frame
-	if not is_inside_tree() or not is_instance_valid(truck):
+	if not is_inside_tree():
+		_handoff_active = false
 		return
 	await get_tree().process_frame
 	if not is_inside_tree() or not is_instance_valid(truck):
+		_handoff_active = false
 		return
 
 	# Single continuous C-infinity fast -> slow -> fast curve (zero dead stops, zero freezes, smooth time-based bob)
@@ -585,6 +605,7 @@ func _handoff_to_outbound(cfg: Dictionary) -> void:
 	_handoff_tween.tween_method(apply_step, 0.0, 1.0, dur).set_trans(Tween.TRANS_LINEAR)
 
 	await _handoff_tween.finished
+	_handoff_active = false
 	if not is_inside_tree():
 		return
 	if _handoff_tween and _handoff_tween.is_valid():
@@ -644,9 +665,10 @@ func _sound() -> void:
 func _notification(what: int) -> void:
 	if not is_node_ready():
 		return
-	if what == NOTIFICATION_APPLICATION_PAUSED:
-		paused_at = Time.get_ticks_msec()
-		AppState.set_audio_paused(true)
+	if what == NOTIFICATION_APPLICATION_PAUSED or (OS.has_feature("mobile") and what == NOTIFICATION_APPLICATION_FOCUS_OUT):
+		if what == NOTIFICATION_APPLICATION_PAUSED:
+			paused_at = Time.get_ticks_msec()
+			AppState.set_audio_paused(true)
 		if page and page.name in ["Sorting", "Outbound"]:
 			if page.has_method("_open_pause"):
 				page._open_pause()

@@ -144,6 +144,9 @@ func open(mode: String, title: String, body: String, action: String, tag := "물
 	$Confirm.disabled = false
 	$Input.editable = true
 	_layout()
+	$Dim.modulate.a = 1.0
+	$Card.modulate.a = 1.0
+	$Card.scale = Vector2.ONE
 	show()
 	if $Input.visible:
 		_reset_ime_guard()

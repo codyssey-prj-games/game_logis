@@ -10,6 +10,7 @@ var _pending_busy := false
 var _animate_stamp := true
 var _primary_cta: Button
 var _cta_can_work := true
+var _stamp_tween: Tween
 
 
 func configure(data: Dictionary) -> void:
@@ -35,6 +36,9 @@ func _on_viewport_resized() -> void:
 
 
 func _build_content() -> void:
+	if _stamp_tween and _stamp_tween.is_valid():
+		_stamp_tween.kill()
+	_stamp_tween = null
 	for c in get_children():
 		if c.name not in ["Backdrop", "BgArt"]:
 			c.queue_free()
@@ -90,8 +94,9 @@ func _build_ui() -> void:
 		paint(ribbon, GOLD if goal_reached else Color("b83226"), 18)
 	put(self, ribbon, "Ribbon", Rect2(50, top_y, 620, 140))
 	if not goal_reached:
-		var rtxt := "음주 근무 종료!" if reason == "alcohol_gameover" else "목표 미달"
-		var rlbl := caption(ribbon, "Label", Rect2(50, 4, 520, 102), rtxt, 54 if _tall_phone else 52, Color("fffdf0"))
+		var shortfall := maxi(0, target - delivered)
+		var rtxt := "음주 근무 종료!" if reason == "alcohol_gameover" else ("목표 미달 (-%d개)" % shortfall if shortfall > 0 else "목표 미달")
+		var rlbl := caption(ribbon, "Label", Rect2(50, 4, 520, 102), rtxt, 48 if _tall_phone else 46, Color("fffdf0"))
 		rlbl.add_theme_color_override("font_outline_color", Color("2b1e17"))
 		rlbl.add_theme_constant_override("outline_size", 8)
 
@@ -141,26 +146,31 @@ func _build_ui() -> void:
 		caption(sbox, "K", Rect2(4, 6, 160, 26), stats[i][0], 20, Color("6e553e"))
 		caption(sbox, "V", Rect2(4, 32, 160, 40), stats[i][1], 26 if not _tall_phone else 28, INK)
 
-	# Wage breakdown rows with dotted leader lines inside ScrollContainer (v2.10 empty receipt paper)
+	# Wage breakdown rows — all 7 Plan v2.11 lines inside ScrollContainer (including separate 연속 수당 & 황금 물건 수당)
+	var bundle_b := int(wage.get("bundle_bonus", 0))
+	var combo_b := int(wage.get("combo_bonus", 0))
+	var gold_b := int(wage.get("gold_bonus", 0))
 	var rows := [
 		["기본 작업비 (%d개)" % int(wage.get("base_count", 0)), Rules.won(int(wage.get("base_pay", 0))), INK],
 		["목표 달성 수당", ("+" + Rules.won(int(wage.get("goal_bonus", 0)))) if int(wage.get("goal_bonus", 0)) > 0 else "₩0", Color("186e56")],
 		["잔업 수당 (%d개)" % int(wage.get("overtime_count", 0)), ("+" + Rules.won(int(wage.get("overtime_pay", 0)))) if int(wage.get("overtime_pay", 0)) > 0 else "₩0", Color("186e56")],
-		["묶음 · 황금 수당", ("+" + Rules.won(int(wage.get("bundle_bonus", 0)) + int(wage.get("gold_bonus", 0)))) if (int(wage.get("bundle_bonus", 0)) + int(wage.get("gold_bonus", 0))) > 0 else "₩0", Color("186e56")],
+		["묶음 수당", ("+" + Rules.won(bundle_b)) if bundle_b > 0 else "₩0", Color("186e56")],
+		["연속 수당", ("+" + Rules.won(combo_b)) if combo_b > 0 else "₩0", Color("186e56")],
+		["황금 물건 수당", ("+" + Rules.won(gold_b)) if gold_b > 0 else "₩0", Color("186e56")],
 		["오분류 차감 (%d회)" % wrong, ("-" + Rules.won(int(wage.get("wrong_penalty", 0)))) if int(wage.get("wrong_penalty", 0)) > 0 else "₩0", Color("b83226")],
 	]
 	var row_scroll := ScrollContainer.new()
 	row_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	row_scroll.mouse_filter = MOUSE_FILTER_PASS
-	put(rec, row_scroll, "RowsScroll", Rect2(0, 262, rec_w, 230))
-	var row_step := 43.0
+	put(rec, row_scroll, "RowsScroll", Rect2(0, 260, rec_w, 232))
+	var row_step := 33.0
 	var rows_inner := Control.new()
 	rows_inner.name = "RowsInner"
-	rows_inner.custom_minimum_size = Vector2(rec_w, maxf(226.0, float(rows.size()) * row_step + 10.0))
+	rows_inner.custom_minimum_size = Vector2(rec_w, maxf(232.0, float(rows.size()) * row_step + 8.0))
 	rows_inner.mouse_filter = MOUSE_FILTER_IGNORE
 	row_scroll.add_child(rows_inner)
-	var row_y := 6.0
-	var row_font := 25 if not _tall_phone else 27
+	var row_y := 4.0
+	var row_font := 22 if not _tall_phone else 24
 	var ref_font: Font = get_theme_default_font()
 	var leader_layer := Control.new()
 	leader_layer.mouse_filter = MOUSE_FILTER_IGNORE
@@ -169,9 +179,9 @@ func _build_ui() -> void:
 	for idx: int in rows.size():
 		var r: Array = rows[idx]
 		var ry := row_y + idx * row_step
-		var kl := caption(rows_inner, "Key%d" % idx, Rect2(76, ry, 310, 38), r[0], row_font, Color("463427") if idx < 4 else Color("a8251e"))
+		var kl := caption(rows_inner, "Key%d" % idx, Rect2(76, ry, 310, 34), r[0], row_font, Color("463427") if idx < rows.size() - 1 else Color("a8251e"))
 		kl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var vl := caption(rows_inner, "Val%d" % idx, Rect2(400, ry, 194, 38), r[1], row_font, r[2])
+		var vl := caption(rows_inner, "Val%d" % idx, Rect2(400, ry, 194, 34), r[1], row_font, r[2])
 		vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		var kw := ref_font.get_string_size(r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, row_font).x
 		var vw := ref_font.get_string_size(r[1], HORIZONTAL_ALIGNMENT_RIGHT, -1, row_font).x
@@ -202,6 +212,16 @@ func _build_ui() -> void:
 	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var tv := caption(tot, "Amount", Rect2(236, 0, 270, 82), Rules.won(total_pay), 38 if not _tall_phone else 40, Color("a85b0a"))
 	tv.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	if _animate_stamp and total_pay > 0:
+		tv.text = Rules.won(0)
+		var ctw := tv.create_tween()
+		ctw.tween_method(func(v: float): tv.text = Rules.won(int(round(v))), 0.0, float(total_pay), 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if _animate_stamp:
+		rec.position.y = rec_y + 32.0
+		rec.modulate.a = 0.0
+		var rtw := rec.create_tween().set_parallel(true)
+		rtw.tween_property(rec, "position:y", rec_y, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		rtw.tween_property(rec, "modulate:a", 1.0, 0.18)
 
 	# Balance delta text + inline NEW! or '랭킹 갱신 중' pill with ample bottom margin above serrated edge
 	var show_right_tag := ranking_pending or (new_record and catalog != null)
@@ -233,24 +253,24 @@ func _build_ui() -> void:
 		stamp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		stamp.mouse_filter = MOUSE_FILTER_IGNORE
 		put(rec, stamp, "Stamp", Rect2(432, 62, 248, 106))
-		stamp.pivot_offset = Vector2(124, 53)
+		stamp.pivot_offset_ratio = Vector2(0.5, 0.5)
 		stamp.rotation_degrees = 0.0
 		if _animate_stamp:
 			stamp.scale = Vector2(2.6, 2.6)
 			stamp.modulate.a = 0.0
 			var base_rec_y := rec.position.y
-			var tw := create_tween()
-			tw.tween_interval(0.20)
-			tw.tween_property(stamp, "scale", Vector2(0.90, 0.90), 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-			tw.parallel().tween_property(stamp, "modulate:a", 1.0, 0.10)
-			tw.tween_callback(func():
+			_stamp_tween = stamp.create_tween()
+			_stamp_tween.tween_interval(0.20)
+			_stamp_tween.tween_property(stamp, "scale", Vector2(0.90, 0.90), 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+			_stamp_tween.parallel().tween_property(stamp, "modulate:a", 1.0, 0.10)
+			_stamp_tween.tween_callback(func():
 				AppState.play_sfx("S04")
 				if is_instance_valid(rec):
-					var shake := create_tween()
+					var shake := rec.create_tween()
 					shake.tween_property(rec, "position:y", base_rec_y + 5.0, 0.04)
 					shake.tween_property(rec, "position:y", base_rec_y - 3.0, 0.04)
 					shake.tween_property(rec, "position:y", base_rec_y, 0.05))
-			tw.tween_property(stamp, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			_stamp_tween.tween_property(stamp, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	# --- Bottom CTA Buttons ---
 	var btn_y := rec_y + rec_h + 18.0
@@ -327,8 +347,8 @@ func _build_gold_fx(layer: Control, top_y: float) -> void:
 		sp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		sp.mouse_filter = MOUSE_FILTER_IGNORE
 		put(layer, sp, "GoldFx%d" % idx, Rect2(positions[idx], Vector2(56, 56)))
-		sp.pivot_offset = Vector2(28, 28)
-		_fx_items.append({"node": sp, "phase": float(idx) * 1.1})
+		sp.pivot_offset_ratio = Vector2(0.5, 0.5)
+		_fx_items.append({"node": sp, "phase": float(idx) * 1.1, "confetti": (idx % ids.size() == 2), "base": positions[idx]})
 
 
 func _process(delta: float) -> void:
@@ -340,8 +360,15 @@ func _process(delta: float) -> void:
 		if not is_instance_valid(node):
 			continue
 		var w := 0.5 + 0.5 * sin(_fx_time * 2.8 + float(item.phase))
-		node.scale = Vector2.ONE * lerpf(0.7, 1.15, w)
-		node.modulate.a = lerpf(0.35, 0.95, w)
+		if bool(item.get("confetti", false)):
+			var t := fposmod(_fx_time * 0.22 + float(item.phase) * 0.2, 1.0)
+			var base: Vector2 = item.base
+			node.position = Vector2(base.x + sin(_fx_time * 2.4 + float(item.phase)) * 18.0, base.y + t * 140.0)
+			node.rotation_degrees = sin(_fx_time * 3.0 + float(item.phase)) * 28.0
+			node.modulate.a = sin(t * PI) * 0.92
+		else:
+			node.scale = Vector2.ONE * lerpf(0.7, 1.15, w)
+			node.modulate.a = lerpf(0.35, 0.95, w)
 
 
 func _build_pending_ui() -> void:
@@ -405,22 +432,43 @@ func _build_pending_ui() -> void:
 
 	_recheck_btn = Button.new()
 	_recheck_btn.name = "ReCheckBtn"
-	var rbox := Style.panel(GOLD, 16, 3)
-	rbox.border_color = INK
-	rbox.border_width_bottom = 6
-	for st: String in ["normal", "hover", "focus"]:
-		_recheck_btn.add_theme_stylebox_override(st, rbox)
-	var rpress := rbox.duplicate()
-	rpress.bg_color = Color("e8b92e")
-	rpress.border_width_bottom = 3
-	_recheck_btn.add_theme_stylebox_override("pressed", rpress)
-	_recheck_btn.add_theme_color_override("font_color", INK)
-	_recheck_btn.add_theme_color_override("font_hover_color", INK)
-	_recheck_btn.add_theme_color_override("font_pressed_color", INK)
-	_recheck_btn.text = "다시 확인"
-	_recheck_btn.add_theme_font_size_override("font_size", 25 if _tall_phone else 23)
+	# Match sibling '로비로' (result.btn_go_lobby) exact cel-shaded 2-tone glossy style & thin dark-brown outline in engine
+	var empty_sb := StyleBoxEmpty.new()
+	for st: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+		_recheck_btn.add_theme_stylebox_override(st, empty_sb)
+	_recheck_btn.draw.connect(func():
+		var w := float(_recheck_btn.size.x)
+		var h := float(_recheck_btn.size.y)
+		var is_down := _recheck_btn.button_pressed
+		var is_dis := _recheck_btn.disabled
+		var lip := 2.0 if is_down else 4.0
+		var body_h := h - lip
+		var top_col := Color("dfd2a6") if is_dis else (Color("f3c23a") if is_down else Color("ffe066"))
+		var bot_col := Color("cfc196") if is_dis else (Color("dfa91e") if is_down else Color("f6bf2e"))
+		var lip_col := Color("8c7d5e") if is_dis else Color("b88014")
+		var bdr_col := Color("2b1e17")
+		var r_lip := StyleBoxFlat.new()
+		r_lip.bg_color = lip_col
+		r_lip.border_color = bdr_col
+		r_lip.set_border_width_all(3)
+		r_lip.set_corner_radius_all(12)
+		_recheck_btn.draw_style_box(r_lip, Rect2(0, lip, w, body_h))
+		var r_body := StyleBoxFlat.new()
+		r_body.bg_color = bot_col
+		r_body.border_color = bdr_col
+		r_body.set_border_width_all(3)
+		r_body.set_corner_radius_all(12)
+		_recheck_btn.draw_style_box(r_body, Rect2(0, 0 if not is_down else 2.0, w, body_h))
+		var r_gloss := StyleBoxFlat.new()
+		r_gloss.bg_color = top_col
+		r_gloss.set_corner_radius_all(9)
+		_recheck_btn.draw_style_box(r_gloss, Rect2(3, (3.0 if not is_down else 5.0), w - 6.0, body_h * 0.48)))
+	_recheck_btn.button_down.connect(_recheck_btn.queue_redraw)
+	_recheck_btn.button_up.connect(_recheck_btn.queue_redraw)
+	_recheck_btn.text = ""
 	_recheck_btn.pressed.connect(_on_recheck_pressed)
 	put(card, _recheck_btn, "ReCheckBtn", Rect2(bx0, by, bw, bh))
+	caption(_recheck_btn, "Label", Rect2(0, 0, bw, bh - 4.0), "다시 확인", 25 if _tall_phone else 23, Color("2b1e17"))
 
 	var lobby_btn := Button.new()
 	lobby_btn.name = "PendingLobbyBtn"

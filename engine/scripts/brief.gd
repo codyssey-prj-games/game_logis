@@ -6,6 +6,8 @@ var failed := false
 var textured_start := false
 var boss_info := {}
 var shift_plan := {}
+var _cached_line := ""
+var _cd_tween: Tween
 
 
 func build() -> void:
@@ -86,9 +88,11 @@ func _apply_responsive_layout() -> void:
 	$FailBox/Retry.size = Vector2(btn_w, minf(btn_h, fail_h - btn_y))
 	$FailBox/BackLobby.position = Vector2(fail_w - 10.0 * k - btn_w, btn_y)
 	$FailBox/BackLobby.size = Vector2(btn_w, minf(btn_h, fail_h - btn_y))
-	var player := AppState.player
-	var lv := int(player.get("level", 1))
-	$Line.text = _wrap_korean(Data.manager_line(lv, player.equipped_ids), $Line)
+	if _cached_line.is_empty():
+		var player := AppState.player
+		var lv := int(player.get("level", 1))
+		_cached_line = Data.manager_line(lv, player.equipped_ids)
+	$Line.text = _wrap_korean(_cached_line, $Line)
 	if catalog:
 		_build_manager_portrait()
 
@@ -262,11 +266,8 @@ func _prepare() -> void:
 		await get_tree().create_timer(0.95).timeout
 		if not is_inside_tree():
 			return
-	_show_countdown_badge("brief.cd_go", true)
+	# Plan v2.11 BRIEF-02-3: 3-2-1 only, no GO splash or extra wait — shutter SFX and start immediately
 	AppState.play_sfx("S14")
-	await get_tree().create_timer(0.45).timeout
-	if not is_inside_tree():
-		return
 	$Countdown.hide()
 	started = true
 	busy = false

@@ -26,6 +26,15 @@ var _overtime := false
 var _paused := false
 var _starting_cd := true
 var _from_handoff := false
+var _from_brief := false
+var _outbound_goal := 20
+var _truck_departing := [false, false]
+var _truck_tweens: Array = [null, null]
+var _banner_tween: Tween
+var _coach_tween: Tween
+var _guide_tween: Tween
+var _cd_tween: Tween
+var _last_timer_sec := -1
 var _next_scripted_other := false
 var _finished := false
 
@@ -65,6 +74,7 @@ var _truck_beds: Array = []
 var _truck_fills: Array = []
 var _truck_lbls: Array = []
 var _truck_arrows: Array = []
+var _truck_checks: Array = []
 var _drop_arrow_pulse := 0.0
 var _truck_base_y := 860.0
 
@@ -132,6 +142,14 @@ func build() -> void:
 		_cd_wrap.hide()
 		_guide_banner.hide()
 		_next_scripted_other = true
+	elif _from_brief:
+		# Plan v2.11 BRIEF-02-3: Stage 2 enters directly after Brief 3-2-1 without duplicate countdown
+		_starting_cd = false
+		_cd_wrap.hide()
+		_spawn_box("경기 수원시", true, false, _belt_top_y - 24.0)
+		_spawn_elapsed = 0.0
+		_spawn_base_interval = 1.05
+		_schedule_guide_fade()
 	else:
 		_spawn_box("경기 수원시", true, false, _belt_top_y + 150.0)
 		_run_start_countdown()
@@ -193,7 +211,10 @@ func _on_viewport_resized() -> void:
 	_dock_fill_max_w = track_w - 4.0
 	for i: int in _truck_nodes.size():
 		var twrap: Control = _truck_nodes[i]
-		twrap.position = Vector2(_bay_xs[i] - tw * 0.5, _truck_base_y)
+		if not _truck_departing[i]:
+			twrap.position = Vector2(_bay_xs[i] - tw * 0.5, _truck_base_y)
+		else:
+			twrap.position.x = _bay_xs[i] - tw * 0.5
 		for si: int in 2:
 			var sicon: Control = twrap.get_node_or_null("DockShape%d" % si)
 			if sicon:
@@ -286,7 +307,9 @@ func _init_state() -> void:
 	_alcohol_risk = bool(plan.get("alcohol_risk", false))
 	_first_shift = bool(plan.get("first_shift", false))
 	_from_handoff = bool(plan.get("from_handoff", false))
+	_from_brief = bool(plan.get("from_brief", false))
 	_delivered = int(plan.get("delivered", 0))
+	_outbound_goal = maxi(1, _target - _delivered) if _from_handoff else _target
 	_bundle4_count = int(plan.get("bundle4_count", 0))
 	_gold_count = int(plan.get("gold_count", 0))
 	_wrong_count = int(plan.get("wrong_count", 0))
@@ -447,6 +470,7 @@ func _build_layout() -> void:
 	_truck_fills.clear()
 	_truck_lbls.clear()
 	_truck_arrows.clear()
+	_truck_checks.clear()
 	var canvas_bays := stage_canvas()
 	if _wide_tablet:
 		# Keep trucks inside outer yellow bays while aligned directly under 1:1 curved fork rail exits
@@ -535,6 +559,14 @@ func _build_layout() -> void:
 		darrow.mouse_filter = MOUSE_FILTER_IGNORE
 		put(twrap, darrow, "DropArrow", Rect2(tw * 0.5 - 30.0, -8.0, 60, 68))
 		_truck_arrows.append(darrow)
+		var schk := TextureRect.new()
+		schk.texture = catalog.texture("outbound.icon_truck_selected_check") if catalog else null
+		schk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		schk.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		schk.mouse_filter = MOUSE_FILTER_IGNORE
+		put(twrap, schk, "SelectedCheck", Rect2(tw - 50.0, -14.0, 52, 52))
+		schk.pivot_offset_ratio = Vector2(0.5, 0.5)
+		_truck_checks.append(schk)
 		_truck_nodes.append(twrap)
 
 	# --- Boxes Layer ---
@@ -644,7 +676,7 @@ func _build_layout() -> void:
 	_cd_wrap = Control.new()
 	_cd_wrap.size = Vector2(180, 180)
 	_cd_wrap.position = Vector2(270, _fork_y - 220)
-	_cd_wrap.pivot_offset = Vector2(90, 90)
+	_cd_wrap.pivot_offset_ratio = Vector2(0.5, 0.5)
 	_cd_wrap.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_cd_wrap)
 	_cd_badge = TextureRect.new()
@@ -668,8 +700,10 @@ func _run_start_countdown() -> void:
 	for num: int in [3, 2, 1]:
 		_cd_badge.texture = catalog.texture("brief.cd%d" % num) if catalog else null
 		_cd_wrap.scale = Vector2(0.7, 0.7)
-		var tw := create_tween()
-		tw.tween_property(_cd_wrap, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if _cd_tween and _cd_tween.is_valid():
+			_cd_tween.kill()
+		_cd_tween = _cd_wrap.create_tween()
+		_cd_tween.tween_property(_cd_wrap, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		AppState.play_sfx("S13")
 		await get_tree().create_timer(0.75).timeout
 		if not is_inside_tree():
@@ -678,10 +712,18 @@ func _run_start_countdown() -> void:
 	_starting_cd = false
 	_spawn_elapsed = 0.0
 	_spawn_base_interval = 1.05
-	var tw2 := create_tween()
-	tw2.tween_interval(2.0)
-	tw2.tween_property(_guide_banner, "modulate:a", 0.0, 0.4)
-	tw2.tween_callback(func(): _guide_banner.hide())
+	_schedule_guide_fade()
+
+
+func _schedule_guide_fade() -> void:
+	if _guide_banner == null or not _guide_banner.visible:
+		return
+	if _guide_tween and _guide_tween.is_valid():
+		_guide_tween.kill()
+	_guide_tween = _guide_banner.create_tween()
+	_guide_tween.tween_interval(2.0)
+	_guide_tween.tween_property(_guide_banner, "modulate:a", 0.0, 0.4)
+	_guide_tween.tween_callback(func(): _guide_banner.hide())
 
 
 func _boost_hit_rect() -> Rect2:
@@ -744,9 +786,7 @@ func _play_boost_idle_anim() -> void:
 	_boost_tween.tween_property(_boost_badge, "scale", Vector2(1.035, 1.035), 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if _boost_shadow:
 		_boost_tween.tween_property(_boost_shadow, "position:y", 12.0, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_boost_tween.set_parallel(false)
-	_boost_tween.set_parallel(true)
-	_boost_tween.tween_property(_boost_badge, "position:y", _boost_base_pos.y, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_boost_tween.chain().tween_property(_boost_badge, "position:y", _boost_base_pos.y, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_boost_tween.tween_property(_boost_badge, "scale", Vector2.ONE, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if _boost_shadow:
 		_boost_tween.tween_property(_boost_shadow, "position:y", 8.0, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -807,6 +847,15 @@ func _sync_switch_visuals(instant: bool) -> void:
 	if _truck_arrows.size() >= 2:
 		_truck_arrows[0].visible = _switch_left
 		_truck_arrows[1].visible = not _switch_left
+	if _truck_checks.size() >= 2:
+		for ci: int in 2:
+			var chk: TextureRect = _truck_checks[ci]
+			var show_chk := (ci == 0 and _switch_left) or (ci == 1 and not _switch_left)
+			chk.visible = show_chk
+			if show_chk and not instant:
+				chk.scale = Vector2(0.55, 0.55)
+				var ctw := chk.create_tween()
+				ctw.tween_property(chk, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	# Design/README: default arrow points right -> 145 deg left, 35 deg right
 	var target_deg := 145.0 if _switch_left else 35.0
 	if _switch_tween and _switch_tween.is_valid():
@@ -884,7 +933,18 @@ func _process(delta: float) -> void:
 			var p1 := Vector2(dest_x, _fork_y + 38.0)
 			var p2 := Vector2(dest_x, _truck_base_y + 36.0)
 			var pt := p0.lerp(p1, u).lerp(p1.lerp(p2, u), u)
-			node.position = pt - Vector2(BOX_HALF, BOX_HALF)
+			node.pivot_offset_ratio = Vector2(0.5, 0.5)
+			if bool(b.ok):
+				node.position = pt - Vector2(BOX_HALF, BOX_HALF)
+				var dir_sign := -1.0 if bool(b.routed_left) else 1.0
+				node.rotation_degrees = dir_sign * 10.0 * sin(u * PI)
+				var sc := lerpf(1.0, 0.72, u * u)
+				node.scale = Vector2(sc, sc)
+			else:
+				var miss_dir := -1.0 if bool(b.routed_left) else 1.0
+				node.position = pt + Vector2(miss_dir * 46.0 * u * u, -24.0 * sin(u * PI)) - Vector2(BOX_HALF, BOX_HALF)
+				node.rotation_degrees = miss_dir * 34.0 * u
+				node.modulate.a = clampf(1.0 - maxf(0.0, (u - 0.45) / 0.55), 0.0, 1.0)
 			if u >= 1.0:
 				_box_arrived_at_truck(b)
 				node.queue_free()
@@ -894,7 +954,7 @@ func _process(delta: float) -> void:
 func _spawn_next_box() -> void:
 	if _next_scripted_other:
 		_next_scripted_other = false
-		_spawn_box("부산 남구", false, false, _belt_top_y + 20.0)
+		_spawn_box("부산 남구", false, false, _belt_top_y - 42.0)
 		return
 	var is_metro := _rng.randf() < 0.5
 	var pool: Array = ShiftRules.METRO_ADDRESSES if is_metro else ShiftRules.OTHER_ADDRESSES
@@ -948,6 +1008,10 @@ func _resolve_box_at_fork(b: Dictionary) -> void:
 	bdg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bdg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	put(b.node, bdg, "ResultBadge", Rect2(BOX_SZ - 52.0, -4.0, 54, 54))
+	bdg.pivot_offset_ratio = Vector2(0.5, 0.5)
+	bdg.scale = Vector2(0.4, 0.4)
+	var bdg_tw := bdg.create_tween()
+	bdg_tw.tween_property(bdg, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	if ok:
 		_delivered += 1
@@ -959,13 +1023,13 @@ func _resolve_box_at_fork(b: Dictionary) -> void:
 		var hit_combo5 := (_combo > 0 and _combo % 5 == 0)
 		if hit_combo5:
 			_combo5_count += 1
-		var cost := ShiftRules.carry_stamina_cost(1, _stamina_reduction)
+		var cost := ShiftRules.outbound_stamina_cost(_stamina_reduction)
 		var next_hp := ShiftRules.apply_stamina_delta(_health_pct, cost)
 		_used_health += (_health_pct - next_hp)
 		_health_pct = next_hp
 		AppState.play_sfx("S04")
 		var ok_msg := ("+1개 · %d연속!\n+₩1,000" % _combo) if hit_combo5 else ("+1개\n%d연속" % _combo)
-		_show_feedback(true, ok_msg)
+		_show_feedback(true, ok_msg, hit_combo5)
 		if not _overtime and _delivered >= _target:
 			_overtime = true
 			_show_event_banner("outbound.ui_event_banner_outbound_overtime", "출고 잔업! (+₩1,500/개)")
@@ -974,8 +1038,7 @@ func _resolve_box_at_fork(b: Dictionary) -> void:
 	else:
 		_wrong_count += 1
 		_combo = 0
-		_boost_pointer_id = -99
-		_set_boost(false)
+		# Plan v2.11 #4: Boost releases on finger up / pause / end (no forced cancel on misroute)
 		var cost := ShiftRules.mistake_stamina_cost(_stamina_reduction)
 		var next_hp := ShiftRules.apply_stamina_delta(_health_pct, cost)
 		_used_health += (_health_pct - next_hp)
@@ -1086,10 +1149,10 @@ func _box_arrived_at_truck(b: Dictionary) -> void:
 	bshape.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	bshape.mouse_filter = MOUSE_FILTER_IGNORE
 	put(bx, bshape, "Shape", Rect2(sz * 0.30, sz * 0.44, sz * 0.40, sz * 0.40))
-	bx.pivot_offset = Vector2(sz * 0.5, sz * 0.5)
+	bx.pivot_offset_ratio = Vector2(0.5, 0.5)
 	bx.rotation_degrees = rots[slot_no % rots.size()]
 	bx.scale = Vector2(0.45, 0.45)
-	var tw := create_tween()
+	var tw := bx.create_tween()
 	tw.tween_property(bx, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if _truck_counts[tidx] >= 10:
 		_depart_truck(tidx)
@@ -1098,8 +1161,11 @@ func _box_arrived_at_truck(b: Dictionary) -> void:
 
 func _depart_truck(tidx: int) -> void:
 	_truck_counts[tidx] = 0
+	_truck_departing[tidx] = true
 	var tnode: Control = _truck_nodes[tidx]
 	var bed: Control = _truck_beds[tidx]
+	# Snapshot only already-loaded boxes so boxes arriving during departure stay on the next truck (Plan #4-3)
+	var departing_items: Array = bed.get_children().duplicate()
 	var cx := float(_bay_xs[tidx])
 
 	var spark := TextureRect.new()
@@ -1107,71 +1173,118 @@ func _depart_truck(tidx: int) -> void:
 	spark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	spark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	put(_fx_layer, spark, "Spark%d" % Time.get_ticks_msec(), Rect2(cx - 96, _truck_base_y - 20, 192, 128))
+	spark.pivot_offset_ratio = Vector2(0.5, 0.5)
+	spark.scale = Vector2(0.5, 0.5)
 
 	var bub := TextureRect.new()
 	bub.texture = catalog.texture("outbound.ui_truck_depart_bubble") if catalog else null
 	bub.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bub.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	put(_fx_layer, bub, "Bub%d" % Time.get_ticks_msec(), Rect2(cx - 80, _truck_base_y - 68, 160, 80))
+	bub.pivot_offset_ratio = Vector2(0.5, 0.8)
+	bub.scale = Vector2(0.6, 0.6)
 
 	var puff := TextureRect.new()
 	puff.texture = catalog.texture("outbound.fx_truck_exhaust_puff") if catalog else null
 	puff.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	puff.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	put(_fx_layer, puff, "Puff%d" % Time.get_ticks_msec(), Rect2(cx - 48, _truck_base_y + 240, 96, 96))
+	puff.pivot_offset_ratio = Vector2(0.5, 0.5)
+	puff.scale = Vector2(0.6, 0.6)
 
-	var tw := create_tween()
+	var sl_tex: Texture2D = catalog.texture("outbound.fx_truck_depart_speedlines") if catalog else null
+	var dsl: TextureRect = null
+	if sl_tex:
+		dsl = TextureRect.new()
+		dsl.texture = sl_tex
+		dsl.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		dsl.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		dsl.mouse_filter = MOUSE_FILTER_IGNORE
+		put(_fx_layer, dsl, "DepartSL%d" % Time.get_ticks_msec(), Rect2(cx - 110, _truck_base_y - 36, 220, 180))
+
+	if _truck_tweens[tidx] and _truck_tweens[tidx].is_valid():
+		_truck_tweens[tidx].kill()
+	var tw := tnode.create_tween()
+	_truck_tweens[tidx] = tw
 	tw.tween_property(tnode, "position:y", _truck_base_y + 320.0, 0.30).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_callback(func(): clear_list(bed))
-	tw.tween_property(tnode, "position:y", _truck_base_y, 0.30).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func():
+		for old_item in departing_items:
+			if is_instance_valid(old_item):
+				old_item.queue_free())
+	tw.tween_interval(0.06)
+	tw.tween_property(tnode, "position:y", _truck_base_y, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func(): _truck_departing[tidx] = false)
 
-	var tw2 := create_tween()
-	tw2.tween_property(spark, "modulate:a", 0.0, 0.6)
-	tw2.parallel().tween_property(bub, "modulate:a", 0.0, 0.85)
-	tw2.parallel().tween_property(puff, "modulate:a", 0.0, 0.65)
+	var tw2 := _fx_layer.create_tween()
+	tw2.set_parallel(true)
+	tw2.tween_property(spark, "scale", Vector2(1.25, 1.25), 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw2.tween_property(spark, "modulate:a", 0.0, 0.40).set_delay(0.20)
+	tw2.tween_property(bub, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw2.tween_property(bub, "position:y", bub.position.y - 24.0, 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw2.tween_property(bub, "modulate:a", 0.0, 0.35).set_delay(0.50)
+	tw2.tween_property(puff, "scale", Vector2(1.35, 1.35), 0.50).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw2.tween_property(puff, "position:y", puff.position.y - 28.0, 0.55)
+	tw2.tween_property(puff, "modulate:a", 0.0, 0.45).set_delay(0.18)
+	if dsl:
+		tw2.tween_property(dsl, "position:y", dsl.position.y + 80.0, 0.35)
+		tw2.tween_property(dsl, "modulate:a", 0.0, 0.35)
+	tw2.set_parallel(false)
 	tw2.tween_callback(func():
-		for n in [spark, bub, puff]:
-			if is_instance_valid(n): n.queue_free())
+		for n in [spark, bub, puff, dsl]:
+			if n and is_instance_valid(n): n.queue_free())
 
 
 func _start_rush() -> void:
 	_rush_active = true
 	_rush_queue = 3
+	_rush_pulse = 0.0
+	_rush_vignette.modulate.a = 0.0
 	_rush_vignette.show()
 	_coach_lbl.text = "물량 폭주!\n집중하십쇼!"
+	_coach_bubble.modulate.a = 1.0
 	_coach_bubble.show()
 	_show_event_banner("outbound.ui_event_banner_rush", "물량 폭주! 3연속 집중!")
 
 
 func _end_rush() -> void:
 	_rush_active = false
+	_rush_vignette.modulate.a = 1.0
 	_rush_vignette.hide()
 	_coach_bubble.hide()
 
 
 func _show_mistake_coach(msg: String) -> void:
 	_coach_lbl.text = msg
+	_coach_bubble.modulate.a = 1.0
 	_coach_bubble.show()
-	var tw := create_tween()
-	tw.tween_interval(1.6)
-	tw.tween_callback(func():
+	if _coach_tween and _coach_tween.is_valid():
+		_coach_tween.kill()
+	_coach_tween = _coach_bubble.create_tween()
+	_coach_tween.tween_interval(1.6)
+	_coach_tween.tween_property(_coach_bubble, "modulate:a", 0.0, 0.20)
+	_coach_tween.tween_callback(func():
 		if not _rush_active and is_instance_valid(_coach_bubble):
-			_coach_bubble.hide())
+			_coach_bubble.hide()
+			_coach_bubble.modulate.a = 1.0)
 
 
-func _show_feedback(ok: bool, msg: String) -> void:
+func _show_feedback(ok: bool, msg: String, emphasize := false) -> void:
 	var tex: Texture2D = catalog.texture("outbound.ui_feedback_ok_panel" if ok else "outbound.ui_feedback_wrong_panel") if catalog else null
 	if tex:
 		_feedback_box.add_theme_stylebox_override("panel", Style.surface(tex))
 	_feedback_lbl.add_theme_color_override("font_color", INK if ok else Color("b51a14"))
 	_feedback_lbl.text = msg
+	_feedback_box.pivot_offset_ratio = Vector2(0.5, 0.5)
 	_feedback_box.modulate.a = 1.0
-	_feedback_box.scale = Vector2(0.78, 0.78)
+	_feedback_box.scale = Vector2(0.72, 0.72)
 	_feedback_box.show()
 	if _feedback_tween and _feedback_tween.is_valid():
 		_feedback_tween.kill()
-	_feedback_tween = create_tween()
-	_feedback_tween.tween_property(_feedback_box, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_feedback_tween = _feedback_box.create_tween()
+	var peak := Vector2(1.12, 1.12) if emphasize else Vector2.ONE
+	_feedback_tween.tween_property(_feedback_box, "scale", peak, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if emphasize:
+		_feedback_tween.tween_property(_feedback_box, "scale", Vector2.ONE, 0.10)
 	_feedback_tween.tween_interval(1.05)
 	_feedback_tween.tween_property(_feedback_box, "modulate:a", 0.0, 0.25)
 	_feedback_tween.tween_callback(func(): _feedback_box.hide())
@@ -1182,14 +1295,21 @@ func _show_event_banner(tex_id: String, msg: String) -> void:
 	_event_lbl.text = msg
 	_event_banner.modulate.a = 1.0
 	_event_banner.show()
-	var tw := create_tween()
-	tw.tween_interval(1.3)
-	tw.tween_property(_event_banner, "modulate:a", 0.0, 0.35)
-	tw.tween_callback(func(): _event_banner.hide())
+	if _banner_tween and _banner_tween.is_valid():
+		_banner_tween.kill()
+	_banner_tween = _event_banner.create_tween()
+	_banner_tween.tween_interval(1.3)
+	_banner_tween.tween_property(_event_banner, "modulate:a", 0.0, 0.35)
+	_banner_tween.tween_callback(func(): _event_banner.hide())
 
 
 func _refresh_hud() -> void:
-	_goal_lbl.text = ("잔업 +%d" % (_delivered - _target)) if _overtime else ("%d / %d" % [_delivered, _target])
+	if _overtime:
+		_goal_lbl.text = "잔업 +%d" % maxi(0, _delivered - _target)
+	elif _from_handoff:
+		_goal_lbl.text = "%d / %d" % [_outbound_done, _outbound_goal]
+	else:
+		_goal_lbl.text = "%d / %d" % [_delivered, _target]
 	var hp_i := clampi(int(round(_health_pct)), 0, 100)
 	_hp_lbl.text = "%d%%" % hp_i
 	_hp_fill.size.x = 464.0 * clampf(_health_pct / 100.0, 0.0, 1.0)
@@ -1205,6 +1325,9 @@ func _refresh_hud() -> void:
 
 func _refresh_timer_only() -> void:
 	var sec := ceili(_time_left)
+	if sec == _last_timer_sec:
+		return
+	_last_timer_sec = sec
 	_timer_lbl.text = "%02d:%02d" % [sec / 60, sec % 60]
 	var urgent := sec <= 10
 	_timer_lbl.add_theme_color_override("font_color", Color("c92f25") if urgent else Color("14535a"))
@@ -1232,9 +1355,12 @@ func _open_pause() -> void:
 	_paused = true
 	_boost_pointer_id = -99
 	_set_boost(false)
+	_hud.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_DISABLED)
+	_hud.set_mouse_behavior_recursive(Control.MOUSE_BEHAVIOR_DISABLED)
 	_pause_overlay.open_pause({
-		"delivered": _delivered,
-		"target": _target,
+		"job_name": "물류왕",
+		"delivered": _outbound_done if _from_handoff else _delivered,
+		"target": _outbound_goal if _from_handoff else _target,
 		"time_left": _time_left,
 		"health_pct": _health_pct,
 		"overtime": _overtime,
@@ -1244,6 +1370,8 @@ func _open_pause() -> void:
 
 func _on_pause_resumed() -> void:
 	_paused = false
+	_hud.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_INHERITED)
+	_hud.set_mouse_behavior_recursive(Control.MOUSE_BEHAVIOR_INHERITED)
 
 
 func _on_pause_gave_up() -> void:

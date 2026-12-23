@@ -1,11 +1,22 @@
 extends "res://ui/page.gd"
 
+const FILTERS := [
+	{"id": "all", "label": "전체"},
+	{"id": "basic", "label": "기본"},
+	{"id": "alcohol", "label": "술·안주"},
+	{"id": "fun", "label": "병맛"},
+]
 var stock: Control
 var product_cards := {}
 var serial := 0
 var toast_token := 0
 var drop_token := 0
 var last_toast := ""
+var _filter := "all"
+var _filter_bar: Control
+var _filter_btns := {}
+var _drop_tween: Tween
+var _toast_tween: Tween
 var _inner_x := 20.0
 var _inner_w := 680.0
 var _glass_y := 366.0
@@ -33,6 +44,7 @@ func build() -> void:
 	stock.name = "Products"
 	stock.size_flags_horizontal = SIZE_EXPAND_FILL
 	$Stock.add_child(stock)
+	_build_filter_bar()
 	api.refresh_rest_day()
 	AppState.apply_player(api.profile)
 	_apply_responsive_layout()
@@ -51,8 +63,10 @@ func _on_viewport_resized() -> void:
 
 func _pantry_bg_rect() -> Rect2:
 	var canvas := stage_canvas()
+	var safe := safe_canvas()
+	var top_pad := maxf(0.0, safe.position.y - canvas.position.y)
 	var aspect := canvas.size.x / maxf(1.0, canvas.size.y)
-	var bg_h := canvas.size.y
+	var bg_h := canvas.size.y - top_pad
 	var bg_w: float
 	if aspect < 0.70:
 		# 630x1400 & 720x1280: relax aspect horizontally just enough so entire inner bezel (8.5%..91.5%) stays unclipped
@@ -61,7 +75,68 @@ func _pantry_bg_rect() -> Rect2:
 		# 960x1280 (3:4 tablet) & wider: keep exact 1:1 original aspect ratio
 		bg_w = bg_h * (1920.0 / 2560.0)
 	var bg_size := Vector2(bg_w, bg_h)
-	return Rect2(canvas.get_center() - bg_size * 0.5, bg_size)
+	return Rect2(Vector2(canvas.get_center().x - bg_w * 0.5, canvas.position.y + top_pad), bg_size)
+
+
+func _build_filter_bar() -> void:
+	_filter_bar = Control.new()
+	_filter_bar.name = "FilterBar"
+	add_child(_filter_bar)
+	_filter_btns.clear()
+	for f: Dictionary in FILTERS:
+		var fid: String = f.id
+		var btn := Button.new()
+		btn.name = "Filter_" + fid
+		btn.text = str(f.label)
+		btn.pressed.connect(func():
+			if _filter == fid:
+				return
+			AppState.play_sfx("S03")
+			_filter = fid
+			$Stock.scroll_vertical = 0
+			_sync_filter_bar()
+			_rebuild_cards()
+			refresh())
+		_filter_bar.add_child(btn)
+		_filter_btns[fid] = btn
+
+
+func _sync_filter_bar() -> void:
+	if _filter_bar == null:
+		return
+	var act_tex: Texture2D = catalog.texture("pantry.filter_chip_active") if catalog else null
+	var def_tex: Texture2D = catalog.texture("pantry.filter_chip_default") if catalog else null
+	for f: Dictionary in FILTERS:
+		var fid: String = f.id
+		var btn: Button = _filter_btns.get(fid)
+		if btn == null:
+			continue
+		var active := (_filter == fid)
+		var tex := act_tex if active else def_tex
+		if tex:
+			var sb := Style.surface(tex)
+			for st: String in ["normal", "hover", "pressed", "focus"]:
+				btn.add_theme_stylebox_override(st, sb)
+		else:
+			Style.button(btn, GOLD if active else PAPER)
+		var col := INK if active else Color("4a3828")
+		btn.add_theme_color_override("font_color", col)
+		btn.add_theme_color_override("font_hover_color", col)
+		btn.add_theme_color_override("font_pressed_color", col)
+		btn.add_theme_font_size_override("font_size", 22 if _tall_phone else 19)
+
+
+func _matches_filter(product: Dictionary) -> bool:
+	var grp := str(product.get("group", ""))
+	match _filter:
+		"basic":
+			return grp == "기본"
+		"alcohol":
+			return grp in ["술", "안주"]
+		"fun":
+			return grp == "병맛"
+		_:
+			return true
 
 
 func _apply_responsive_layout() -> void:
@@ -174,6 +249,20 @@ func _apply_responsive_layout() -> void:
 	_fit_rest_font()
 	# Alcohol banner stays hidden (moved into scrollable alcohol shelf sticker + top header chip so cards never shift)
 	$AlcoholBanner.hide()
+	var filter_h := 50.0 if _tall_phone else 44.0
+	var filter_gap := 8.0
+	_glass_y = glass_top + filter_h + 10.0
+	_glass_h = (glass_bot - _glass_y) - 4.0
+	if _filter_bar:
+		_filter_bar.position = Vector2(_inner_x + 10.0, glass_top + 6.0)
+		_filter_bar.size = Vector2(_inner_w - 20.0, filter_h)
+		var fw := floorf((_filter_bar.size.x - filter_gap * 3.0) / 4.0)
+		for fi: int in FILTERS.size():
+			var fbtn: Button = _filter_btns.get(FILTERS[fi].id)
+			if fbtn:
+				fbtn.position = Vector2(fi * (fw + filter_gap), 0.0)
+				fbtn.size = Vector2(fw, filter_h)
+		_sync_filter_bar()
 	$Case.position = Vector2(_inner_x, glass_top)
 	$Case.size = Vector2(_inner_w, glass_bot - glass_top)
 	$Stock.position = Vector2(_inner_x, _glass_y)
@@ -206,9 +295,14 @@ func _rebuild_cards() -> void:
 	_card_h = floorf((_glass_h - 12.0 - row_gap * (visible_rows - 1)) / float(visible_rows))
 	_row_stride = _card_h + row_gap
 	var scroll_inner_w := _inner_w - 24.0
-	var col_gap := 12.0
-	var card_w := floorf((scroll_inner_w - col_gap) * 0.5)
-	var rows := ceili(Data.PRODUCTS.size() / 2.0)
+	var cols := 3 if _wide_tablet else 2
+	var col_gap := 10.0 if cols == 3 else 12.0
+	var card_w := floorf((scroll_inner_w - col_gap * float(cols - 1)) / float(cols))
+	var visible_ids: Array[String] = []
+	for pid: String in Data.PRODUCTS:
+		if _matches_filter(Data.PRODUCTS[pid]):
+			visible_ids.append(pid)
+	var rows := ceili(float(visible_ids.size()) / float(cols))
 	stock.custom_minimum_size = Vector2(scroll_inner_w, rows * _row_stride + 14.0)
 	# Card internal vertical zones scaled cleanly from card_h (inner cream art well = 7.2%..49.6%)
 	var well_top := _card_h * 0.0723
@@ -225,10 +319,10 @@ func _rebuild_cards() -> void:
 	var price_y := floorf(_card_h - price_h - (16.0 if tall_phone else 14.0))
 	var price_w := card_w - 30.0
 	var i := 0
-	for id: String in Data.PRODUCTS:
+	for id: String in visible_ids:
 		var product: Dictionary = Data.PRODUCTS[id]
-		var col := i % 2
-		var row := i / 2
+		var col := i % cols
+		var row := i / cols
 		var card := Button.new()
 		card.name = id
 		card.text = ""
@@ -526,8 +620,6 @@ func refresh() -> void:
 	$AlcoholBanner.hide()
 	if _alc_header_chip:
 		_alc_header_chip.visible = alcohol_active
-	$Case.position.y = _glass_y - 6.0
-	$Case.size.y = _glass_h + 12.0
 	$Stock.position.y = _glass_y
 	$Stock.size.y = _glass_h
 	for id: String in product_cards:
@@ -608,7 +700,7 @@ func refresh() -> void:
 		_fit_single_line(price_lbl, float(price_lbl.size.x) - 4.0, 28 if tall_phone else 21, 18)
 
 
-func _show_recovery_toast(msg: String, is_alcohol := false) -> void:
+func _show_recovery_toast(msg: String, is_alcohol := false, product_id := "") -> void:
 	toast_token += 1
 	var token := toast_token
 	last_toast = msg
@@ -623,15 +715,50 @@ func _show_recovery_toast(msg: String, is_alcohol := false) -> void:
 	var th := 100.0 if two_line else 76.0
 	$Toast.position = Vector2(_inner_x, _toast_gap_mid - th * 0.5)
 	$Toast.size = Vector2(_inner_w, th)
-	$Toast/ToastText.position = Vector2(16.0, 10.0)
-	$Toast/ToastText.size = Vector2(_inner_w - 32.0, th - 20.0)
-	$Toast/ToastText.add_theme_font_size_override("font_size", 22 if two_line else 26)
+	$Toast.pivot_offset_ratio = Vector2(0.5, 0.5)
+	var icon_node: TextureRect = $Toast.get_node_or_null("ToastIcon")
+	var prod_tex: Texture2D = null
+	if not product_id.is_empty() and catalog and Data.PRODUCTS.has(product_id):
+		prod_tex = catalog.texture(str(Data.PRODUCTS[product_id].get("icon", "")))
+	var txt_left := 16.0
+	if prod_tex:
+		if icon_node == null:
+			icon_node = TextureRect.new()
+			icon_node.name = "ToastIcon"
+			icon_node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon_node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon_node.mouse_filter = MOUSE_FILTER_IGNORE
+			$Toast.add_child(icon_node)
+		var isz := th - 16.0
+		icon_node.texture = prod_tex
+		icon_node.position = Vector2(14.0, 8.0)
+		icon_node.size = Vector2(isz, isz)
+		icon_node.show()
+		txt_left = 14.0 + isz + 10.0
+	elif icon_node:
+		icon_node.hide()
+	$Toast/ToastText.position = Vector2(txt_left, 10.0)
+	$Toast/ToastText.size = Vector2(_inner_w - txt_left - 16.0, th - 20.0)
+	$Toast/ToastText.add_theme_font_size_override("font_size", 22 if two_line else 25)
 	$Toast/ToastText.text = msg
+	$Toast.modulate.a = 0.0
+	$Toast.scale = Vector2(0.92, 0.92)
 	$Toast.show()
+	if _toast_tween and _toast_tween.is_valid():
+		_toast_tween.kill()
+	_toast_tween = $Toast.create_tween().set_parallel(true)
+	_toast_tween.tween_property($Toast, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_toast_tween.tween_property($Toast, "modulate:a", 1.0, 0.14)
 	var duration := 3.0 if is_alcohol else 2.0
 	get_tree().create_timer(duration).timeout.connect(func():
 		if is_inside_tree() and toast_token == token:
-			$Toast.hide())
+			if _toast_tween and _toast_tween.is_valid():
+				_toast_tween.kill()
+			_toast_tween = $Toast.create_tween()
+			_toast_tween.tween_property($Toast, "modulate:a", 0.0, 0.20)
+			_toast_tween.tween_callback(func():
+				if is_inside_tree() and toast_token == token:
+					$Toast.hide()))
 
 
 func _show_status(msg: String) -> void:
@@ -807,7 +934,7 @@ func _execute_purchase(id: String) -> void:
 		toast_msg = "⚡ %s · 체력 %d%% → %d%% (+%d%%)\n사용 %s · 남은 잔고 %s" % [pname, before, after, gain, Rules.won(spent), Rules.won(after_bal)]
 	else:
 		toast_msg = "⚡ %s 보충 · 체력 %d%% → %d%% (+%d%%)" % [pname, before, after, gain]
-	_show_recovery_toast(toast_msg, is_alcohol)
+	_show_recovery_toast(toast_msg, is_alcohol, id)
 	AppState.play_sfx("S28")
 	AppState.play_sfx("S29")
 	busy = false
@@ -822,16 +949,30 @@ func _play_drop(id: String) -> void:
 	if not tex:
 		return
 	$Drop.texture = tex
+	$Drop.pivot_offset_ratio = Vector2(0.5, 0.85)
 	var rest_y: float = _chute_y + (_chute_h - float($Drop.size.y)) * 0.5 + 10.0
 	$Drop.position.y = rest_y - 36.0
+	$Drop.scale = Vector2(0.92, 1.08)
 	$Drop.modulate.a = 0.0
 	$Drop.show()
-	var tw := create_tween().set_parallel()
-	tw.tween_property($Drop, "position:y", rest_y, 0.34).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	tw.tween_property($Drop, "modulate:a", 1.0, 0.16)
+	if _drop_tween and _drop_tween.is_valid():
+		_drop_tween.kill()
+	_drop_tween = $Drop.create_tween()
+	_drop_tween.set_parallel(true)
+	_drop_tween.tween_property($Drop, "position:y", rest_y, 0.28).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	_drop_tween.tween_property($Drop, "modulate:a", 1.0, 0.14)
+	_drop_tween.set_parallel(false)
+	_drop_tween.tween_property($Drop, "scale", Vector2(1.12, 0.88), 0.07)
+	_drop_tween.tween_property($Drop, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	get_tree().create_timer(1.8).timeout.connect(func():
 		if is_inside_tree() and drop_token == token:
-			$Drop.hide())
+			if _drop_tween and _drop_tween.is_valid():
+				_drop_tween.kill()
+			_drop_tween = $Drop.create_tween()
+			_drop_tween.tween_property($Drop, "modulate:a", 0.0, 0.18)
+			_drop_tween.tween_callback(func():
+				if is_inside_tree() and drop_token == token:
+					$Drop.hide()))
 
 
 func _rest_options() -> void:
