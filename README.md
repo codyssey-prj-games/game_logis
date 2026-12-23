@@ -7,7 +7,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [fa82a8f](https://github.com/codyssey-prj-games/game_logis/commit/fa82a8fcb4e0db8cdb4f93ad3b88fee46ebdd1d2) · 2026-12-23 00:09 KST · design: Outbound Option 2-B boxes &amp; borderless shapes (+4/4) + hand-drawn high top-down BGs for #4 &amp; #5 (2) — 609 PNG total
+**집계 기준** · main [1ba5e7d](https://github.com/codyssey-prj-games/game_logis/commit/1ba5e7d184b642b19cfae08d17dff216258e9688) · 2026-12-23 13:29 KST · docs: sync README and dashboard with Design v2.10 (609 PNG)
 
 ### 역할별 최근 작업
 
