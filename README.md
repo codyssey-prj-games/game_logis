@@ -7,13 +7,13 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [f488648](https://github.com/codyssey-prj-games/game_logis/commit/f4886480cc564bffb49d35c21d54d31e8d6ca9c4) · 2026-12-23 15:28 KST · docs(plan): publish v2.11 screen plans for sorting, dispatch, recovery and shift results
+**집계 기준** · main [a5e802e](https://github.com/codyssey-prj-games/game_logis/commit/a5e802e0744401341f2ba29b2f14b88f579b0590) · 2026-12-23 15:54 KST · docs(plan): add PM balance and tuning request for v2.11
 
 ### 역할별 최근 작업
 
 | 역할 | 최근 변경 | 주요 변경 파일 | 진척도 |
 |---|---|---|---|
-| 기획 | [f488648](https://github.com/codyssey-prj-games/game_logis/commit/f4886480cc564bffb49d35c21d54d31e8d6ca9c4) · 2026-12-23 15:28 KST<br>Duebii · docs(plan): publish v2.11 screen plans for sorting, dispatch, recovery and shift results | index.html, 물류왕_화면기획_통합기획안.pdf | 기획 화면 규칙 기재 12/12 (100%) |
+| 기획 | [a5e802e](https://github.com/codyssey-prj-games/game_logis/commit/a5e802e0744401341f2ba29b2f14b88f579b0590) · 2026-12-23 15:54 KST<br>Duebii · docs(plan): add PM balance and tuning request for v2.11 | 물류왕_PM_수치밸런스_작업요청.md | 기획 화면 규칙 기재 12/12 (100%) |
 | 디자인 | [fa82a8f](https://github.com/codyssey-prj-games/game_logis/commit/fa82a8fcb4e0db8cdb4f93ad3b88fee46ebdd1d2) · 2026-12-23 00:09 KST<br>jec5500-prog · design: Outbound Option 2-B boxes &amp; borderless shapes (+4/4) + hand-drawn high top-down BGs for #4 &amp; #5 (2) — 609 PNG total | Outbound/bg/bg_outbound_warehouse_v2_3x4.png, Outbound/boxes/box_parcel_default.png 외 9개 | 디자인 원본 화면군 12/12 (100%) |
 | 엔진 | [ad57ef1](https://github.com/codyssey-prj-games/game_logis/commit/ad57ef1a048005d1edd731c9a06808d4519ca7f8) · 2026-12-22 15:21 KST<br>smong2 · Document role-specific automatic progress evidence | AGENTS.md | 엔진 에셋 이관 460/609 (75.5%) · 엔진 화면 씬 8/12 (66.7%) · 메인게임 핵심 씬 0/4 (0%) |
 | API/DB | [ad57ef1](https://github.com/codyssey-prj-games/game_logis/commit/ad57ef1a048005d1edd731c9a06808d4519ca7f8) · 2026-12-22 15:21 KST<br>smong2 · Document role-specific automatic progress evidence | AGENTS.md | API 계약 경로 감지 25/25 (100%) |
