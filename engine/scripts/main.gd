@@ -35,6 +35,7 @@ var paused_at := -1
 var page: Control
 var suspended: Control
 var _seen_handoff_line := false
+var _handoff_tween: Tween
 
 
 func _ready() -> void:
@@ -391,7 +392,7 @@ func _open_outbound(cfg: Dictionary) -> void:
 
 
 func _handoff_to_outbound(cfg: Dictionary) -> void:
-	# PDF p.27 (#5-5): Truck crosses left->right within 1s revealing Outbound belt behind it; no 2nd countdown.
+	# Fixed-page wipe: Sorting & Outbound stay rock-steady at (0,0); Kim's truck + safety hazard bar sweep left -> right
 	if page == null:
 		_open_outbound(cfg)
 		return
@@ -403,18 +404,59 @@ func _handoff_to_outbound(cfg: Dictionary) -> void:
 	oc.shift_finished.connect(_on_shift_finished)
 	oc.closed.connect(_return_to_parent)
 
+	var factor: float = maxf(0.001, $Stage.scale.x)
+	var canvas := Rect2(-$Stage.position / factor, size / factor)
+	var pillar_w := 36.0
+
+	# Clip mask reveals stationary Outbound from left -> right; lock TOP_LEFT anchors so clip resize never re-layouts oc
 	var reveal_clip := Control.new()
 	reveal_clip.name = "HandoffRevealClip"
 	reveal_clip.clip_contents = true
 	reveal_clip.mouse_filter = Control.MOUSE_FILTER_STOP
-	reveal_clip.position = Vector2(-240, -240)
-	reveal_clip.size = Vector2(0, 1800)
-	oc.position = Vector2(240, 240)
+	reveal_clip.position = canvas.position
+	reveal_clip.size = Vector2(0.0, canvas.size.y)
+	oc.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	oc.size = Vector2(720.0, 1280.0)
+	oc.position = -canvas.position
 	reveal_clip.add_child(oc)
 	$Stage.add_child(reveal_clip)
 
+	# Keep both top HUDs visible throughout (no fade-out/in blink); hazard bar (z=30) sweeps cleanly over the seam
+	var pillar := Control.new()
+	pillar.name = "HandoffPillar"
+	pillar.z_index = 30
+	pillar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pillar.position = Vector2(canvas.position.x - pillar_w - 40.0, canvas.position.y)
+	pillar.size = Vector2(pillar_w, canvas.size.y)
+	pillar.draw.connect(func():
+		var w := pillar.size.x
+		var h := pillar.size.y
+		pillar.draw_rect(Rect2(-20.0, 0.0, 20.0, h), Color(0.05, 0.04, 0.03, 0.28))
+		pillar.draw_rect(Rect2(-8.0, 0.0, 8.0, h), Color(0.05, 0.04, 0.03, 0.24))
+		pillar.draw_rect(Rect2(w, 0.0, 20.0, h), Color(0.05, 0.04, 0.03, 0.28))
+		pillar.draw_rect(Rect2(w, 0.0, 8.0, h), Color(0.05, 0.04, 0.03, 0.24))
+		pillar.draw_rect(Rect2(0.0, 0.0, w, h), Color("1b1410"))
+		var inner_x := 5.0
+		var inner_w := w - 10.0
+		pillar.draw_rect(Rect2(inner_x, 0.0, inner_w, h), Color("f5c332"))
+		var step := 36.0
+		var y := -step
+		while y < h + step:
+			var poly := PackedVector2Array([
+				Vector2(inner_x, y),
+				Vector2(inner_x + inner_w, y - 16.0),
+				Vector2(inner_x + inner_w, y + 2.0),
+				Vector2(inner_x, y + 18.0),
+			])
+			pillar.draw_colored_polygon(poly, Color("241e19"))
+			y += step
+		pillar.draw_rect(Rect2(inner_x, 0.0, 3.0, h), Color(1.0, 0.96, 0.82, 0.28))
+		pillar.draw_rect(Rect2(inner_x + inner_w - 3.0, 0.0, 3.0, h), Color(0.0, 0.0, 0.0, 0.28)))
+	$Stage.add_child(pillar)
+
 	var wipe_layer := Control.new()
 	wipe_layer.name = "HandoffWipeLayer"
+	wipe_layer.z_index = 35
 	wipe_layer.mouse_filter = Control.MOUSE_FILTER_STOP
 	wipe_layer.position = Vector2(-240, -240)
 	wipe_layer.size = Vector2(1200, 1800)
@@ -423,15 +465,19 @@ func _handoff_to_outbound(cfg: Dictionary) -> void:
 
 	var tw_w := 480.0
 	var tw_h := 320.0
+	var start_x := canvas.position.x - 16.0 - tw_w + 240.0
+	var end_x := canvas.end.x + 24.0 + 240.0
 	var truck := Control.new()
 	truck.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	truck.position = Vector2(-tw_w, 690.0)
+	truck.position = Vector2(start_x, 690.0)
 	truck.size = Vector2(tw_w, tw_h)
+	truck.pivot_offset_ratio = Vector2(0.5, 0.80)
 	wipe_layer.add_child(truck)
 
 	var sl_tex: Texture2D = catalog.texture("sorting.fx_handoff_speedlines")
+	var sl: TextureRect = null
 	if sl_tex:
-		var sl := TextureRect.new()
+		sl = TextureRect.new()
 		sl.texture = sl_tex
 		sl.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		sl.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -439,6 +485,20 @@ func _handoff_to_outbound(cfg: Dictionary) -> void:
 		sl.position = Vector2(-220, 24)
 		sl.size = Vector2(260, 260)
 		truck.add_child(sl)
+
+	var puff_tex: Texture2D = catalog.texture("sorting.fx_truck_exhaust_puff")
+	var puff: TextureRect = null
+	if puff_tex:
+		puff = TextureRect.new()
+		puff.texture = puff_tex
+		puff.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		puff.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		puff.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		puff.position = Vector2(-78, 198)
+		puff.size = Vector2(96, 96)
+		puff.pivot_offset_ratio = Vector2(0.5, 0.5)
+		puff.modulate.a = 1.0
+		truck.add_child(puff)
 
 	var body := TextureRect.new()
 	body.texture = catalog.texture("sorting.truck_handoff_kim")
@@ -459,11 +519,11 @@ func _handoff_to_outbound(cfg: Dictionary) -> void:
 		var wsz := 80.0
 		w.position = Vector2(anch.x * tw_w - wsz * 0.5, anch.y * tw_h - wsz * 0.5)
 		w.size = Vector2(wsz, wsz)
-		w.pivot_offset = Vector2(wsz * 0.5, wsz * 0.5)
+		w.pivot_offset_ratio = Vector2(0.5, 0.5)
 		truck.add_child(w)
 		wheels.append(w)
 
-	# First connection shows Kim's speech bubble; subsequent connections omit it (PDF p.27)
+	# First connection shows Kim's speech bubble visible from frame 0 (no fade-in/out)
 	if not _seen_handoff_line:
 		_seen_handoff_line = true
 		var sb := TextureRect.new()
@@ -471,43 +531,83 @@ func _handoff_to_outbound(cfg: Dictionary) -> void:
 		sb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		sb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		sb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sb.position = Vector2(20, -148)
-		sb.size = Vector2(440, 140)
+		sb.position = Vector2(56, -182)
+		sb.size = Vector2(444, 210)
 		truck.add_child(sb)
 		var lbl := Label.new()
-		lbl.position = Vector2(22, 16)
-		lbl.size = Vector2(396, 88)
-		lbl.text = "형님! 이제 출고하러 갑시다!"
+		lbl.position = Vector2(36, 20)
+		lbl.size = Vector2(372, 126)
+		lbl.text = "형님! 이제\n출고하러 갑시다!"
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		lbl.add_theme_font_size_override("font_size", 26)
+		lbl.add_theme_font_size_override("font_size", 30)
+		lbl.add_theme_constant_override("line_spacing", 4)
 		lbl.add_theme_color_override("font_color", Color("2b1e17"))
 		sb.add_child(lbl)
 
-	var dur := 0.85
-	var start_x := -tw_w
-	var end_x := 1280.0
-	var tw := create_tween()
-	tw.tween_method(func(x: float):
-		truck.position.x = x
-		reveal_clip.size.x = clampf(x + tw_w * 0.42, 0.0, 1200.0)
-	, start_x, end_x, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-	for w: TextureRect in wheels:
-		tw.parallel().tween_property(w, "rotation", TAU * 3.0, dur)
-	await tw.finished
+	# Let Outbound textures finish GPU upload & frame delta stabilize before starting motion (eliminates frame-0 hitch)
+	await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(truck):
+		return
+	await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(truck):
+		return
+
+	# Single continuous C-infinity fast -> slow -> fast curve (zero dead stops, zero freezes, smooth time-based bob)
+	if _handoff_tween and _handoff_tween.is_valid():
+		_handoff_tween.kill()
+	var dur := 1.32
+	var curve_k := 0.80
+	var apply_step := func(u: float):
+		var d := u - 0.5
+		var s := (1.0 - curve_k) * u + curve_k * (0.5 + 4.0 * d * d * d)
+		var speed := (1.0 - curve_k) + 12.0 * curve_k * d * d
+		var speed_norm := clampf((speed - (1.0 - curve_k)) / (3.0 * curve_k), 0.0, 1.0)
+		var tx := lerpf(start_x, end_x, s)
+		truck.position.x = tx
+		var edge_x := (tx - 240.0) + tw_w * 0.44
+		reveal_clip.size.x = clampf(edge_x - canvas.position.x, 0.0, canvas.size.x)
+		pillar.position.x = edge_x - pillar_w * 0.5
+		var wheel_rot := (tx - start_x) / 40.0
+		for w: TextureRect in wheels:
+			w.rotation = wheel_rot
+		body.position.y = sin(u * dur * 22.0) * (1.1 + 0.7 * speed_norm)
+		var pitch_env := sin(u * PI)
+		truck.rotation_degrees = -d * 4.4 * pitch_env
+		var stretch := speed_norm * 0.035
+		truck.scale = Vector2(1.0 + stretch, 1.0 - stretch * 0.75)
+		if puff:
+			var ps := 0.90 + 0.14 * sin(u * dur * 18.0) + 0.12 * speed_norm
+			puff.scale = Vector2(ps, ps)
+
+	apply_step.call(0.0)
+	_handoff_tween = truck.create_tween()
+	_handoff_tween.tween_method(apply_step, 0.0, 1.0, dur).set_trans(Tween.TRANS_LINEAR)
+
+	await _handoff_tween.finished
 	if not is_inside_tree():
 		return
+	if _handoff_tween and _handoff_tween.is_valid():
+		_handoff_tween.kill()
+	_handoff_tween = null
 	reveal_clip.remove_child(oc)
 	$Stage.add_child(oc)
+	oc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	oc.offset_left = 0.0
+	oc.offset_top = 0.0
+	oc.offset_right = 0.0
+	oc.offset_bottom = 0.0
 	oc.position = Vector2.ZERO
 	page = oc
+	pillar.queue_free()
 	wipe_layer.queue_free()
 	reveal_clip.queue_free()
 	if is_instance_valid(old_page):
-		old_page.hide()
-		old_page.queue_free()
+		_dispose_page(old_page)
 	catalog.release("sorting.")
 	$Stage.move_child(modal, -1)
+	if oc.has_method("_on_viewport_resized"):
+		oc._on_viewport_resized()
 	oc.begin_after_handoff()
 
 

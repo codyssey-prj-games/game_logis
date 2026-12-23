@@ -243,13 +243,19 @@ func _ready() -> void:
 	await snap("pause_shutter")
 	await click(app.page._pause_overlay.get_node("PauseCard/GiveUp"))
 	await snap("pause_confirm")
-	app._open_outbound({
-		"shift_id": "qa_out_1", "mode": "integrated", "target": 80,
+	app.page._pause_overlay.visible = false
+	app.page._paused = false
+	# Test real integrated Sorting -> truck-wipe handoff -> Outbound layout (capture mid-transition beat too!)
+	app._handoff_to_outbound({
+		"shift_id": "qa_out_1", "mode": "integrated", "from_handoff": true, "target": 80,
 		"duration": 90.0, "health_pct": 82.0, "delivered": 40,
 		"bundle4_count": 6, "gold_count": 2, "wrong_count": 1, "max_bundle": 5, "used_health": 8.4,
 	})
-	await get_tree().create_timer(0.25).timeout
-	check(app.page != null and app.page.name == "Outbound", "open outbound gameplay")
+	await get_tree().create_timer(0.62).timeout
+	await snap("handoff_wipe")
+	await get_tree().create_timer(0.95).timeout
+	check(app.page != null and app.page.name == "Outbound", "open outbound gameplay via handoff")
+	check(app.page._hud.position.y <= 30.0 and is_equal_approx(float(app.page._bay_xs[0]) + float(app.page._bay_xs[1]), 720.0), "outbound handoff preserves exact HUD & symmetric truck layout")
 	check(app.page.get_node_or_null("BoostIndicator") != null, "outbound has boost indicator")
 	check(app.page.get_node_or_null("Truck_metro/DockShape0") != null and app.page.get_node_or_null("Truck_other/DockShape1") != null, "outbound trucks have cab dock shapes")
 	app.page._starting_cd = false

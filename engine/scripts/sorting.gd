@@ -936,17 +936,37 @@ func _start_handoff_to_outbound() -> void:
 	_dragging = false
 	_trail_line.clear_points()
 	_bubble.hide()
-	# PDF p.27: Show '분류 완료!' stamp over the board, then hand off immediately to main.gd truck-wipe transition
+	# PDF p.27 + godot-animation: Heavy rubber stamp '쾅!' slam down over wood table -> brief impact hold -> truck wipe
 	var stamp := TextureRect.new()
 	stamp.texture = catalog.texture("sorting.fx_sorting_complete_stamp") if catalog else null
 	stamp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	stamp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	stamp.mouse_filter = MOUSE_FILTER_IGNORE
-	put(_fx_layer, stamp, "Stamp", Rect2(140, 340, 440, 220))
-	stamp.pivot_offset = Vector2(220, 110)
-	stamp.scale = Vector2(0.55, 0.55)
-	var tw := create_tween()
-	tw.tween_property(stamp, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var st_sz := Vector2(460.0, 230.0)
+	var st_pos := _table_rect.get_center() - st_sz * 0.5
+	put(_fx_layer, stamp, "Stamp", Rect2(st_pos + Vector2(0.0, -30.0), st_sz))
+	stamp.pivot_offset_ratio = Vector2(0.5, 0.5)
+	stamp.scale = Vector2(2.65, 2.65)
+	stamp.rotation_degrees = -12.0
+	stamp.modulate.a = 0.0
+	var base_tbl_pos := _table_wrap.position if is_instance_valid(_table_wrap) else Vector2.ZERO
+	var tw := stamp.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(stamp, "scale", Vector2(0.90, 0.90), 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	tw.tween_property(stamp, "position:y", st_pos.y, 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	tw.tween_property(stamp, "rotation_degrees", 0.0, 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	tw.tween_property(stamp, "modulate:a", 1.0, 0.08)
+	tw.set_parallel(false)
+	tw.tween_callback(func():
+		AppState.play_sfx("S04")
+		if is_instance_valid(_table_wrap):
+			var shk := _table_wrap.create_tween()
+			shk.tween_property(_table_wrap, "position", base_tbl_pos + Vector2(3.0, 8.0), 0.035)
+			shk.tween_property(_table_wrap, "position", base_tbl_pos + Vector2(-2.0, -4.0), 0.04)
+			shk.tween_property(_table_wrap, "position", base_tbl_pos + Vector2(1.0, 2.0), 0.035)
+			shk.tween_property(_table_wrap, "position", base_tbl_pos, 0.04))
+	tw.tween_property(stamp, "scale", Vector2.ONE, 0.11).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.22)
 	await tw.finished
 	if not is_inside_tree():
 		return

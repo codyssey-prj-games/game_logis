@@ -83,6 +83,7 @@ var _roller_b: TextureRect
 var _rail_l: TextureRect
 var _rail_r: TextureRect
 var _switch_arrow: TextureRect
+var _switch_tween: Tween
 var _box_layer: Control
 var _fx_layer: Control
 var _feedback_box: Panel
@@ -92,6 +93,11 @@ var _coach_wrap: Control
 var _coach_bubble: Panel
 var _coach_lbl: Label
 var _boost_badge: TextureRect
+var _boost_shadow: TextureRect
+var _boost_mat: ShaderMaterial
+var _boost_tween: Tween
+var _boost_sheen_tween: Tween
+var _boost_base_pos := Vector2.ZERO
 var _guide_banner: TextureRect
 var _rush_vignette: TextureRect
 var _event_banner: Control
@@ -119,15 +125,15 @@ func build() -> void:
 	_init_state()
 	_build_layout()
 	_sync_switch_visuals(true)
-	_spawn_box("경기 수원시", true, false, _belt_top_y + 150.0)
 	_refresh_hud()
 	if _from_handoff:
-		# PDF p.27: Integrated handoff skips second countdown; input/timer hold until 0.85s truck wipe completes
+		# PDF p.27: Integrated handoff skips second countdown; belt already runs, first parcel enters right after wipe completes
 		_starting_cd = true
 		_cd_wrap.hide()
 		_guide_banner.hide()
 		_next_scripted_other = true
 	else:
+		_spawn_box("경기 수원시", true, false, _belt_top_y + 150.0)
 		_run_start_countdown()
 
 
@@ -196,7 +202,7 @@ func _on_viewport_resized() -> void:
 				sicon.size = Vector2(dsh_sz, dsh_sz)
 		var pill: Control = get_node_or_null("DockPill_" + keys[i])
 		if pill:
-			pill.position = Vector2(_bay_xs[i] - pill_w * 0.5, _truck_base_y + th - 14.0)
+			pill.position = Vector2(_bay_xs[i] - pill_w * 0.5, _truck_base_y + th + (16.0 if _tall_phone else -14.0))
 			pill.size = Vector2(pill_w, pill_h)
 			var plbl: Label = pill.get_node_or_null("Label")
 			if plbl:
@@ -214,7 +220,10 @@ func _on_viewport_resized() -> void:
 				fl.size.y = maxf(8.0, track_h - 4.0)
 	_coach_wrap.position = Vector2(-72.0 if _wide_tablet else 18.0, _fork_y - 310.0)
 	_feedback_box.position = Vector2(556.0 if _wide_tablet else 474.0, _fork_y - 336.0)
-	_boost_badge.position = Vector2(604.0 if _wide_tablet else 522.0, _fork_y - 160.0)
+	_boost_base_pos = Vector2(604.0 if _wide_tablet else 522.0, _fork_y - 160.0)
+	_boost_badge.position = _boost_base_pos + (Vector2(0, 6.0) if _boost_active else Vector2.ZERO)
+	if not _boost_active:
+		_play_boost_idle_anim()
 	_guide_banner.position = Vector2(70, _fork_y + 114.0)
 	_event_banner.position = Vector2(90, _belt_top_y + 8.0)
 	_cd_wrap.position = Vector2(270, _fork_y - 220.0)
@@ -225,7 +234,9 @@ func _on_viewport_resized() -> void:
 func begin_after_handoff() -> void:
 	_starting_cd = false
 	_spawn_elapsed = 0.0
-	_spawn_base_interval = 0.75
+	_spawn_base_interval = 1.05
+	if _boxes.is_empty():
+		_spawn_box("경기 수원시", true, false, _belt_top_y - 24.0)
 
 
 func _draw_bg() -> void:
@@ -247,8 +258,22 @@ func _draw_bg() -> void:
 	$BgArt.draw_texture_rect_region(tex, Rect2(canvas.position.x, canvas.position.y, dst_w, top_h),
 			Rect2(0, src_top_y, tw, src_top_h))
 	var bot_h := maxf(10.0, canvas.end.y - curb_dst)
-	$BgArt.draw_texture_rect_region(tex, Rect2(canvas.position.x, curb_dst, dst_w, bot_h),
-			Rect2(0, curb_src, tw, th - curb_src))
+	if _wide_tablet:
+		# Align asphalt parking bay yellow lines dead-center to [136, 584] trucks and seamlessly extend outer gray asphalt
+		var bay_span_w := (float(_bay_xs[1]) - float(_bay_xs[0])) / (BAY_X_FRAC[1] - BAY_X_FRAC[0])
+		var bay_left := float(_bay_xs[0]) - bay_span_w * BAY_X_FRAC[0]
+		var bay_right := bay_left + bay_span_w
+		if bay_left > canvas.position.x:
+			$BgArt.draw_texture_rect_region(tex, Rect2(canvas.position.x, curb_dst, bay_left - canvas.position.x, bot_h),
+					Rect2(0.0, curb_src, tw * 0.04, th - curb_src))
+		$BgArt.draw_texture_rect_region(tex, Rect2(bay_left, curb_dst, bay_span_w, bot_h),
+				Rect2(0.0, curb_src, tw, th - curb_src))
+		if bay_right < canvas.end.x:
+			$BgArt.draw_texture_rect_region(tex, Rect2(bay_right, curb_dst, canvas.end.x - bay_right, bot_h),
+					Rect2(tw * 0.96, curb_src, tw * 0.04, th - curb_src))
+	else:
+		$BgArt.draw_texture_rect_region(tex, Rect2(canvas.position.x, curb_dst, dst_w, bot_h),
+				Rect2(0, curb_src, tw, th - curb_src))
 
 
 func _init_state() -> void:
@@ -378,6 +403,7 @@ func _build_layout() -> void:
 	entry_gate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	entry_gate.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	entry_gate.mouse_filter = MOUSE_FILTER_IGNORE
+	entry_gate.z_index = 8
 	put(self, entry_gate, "EntryGate", Rect2(230, _belt_top_y - 26.0, 260, 58))
 
 	# --- Option 1 Curved Glowing Fork Rails (600x560 exact 1:1 ratio — never distorted) ---
@@ -482,7 +508,7 @@ func _build_layout() -> void:
 			pill.add_theme_stylebox_override("panel", Style.surface(ptex))
 		else:
 			paint(pill, Color("1f3246"), 14)
-		put(self, pill, "DockPill_" + sp.key, Rect2(float(sp.cx) - pill_w * 0.5, _truck_base_y + th - 14.0, pill_w, pill_h))
+		put(self, pill, "DockPill_" + sp.key, Rect2(float(sp.cx) - pill_w * 0.5, _truck_base_y + th + (16.0 if _tall_phone else -14.0), pill_w, pill_h))
 		var lbl := caption(pill, "Label", Rect2(10, 4, pill_w - 20.0, pill_h * 0.55), "0 / 10", 28 if (_tall_phone or _wide_tablet) else 22, INK)
 		_truck_lbls.append(lbl)
 
@@ -539,7 +565,7 @@ func _build_layout() -> void:
 	if cbtex:
 		_coach_bubble.add_theme_stylebox_override("panel", Style.surface(cbtex))
 	put(_coach_wrap, _coach_bubble, "Bubble", Rect2(0, 202, 198, 96))
-	_coach_lbl = caption(_coach_bubble, "Text", Rect2(12, 10, 174, 76), "물량 폭주!\n집중하십쇼!", 20, INK)
+	_coach_lbl = caption(_coach_bubble, "Text", Rect2(12, 22, 174, 64), "물량 폭주!\n집중하십쇼!", 20, INK)
 
 	var fb_x := 556.0 if _wide_tablet else 474.0
 	_feedback_box = Panel.new()
@@ -551,15 +577,35 @@ func _build_layout() -> void:
 	_feedback_lbl = caption(_feedback_box, "Text", Rect2(24, 24, 186, 114), "", 26 if _tall_phone else 24, INK)
 
 	var boost_x := 604.0 if _wide_tablet else 522.0
+	_boost_base_pos = Vector2(boost_x, _fork_y - 160.0)
+	var boost_tex: Texture2D = catalog.texture("outbound.ui_boost_indicator_x2") if catalog else null
 	_boost_badge = TextureRect.new()
 	_boost_badge.name = "BoostIndicator"
-	_boost_badge.texture = catalog.texture("outbound.ui_boost_indicator_x2") if catalog else null
+	_boost_badge.texture = boost_tex
 	_boost_badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_boost_badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_boost_badge.mouse_filter = MOUSE_FILTER_IGNORE
-	_boost_badge.modulate = Color(1, 1, 1, 0.34)
-	put(self, _boost_badge, "BoostIndicator", Rect2(boost_x, _fork_y - 160.0, 144, 144))
-	_boost_badge.pivot_offset = Vector2(72, 72)
+	_boost_badge.mouse_filter = MOUSE_FILTER_PASS
+	_boost_badge.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_boost_badge.modulate = Color.WHITE
+	put(self, _boost_badge, "BoostIndicator", Rect2(_boost_base_pos, Vector2(144, 144)))
+	_boost_badge.pivot_offset_ratio = Vector2(0.5, 0.5)
+	# Silhouette-matched 3D arcade push-button drop shadow (collapses down when pressed)
+	_boost_shadow = TextureRect.new()
+	_boost_shadow.name = "Shadow"
+	_boost_shadow.texture = boost_tex
+	_boost_shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_boost_shadow.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_boost_shadow.mouse_filter = MOUSE_FILTER_IGNORE
+	_boost_shadow.show_behind_parent = true
+	_boost_shadow.modulate = Color(0.08, 0.05, 0.03, 0.52)
+	put(_boost_badge, _boost_shadow, "Shadow", Rect2(0, 8, 144, 144))
+	# Alpha-masked glossy diagonal sheen + active electric overcharge shader (no mismatched wireframe rings)
+	var bsh := Shader.new()
+	bsh.code = "shader_type canvas_item;\nuniform float sheen_pos = -0.6;\nuniform float boost_on = 0.0;\nuniform float boost_t = 0.0;\nvoid fragment() {\n\tvec4 c = COLOR;\n\tif (c.a > 0.05) {\n\t\tfloat diag = UV.x * 0.72 + UV.y * 0.42;\n\t\tfloat band = smoothstep(0.15, 0.0, abs(diag - sheen_pos));\n\t\tc.rgb += vec3(0.42, 0.39, 0.28) * band * (1.0 - boost_on);\n\t\tfloat pulse = 0.5 + 0.5 * sin(boost_t * 14.0);\n\t\tc.rgb += vec3(0.20, 0.14, 0.02) * boost_on * (0.55 + 0.45 * pulse);\n\t}\n\tCOLOR = c;\n}\n"
+	_boost_mat = ShaderMaterial.new()
+	_boost_mat.shader = bsh
+	_boost_badge.material = _boost_mat
+	_play_boost_idle_anim()
 
 	# --- Guide Tap Banner (1160x160 -> 580x80) ---
 	_guide_banner = TextureRect.new()
@@ -581,13 +627,14 @@ func _build_layout() -> void:
 	# --- Event Banner (1080x200 -> 540x100) ---
 	_event_banner = Control.new()
 	_event_banner.visible = false
+	_event_banner.z_index = 15
 	_event_banner.mouse_filter = MOUSE_FILTER_IGNORE
 	put(self, _event_banner, "EventBanner", Rect2(90, _belt_top_y + 8.0, 540, 100))
 	_event_bg = TextureRect.new()
 	_event_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_event_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	put(_event_banner, _event_bg, "Bg", Rect2(0, 0, 540, 100))
-	_event_lbl = caption(_event_banner, "Text", Rect2(20, 10, 500, 80), "", 30, Color("fff8e3"))
+	_event_lbl = caption(_event_banner, "Text", Rect2(20, 2, 500, 76), "", 30, Color("fff8e3"))
 
 	# --- FX Layer + Start Countdown ---
 	_fx_layer = Control.new()
@@ -677,14 +724,81 @@ func _input(event: InputEvent) -> void:
 		_handle_pointer(-2, event.pressed, get_local_mouse_position())
 
 
+func _play_boost_idle_anim() -> void:
+	if _boost_badge == null or not is_inside_tree():
+		return
+	if _boost_tween and _boost_tween.is_valid():
+		_boost_tween.kill()
+	if _boost_sheen_tween and _boost_sheen_tween.is_valid():
+		_boost_sheen_tween.kill()
+	if _boost_mat:
+		_boost_mat.set_shader_parameter("boost_on", 0.0)
+	_boost_badge.position = _boost_base_pos
+	_boost_badge.scale = Vector2.ONE
+	if _boost_shadow:
+		_boost_shadow.position = Vector2(0.0, 8.0)
+	# godot-animation: single-owner looping float bob + planted shadow + periodic glossy sheen sweep
+	_boost_tween = _boost_badge.create_tween().set_loops()
+	_boost_tween.set_parallel(true)
+	_boost_tween.tween_property(_boost_badge, "position:y", _boost_base_pos.y - 4.0, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_boost_tween.tween_property(_boost_badge, "scale", Vector2(1.035, 1.035), 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if _boost_shadow:
+		_boost_tween.tween_property(_boost_shadow, "position:y", 12.0, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_boost_tween.set_parallel(false)
+	_boost_tween.set_parallel(true)
+	_boost_tween.tween_property(_boost_badge, "position:y", _boost_base_pos.y, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_boost_tween.tween_property(_boost_badge, "scale", Vector2.ONE, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if _boost_shadow:
+		_boost_tween.tween_property(_boost_shadow, "position:y", 8.0, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if _boost_mat:
+		_boost_sheen_tween = _boost_badge.create_tween().set_loops()
+		_boost_sheen_tween.tween_method(func(v: float): _boost_mat.set_shader_parameter("sheen_pos", v), -0.45, 1.45, 0.58).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		_boost_sheen_tween.tween_interval(1.65)
+
+
 func _set_boost(active: bool) -> void:
 	if _boost_active == active:
 		return
 	_boost_active = active
 	_boost_pulse = 0.0
-	if _boost_badge:
-		_boost_badge.modulate = Color.WHITE if active else Color(1, 1, 1, 0.34)
-		_boost_badge.scale = Vector2.ONE
+	if _boost_badge == null:
+		return
+	if _boost_tween and _boost_tween.is_valid():
+		_boost_tween.kill()
+	if _boost_sheen_tween and _boost_sheen_tween.is_valid():
+		_boost_sheen_tween.kill()
+	if active:
+		if _boost_mat:
+			_boost_mat.set_shader_parameter("boost_on", 1.0)
+			_boost_mat.set_shader_parameter("sheen_pos", -0.6)
+		# Crisp arcade push-down into shadow -> energetic electric throb
+		_boost_tween = _boost_badge.create_tween()
+		_boost_tween.set_parallel(true)
+		_boost_tween.tween_property(_boost_badge, "position:y", _boost_base_pos.y + 6.0, 0.07).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_boost_tween.tween_property(_boost_badge, "scale", Vector2(0.92, 0.92), 0.07).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if _boost_shadow:
+			_boost_tween.tween_property(_boost_shadow, "position:y", 2.0, 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_boost_tween.set_parallel(false)
+		_boost_tween.tween_callback(func():
+			if not _boost_active or not is_instance_valid(_boost_badge):
+				return
+			_boost_tween = _boost_badge.create_tween().set_loops()
+			_boost_tween.tween_property(_boost_badge, "scale", Vector2(1.03, 1.03), 0.14).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			_boost_tween.tween_property(_boost_badge, "scale", Vector2(0.96, 0.96), 0.14).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT))
+	else:
+		if _boost_mat:
+			_boost_mat.set_shader_parameter("boost_on", 0.0)
+		# Spring rebound back to elevated idle button
+		_boost_tween = _boost_badge.create_tween()
+		_boost_tween.set_parallel(true)
+		_boost_tween.tween_property(_boost_badge, "position:y", _boost_base_pos.y, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_boost_tween.tween_property(_boost_badge, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if _boost_shadow:
+			_boost_tween.tween_property(_boost_shadow, "position:y", 8.0, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_boost_tween.set_parallel(false)
+		_boost_tween.tween_callback(func():
+			if not _boost_active and is_instance_valid(_boost_badge):
+				_play_boost_idle_anim())
 
 
 func _sync_switch_visuals(instant: bool) -> void:
@@ -695,16 +809,33 @@ func _sync_switch_visuals(instant: bool) -> void:
 		_truck_arrows[1].visible = not _switch_left
 	# Design/README: default arrow points right -> 145 deg left, 35 deg right
 	var target_deg := 145.0 if _switch_left else 35.0
+	if _switch_tween and _switch_tween.is_valid():
+		_switch_tween.kill()
 	if instant:
 		_switch_arrow.rotation_degrees = target_deg
 	else:
-		var tw := create_tween()
-		tw.tween_property(_switch_arrow, "rotation_degrees", target_deg, 0.11).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_switch_tween = create_tween()
+		_switch_tween.tween_property(_switch_arrow, "rotation_degrees", target_deg, 0.11).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _process(delta: float) -> void:
-	if _paused or _finished or _starting_cd:
+	if _paused or _finished:
 		return
+	var speed_mult := 2.0 if _boost_active else 1.0
+	# Scroll roller tile & pulse drop arrow even during handoff reveal / countdown so conveyor is alive from frame 0
+	var bh := _roller_clip.size.y
+	if bh > 1.0:
+		_roller_offset = fmod(_roller_offset + _belt_speed * speed_mult * delta, bh)
+		_roller_a.position.y = _roller_offset
+		_roller_b.position.y = _roller_offset - bh
+	_drop_arrow_pulse += delta * 5.0
+	for a_idx: int in _truck_arrows.size():
+		var arr_n: Control = _truck_arrows[a_idx]
+		if arr_n.visible:
+			arr_n.position.y = -8.0 + 4.0 * sin(_drop_arrow_pulse)
+	if _starting_cd:
+		return
+
 	_elapsed += delta
 	_time_left = maxf(0.0, _time_left - delta)
 	_refresh_timer_only()
@@ -712,22 +843,9 @@ func _process(delta: float) -> void:
 		_finish_shift("time_up", false)
 		return
 
-	var speed_mult := 2.0 if _boost_active else 1.0
-	if _boost_active and _boost_badge:
-		_boost_pulse += delta * 9.0
-		var s := 1.03 + 0.06 * sin(_boost_pulse)
-		_boost_badge.scale = Vector2(s, s)
-	_drop_arrow_pulse += delta * 5.0
-	for a_idx: int in _truck_arrows.size():
-		var arr_n: Control = _truck_arrows[a_idx]
-		if arr_n.visible:
-			arr_n.position.y = -8.0 + 4.0 * sin(_drop_arrow_pulse)
-
-	# Scroll roller tile continuously
-	var bh := _roller_clip.size.y
-	_roller_offset = fmod(_roller_offset + _belt_speed * speed_mult * delta, bh)
-	_roller_a.position.y = _roller_offset
-	_roller_b.position.y = _roller_offset - bh
+	if _boost_active and _boost_mat:
+		_boost_pulse += delta
+		_boost_mat.set_shader_parameter("boost_t", _boost_pulse)
 
 	# Rush vignette pulse
 	if _rush_active:
@@ -782,7 +900,7 @@ func _spawn_next_box() -> void:
 	var pool: Array = ShiftRules.METRO_ADDRESSES if is_metro else ShiftRules.OTHER_ADDRESSES
 	var addr: String = pool[_rng.randi_range(0, pool.size() - 1)]
 	var is_gold := _rng.randf() < 0.12
-	_spawn_box(addr, is_metro, is_gold, _belt_top_y + 20.0)
+	_spawn_box(addr, is_metro, is_gold, _belt_top_y - 42.0)
 
 
 func _shape_for_address(addr: String, is_metro: bool) -> int:

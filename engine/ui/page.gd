@@ -41,8 +41,17 @@ func _ready() -> void:
 	build()
 
 
+func _find_stage() -> Control:
+	var cur := get_parent()
+	while cur:
+		if cur is Control and cur.name == "Stage":
+			return cur
+		cur = cur.get_parent()
+	return get_parent() as Control
+
+
 func stage_canvas() -> Rect2:
-	var stage := get_parent() as Control
+	var stage := _find_stage()
 	if stage and stage.scale.x > 0.0:
 		var root := stage.get_parent() as Control
 		if root and root.size.x > 0.0 and root.size.y > 0.0:
@@ -51,7 +60,7 @@ func stage_canvas() -> Rect2:
 
 
 func safe_canvas() -> Rect2:
-	var stage := get_parent() as Control
+	var stage := _find_stage()
 	if stage and stage.has_meta("safe_rect"):
 		return stage.get_meta("safe_rect")
 	return stage_canvas()
