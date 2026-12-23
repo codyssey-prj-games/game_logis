@@ -293,6 +293,11 @@ func _shift_rules() -> void:
 	check(int(w_giveup.total) == 0, "give up yields 0")
 	check(ShiftRules.resolve_end_reason(false, true, true, true) == "alcohol_gameover", "alcohol overrides hp zero")
 	check(ShiftRules.is_metro_address("경기 수원시") and not ShiftRules.is_metro_address("부산 남구"), "metro address check")
+	# v2.11 Outbound spawn interval minimum floor (rush 0.72s x boost 2x -> clamped at 0.50s)
+	check(is_equal_approx(ShiftRules.outbound_spawn_interval(1.35, false), 1.35), "outbound normal interval 1.35s")
+	check(is_equal_approx(ShiftRules.outbound_spawn_interval(1.35, true), 0.675), "outbound boost interval 0.675s")
+	check(is_equal_approx(ShiftRules.outbound_spawn_interval(0.72, false), 0.72), "outbound rush interval 0.72s")
+	check(is_equal_approx(ShiftRules.outbound_spawn_interval(0.72, true), 0.50), "outbound rush+boost clamped to 0.50s")
 	# 8-direction adjacency & branching drag rules (PDF p.42)
 	check(ShiftRules.is_adjacent_8(0, 1, 5) and ShiftRules.is_adjacent_8(0, 6, 5), "orthogonal & diagonal adjacent")
 	check(not ShiftRules.is_adjacent_8(0, 2, 5) and not ShiftRules.is_adjacent_8(4, 5, 5), "gap and row-wrap rejected")
@@ -320,6 +325,11 @@ func _shift_rules() -> void:
 	check(bool(r_res.settled) and not m.has_pending_settlement() and int(m.profile.balance_krw) == 45000, "resolve pending pays 40000 once")
 	var r_dup: Dictionary = m.settle_shift({"shift_id": "s_pend_1", "delivered": 20, "target": 20, "gave_up": false})
 	check(int(r_dup.after_balance) == 45000 and int(m.profile.balance_krw) == 45000, "idempotent settlement by shift_id")
+	# v2.11 Ranking-only delay keeps settled payout & suppresses new_record badge; combo5_count pays +1000
+	m.scenario = "ranking_pending"
+	var rk_res: Dictionary = m.settle_shift({"shift_id": "s_rank_delay", "mode": "outbound_only", "delivered": 25, "target": 20, "combo5_count": 2, "max_combo": 11, "gave_up": false, "end_health_pct": 60})
+	check(bool(rk_res.settled) and bool(rk_res.ranking_pending) and not bool(rk_res.new_record), "ranking delay settles payout without new_record")
+	check(int(rk_res.wage.bundle_bonus) == 2000 and str(rk_res.mode) == "outbound_only" and int(rk_res.max_combo) == 11, "combo5 bonus and outbound mode forwarded")
 	DirAccess.remove_absolute(mock_path)
 	check(HangulIme.infer_commit("난", "나", true) == "", "backspace 난->나 does not commit")
 	check(HangulIme.infer_commit("하", "핳", false) == "" and HangulIme.infer_commit("핳", "하", false) == "하", "repeated 하하")

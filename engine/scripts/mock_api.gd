@@ -322,6 +322,9 @@ func settle_shift(summary: Dictionary) -> Dictionary:
 			"before_balance": int(profile.get("balance_krw", 0)),
 			"player": profile.duplicate(true),
 		}
+	var ranking_pending := (scenario == "ranking_pending")
+	if ranking_pending:
+		scenario = ""
 	var gave_up := bool(summary.get("gave_up", false))
 	var first := int(profile.get("completed_shifts", 0)) == 0
 	var wage := ShiftRules.calculate_wage({
@@ -329,6 +332,7 @@ func settle_shift(summary: Dictionary) -> Dictionary:
 		"target": int(summary.get("target", 20)),
 		"first_shift": first,
 		"bundle4_count": int(summary.get("bundle4_count", 0)),
+		"combo5_count": int(summary.get("combo5_count", 0)),
 		"gold_count": int(summary.get("gold_count", 0)),
 		"wrong_count": int(summary.get("wrong_count", 0)),
 		"gave_up": gave_up,
@@ -353,7 +357,9 @@ func settle_shift(summary: Dictionary) -> Dictionary:
 		return saved
 	var out := {
 		"shift_id": shift_id,
+		"mode": str(summary.get("mode", "integrated")),
 		"settled": true,
+		"ranking_pending": ranking_pending,
 		"gave_up": gave_up,
 		"reason": str(summary.get("reason", "time_up")),
 		"reason_text": ShiftRules.reason_label(str(summary.get("reason", "time_up"))),
@@ -361,11 +367,12 @@ func settle_shift(summary: Dictionary) -> Dictionary:
 		"target": int(summary.get("target", 20)),
 		"wrong_count": int(summary.get("wrong_count", 0)),
 		"max_bundle": int(summary.get("max_bundle", 0)),
+		"max_combo": int(summary.get("max_combo", 0)),
 		"used_health": float(summary.get("used_health", 0.0)),
 		"end_health_pct": int(next.health_pct),
 		"before_balance": before_balance,
 		"after_balance": int(next.balance_krw),
-		"new_record": new_record,
+		"new_record": false if ranking_pending else new_record,
 		"wage": wage,
 		"player": saved.player,
 	}

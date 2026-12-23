@@ -11,6 +11,12 @@ const OTHER_ADDRESSES := [
 	"대전 유성구", "광주 서구", "울산 남구", "강원 춘천시", "충북 청주시",
 	"전북 전주시", "경남 창원시", "제주 제주시",
 ]
+const OUTBOUND_MIN_SPAWN_SEC := 0.50
+
+
+static func outbound_spawn_interval(base_interval: float, boost_active: bool) -> float:
+	var mult := 2.0 if boost_active else 1.0
+	return maxf(OUTBOUND_MIN_SPAWN_SEC, base_interval / mult)
 
 
 static func is_metro_address(addr: String) -> bool:

@@ -175,6 +175,15 @@ func _unlock() -> void:
 		lobby.resume_poses()
 
 
+func _dispose_page(node: Control) -> void:
+	if node == null or not is_instance_valid(node):
+		return
+	node.hide()
+	if node.get_parent():
+		node.get_parent().remove_child(node)
+	node.queue_free()
+
+
 func _confirm(value: String) -> void:
 	var mode: String = modal.kind
 	if mode in ["name","rename"]:
@@ -201,8 +210,7 @@ func _confirm(value: String) -> void:
 			AppState.apply_player(res.player)
 		if res.has("settled"):
 			if page:
-				page.hide()
-				page.queue_free()
+				_dispose_page(page)
 				page = null
 			var rc := PAGES["result"].instantiate()
 			rc.api = api
@@ -236,6 +244,18 @@ func _route(id: String) -> void:
 			if id == "brief" and not Rules.can_work(AppState.player.health_pct):
 				_lock("recover", "체력 충전 필요!", "체력이 30% 이상이어야 출격할 수 있어요.\n탕비실에서 체력을 회복해 주세요.", "탕비실로 가기")
 				return
+			if id == "pantry":
+				# v2.11 #6: Returning from pantry resumes the same receipt without re-settling
+				suspended = page
+				suspended.hide()
+				page = PAGES[id].instantiate()
+				page.api = api
+				page.catalog = catalog
+				page.closed.connect(_return_to_parent)
+				page.requested.connect(_route)
+				$Stage.add_child(page)
+				$Stage.move_child(modal, -1)
+				return
 			_swap_page(id)
 			return
 		if page.name != "Ranking" or id not in ["brief","pantry","growth"]:
@@ -255,8 +275,7 @@ func _route(id: String) -> void:
 			suspended = page
 			suspended.hide()
 		else:
-			page.hide()
-			page.queue_free()
+			_dispose_page(page)
 	lobby.suspend_poses()
 	lobby.process_mode = Node.PROCESS_MODE_DISABLED
 	lobby.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
@@ -292,20 +311,20 @@ func _return_to_parent() -> void:
 		catalog.release("pause.")
 	elif page.name == "Result":
 		catalog.release("result.")
-	page.hide()
-	page.queue_free()
+	_dispose_page(page)
 	page = suspended
 	suspended = null
 	if page:
 		page.show()
+		if page.has_method("on_resume_from_child"):
+			page.on_resume_from_child()
 	else:
 		_unlock()
 
 
 func _swap_page(id: String) -> void:
 	if page:
-		page.hide()
-		page.queue_free()
+		_dispose_page(page)
 		page = null
 	page = PAGES[id].instantiate()
 	page.api = api
@@ -344,8 +363,7 @@ func _launch_gameplay() -> void:
 
 func _open_sorting(cfg: Dictionary) -> void:
 	if page:
-		page.hide()
-		page.queue_free()
+		_dispose_page(page)
 	var sc := PAGES["sorting"].instantiate()
 	sc.api = api
 	sc.catalog = catalog
@@ -360,8 +378,7 @@ func _open_sorting(cfg: Dictionary) -> void:
 
 func _open_outbound(cfg: Dictionary) -> void:
 	if page:
-		page.hide()
-		page.queue_free()
+		_dispose_page(page)
 	var oc := PAGES["outbound"].instantiate()
 	oc.api = api
 	oc.catalog = catalog
@@ -502,8 +519,7 @@ func _on_shift_finished(summary: Dictionary) -> void:
 		_return_to_parent()
 		return
 	if page:
-		page.hide()
-		page.queue_free()
+		_dispose_page(page)
 	var rc := PAGES["result"].instantiate()
 	rc.api = api
 	rc.catalog = catalog

@@ -254,6 +254,20 @@ func _ready() -> void:
 	check(app.page.get_node_or_null("Truck_metro/DockShape0") != null and app.page.get_node_or_null("Truck_other/DockShape1") != null, "outbound trucks have cab dock shapes")
 	app.page._starting_cd = false
 	app.page._cd_wrap.hide()
+	# Verify v2.11 separated x2 boost + multi-touch immediate direction switch + dock exclusion
+	var ob: Control = app.page
+	var sw0: bool = ob._switch_left
+	ob._handle_pointer(0, true, ob._boost_badge.position + ob._boost_badge.size * 0.5)
+	check(ob._boost_active and ob._switch_left == sw0, "outbound boost press activates without switching")
+	ob._handle_pointer(1, true, Vector2(360.0, ob._fork_y - 120.0))
+	check(ob._switch_left != sw0 and ob._boost_active, "outbound multitouch belt tap switches immediately while boosting")
+	var sw1: bool = ob._switch_left
+	ob._handle_pointer(2, true, Vector2(360.0, ob._truck_base_y + 40.0))
+	check(ob._switch_left == sw1, "outbound truck area tap ignored for switching")
+	ob._handle_pointer(0, false, ob._boost_badge.position + ob._boost_badge.size * 0.5)
+	check(not ob._boost_active, "outbound boost release stops acceleration")
+	ob._switch_left = true
+	ob._sync_switch_visuals(true)
 	app.page._set_boost(true)
 	app.page._spawn_box("서울 마포구", true, true, app.page._belt_top_y + 280.0)
 	var chute_box: Dictionary = app.page._boxes[0]
@@ -290,6 +304,29 @@ func _ready() -> void:
 	await click(app.page.get_node("PendingModal/ReCheckBtn"))
 	await get_tree().create_timer(0.6).timeout
 	check(app.page.get_node_or_null("PendingModal") == null and app.page.get_node_or_null("Receipt") != null, "recheck resolves into receipt")
+	# v2.11 #6: Outbound-only receipt + ranking delay + Pantry recovery returns to same receipt updating only CTA
+	var bal_before_low := int(app.api.profile.balance_krw)
+	app.api.scenario = "ranking_pending"
+	app._on_shift_finished({
+		"shift_id": "qa_low_pantry_ret", "mode": "outbound_only", "delivered": 20, "target": 20,
+		"bundle4_count": 0, "combo5_count": 1, "gold_count": 0, "wrong_count": 0,
+		"max_bundle": 0, "max_combo": 9, "end_health_pct": 20.0, "used_health": 10.0,
+		"reason": "time_up", "gave_up": false, "alcohol_consumed": false, "elapsed_sec": 30.0,
+	})
+	await get_tree().create_timer(0.25).timeout
+	var res_page: Control = app.page
+	var bal_after_low := int(app.api.profile.balance_krw)
+	check(res_page.name == "Result" and res_page.get_node_or_null("Receipt/RankingPending") != null, "result shows ranking pending pill")
+	check(res_page.get_node("Receipt/Stat1/K").text == "최대 연속" and not res_page._cta_can_work, "outbound-only omits max_bundle and low hp shows pantry cta")
+	await click(res_page.get_node("PrimaryCta"))
+	await get_tree().process_frame
+	check(app.page != null and app.page.name == "Pantry" and app.suspended == res_page, "result->pantry suspends same receipt")
+	await click(app.page.get_node("Stock/Products/snack-1"))
+	await get_tree().create_timer(0.85).timeout
+	check(int(AppState.player.health_pct) == 30, "pantry water recovers to 30%")
+	await click(app.page.get_node("Back"))
+	await get_tree().process_frame
+	check(app.page == res_page and res_page._cta_can_work and int(app.api.profile.balance_krw) == bal_after_low and bal_after_low > bal_before_low, "pantry return restores same receipt with updated cta and no re-settle")
 	await click(app.page.get_node("LobbyBtn"))
 	check(app.page == null, "close result to lobby")
 	# Pantry v1.5 captures (Design vending UI + chute toast + alcohol & rest modals)

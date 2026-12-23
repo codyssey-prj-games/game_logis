@@ -3,9 +3,9 @@ extends "res://ui/page.gd"
 const ShiftRules := preload("res://scripts/shift_rules.gd")
 const PauseOverlayScript := preload("res://scripts/pause_overlay.gd")
 const BAY_X_FRAC := [0.226, 0.774]
-const BOOST_HOLD_SEC := 0.18
 const BOX_SZ := 196.0
 const BOX_HALF := 98.0
+const SHAPE_COACH := {1: "파랑 동그라미", 2: "청록 세모", 3: "주황 네모", 4: "노랑 별"}
 
 signal shift_finished(summary: Dictionary)
 
@@ -37,6 +37,7 @@ var _gold_count := 0
 var _wrong_count := 0
 var _max_bundle := 0
 var _combo := 0
+var _max_combo := 0
 var _combo5_count := 0
 var _first_wrong_coached := false
 
@@ -44,13 +45,12 @@ var _first_wrong_coached := false
 var _switch_left := true # true = metro(left), false = other(right)
 var _belt_speed := 220.0
 var _roller_offset := 0.0
-var _spawn_timer := 0.0
+var _spawn_elapsed := 0.0
+var _spawn_base_interval := 1.05
 var _rush_queue := 0
 var _rush_active := false
 var _rush_pulse := 0.0
-var _press_active := false
-var _press_hold_sec := 0.0
-var _press_used_boost := false
+var _boost_pointer_id := -99 # -99 none, -2 mouse left, >=0 screen touch index
 var _boost_active := false
 var _boost_pulse := 0.0
 var _belt_top_y := 180.0
@@ -224,7 +224,8 @@ func _on_viewport_resized() -> void:
 
 func begin_after_handoff() -> void:
 	_starting_cd = false
-	_spawn_timer = 0.75
+	_spawn_elapsed = 0.0
+	_spawn_base_interval = 0.75
 
 
 func _draw_bg() -> void:
@@ -628,34 +629,52 @@ func _run_start_countdown() -> void:
 			return
 	_cd_wrap.hide()
 	_starting_cd = false
-	_spawn_timer = 1.05
+	_spawn_elapsed = 0.0
+	_spawn_base_interval = 1.05
 	var tw2 := create_tween()
 	tw2.tween_interval(2.0)
 	tw2.tween_property(_guide_banner, "modulate:a", 0.0, 0.4)
 	tw2.tween_callback(func(): _guide_banner.hide())
 
 
+func _boost_hit_rect() -> Rect2:
+	if _boost_badge == null:
+		return Rect2()
+	return Rect2(_boost_badge.position - Vector2(26.0, 26.0), _boost_badge.size + Vector2(52.0, 52.0))
+
+
+func _handle_pointer(pointer_id: int, pressed: bool, pos: Vector2) -> void:
+	if pressed:
+		# v2.11 #4: Exclude top HUD, right boost button, and bottom trucks/docks from direction switch
+		if Rect2(_hud.position, _hud.size).has_point(pos):
+			return
+		if _boost_hit_rect().has_point(pos):
+			_boost_pointer_id = pointer_id
+			_set_boost(true)
+			return
+		if pos.y >= _truck_base_y:
+			return
+		# Immediate 0ms direction switch on press-down (works even while another finger holds x2 boost)
+		_switch_left = not _switch_left
+		AppState.play_sfx("S03")
+		_sync_switch_visuals(false)
+	else:
+		if pointer_id == _boost_pointer_id:
+			_boost_pointer_id = -99
+			_set_boost(false)
+
+
 func _input(event: InputEvent) -> void:
 	if _paused or _finished or _starting_cd or not visible:
 		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		var pos := get_local_mouse_position()
-		if event.pressed:
-			# Ignore taps on top HUD buttons
-			if Rect2(_hud.position, _hud.size).has_point(pos):
-				return
-			_press_active = true
-			_press_hold_sec = 0.0
-			_press_used_boost = false
-		elif _press_active:
-			if not _press_used_boost:
-				_switch_left = not _switch_left
-				AppState.play_sfx("S03")
-				_sync_switch_visuals(false)
-			_press_active = false
-			_press_hold_sec = 0.0
-			_press_used_boost = false
-			_set_boost(false)
+	if event is InputEventScreenTouch:
+		var local_pos: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
+		_handle_pointer(event.index, event.pressed, local_pos)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		# Avoid double-triggering from mobile touch->mouse emulation
+		if event.device == -1:
+			return
+		_handle_pointer(-2, event.pressed, get_local_mouse_position())
 
 
 func _set_boost(active: bool) -> void:
@@ -686,11 +705,6 @@ func _sync_switch_visuals(instant: bool) -> void:
 func _process(delta: float) -> void:
 	if _paused or _finished or _starting_cd:
 		return
-	if _press_active:
-		_press_hold_sec += delta
-		if not _press_used_boost and _press_hold_sec >= BOOST_HOLD_SEC:
-			_press_used_boost = true
-			_set_boost(true)
 	_elapsed += delta
 	_time_left = maxf(0.0, _time_left - delta)
 	_refresh_timer_only()
@@ -720,18 +734,20 @@ func _process(delta: float) -> void:
 		_rush_pulse += delta * 6.0
 		_rush_vignette.modulate.a = 0.45 + 0.35 * sin(_rush_pulse)
 
-	# Spawn parcels
-	_spawn_timer -= delta * speed_mult
-	if _spawn_timer <= 0.0:
+	# Spawn parcels with >= 0.50s minimum interval floor even when rush & x2 boost overlap
+	_spawn_elapsed += delta
+	var wait_sec := ShiftRules.outbound_spawn_interval(_spawn_base_interval, _boost_active)
+	if _spawn_elapsed >= wait_sec:
+		_spawn_elapsed = 0.0
 		_spawn_next_box()
 		if _rush_queue > 0:
 			_rush_queue -= 1
-			_spawn_timer = 0.72
+			_spawn_base_interval = 0.72
 			if _rush_queue == 0:
-				_spawn_timer = 1.85 # Longer gap after 3-box rush (4-4 spec)
+				_spawn_base_interval = 1.85 # Longer gap after 3-box rush (4-4 spec)
 				_end_rush()
 		else:
-			_spawn_timer = 1.35
+			_spawn_base_interval = 1.35
 
 	# Advance parcels on belt
 	for i: int in range(_boxes.size() - 1, -1, -1):
@@ -819,6 +835,7 @@ func _resolve_box_at_fork(b: Dictionary) -> void:
 		_delivered += 1
 		_outbound_done += 1
 		_combo += 1
+		_max_combo = maxi(_max_combo, _combo)
 		if bool(b.gold):
 			_gold_count += 1
 		var hit_combo5 := (_combo > 0 and _combo % 5 == 0)
@@ -839,7 +856,7 @@ func _resolve_box_at_fork(b: Dictionary) -> void:
 	else:
 		_wrong_count += 1
 		_combo = 0
-		_press_used_boost = true
+		_boost_pointer_id = -99
 		_set_boost(false)
 		var cost := ShiftRules.mistake_stamina_cost(_stamina_reduction)
 		var next_hp := ShiftRules.apply_stamina_delta(_health_pct, cost)
@@ -849,10 +866,10 @@ func _resolve_box_at_fork(b: Dictionary) -> void:
 		_show_feedback(false, "오분류!\n연속 종료")
 		if not _first_wrong_coached and not _rush_active:
 			_first_wrong_coached = true
-			var parts := str(b.addr).split(" ")
-			var city := parts[1] if parts.size() > 1 else str(b.addr)
-			var zone := "수도권!" if bool(b.is_metro) else "그 외 국내!"
-			_show_mistake_coach("%s →\n%s" % [city, zone])
+			var sid := int(b.get("shape_id", 1 if bool(b.is_metro) else 3))
+			var shape_name: String = SHAPE_COACH.get(sid, "이 도형")
+			var dock_side := "왼쪽 트럭!" if bool(b.is_metro) else "오른쪽 트럭!"
+			_show_mistake_coach("%s →\n%s" % [shape_name, dock_side])
 
 	_refresh_hud()
 	if not ok and _alcohol_risk:
@@ -1095,9 +1112,7 @@ func _open_pause() -> void:
 		return
 	AppState.play_sfx("S03")
 	_paused = true
-	_press_active = false
-	_press_hold_sec = 0.0
-	_press_used_boost = false
+	_boost_pointer_id = -99
 	_set_boost(false)
 	_pause_overlay.open_pause({
 		"delivered": _delivered,
@@ -1128,12 +1143,11 @@ func _finish_shift(reason: String, gave_up: bool) -> void:
 	if _finished:
 		return
 	_finished = true
-	_press_active = false
-	_press_hold_sec = 0.0
-	_press_used_boost = false
+	_boost_pointer_id = -99
 	_set_boost(false)
 	shift_finished.emit({
 		"shift_id": _shift_id,
+		"mode": str(plan.get("mode", "outbound_only")),
 		"delivered": _delivered,
 		"target": _target,
 		"bundle4_count": _bundle4_count,
@@ -1141,6 +1155,7 @@ func _finish_shift(reason: String, gave_up: bool) -> void:
 		"gold_count": _gold_count,
 		"wrong_count": _wrong_count,
 		"max_bundle": _max_bundle,
+		"max_combo": _max_combo,
 		"end_health_pct": _health_pct,
 		"used_health": _used_health,
 		"reason": reason,

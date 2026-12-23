@@ -8,6 +8,8 @@ var _pending_status: Label
 var _recheck_btn: Button
 var _pending_busy := false
 var _animate_stamp := true
+var _primary_cta: Button
+var _cta_can_work := true
 
 
 func configure(data: Dictionary) -> void:
@@ -61,7 +63,10 @@ func _build_ui() -> void:
 	var total_pay := int(wage.get("total", 0))
 	var before_bal := int(receipt.get("before_balance", 0))
 	var after_bal := int(receipt.get("after_balance", before_bal + total_pay))
-	var new_record := bool(receipt.get("new_record", false))
+	var ranking_pending := bool(receipt.get("ranking_pending", false))
+	var new_record := bool(receipt.get("new_record", false)) and not ranking_pending
+	var mode := str(receipt.get("mode", "integrated"))
+	var max_combo := int(receipt.get("max_combo", 0))
 
 	var safe := safe_canvas()
 	var top_y: float = maxf(safe.position.y + 20.0, 80.0 if _tall_phone else 90.0)
@@ -115,10 +120,12 @@ func _build_ui() -> void:
 	put(self, rec, "Receipt", Rect2(26, rec_y, rec_w, rec_h))
 
 	# Top 3 stat boxes cleanly inside inner white paper (x=70..598, w=528)
+	# v2.11 #6: Outbound-only shifts omit '최대 묶음' (show '최대 연속' instead)
 	var stat_tex: Texture2D = catalog.texture("result.ui_result_stat_box") if catalog else null
+	var mid_stat := ["최대 연속", "%d연속" % max_combo] if mode == "outbound_only" else ["최대 묶음", "%d개" % max_b]
 	var stats := [
 		["총 운반", "%d개" % delivered],
-		["최대 묶음", "%d개" % max_b],
+		mid_stat,
 		["남은 체력", "%d%%" % end_hp],
 	]
 	var sy := 172.0
@@ -196,12 +203,21 @@ func _build_ui() -> void:
 	var tv := caption(tot, "Amount", Rect2(236, 0, 270, 82), Rules.won(total_pay), 38 if not _tall_phone else 40, Color("a85b0a"))
 	tv.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
-	# Balance delta text + inline NEW! badge with ample bottom margin above serrated edge
-	var bal_w := 436.0 if new_record else 528.0
+	# Balance delta text + inline NEW! or '랭킹 갱신 중' pill with ample bottom margin above serrated edge
+	var show_right_tag := ranking_pending or (new_record and catalog != null)
+	var bal_w := (390.0 if ranking_pending else 436.0) if show_right_tag else 528.0
 	caption(rec, "Balance", Rect2(70, tot_y + 92.0, bal_w, 42),
 			"잔고  %s → %s" % [Rules.won(before_bal), Rules.won(after_bal)],
 			24 if not _tall_phone else 26, Color("4a3828"))
-	if new_record and catalog:
+	if ranking_pending:
+		var rpill := Panel.new()
+		rpill.mouse_filter = MOUSE_FILTER_IGNORE
+		var rstyle := Style.panel(Color("e6f4f1"), 12, 2)
+		rstyle.border_color = TEAL
+		rpill.add_theme_stylebox_override("panel", rstyle)
+		put(rec, rpill, "RankingPending", Rect2(464, tot_y + 95.0, 134, 38))
+		caption(rpill, "Text", Rect2(4, 0, 126, 38), "랭킹 갱신 중", 18, TEAL)
+	elif new_record and catalog:
 		var nbdg := TextureRect.new()
 		nbdg.texture = catalog.texture("result.ui_badge_new_record")
 		nbdg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -238,20 +254,14 @@ func _build_ui() -> void:
 
 	# --- Bottom CTA Buttons ---
 	var btn_y := rec_y + rec_h + 18.0
-	var can_work := Rules.can_work(end_hp)
-	# Main CTA (1280x176 -> 640x88, 1:1)
-	var main_btn := Button.new()
-	var main_slot := "result.btn_play_again" if can_work else "result.btn_go_pantry"
-	if catalog and Style.image_button(main_btn, catalog, main_slot):
-		main_btn.text = ""
-	else:
-		Style.button(main_btn, GOLD if can_work else TEAL, not can_work)
-		main_btn.text = "형님, 한 판 더!" if can_work else "탕비실 가기"
-		main_btn.add_theme_font_size_override("font_size", 30)
-	main_btn.pressed.connect(func():
+	var cur_hp := int(AppState.player.get("health_pct", end_hp)) if not AppState.player.is_empty() else end_hp
+	# Main CTA (1280x176 -> 640x88, 1:1) — updates live when returning from Pantry without re-settling
+	_primary_cta = Button.new()
+	_primary_cta.pressed.connect(func():
 		AppState.play_sfx("S04")
-		requested.emit("brief" if can_work else "pantry"))
-	put(self, main_btn, "PrimaryCta", Rect2(40, btn_y, 640, 88))
+		requested.emit("brief" if _cta_can_work else "pantry"))
+	put(self, _primary_cta, "PrimaryCta", Rect2(40, btn_y, 640, 88))
+	_sync_primary_cta(cur_hp)
 
 	# Secondary 2 buttons (620x156 -> 310x78, 1:1)
 	var sub_y := btn_y + 100.0
@@ -276,6 +286,28 @@ func _build_ui() -> void:
 		AppState.play_sfx("S05")
 		closed.emit())
 	put(self, lobby_btn, "LobbyBtn", Rect2(370, sub_y, 310, 78))
+
+
+func on_resume_from_child() -> void:
+	# v2.11 #6: Keep original receipt & earnings intact; update only bottom CTA (08) to current HP
+	if not is_instance_valid(_primary_cta):
+		return
+	var fallback_hp := int(receipt.get("end_health_pct", 75))
+	var cur_hp := int(AppState.player.get("health_pct", fallback_hp)) if not AppState.player.is_empty() else fallback_hp
+	_sync_primary_cta(cur_hp)
+
+
+func _sync_primary_cta(hp: int) -> void:
+	if not is_instance_valid(_primary_cta):
+		return
+	_cta_can_work = Rules.can_work(hp)
+	var main_slot := "result.btn_play_again" if _cta_can_work else "result.btn_go_pantry"
+	if catalog and Style.image_button(_primary_cta, catalog, main_slot):
+		_primary_cta.text = ""
+	else:
+		Style.button(_primary_cta, GOLD if _cta_can_work else TEAL, not _cta_can_work)
+		_primary_cta.text = "형님, 한 판 더!" if _cta_can_work else "탕비실 가기"
+		_primary_cta.add_theme_font_size_override("font_size", 30)
 
 
 func _build_gold_fx(layer: Control, top_y: float) -> void:
