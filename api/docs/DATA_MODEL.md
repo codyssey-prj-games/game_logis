@@ -1,6 +1,6 @@
 # Cloudflare DB 및 API 서버 설계 v1 초안
 
-Cloudflare Workers(TypeScript) + D1(SQLite)을 Free 요금제에 시험 배포했다. APAC의 `logis-db`에 게임 테이블 23개와 시험 데이터를 적용하고 저장·복구를 검증했다. 모바일 Godot의 HTTPS 연결은 다음 단계다.
+Cloudflare Workers(TypeScript) + D1(SQLite)을 Free 요금제에 시험 배포했다. APAC의 `logis-db`에 게임 테이블 24개와 시험 데이터를 적용하고 저장·복구를 검증했다. 모바일 Godot의 HTTPS 연결은 다음 단계다.
 
 ```mermaid
 flowchart LR
@@ -31,6 +31,7 @@ PK/UK=고유 키, FK=외래키, JSON=버전이 지정된 구조 텍스트. 별�
 | health_ledger | entry_id PK, player_id, source_type, source_id, before_u, delta_u, after_u, created_at; UK(player_id,source_type,source_id) | 회복·근무 체크포인트 체력 변화 증거 |
 | gear_purchases | purchase_id PK, player_id, gear_id, operation_id UK, price_krw, purchased_at, refunded_at NULL | 구매왕 유효 구매, 환불 및 중복 제외 |
 | ad_claims / ad_daily_usage | claim_id PK, provider_event_id UK, player_id, selected_gain_u, status; player_id+day_kst PK, used_count CHECK 0~5 | 광고 검증, 일일 횟수 |
+| water_daily_usage | player_id+day_kst PK, used_count CHECK 0~3 | 무료 물 일일 횟수. 성공한 구매와 같은 transaction에서 증가 |
 | shifts | shift_id PK, player_id FK, mode, status, rule_version FK, config_json, seed, initial_hp_u, alcohol_active, started_at, ended_at, terminal_reason, accepted_seq, checkpoint_json, checkpoint_revision, last_ack_at | 한 판 ID, 상태 및 고정 config. partial UK(player_id) WHERE status IN ('prepared','active','settling','giving_up')로 1개 미확정 판 |
 | shift_events | shift_id+seq PK, event_hash, type, elapsed_ms, payload_json, created_at | 행동 중복 방지와 replay. 체크포인트 이후 구간 저장/감사 |
 | shift_credits | shift_id+credit_id PK, stage, item_id, credited_at_seq, credit_kind | 승인된 운반 인정 ID 중복 금지(L01 결정 후 정의) |
@@ -73,7 +74,7 @@ D1의 primary 기반 조회를 우선 사용한다. 읽기 복제 도입 시 D1 
 
 ## 4. 시험 구현 반영
 
-- 실제 migration은 api/migrations/0001_schema.sql 및 0002_trial_catalog.sql. `operations_revision_guard` 트리거로 player CAS와 동일 영수증 batch를 보호한다.
+- 실제 migration은 api/migrations/0001_schema.sql, 0002_trial_catalog.sql, 0003_plan_v2_11.sql. 카탈로그는 규칙 버전별로 추가하고 이전 버전 행을 유지한다. 근무 판정 수치는 src/rules.ts가 기준이다. `operations_revision_guard` 트리거로 player CAS와 동일 영수증 batch를 보호한다.
 - 무료 쓰기 절감을 위해 shift_events는 배치당 한 행(from_seq와 종료 seq)이며, 단독 시험은 checkpoint의 배치·상자 순서로 중복 물품을 방지한다. shift_credits는 통합 집계 규칙 승인 후 사용한다.
 - 현재 trial은 정산에 순위별 개인 최고 upsert를 같은 transaction에 연결한다. 부하나 운영 정책에 따라 ranking_jobs 기반 후속 재시도를 도입할 수 있다.
 - 무료 제한·실행: [Cloudflare Free 운영](../README.md).

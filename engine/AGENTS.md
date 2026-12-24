@@ -1,4 +1,5 @@
 # 물류왕 프론트엔드
+- 작업 범위는 공통 작업 기준의 [엔진·API 역할 분리](../doc_for_ai/WORKING_STANDARD.md#엔진api-역할-분리)를 따른다.
 - 작업 시작 전 상위 AGENTS.md, doc_for_ai/WORKING_STANDARD.md, GAME_LOGIC.md, AUDIT.md를 실제로 읽는다. API 연동 작업을 받으면 먼저 [엔진 API 연동 가이드](../api/docs/ENGINE_INTEGRATION.md)를 반드시 읽고 그 안의 [API 계약](../api/docs/API_CONTRACT.md), [저장·복구](../api/docs/SAVE_AND_RECOVERY.md), [DB 구조](../api/docs/DATA_MODEL.md)를 대조한다. 이 기준 문서와 Plan PDF 및 해당 승인 디자인은 읽기 범위에 포함된다.
 - 기준은 최신 승인 `Plan/물류왕_화면기획_통합기획안.pdf`, `Plan/index.html`, `Design/README.md`, 공통 기준 및 API 계약이다. `engine/docs/`는 엔진 현재 구현·시연 기록이다. 작업 시작 전 버전과 변경 이력을 대조한다.
 - engine/ 안에서만 작업한다. 기획과 명시적으로 지정받은 디자인 원본은 읽기 전용이다. 이미지 보드 복사, 임의 애셋 폴더 생성, 상위·형제 폴더에서는 이 지침에 명시한 공통·기획·디자인·API 기준 자료와 엔진 연동 가이드에 연결된 시험 코드 및 서버 판정 코드(`api/tests/integration.mjs`, `api/src/game.ts`, `api/src/shift.ts`)를 읽기 전용으로 참조한다.

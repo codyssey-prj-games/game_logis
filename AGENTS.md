@@ -2,7 +2,7 @@
 
 모든 기획·디자인·엔진·API 작업 시작 전에 반드시 아래 문서를 실제로 읽고 자신의 작업과 관련된 항목을 대조한다.
 
-1. [공통 작업 기준](doc_for_ai/WORKING_STANDARD.md)
+1. [공통 작업 기준](doc_for_ai/WORKING_STANDARD.md) — 엔진·API 작업은 그 안의 [엔진·API 역할 분리](doc_for_ai/WORKING_STANDARD.md#엔진api-역할-분리) 규칙을 따른다
 2. [논리 검토 및 결정 목록](doc_for_ai/GAME_LOGIC.md)
 3. [화면·역할 정합성 현황](doc_for_ai/AUDIT.md)
 4. 자신의 역할 폴더 AGENTS.md 및 해당 기준 자료 (위 공통 기준에서 지정)

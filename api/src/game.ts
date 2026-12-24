@@ -1,4 +1,5 @@
 import { ApiError, integer, object, reject, str } from "./db";
+import type { RuleSet } from "./rules";
 
 export type Mode = "sorting_only" | "outbound_only" | "integrated";
 type Category = "fruit" | "toy" | "clothing" | "ball";
@@ -57,13 +58,14 @@ function boardFor(seed:number,batch:number):Item[] {
   }
   return order.flatMap((category,y)=>Array.from({length:5},(_,x)=>({id:"s"+batch+"_"+(y*5+x),category,x,y,golden:false})));
 }
-export function schedule(config:Config):Box[] {
+export function schedule(config:Config,rules:RuleSet):Box[] {
   const boxes:Box[]=[];
-  let elapsed=750;
+  const {first_junction_ms,interval_choices_ms}=rules.outbound;
+  let elapsed=first_junction_ms;
   let i=0;
   while(elapsed<config.total_time_ms){
     boxes.push({id:"b"+i,route:routes[random(config.seed,i)%2],junction_ms:elapsed});
-    elapsed+=[850,700,1050,600][random(config.seed,1000+i)%4];i++;
+    elapsed+=interval_choices_ms[random(config.seed,1000+i)%interval_choices_ms.length];i++;
   }
   return boxes;
 }
@@ -100,15 +102,14 @@ function gravity(board:Item[]) {
     column.forEach((item,i)=>{item.y=3-i;});
   }
 }
-function applyCost(state:Checkpoint, config:Config, initialHp:number, count:number, success:boolean, elapsed:number) {
-  const cost=success?2000+500*count:5000;
+function applyCost(state:Checkpoint, config:Config, initialHp:number, cost:number, success:boolean, elapsed:number) {
   state.health_u=Math.max(0,state.health_u-cost*(100-config.hp_discount_pct)/100);
   if(!success) state.misses++;
   if(!state.first_40&&state.delivered>=40) state.first_40={elapsed_ms:elapsed,hp_used_u:initialHp-state.health_u,misses:state.misses};
   if(!success&&state.alcohol_active) state.terminal_reason="alcohol";
   else if(state.health_u===0) state.terminal_reason="exhausted";
 }
-function drop(state:Checkpoint,config:Config,initialHp:number,event:Record<string,unknown>,elapsed:number) {
+function drop(state:Checkpoint,config:Config,rules:RuleSet,initialHp:number,event:Record<string,unknown>,elapsed:number) {
   if(state.phase!=="sorting") invalid("분류 단계가 아닙니다.");
   const target=str(event.target,"target") as Category;
   if(!categories.includes(target)) invalid("분류 트럭 ID를 확인해 주세요.");
@@ -116,7 +117,7 @@ function drop(state:Checkpoint,config:Config,initialHp:number,event:Record<strin
   const ids=event.item_ids;
   if(!Array.isArray(ids)||ids.length===0||ids.length!==selected.length||ids.some((id,i)=>id!==selected[i].id)) invalid("경로와 선택 물품이 일치하지 않습니다.");
   if(selected[0].category!==target){
-    applyCost(state,config,initialHp,0,false,elapsed);
+    applyCost(state,config,initialHp,rules.stamina.mistake_u,false,elapsed);
     return;
   }
   const count=selected.length;
@@ -128,10 +129,10 @@ function drop(state:Checkpoint,config:Config,initialHp:number,event:Record<strin
   state.truck_counts[target]=(state.truck_counts[target]+count)%10;
   state.board=state.board.filter(item=>!selected.some(t=>t.id===item.id));
   gravity(state.board);
-  applyCost(state,config,initialHp,count,true,elapsed);
+  applyCost(state,config,initialHp,rules.stamina.sorting_base_u+rules.stamina.sorting_item_u*count,true,elapsed);
   if(!state.terminal_reason&&!state.board.length) state.board=boardFor(config.seed,++state.board_number);
 }
-function judgeBox(state:Checkpoint,config:Config,hp:number,event:Record<string,unknown>,elapsed:number,box:Box|undefined) {
+function judgeBox(state:Checkpoint,config:Config,rules:RuleSet,hp:number,event:Record<string,unknown>,elapsed:number,box:Box|undefined) {
   if(state.phase!=="outbound"||!box||event.box_id!==box.id||elapsed!==box.junction_ms) invalid("다음 상자의 분기 시점 또는 ID가 일치하지 않습니다.");
   if(event.switch_route!==undefined&&event.switch_route!==state.switch_route) invalid("스위치 기록이 일치하지 않습니다.");
   state.box_index++;
@@ -144,15 +145,15 @@ function judgeBox(state:Checkpoint,config:Config,hp:number,event:Record<string,u
     if(state.streak%5===0) state.streak_awards++;
     state.truck_counts[box.route]=(state.truck_counts[box.route]+1)%10;
   }else state.streak=0;
-  applyCost(state,config,hp,1,success,elapsed);
+  applyCost(state,config,hp,success?rules.stamina.outbound_u:rules.stamina.mistake_u,success,elapsed);
 }
 export function validateEvents(raw:unknown):Record<string,unknown>[] {
   if(!Array.isArray(raw)||raw.length>48) reject(422,"INVALID_EVENT","이벤트 배열은 48건까지 전송할 수 있습니다.");
   return raw.map(object);
 }
-export function replay(config:Config, before:Checkpoint, initialHp:number, events:Record<string,unknown>[], wallMs:number):Checkpoint {
+export function replay(config:Config, rules:RuleSet, before:Checkpoint, initialHp:number, events:Record<string,unknown>[], wallMs:number):Checkpoint {
   const state=structuredClone(before);
-  const boxes=config.mode==="outbound_only"?schedule(config):[];
+  const boxes=config.mode==="outbound_only"?schedule(config,rules):[];
   for(const event of events){
     const seq=integer(event.seq,"seq",1), elapsed=integer(event.elapsed_ms,"elapsed_ms",0,config.total_time_ms-1);
     if(seq!==state.accepted_seq+1||elapsed<state.elapsed_ms||elapsed>wallMs+1000||state.terminal_reason) invalid("행동 순서, 시계 또는 종료 상태가 유효하지 않습니다.");
@@ -165,7 +166,7 @@ export function replay(config:Config, before:Checkpoint, initialHp:number, event
       case "resume":
         if(!state.paused||elapsed!==state.elapsed_ms) invalid("재개 시 진행 시간은 정지 시점과 같아야 합니다.");
         state.paused=false;break;
-      case "sorting_drop": drop(state,config,initialHp,event,elapsed);break;
+      case "sorting_drop": drop(state,config,rules,initialHp,event,elapsed);break;
       case "cancel_selection":
         if(state.phase!=="sorting") invalid("분류 단계만 선택을 취소할 수 있습니다.");
         break;
@@ -173,7 +174,7 @@ export function replay(config:Config, before:Checkpoint, initialHp:number, event
         if(state.phase!=="outbound") invalid("출고 단계가 아닙니다.");
         state.switch_route=state.switch_route==="dock_01"?"dock_02":"dock_01";
         break;
-      case "outbound_judgement": judgeBox(state,config,initialHp,event,elapsed,due);break;
+      case "outbound_judgement": judgeBox(state,config,rules,initialHp,event,elapsed,due);break;
       default: invalid("승인되지 않은 시험 이벤트입니다.");
     }
     state.accepted_seq=seq;
@@ -181,7 +182,7 @@ export function replay(config:Config, before:Checkpoint, initialHp:number, event
   }
   return state;
 }
-export function finishReason(config:Config,state:Checkpoint,reason:unknown,wallMs:number,metrics:unknown):"time_limit"|"exhausted"|"alcohol" {
+export function finishReason(config:Config,rules:RuleSet,state:Checkpoint,reason:unknown,wallMs:number,metrics:unknown):"time_limit"|"exhausted"|"alcohol" {
   if(state.terminal_reason){
     if(reason!==state.terminal_reason) invalid("서버 종료 사유와 다릅니다.");
     return state.terminal_reason;
@@ -189,14 +190,15 @@ export function finishReason(config:Config,state:Checkpoint,reason:unknown,wallM
   if(reason!=="time_limit"||state.paused||wallMs<config.total_time_ms) invalid("아직 정상적으로 종료할 수 없습니다.");
   const claim=object(metrics);
   if(claim.elapsed_ms!==config.total_time_ms) invalid("마감 시간 기록이 다릅니다.");
-  if(config.mode==="outbound_only"&&state.box_index!==schedule(config).length) invalid("마감 전 상자 판정 기록을 모두 제출해 주세요.");
+  if(config.mode==="outbound_only"&&state.box_index!==schedule(config,rules).length) invalid("마감 전 상자 판정 기록을 모두 제출해 주세요.");
   state.elapsed_ms=config.total_time_ms;
   return "time_limit";
 }
-export function wages(state:Checkpoint,config:Config,completedShifts:number) {
+export function wages(state:Checkpoint,config:Config,rules:RuleSet,completedShifts:number) {
+  const rate=rules.wage;
   const base_count=Math.min(config.goal,state.delivered),overtime_count=Math.max(0,state.delivered-config.goal);
-  const base_krw=base_count*1000,goal_krw=state.delivered>=config.goal?(completedShifts===0?5000:20000):0;
-  const overtime_krw=overtime_count*1500,bundle_krw=state.bundle_bonus_count*1000,streak_krw=state.streak_awards*1000,golden_krw=state.golden_count*3000,penalty_krw=state.misses*2000;
+  const base_krw=base_count*rate.base_krw,goal_krw=state.delivered>=config.goal?(completedShifts===0?rate.first_goal_krw:rate.goal_krw):0;
+  const overtime_krw=overtime_count*rate.overtime_krw,bundle_krw=state.bundle_bonus_count*rate.bundle_krw,streak_krw=state.streak_awards*rate.streak_krw,golden_krw=state.golden_count*rate.golden_krw,penalty_krw=state.misses*rate.penalty_krw;
   const total_krw=Math.max(0,base_krw+goal_krw+overtime_krw+bundle_krw+streak_krw+golden_krw-penalty_krw);
   return {base_count,overtime_count,wages:{base_krw,goal_krw,overtime_krw,bundle_krw,streak_krw,golden_krw,penalty_krw,total_krw}};
 }

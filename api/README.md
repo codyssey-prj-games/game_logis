@@ -4,7 +4,7 @@
 
 **시험 API** `https://logis-api-trial.smong2.workers.dev/v1` · [서버 상태](https://logis-api-trial.smong2.workers.dev/health) · [초기 데이터](https://logis-api-trial.smong2.workers.dev/v1/bootstrap?platform=android&build=1)
 
-[페이지별 API 요약](docs/README.md) · [요청/응답 전체 계약](docs/API_CONTRACT.md) · [DB 설계](docs/DATA_MODEL.md) · [저장/복구](docs/SAVE_AND_RECOVERY.md)
+[엔진·API 역할 설명서](docs/ENGINE_API_ROLES.md) · [페이지별 API 요약](docs/README.md) · [요청/응답 전체 계약](docs/API_CONTRACT.md) · [DB 설계](docs/DATA_MODEL.md) · [저장/복구](docs/SAVE_AND_RECOVERY.md)
 
 ## 구현 범위
 
@@ -19,7 +19,7 @@
 | 광고 | 요청/검증 경로 구현. 실제 광고 제공자 검증 미연결. 로컬 시험만 모의 보상 |
 | Cloudflare 원격 | Workers Free `logis-api-trial` · D1 `logis-db` (APAC) · 바인딩 `DB` |
 
-시험 규칙 버전 `trial-api-2026-12-22`. 신규 게스트의 체력 75%, 잔고 1,200원, G00은 엔진 Mock의 시험값이며 서버에서 지급한다. 시험 출고는 중립 도크 01/02를 사용하고, 통합 집계와 도크 확장(L01/L20)은 승인 후 연결한다. 공개 출시용 최종 규칙은 아니다.
+로컬과 원격의 시험 규칙은 `trial-api-2026-12-24`(Plan v2.11)다. 이전 버전으로 시작한 근무는 그 버전으로 정산한다. 신규 게스트의 체력 75%, 잔고 1,200원, G00은 엔진 Mock의 시험값이며 서버에서 지급한다. 시험 출고는 중립 도크 01/02를 사용하고, 통합 집계와 도크 확장(L01/L20)은 승인 후 연결한다. 공개 출시용 최종 규칙은 아니다.
 
 ## 무료 운영 기준 (2026-12-22 확인)
 
@@ -65,6 +65,8 @@ Wrangler 4.171.0/로컬 D1의 실제 batch meta를 확인한 값이다. 원격 C
 
 2026-12-22: TypeScript 타입 검사 통과. Wrangler 로컬 D1 migration 2개 적용 통과(게임 테이블 23개). 로컬 Worker+D1 통합 시나리오 2회 실행, 모두 통과(각 약 31초, 최종 변경 재검증 완료). 테스트에는 게스트/등록/중복 이름, 54장비·20상품·18프로필 조회, 동시 간식 구매 1건만 성공, 광고 시험 회복, 근무 준비·취소·시작, 잘못된 이벤트 거부, 분류 20개 정상 정산, 중복 지급 방지, 장비 구매·착용, 출고 중단 및 술 종료, 랭킹, 통합 미확정 규칙 차단을 포함한다. 원격 Cloudflare Free의 CPU·한도 및 실제 엔진 연동은 미검증.
 
+2026-12-24: v2.11 시험값·버전별 판정·무료 물 하루 3회를 추가했다. 타입 검사, `tests/rules.mjs` 3건, 로컬 통합 시험 2건 통과(약 31초). D1 쓰기는 일반 간식 11행, 물 12~13행. 같은 날 원격에 `0003`을 적용하고 Worker `98d87978-c6f6-4f2f-ade3-ba0e0384f720`을 배포했다. 원격 통합 시험 2건 통과(약 60초), 전체 계정의 잔액·체력 원장 불일치 0건, 외래키 오류 0건. 배포 전 버전은 `95017f5b-ca37-4661-b17b-d4416aae0322`.
+
 ## 로컬 실행
 
 Node.js 22 이상 및 npm 권장. 프로젝트는 고정 Wrangler/TypeScript 의존성과 D1 migration을 포함한다.
@@ -77,7 +79,7 @@ npm run db:local
 npm run dev
 ```
 
-로컬 접속: `http://127.0.0.1:8787/health`, `GET /v1/bootstrap?platform=android&build=1`. 별도 터미널에서 `npm test`로 통합 테스트 실행. 약 30초 걸리며 다른 테스트 계정을 생성하므로 오직 로컬/시험 DB에서만 실행한다. 로컬 광고까지 검사하려면 `npx wrangler dev --local --var TEST_ADS:true --var LOGIS_D1_METRICS:true`로 서버를 실행한다.
+로컬 접속: `http://127.0.0.1:8787/health`, `GET /v1/bootstrap?platform=android&build=1`. `npm run test:rules`는 서버 없이 규칙만 검사한다. 별도 터미널에서 `npm test`로 전체 테스트 실행. 약 30초 걸리며 다른 테스트 계정을 생성하므로 오직 로컬/시험 DB에서만 실행한다. 로컬 광고까지 검사하려면 `npx wrangler dev --local --var TEST_ADS:true --var LOGIS_D1_METRICS:true`로 서버를 실행한다.
 
 ## 원격 시험 서버와 재검증
 
@@ -130,9 +132,11 @@ npm run deploy:trial
 | src/index.ts | Worker 라우팅·인증·CORS·요청 제한·오류 |
 | src/db.ts | D1 접근, player revision 및 멱등 트랜잭션 |
 | src/account.ts | 계정·카탈로그·장비·탕비실·랭킹 |
+| src/rules.ts | 규칙 버전별 체력·상자 간격·급여 수치 |
 | src/game.ts | 시험 분류/출고 결정적 생성·판정·정산 계산 |
 | src/shift.ts | 근무 상태·체크포인트·정산 저장 |
-| migrations/ | 23개 테이블 및 seed SQL |
+| migrations/ | 24개 테이블 및 버전별 seed SQL |
+| tests/rules.mjs | 규칙 버전별 판정 단위 시험 |
 | tests/integration.mjs | 로컬 Worker+D1 end-to-end 검증 |
 
 ## 미결 항목

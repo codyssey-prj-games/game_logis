@@ -565,6 +565,7 @@ footer {
 <div class="nav">
 <a href="../../dashboard.html">← 전체 프로젝트 현황</a>
 <a href="README.md">Markdown 요약</a>
+<a href="ENGINE_API_ROLES.md">엔진·API 역할 설명서</a>
 <a href="ENGINE_INTEGRATION.md">엔진 AI 연동 가이드</a>
 <a href="https://logis-api-trial.smong2.workers.dev/health">시험 서버 상태 ↗</a>
 <a href="https://logis-api-trial.smong2.workers.dev/v1/bootstrap">초기 데이터 ↗</a>
@@ -587,7 +588,7 @@ footer {
 <span>API · GET 11 / POST 14</span>
 </article>
 <article>
-<b>23개</b>
+<b>24개</b>
 <span>원격 D1 게임 테이블</span>
 </article>
 <article>
@@ -596,6 +597,7 @@ footer {
 </article>
 </div>
 <p>시험 API <code>https://logis-api-trial.smong2.workers.dev/v1</code></p>
+<p>기획 v2.11 시험값과 무료 물 하루 3회는 원격 시험 서버에 배포해 검증했다.</p>
 <h2 id="api">1. API는 어떤 화면에서 쓰는가?</h2>
 <p>
 <strong>GET</strong>은 페이지 진입 정보 조회, <strong>POST</strong>는 버튼 조작과 상태 변경, 정산을 요청한다. 모든 경로 앞에는 <code>/v1</code>을 사용한다.</p>
@@ -655,7 +657,7 @@ footer {
 <td>
 <code>/pantry</code>
 </td>
-<td>간식·가격·실제 회복량, 필터, 광고 남은 횟수. <code>products, filters, rest, player, pending_operations</code>
+<td>간식·가격·실제 회복량, 필터, 물·광고 남은 횟수. <code>products, filters, water, rest, player, pending_operations</code>
 </td>
 </tr>
 <tr>
@@ -961,7 +963,7 @@ footer {
 </table>
 </div>
 <p>미확정인 경제 상태에서는 새 판과 구매·회복 요청을 잠근다. 랭킹만 지연되면 확정된 경제 상태로 다음 판을 허용한다. <code>shift_id</code>는 한 판, <code>operation key</code>는 한 거래, <code>seq</code>는 한 행동의 중복 방지 기준이다.</p>
-<h2 id="db">3. D1 DB 테이블 목록 (23개)</h2>
+<h2 id="db">3. D1 DB 테이블 목록 (24개)</h2>
 <div class="table-wrap">
 <table>
 <thead>
@@ -1076,6 +1078,13 @@ footer {
 <code>ad_daily_usage</code>
 </td>
 <td>계정별 당일 광고 사용 횟수</td>
+</tr>
+<tr>
+<td>회복</td>
+<td>
+<code>water_daily_usage</code>
+</td>
+<td>계정별 당일 무료 물 횟수</td>
 </tr>
 <tr>
 <td>메인게임</td>

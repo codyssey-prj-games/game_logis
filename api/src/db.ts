@@ -23,7 +23,8 @@ export interface Env {
   ALLOWED_ORIGINS?: string;
 }
 
-export const RULE = "trial-api-2026-12-22";
+// 신규 근무와 카탈로그에 적용하는 현재 버전. 진행 중인 근무는 rules.ts의 rulesFor(shift.rule_version)를 쓴다.
+export const RULE = "trial-api-2026-12-24";
 export const RANKS = ["물류 인턴 아조씨", "일당 털린 전설", "돋보기 낀 독사", "C구역 노련한 아조씨", "양띠 물류 고인물", "물류왕"];
 export const THRESHOLDS = [0, 25, 100, 250, 500, 1000];
 export const MAX_HP = 1_000_000;

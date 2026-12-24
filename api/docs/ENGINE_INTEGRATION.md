@@ -1,12 +1,14 @@
 # Godot 엔진 API 연동 가이드
 
-2026-12-22 · 시험 서버 `trial-api-2026-12-22` · Godot 4 / GDScript
+2026-12-24 · 규칙 `trial-api-2026-12-24`(원격 배포 완료) · Godot 4 / GDScript
+
+작업 범위는 [엔진·API 역할 분리](../../doc_for_ai/WORKING_STANDARD.md#엔진api-역할-분리)를 따른다.
 
 **엔진 담당 AI 필수 참고 문서.** 현재 Cloudflare Workers와 D1은 배포 및 서버 통합 검증 완료, 엔진은 Mock 사용 중이다. 엔진 작업 요청을 받으면 이 가이드의 순서대로 해당 범위를 구현하고 [검증 기준](#6-검증-및-인계)을 적용한다.
 
 - [실제 API 계약](API_CONTRACT.md) · [화면별 API 표](README.md) · [저장·복구](SAVE_AND_RECOVERY.md) · [게임 규칙 미결 목록](../../doc_for_ai/GAME_LOGIC.md)
 - [실행·접속 및 QA 결과](../README.md) · [실제 요청 순서와 검증값](../tests/integration.mjs)
-- 시험 규칙은 [서버 게임 판정 코드](../src/game.ts)와 [근무 상태 전환 코드](../src/shift.ts)를 대조한다. 엔진에서 필요한 규칙 참조용이며 API 변경은 API 담당에게 전달한다.
+- 시험 규칙은 [버전별 수치](../src/rules.ts), [서버 게임 판정 코드](../src/game.ts)와 [근무 상태 전환 코드](../src/shift.ts)를 대조한다. 엔진에서 필요한 규칙 참조용이며 API 변경은 API 담당에게 전달한다.
 
 ## 1. 접속 환경
 
@@ -53,7 +55,7 @@ Idempotency-Key: <UUID v4>
 - POST마다 안전한 무작위 UUID v4를 생성한다. 현재 `pantry.gd:_key()`의 instance/serial 형식은 교체가 필요하다. 참가 계정·경로·body·UUID를 전송 전에 내구 저장한다(인증 비밀이 들어가는 로그인은 보안 저장소의 별도 미결 로그인 기록 사용). 같은 변경은 같은 key와 body로 재전송한다.
 - 거래 내역이 미확정이면 새 키 발급/버튼 재구매를 막고 `GET /v1/operations/{key}`에서 `data.status`, `data.response` 확인. `OPERATION_NOT_FOUND`도 처리 완료 여부가 모호할 때는 동일 요청을 재전송한다. 서버 `pending_operations`는 현재 빈 배열이므로 로컬 미결 journal을 반드시 관리한다.
 - 서버의 `REVISION_CONFLICT`는 최신 상태 GET 후 사용자 입력을 재검토한다. 의미가 바뀐 새 거래에는 새 UUID. `KEY_CONFLICT`는 저장된 요청을 확인한다. `SHIFT_LOCKED`는 미확정 근무 조회, `SEQ_CONFLICT`는 checkpoint 확인 및 재전송 경계 재조정. `401 AUTH_REQUIRED`는 원래 게스트 credential로 세션 재발급 후 같은 미결 요청 복구.
-- `RULE_PENDING`, `AD_NOT_CONFIGURED`, `LOW_HEALTH`, `LOCKED_ITEM`, `INSUFFICIENT_FUNDS`, `DUPLICATE_NAME` 등은 화면에 실제 원인을 표시한다. 429/503·전송 오류는 제한된 지수 백오프로 조회/동일 요청 재시도한다. 프레임마다 폴링하지 않는다.
+- `RULE_PENDING`, `AD_NOT_CONFIGURED`, `LOW_HEALTH`, `WATER_LIMIT`, `LOCKED_ITEM`, `INSUFFICIENT_FUNDS`, `DUPLICATE_NAME` 등은 화면에 실제 원인을 표시한다. 429/503·전송 오류는 제한된 지수 백오프로 조회/동일 요청 재시도한다. 프레임마다 폴링하지 않는다.
 
 ## 3. 인증과 페이지 API 매핑
 
@@ -76,7 +78,7 @@ Idempotency-Key: <UUID v4>
 | #2-1 사원증 · `badge.gd`, `main.gd` | `/badge` → photos, promotion, player, download_url(없으면 QR 비활성) | `/players/profile` {revision,name 또는 photo_id} |
 | #2-2 장비 · `locker.gd` | `/locker` → items, slot_limit, effects, owned_ids, player | `/gear/purchases` {revision,item_id}, `/gear/equipment` {revision,equipped_ids} (최종 배열) |
 | #2-3 브리핑 · `brief.gd` | `/briefing` → offer, boss, can_start, blocked_reason, player | `/shifts/prepare`, `/shifts/{id}/start`, `/shifts/{id}/cancel` |
-| #2-4 탕비실 · `pantry.gd` | `/pantry` → products, filters, rest, player | `/pantry/purchases` {revision,product_id}, `/rest/requests`, `/rest/claim`(원격 광고 잠금) |
+| #2-4 탕비실 · `pantry.gd` | `/pantry` → products, filters, water(남은 횟수·단계 회복량), rest, player | `/pantry/purchases` {revision,product_id}, `/rest/requests`, `/rest/claim`(원격 광고 잠금) |
 | #2-5 랭킹 · `ranking.gd` | `/rankings?category=delivery&period=weekly` → top3, rows, my_rank, next_cursor | 탭/기간/더보기 GET |
 | #3 성장 · `growth.gd` | `/growth` → player, promotion, branches, policy_status | 시험 branches는 빈 배열, 미결 표시 |
 | #4 출고 / #5 분류 · 신규 씬 | `/shifts/{id}` → shift(설정/체크포인트), player | `/shifts/{id}/checkpoints`, `/finish`, `/abandon` (같은 shift 경로) |
@@ -92,6 +94,9 @@ Idempotency-Key: <UUID v4>
 | `rests`, `rest_day` | `rest.remaining`, `rest.reset_at`(서버), `rest.available`. 남은 수를 표시하고 기기 날짜로 초기화하지 않는다 |
 | `register(value)` | 최초 register와 이름 변경 profile을 각각 호출 |
 | `equip(id, replacement)` | 기존 UI에서 후보 목록 구성 후 최종 `equipped_ids` 전체 제출. 승인 목록으로만 갱신 |
+| Mock의 물 30% 무제한 회복 | `water.remaining`과 물 상품의 `gain_hp_u` 표시. 소진은 `WATER_LIMIT`. 구매 응답 `water_remaining` 사용 |
+| `shift_rules.gd` 체력 비용 상수 | `shift.stamina_cost`(장비 적용 전 단위값)와 `limits.hp_discount_pct` 사용 |
+| ×2 가속 | 서버 이벤트 미지원. 고정 `junction_ms` 판정이므로 계약 합의 전 원격 모드에서는 비활성 |
 | Mock 장비/상품 카탈로그 | 동일 stable item_id와 asset_id. 가격·효과·판매 가능 여부/잠금은 서버 items/products. 장비 price_krw=null은 미정 잠금. 상품 group은 서버 basic/alcohol/side/comic 값 기준으로 표시명 변환 |
 | `purchase`의 `before` | `before_hp_u`, `after_hp_u`, `spent_krw`, `alcohol`, player. 성공 후 배출·회복 토스트 |
 | 랭킹의 고정 ID=4 | 행의 `is_me`, `player_id`, `rank`, `my_rank` 사용. top3와 rows 중복 추가 방지. `next_cursor`를 다음 GET에 전달 |

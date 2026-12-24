@@ -3,6 +3,7 @@ import {
   Change, Database, Env, Player, SQLValue, Statement, RULE, RANKS, THRESHOLDS, MAX_HP, WATER_HP,
   checkRevision, nextPlayer, commit, health, wallet, kstDay, kstWeek, resetAt
 } from "./db";
+import { WATER_STEPS_U } from "./rules";
 
 export interface Gear {
   gear_id: string;
@@ -178,13 +179,21 @@ export async function equip(c: Change) {
   return commit(c,next,{effects:effects(gear,ids)},writes);
 }
 const products = (db: Database) => all<Snack>(db,"SELECT * FROM snack_catalog WHERE rule_version=? ORDER BY CAST(substr(product_id,7) AS INTEGER)",RULE);
-function gain(p:Player,s:Snack):number {return s.water?Math.max(0,WATER_HP-p.health_u):Math.min(MAX_HP-p.health_u,s.recovery_hp_u);}
-function snackReason(p:Player,s:Snack):string|null {
+// 물은 카탈로그 회복량 대신 오늘 마신 횟수의 단계 회복량을 쓰고 30%에서 멈춘다.
+function gain(p:Player,s:Snack,waterUsed:number):number {
+  return s.water?Math.max(0,Math.min(WATER_HP-p.health_u,WATER_STEPS_U[waterUsed]??0)):Math.min(MAX_HP-p.health_u,s.recovery_hp_u);
+}
+function snackReason(p:Player,s:Snack,waterUsed:number):string|null {
   if (!s.enabled) return "RULE_PENDING";
   if (s.water && p.health_u>=WATER_HP) return "ABOVE_WATER_THRESHOLD";
+  if (s.water && waterUsed>=WATER_STEPS_U.length) return "WATER_LIMIT";
   if (p.health_u>=MAX_HP) return "FULL_HEALTH";
   if (p.balance_krw<s.price_krw) return "INSUFFICIENT_FUNDS";
   return null;
+}
+async function waterUsage(db:Database,p:Player,day:string) {
+  const row=await first<{used_count:number}>(db,"SELECT used_count FROM water_daily_usage WHERE player_id=? AND day_kst=?",p.player_id,day);
+  return row?.used_count??0;
 }
 async function adUsage(db:Database,p:Player,day:string) {
   const row=await first<{used_count:number}>(db,"SELECT used_count FROM ad_daily_usage WHERE player_id=? AND day_kst=?",p.player_id,day);
@@ -192,21 +201,24 @@ async function adUsage(db:Database,p:Player,day:string) {
 }
 export async function pantry(env:Env,p:Player) {
   const db=env.DB, day=kstDay();
-  const [list,used,active]=await Promise.all([products(db),adUsage(db,p,day),openShift(db,p.player_id)]);
+  const [list,used,waterUsed,active]=await Promise.all([products(db),adUsage(db,p,day),waterUsage(db,p,day),openShift(db,p.player_id)]);
   return {player:snapshot(p),products:list.map(s=>{
-    const reason=active?"SHIFT_LOCKED":snackReason(p,s);
-    return {id:s.product_id,name:s.name,asset_id:s.asset_id,group:s.category,price_krw:s.price_krw,gain_hp_u:gain(p,s),alcohol:Boolean(s.alcohol),available:reason===null,blocked_reason:reason};
-  }),filters:["all","basic","alcohol_and_side","comic"],rest:{options_hp_u:[100000,300000],remaining:5-used,reset_at:resetAt(day),available:env.TEST_ADS==="true"&&!active&&p.health_u<MAX_HP&&used<5},pending_operations:[]};
+    const reason=active?"SHIFT_LOCKED":snackReason(p,s,waterUsed);
+    return {id:s.product_id,name:s.name,asset_id:s.asset_id,group:s.category,price_krw:s.price_krw,gain_hp_u:gain(p,s,waterUsed),alcohol:Boolean(s.alcohol),available:reason===null,blocked_reason:reason};
+  }),filters:["all","basic","alcohol_and_side","comic"],water:{steps_hp_u:WATER_STEPS_U,cap_hp_u:WATER_HP,remaining:Math.max(0,WATER_STEPS_U.length-waterUsed),reset_at:resetAt(day)},rest:{options_hp_u:[100000,300000],remaining:5-used,reset_at:resetAt(day),available:env.TEST_ADS==="true"&&!active&&p.health_u<MAX_HP&&used<5},pending_operations:[]};
 }
 export async function buySnack(c:Change) {
   checkRevision(c);await ensureUnlocked(c.db,c.player.player_id);
   const id=str(c.body.product_id,"product_id");
   const s=await first<Snack>(c.db,"SELECT * FROM snack_catalog WHERE rule_version=? AND product_id=?",RULE,id);
   if (!s) reject(422,"LOCKED_ITEM","판매하지 않는 간식입니다.");
-  const reason=snackReason(c.player,s);
+  const day=kstDay(new Date(c.time)),waterUsed=s.water?await waterUsage(c.db,c.player,day):0;
+  const reason=snackReason(c.player,s,waterUsed);
   if (reason) reject(422,reason,"현재 구매 또는 회복할 수 없습니다.");
-  const next=nextPlayer(c.player,{health_u:c.player.health_u+gain(c.player,s),balance_krw:c.player.balance_krw-s.price_krw,alcohol_pending: s.alcohol?1:c.player.alcohol_pending});
-  return commit(c,next,{operation_id:c.key,product_id:id,before_hp_u:c.player.health_u,after_hp_u:next.health_u,spent_krw:s.price_krw,alcohol:Boolean(s.alcohol)},[wallet(c,next,"snack",-s.price_krw),health(c,next,"snack")]);
+  const next=nextPlayer(c.player,{health_u:c.player.health_u+gain(c.player,s,waterUsed),balance_krw:c.player.balance_krw-s.price_krw,alcohol_pending: s.alcohol?1:c.player.alcohol_pending});
+  const writes=[wallet(c,next,"snack",-s.price_krw),health(c,next,"snack")];
+  if(s.water) writes.push(stmt(c.db,"INSERT INTO water_daily_usage VALUES(?,?,1) ON CONFLICT(player_id,day_kst) DO UPDATE SET used_count=used_count+1",c.player.player_id,day));
+  return commit(c,next,{operation_id:c.key,product_id:id,before_hp_u:c.player.health_u,after_hp_u:next.health_u,spent_krw:s.price_krw,alcohol:Boolean(s.alcohol),water_remaining:s.water?WATER_STEPS_U.length-waterUsed-1:null},writes);
 }
 export async function restRequest(env:Env,c:Change) {
   if (env.TEST_ADS!=="true") reject(422,"AD_NOT_CONFIGURED","실제 광고 검증 제공자가 설정되지 않았습니다.");

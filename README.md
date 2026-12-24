@@ -2,7 +2,7 @@
 
 > **수동 검토 기준 2026-12-24** · Plan v2.11(58쪽) · Design v2.10(609 PNG) · Engine 609/609 · Godot 4 · **[그래픽 대시보드 열기](https://codyssey-prj-games.github.io/game_logis/dashboard.html)**
 
-**최근 수동 검토** · Plan v2.11([f488648](https://github.com/codyssey-prj-games/game_logis/commit/f488648)·[a5e802e](https://github.com/codyssey-prj-games/game_logis/commit/a5e802e)) 발행과 **엔진 핵심 루프 로컬 Mock 구현 및 Design v2.10 애셋 609/609(100%) WebP 이관**(`6f254f8`~`cb9a147`)이 완료되었다. 자동 집계에서 `공용 일시정지`가 미검출로 잡히는 이유는 `.tscn` 대신 `engine/scripts/pause_overlay.gd` 오버레이로 구현했기 때문이며, 실제로는 **전 12개 화면이 로컬 Mock으로 연결 완료**되었다(`rules.gd` 173/173, 3해상도 각 175/175). 이제 **PM 수치 밸런스 확정**, **`DESIGN_FEEDBACK.md` 15건 반영**, **API v2.11 시험값 동기화 및 엔진 HTTP 실연동·Android 실기기 검증**이 최우선 과제다.
+**최근 수동 검토** · Plan v2.11([f488648](https://github.com/codyssey-prj-games/game_logis/commit/f488648)·[a5e802e](https://github.com/codyssey-prj-games/game_logis/commit/a5e802e)) 발행과 **엔진 핵심 루프 로컬 Mock 구현 및 Design v2.10 애셋 609/609(100%) WebP 이관**(`6f254f8`~`cb9a147`)이 완료되었다. 자동 집계에서 `공용 일시정지`가 미검출로 잡히는 이유는 `.tscn` 대신 `engine/scripts/pause_overlay.gd` 오버레이로 구현했기 때문이며, 실제로는 **전 12개 화면이 로컬 Mock으로 연결 완료**되었다(`rules.gd` 173/173, 3해상도 각 175/175). 이제 **PM 수치 밸런스 확정**, **`DESIGN_FEEDBACK.md` 15건 반영**, **API 통합 근무 구현(v2.11 시험값은 원격 배포 완료) 및 엔진 HTTP 실연동·Android 실기기 검증**이 최우선 과제다.
 
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
@@ -65,8 +65,8 @@
 
 **P0 · L01 · 기획**
 
-- **현재 문제** — 통합 목표 80개와 분류·출고 각각의 목표/실적 정의가 충돌한다. 같은 물품을 두 단계에서 더하면 목표·급여·랭킹·성장이 중복된다.
-- **확인/결정** — 단계별 처리량과 보상 인정량을 구분하고, 보상용 물품 ID는 한 번만 인정하도록 확정.
+- **현재 문제** — Plan v2.11에서 분류 40개와 별도 출고 40개의 합산 80개로 정리됐다. 서로 다른 물량이므로 이중 지급이 아니다. 서버의 통합 근무는 아직 구현 전이다.
+- **확인/결정** — 서버 통합 근무에서 단계별 물품 ID를 구분하고 각각 한 번만 인정하는지 검증.
 
 ### 🔴 근무 종료 직전에 타이머·입고·판정이 겹치면?
 
@@ -170,7 +170,7 @@
 
 1. **기획(PM)** — [PM 수치밸런스 작업요청서](Plan/물류왕_PM_수치밸런스_작업요청.md) 기준 시간·체력·급여·성장·랭킹 시험값 최종 확정.
 2. **디자인** — [DESIGN_FEEDBACK.md](engine/docs/DESIGN_FEEDBACK.md) 필수 수정 3건 포함 15건 보완 및 v2.10 이후 변경분 납품.
-3. **API/DB** — 배포한 시험 서버(`logis-api-trial`)에 v2.11 시험값 및 확정 규칙을 반영하고 무료 한도 내 사용량 측정.
+3. **API/DB** — v2.11 시험값·규칙 버전 분리·물 하루 3회는 원격 배포·검증 완료. 다음으로 통합 근무를 열고 무료 한도 내 사용량 측정.
 4. **엔진·API** — 로컬 Mock을 실제 HTTP API로 이관(`ENGINE_INTEGRATION.md`), 정산·복구 E2E 및 Android 실기기/빌드 검증.
 
 ## 5. 자료 바로가기
@@ -178,6 +178,7 @@
 | 사람용 | 개발·AI 기준 |
 |---|---|
 | [기획 PDF](Plan/물류왕_화면기획_통합기획안.pdf) · [기획 화면 HTML](https://codyssey-prj-games.github.io/game_logis/Plan/index.html) | [공통 AI 기준](doc_for_ai/WORKING_STANDARD.md) |
+| **[엔진·API 역할 설명서](api/docs/ENGINE_API_ROLES.md)** | [엔진·API 역할 분리 규칙](doc_for_ai/WORKING_STANDARD.md#엔진api-역할-분리) |
 | [디자인 에셋 가이드](Design/README.md) | [역할별 정합성 근거](doc_for_ai/AUDIT.md) |
 | **[API·저장·DB 한눈에 보기](api/docs/README.md) · [그래픽 요약](https://codyssey-prj-games.github.io/game_logis/api/docs/overview.html)** | [전체 로직 검토·결정 목록](doc_for_ai/GAME_LOGIC.md) |
 | [그래픽 대시보드](https://codyssey-prj-games.github.io/game_logis/dashboard.html) · [무료 운영·API 실행](api/README.md) | [역할 작업 시작 지침](AGENTS.md) · [Godot 엔진](engine/) |
