@@ -45,6 +45,8 @@ export interface Checkpoint {
   box_index:number;
   /** 출고 단계가 시작된 근무 시각. 상자 분기 시각의 기준이며 분류 중에는 null이다. */
   outbound_started_ms:number|null;
+  /** 다음 분류 끌기를 시작할 수 있는 가장 이른 근무 시각. 속도 하한 검사에 쓴다. */
+  drop_ready_ms:number;
 }
 function random(seed:number,index:number):number {
   let n=(seed ^ Math.imul(index+1,0x9e3779b1))>>>0;
@@ -84,7 +86,7 @@ function startOutbound(state:Checkpoint,config:Config,rules:RuleSet,elapsed:numb
 }
 export function initial(config:Config,rules:RuleSet,hp:number,alcohol:boolean):Checkpoint {
   const outbound=config.mode==="outbound_only";
-  return {phase:outbound?"outbound":"sorting",accepted_seq:0,elapsed_ms:0,health_u:hp,delivered:0,misses:0,sorting_count:0,outbound_count:0,max_bundle:0,golden_count:0,bundle_bonus_count:0,streak:0,streak_awards:0,paused:false,alcohol_active:alcohol,terminal_reason:null,first_40:null,board:outbound?[]:boardFor(config.seed,0),board_number:0,truck_counts:{fruit:0,toy:0,clothing:0,ball:0,dock_01:0,dock_02:0},switch_route:outbound?firstSwitch(config,rules):"dock_01",box_index:0,outbound_started_ms:outbound?0:null};
+  return {phase:outbound?"outbound":"sorting",accepted_seq:0,elapsed_ms:0,health_u:hp,delivered:0,misses:0,sorting_count:0,outbound_count:0,max_bundle:0,golden_count:0,bundle_bonus_count:0,streak:0,streak_awards:0,paused:false,alcohol_active:alcohol,terminal_reason:null,first_40:null,board:outbound?[]:boardFor(config.seed,0),board_number:0,truck_counts:{fruit:0,toy:0,clothing:0,ball:0,dock_01:0,dock_02:0},switch_route:outbound?firstSwitch(config,rules):"dock_01",box_index:0,outbound_started_ms:outbound?0:null,drop_ready_ms:0};
 }
 export function modePlan(mode:Mode, rules:RuleSet) {
   if(mode!=="integrated") return {goal:20,phase_targets:{sorting:mode==="sorting_only"?20:0,outbound:mode==="outbound_only"?20:0},base_time_ms:30000};
@@ -136,6 +138,11 @@ function drop(state:Checkpoint,config:Config,rules:RuleSet,initialHp:number,even
   const selected=collectPath(state,event.path,config.bundle_limit);
   const ids=event.item_ids;
   if(!Array.isArray(ids)||ids.length===0||ids.length!==selected.length||ids.some((id,i)=>id!==selected[i].id)) invalid("경로와 선택 물품이 일치하지 않습니다.");
+  const timing=rules.drop_timing;
+  if(timing){
+    if(elapsed<state.drop_ready_ms+timing.per_item_ms*selected.length) reject(422,"TOO_FAST","사람이 조작할 수 있는 속도를 넘은 분류 기록입니다.");
+    state.drop_ready_ms=elapsed+timing.return_ms;
+  }
   if(selected[0].category!==target){
     applyCost(state,config,initialHp,rules.stamina.mistake_u,false,elapsed);
     return;
@@ -153,7 +160,11 @@ function drop(state:Checkpoint,config:Config,rules:RuleSet,initialHp:number,even
   // 종료가 확정되면 추가 입고와 출고 전환을 하지 않는다.
   if(state.terminal_reason||state.board.length) return;
   if(config.mode==="integrated"&&state.sorting_count>=config.phase_targets.sorting) startOutbound(state,config,rules,elapsed);
-  else state.board=boardFor(config.seed,++state.board_number);
+  else {
+    state.board=boardFor(config.seed,++state.board_number);
+    // 입고 중에는 시계가 멈춘 채 손이 돌아올 수 있다.
+    state.drop_ready_ms=elapsed;
+  }
 }
 function judgeBox(state:Checkpoint,config:Config,rules:RuleSet,hp:number,event:Record<string,unknown>,elapsed:number,box:Box|undefined) {
   if(state.phase!=="outbound"||!box||event.box_id!==box.id||elapsed!==box.junction_ms) invalid("다음 상자의 분기 시점 또는 ID가 일치하지 않습니다.");
@@ -192,7 +203,9 @@ export function replay(config:Config, rules:RuleSet, before:Checkpoint, initialH
       case "pause": state.paused=true; break;
       case "resume":
         if(!state.paused||elapsed!==state.elapsed_ms) invalid("재개 시 진행 시간은 정지 시점과 같아야 합니다.");
-        state.paused=false;break;
+        state.paused=false;
+        // 정지 중에도 시계가 멈춘 채 손이 돌아올 수 있다.
+        state.drop_ready_ms=Math.min(state.drop_ready_ms??0,elapsed);break;
       case "sorting_drop":
         drop(state,config,rules,initialHp,event,elapsed);
         boxes=activeBoxes(config,rules,state);

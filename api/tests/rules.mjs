@@ -5,7 +5,7 @@ import {build} from "esbuild";
 
 const {outputFiles}=await build({stdin:{contents:'export * from "./src/game";export * from "./src/rules";export {RULE} from "./src/db";',resolveDir:new URL("..",import.meta.url).pathname,loader:"ts"},bundle:true,write:false,format:"esm"});
 const g=await import("data:text/javascript;base64,"+Buffer.from(outputFiles[0].text).toString("base64"));
-const OLD="trial-api-2026-12-22",V11="trial-api-2026-12-24",NEW="trial-api-2026-12-24-2";
+const OLD="trial-api-2026-12-22",V11="trial-api-2026-12-24",V2="trial-api-2026-12-24-2",NEW="trial-api-2026-12-24-3";
 const config=(discount=0)=>g.trialConfig("outbound_only",g.rulesFor(NEW),12345,0,discount,0);
 function firstBox(version,success,discount=0){
   const c=config(discount),rules=g.rulesFor(version),box=g.schedule(c,rules)[0],events=[];
@@ -100,7 +100,7 @@ test("integrated: sorting may end without handoff, and handoff blocks further so
   const s=run(c,start(c),1_000_000,events);
   assert.throws(()=>run(c,s,1_000_000,[{...events[0],seq:9,elapsed_ms:8000}]),{code:"INVALID_EVENT"});
   // 한 개씩 40회: 10%p. 장비 감소는 단계가 바뀌어도 한 번씩만 적용된다.
-  assert.equal(run(c,start(c),1_000_000,sorting(c,100,1)).health_u,900000);
+  assert.equal(run(c,start(c),1_000_000,sorting(c,200,1)).health_u,900000);
 });
 test("integrated: same result whether batched across the handoff or not; old versions stay closed",()=>{
   const c=integrated(),drops=sorting(c),s=run(c,start(c),1_000_000,drops),boxes=outbound(c,s,10,[3]);
@@ -111,4 +111,31 @@ test("integrated: same result whether batched across the handoff or not; old ver
   const legacy=g.initial(config(),g.rulesFor(V11),1_000_000,false);
   assert.equal(legacy.switch_route,"dock_01");delete legacy.outbound_started_ms;
   assert.equal(g.activeBoxes(config(),g.rulesFor(V11),legacy)[0].junction_ms,750);
+});
+
+// ---- 분류 속도 하한 ----
+const solo=g.trialConfig("sorting_only",R,5,0,0,0);
+/** 맨 아래 행부터 5개씩, gaps 간격으로 옮긴다. */
+function sweep(rules,gaps){
+  let s=g.initial(solo,rules,1_000_000,false),t=0;
+  for(const gap of gaps){
+    const y=Math.max(...s.board.map(i=>i.y)),items=s.board.filter(i=>i.y===y).sort((a,b)=>a.x-b.x);
+    t+=gap;
+    s=g.replay(solo,rules,s,1_000_000,[{seq:s.accepted_seq+1,elapsed_ms:t,type:"sorting_drop",item_ids:items.map(i=>i.id),target:items[0].category,path:items.map(i=>[i.x,i.y])}],200000);
+  }
+  return s;
+}
+test("drop timing: impossible speed is rejected, the floor itself is accepted",()=>{
+  assert.equal(sweep(R,[150,250,250,250]).delivered,20);
+  for(const gaps of [[149],[150,249],[1,0,0,0]]) assert.throws(()=>sweep(R,gaps),{code:"TOO_FAST"});
+  // 이전 버전으로 시작한 근무는 그대로 받는다.
+  assert.equal(sweep(g.rulesFor(V2),[1,0,0,0]).delivered,20);
+});
+test("drop timing: restock and pause do not charge the hand-return time",()=>{
+  assert.equal(sweep(R,[150,250,250,250,150]).delivered,25);
+  assert.throws(()=>sweep(R,[150,250,250,250,149]),{code:"TOO_FAST"});
+  const s=sweep(R,[150]),y=2,items=s.board.filter(i=>i.y===y).sort((a,b)=>a.x-b.x);
+  const at=ms=>g.replay(solo,R,s,1_000_000,[{seq:2,elapsed_ms:160,type:"pause"},{seq:3,elapsed_ms:160,type:"resume"},{seq:4,elapsed_ms:ms,type:"sorting_drop",item_ids:items.map(i=>i.id),target:items[0].category,path:items.map(i=>[i.x,i.y])}],200000);
+  assert.equal(at(310).delivered,10);
+  assert.throws(()=>at(309),{code:"TOO_FAST"});
 });

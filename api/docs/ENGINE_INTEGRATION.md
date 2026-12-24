@@ -1,6 +1,6 @@
 # Godot 엔진 API 연동 가이드
 
-2026-12-24 · 규칙 `trial-api-2026-12-24-2`(원격 배포 완료) · Godot 4 / GDScript
+2026-12-24 · 규칙 `trial-api-2026-12-24-3`(원격 배포 완료) · Godot 4 / GDScript
 
 작업 범위는 [엔진·API 역할 분리](../../doc_for_ai/WORKING_STANDARD.md#엔진api-역할-분리)를 따른다.
 
@@ -147,6 +147,12 @@ flowchart TD
 - 전송 기본 주기는 10초 또는 20판정 중 먼저 도달 시점, 추가로 정지·전환·백그라운드·종료에 flush. 최대 48건/64KB. 배치 중에는 다음 배치의 ACK 순서를 보호한다. checkpoint에 새 이벤트가 없으면 보내지 않는다.
 - 정상 놓기/상자 판정 등 입력 직후 journal에 즉시 내구 저장하고 조작·연출과 동기화한다. 서버 response의 `accepted_seq,checkpoint,player`를 확인하고 이후 로컬 미전송 이벤트는 유지한다. 서버 ACK가 로컬 예상과 다르면 서버 checkpoint에 미확정 이벤트를 다시 적용해 확인한다. 순서/판정 차이는 기록하고 복구한다.
 - 종료 사유 exhausted/alcohol이면 더 이상 이벤트를 만들지 않는다. 정상 제한시간 종료는 `client_metrics.elapsed_ms`를 정확히 전체 제한 ms로 설정, 출고는 모든 마감 전 상자 판정이 필요하다. 정지 상태에서 마감 처리하지 않는다. 황금 발생은 정책 대기.
+
+### 분류 속도 하한
+
+- 놓기를 기록하기 전에 `elapsed_ms >= checkpoint.drop_ready_ms + drop_timing.per_item_ms × 물건 수`인지 확인한다. 이르면 놓기로 처리하지 않고 물건을 제자리에 둔다. 오분류도 같다.
+- 놓은 뒤에는 로컬 `drop_ready_ms`를 `elapsed_ms + return_ms`로 바꾼다. 다음 배치가 들어오면 그 놓기의 `elapsed_ms`로, 재개하면 기존 값과 현재 시각 중 이른 값으로 바꾼다.
+- `drop_timing`이 null이면 검사하지 않는다. `TOO_FAST`를 받으면 같은 묶음을 재전송하지 말고 이벤트 기록 오류로 다룬다.
 
 ### 통합 근무
 

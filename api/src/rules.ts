@@ -8,6 +8,11 @@ import { reject } from "./db";
 export interface RuleSet {
   stamina: { sorting_base_u:number; sorting_item_u:number; outbound_u:number; mistake_u:number };
   outbound: { first_junction_ms:number; interval_choices_ms:number[]; align_first_switch:boolean };
+  /**
+   * 사람이 낼 수 없는 분류 속도의 하한. 앞선 놓기 뒤 손이 돌아오는 시간과 물건 하나를 지나는 시간이다.
+   * 빠른 정상 플레이를 막지 않도록 낮게 잡는다. null이면 검사하지 않는다.
+   */
+  drop_timing: { return_ms:number; per_item_ms:number } | null;
   /** null이면 그 버전에서는 통합 근무를 시작할 수 없다. */
   integrated: { sorting:number; outbound:number; time_ms:number } | null;
   wage: { base_krw:number; first_goal_krw:number; goal_krw:number; overtime_krw:number; bundle_krw:number; streak_krw:number; golden_krw:number; penalty_krw:number };
@@ -18,6 +23,7 @@ const RULE_SETS: Record<string, RuleSet> = {
   "trial-api-2026-12-22": {
     stamina: { sorting_base_u:2000, sorting_item_u:500, outbound_u:2500, mistake_u:5000 },
     outbound: { first_junction_ms:750, interval_choices_ms:[850,700,1050,600], align_first_switch:false },
+    drop_timing: null,
     integrated: null,
     wage
   },
@@ -25,6 +31,7 @@ const RULE_SETS: Record<string, RuleSet> = {
   "trial-api-2026-12-24": {
     stamina: { sorting_base_u:2000, sorting_item_u:500, outbound_u:3500, mistake_u:5000 },
     outbound: { first_junction_ms:750, interval_choices_ms:[1350], align_first_switch:false },
+    drop_timing: null,
     integrated: null,
     wage
   },
@@ -32,6 +39,15 @@ const RULE_SETS: Record<string, RuleSet> = {
   "trial-api-2026-12-24-2": {
     stamina: { sorting_base_u:2000, sorting_item_u:500, outbound_u:3500, mistake_u:5000 },
     outbound: { first_junction_ms:750, interval_choices_ms:[1350], align_first_switch:true },
+    drop_timing: null,
+    integrated: { sorting:40, outbound:40, time_ms:120_000 },
+    wage
+  },
+  // 수치는 바로 앞 버전과 같고 분류 속도 하한만 추가 (L15)
+  "trial-api-2026-12-24-3": {
+    stamina: { sorting_base_u:2000, sorting_item_u:500, outbound_u:3500, mistake_u:5000 },
+    outbound: { first_junction_ms:750, interval_choices_ms:[1350], align_first_switch:true },
+    drop_timing: { return_ms:100, per_item_ms:30 },
     integrated: { sorting:40, outbound:40, time_ms:120_000 },
     wage
   }

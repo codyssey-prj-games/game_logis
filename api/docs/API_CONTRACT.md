@@ -34,7 +34,7 @@
 | #2-4 `/pantry` | `player,products[{id,name,asset_id,group,price_krw,gain_hp_u,alcohol,available,blocked_reason}],filters[],water{steps_hp_u[],cap_hp_u,remaining,reset_at},rest{options_hp_u,remaining,reset_at},pending_operations` | 회복·구매 후, 재입장·일자 전환 |
 | #2-5 `/rankings?category=delivery&period=weekly&cursor=...` | `category,period,as_of,period_start,period_end,top3[],rows[],my_rank|null,next_cursor|null,update_status` (행: player_id,name,level,rank,metric_value,unit,misses,achieved_at,is_me) | 진입·탭 변경·더보기·다시 확인. collection은 all만 |
 | #3 `/growth` | `player,branches[{id,stage,nodes[{id,title,condition,status,progress}]}],promotion{next_level,remaining_delivered,challenge,goal_count},policy_status` | 진입·정산/승급 후. 미정 노드는 검토 상태 표시 |
-| #4/#5 `/shifts/{shift_id}` | `shift{status,mode,phase,rule_version,seed,phase_targets,limits,stamina_cost,initial_hp_u,accepted_seq,checkpoint,alcohol_active,deadline_policy},player` | 시작 승인, 단계 이동 전 확인 필요 시, 연결 복구 |
+| #4/#5 `/shifts/{shift_id}` | `shift{status,mode,phase,rule_version,seed,phase_targets,limits,stamina_cost,drop_timing,initial_hp_u,accepted_seq,checkpoint,alcohol_active,deadline_policy},player` | 시작 승인, 단계 이동 전 확인 필요 시, 연결 복구 |
 | Pause | 같은 실행 내 로컬 `shift_state` 및 서버 `accepted_seq` | 멈춤/재개는 로컬, 저장은 [SAVE](SAVE_AND_RECOVERY.md) |
 | #6 `/shifts/{shift_id}/result` | `status,result|null,player,ranking_status,allowed_actions` | 종료 제출/다시 확인/재실행 복구 |
 
@@ -137,8 +137,9 @@ prepare는 예약/설정 고정 단계. 카운트다운 끝에서 start 확정 �
 
 ## 5. 시험 구현의 계약 확장
 
-- 현재 규칙 `trial-api-2026-12-24-2`(Plan v2.11 + 통합 근무)와 이전 `trial-api-2026-12-24`, `trial-api-2026-12-22`를 함께 지원한다. 근무는 시작 때의 `rule_version`으로 끝까지 판정하며 `shift.stamina_cost{sorting_base_u,sorting_item_u,outbound_u,mistake_u}`가 그 버전의 장비 적용 전 비용이다.
+- 현재 규칙 `trial-api-2026-12-24-3`(Plan v2.11 + 통합 근무 + 분류 속도 하한)와 이전 `trial-api-2026-12-24-2`, `trial-api-2026-12-24`, `trial-api-2026-12-22`를 함께 지원한다. 근무는 시작 때의 `rule_version`으로 끝까지 판정하며 `shift.stamina_cost{sorting_base_u,sorting_item_u,outbound_u,mistake_u}`가 그 버전의 장비 적용 전 비용이다.
 - 무료 물은 하루 3회 10→4→1.6%p이며 30%를 넘지 않는다. 성공할 때만 1회 차감하고 초기화는 시험값 KST 자정이다. 소진 시 `WATER_LIMIT`.
+- `shift.drop_timing{return_ms,per_item_ms}`는 분류 속도 하한이며 이전 버전에서는 null이다. `sorting_drop.elapsed_ms`가 `checkpoint.drop_ready_ms + per_item_ms × 물건 수`보다 이르면 묶음 전체를 `422 TOO_FAST`로 거부하고 상태를 바꾸지 않는다.
 - 단독 분류/출고(30초)와 통합 근무(120초, 분류 40+출고 40)를 판정하며 장비 시간은 한 번만 더한다. 통합 shift에는 `sorting_boards[2][20]`와 `outbound_plan[{id,route,offset_ms}]`가 추가된다. 출고 단계의 `box_schedule[].junction_ms = checkpoint.outbound_started_ms + offset_ms`이고 분류 중에는 빈 배열이다. 시작 스위치는 `checkpoint.switch_route`(첫 상자 방향)다. 실제 광고는 `AD_NOT_CONFIGURED`로 잠근다. ×2 가속·물량 폭주 이벤트는 미지원이다. 성장 노선과 Lv.6 고정 도전도 기획 승인 대기다.
 - 시험 게스트 로그인은 `provider:"guest"`, 보안 저장소의 32바이트 CSPRNG base64url `credential`, 원격 시험 초대키 `invite`, UUID 헤더를 쓴다. 성공 응답의 `session.access_token`을 Bearer 토큰으로 사용한다.
 - 이벤트는 1~48개 배치이며 `from_seq`와 순차 seq를 확인한다. 분류 시험 `path`는 5열×4행의 **격자 셀 좌표 [x,y]** 순서(건너뛰기 불가), 서버가 현재 board에서 물품 ID·동일 종류·연결을 검증한다. 출고 시험은 server config의 box_schedule과 중립 `dock_01/dock_02` 판정. `switch_toggle` 뒤 정확한 junction_ms에서 `outbound_judgement`를 제출한다. 시험에서는 황금 발생 빈도 미정으로 비활성.

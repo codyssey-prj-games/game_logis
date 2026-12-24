@@ -73,9 +73,11 @@ test("free-plan Worker and D1: account, screens, atomic economy, replay, and ide
   let board=start.checkpoint.board;
   const events=Array.from({length:4},(_,y)=>{
     const items=board.filter(x=>x.y===y).sort((a,b)=>a.x-b.x);
-    return {seq:y+1,elapsed_ms:100*(y+1),type:"sorting_drop",item_ids:items.map(x=>x.id),target:items[0].category,path:items.map(x=>[x.x,x.y])};
+    return {seq:y+1,elapsed_ms:300*(y+1),type:"sorting_drop",item_ids:items.map(x=>x.id),target:items[0].category,path:items.map(x=>[x.x,x.y])};
   });
   fail(await call("/v1/shifts/"+id+"/checkpoints",{token,body:{from_seq:0,events:[{...events[0],item_ids:["fake"]}]}}),422,"INVALID_EVENT");
+  await wait(Math.max(0,Date.parse(start.started_at)+1200-Date.now()));
+  fail(await call("/v1/shifts/"+id+"/checkpoints",{token,body:{from_seq:0,events:events.map(e=>({...e,elapsed_ms:e.seq}))}}),422,"TOO_FAST");
   const ckKey=randomUUID(),payload={from_seq:0,events};
   let ck=ok(await call("/v1/shifts/"+id+"/checkpoints",{token,body:payload,key:ckKey}));
   assert.equal(ck.checkpoint.delivered,20);
@@ -121,7 +123,7 @@ test("free-plan Worker and D1: account, screens, atomic economy, replay, and ide
   shift=await prepare();id=shift.shift_id;
   start=ok(await call("/v1/shifts/"+id+"/start",{token,body:{revision:shift.player.revision,prepare_token:id}}));
   assert.equal(start.player.alcohol_pending,false);
-  assert.equal(start.shift.rule_version,"trial-api-2026-12-24-2");
+  assert.equal(start.shift.rule_version,"trial-api-2026-12-24-3");
   assert.equal(start.shift.stamina_cost.outbound_u,3500);
   assert.ok(start.shift.box_schedule.every((b,i,a)=>!i||b.junction_ms-a[i-1].junction_ms===1350));
   const box=start.shift.box_schedule[0];
@@ -151,11 +153,12 @@ test("free-plan Worker and D1: account, screens, atomic economy, replay, and ide
   assert.equal(shift.shift.sorting_boards.length,2);
   start=ok(await call("/v1/shifts/"+id+"/start",{token,body:{revision:shift.player.revision,prepare_token:id}}));
   assert.deepEqual([start.shift.phase,start.shift.box_schedule.length],["sorting",0]);
-  const drops=start.shift.sorting_boards.flatMap(b=>[0,1,2,3].map(y=>b.filter(x=>x.y===y))).map((items,i)=>({seq:i+1,elapsed_ms:100*(i+1),type:"sorting_drop",item_ids:items.map(x=>x.id),target:items[0].category,path:items.map(x=>[x.x,x.y])}));
+  const drops=start.shift.sorting_boards.flatMap(b=>[0,1,2,3].map(y=>b.filter(x=>x.y===y))).map((items,i)=>({seq:i+1,elapsed_ms:300*(i+1),type:"sorting_drop",item_ids:items.map(x=>x.id),target:items[0].category,path:items.map(x=>[x.x,x.y])}));
+  await wait(Math.max(0,Date.parse(start.started_at)+2400-Date.now()));
   ck=ok(await call("/v1/shifts/"+id+"/checkpoints",{token,body:{from_seq:0,events:drops}}));
-  assert.deepEqual([ck.checkpoint.phase,ck.checkpoint.sorting_count,ck.checkpoint.outbound_started_ms,ck.checkpoint.first_40.elapsed_ms],["outbound",40,800,800]);
+  assert.deepEqual([ck.checkpoint.phase,ck.checkpoint.sorting_count,ck.checkpoint.outbound_started_ms,ck.checkpoint.first_40.elapsed_ms],["outbound",40,2400,2400]);
   const live=ok(await call("/v1/shifts/"+id,{token})).shift;
-  assert.equal(live.box_schedule[0].junction_ms,800+live.outbound_plan[0].offset_ms);
+  assert.equal(live.box_schedule[0].junction_ms,2400+live.outbound_plan[0].offset_ms);
   assert.equal(live.checkpoint.switch_route,live.box_schedule[0].route);
   const [b0,b1]=live.box_schedule,out=[{seq:9,elapsed_ms:b0.junction_ms,type:"outbound_judgement",box_id:b0.id}];
   if(b0.route===b1.route) out.push({seq:10,elapsed_ms:b0.junction_ms+10,type:"switch_toggle"});
@@ -168,5 +171,5 @@ test("free-plan Worker and D1: account, screens, atomic economy, replay, and ide
   assert.equal(total.result.hp_used_u,8*4500+3500+5000);
   assert.equal(ok(await call("/v1/shifts/"+id+"/finish",{token,body:last})).player.balance_krw,before.balance_krw+47000);
   assert.deepEqual([total.player.completed_shifts,total.player.cumulative_delivered],[3,61]);
-  assert.equal(ok(await call("/v1/rankings?category=speed&period=weekly",{token})).my_rank.metric_value,800);
+  assert.equal(ok(await call("/v1/rankings?category=speed&period=weekly",{token})).my_rank.metric_value,2400);
 });

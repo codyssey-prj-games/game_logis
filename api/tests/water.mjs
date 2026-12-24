@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {randomBytes,randomUUID} from "node:crypto";
-import {call,ok,fail,name,invite} from "./client.mjs";
+import {call,ok,fail,name,invite,wait} from "./client.mjs";
 
 test("v2.11 free water: 10/4/1.6%p, three per day, cap 30%, charged once",{timeout:60000},async()=>{
   const token=ok(await call("/v1/auth/session",{body:{provider:"guest",credential:randomBytes(32).toString("base64url"),platform:"android",invite}})).session.access_token;
@@ -21,7 +21,9 @@ test("v2.11 free water: 10/4/1.6%p, three per day, cap 30%, charged once",{timeo
     const item=started.checkpoint.board[0],target=item.category==="fruit"?"toy":"fruit";
     let seq=0;
     while(seq<count){
-      const events=Array.from({length:Math.min(48,count-seq)},(_,i)=>({seq:seq+i+1,elapsed_ms:100,type:"sorting_drop",item_ids:[item.id],target,path:[[item.x,item.y]]}));
+      const events=Array.from({length:Math.min(48,count-seq)},(_,i)=>({seq:seq+i+1,elapsed_ms:130*(seq+i+1),type:"sorting_drop",item_ids:[item.id],target,path:[[item.x,item.y]]}));
+      // 분류 속도 하한에 맞춰 실제 시간만큼 기다린다.
+      await wait(Math.max(0,Date.parse(started.started_at)+events.at(-1).elapsed_ms-Date.now()));
       ok(await call("/v1/shifts/"+id+"/checkpoints",{token,body:{from_seq:seq,events}}));
       seq+=events.length;
     }

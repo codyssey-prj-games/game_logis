@@ -44,7 +44,7 @@ function dto(row:ShiftRow,state=readState(row),status=row.status) {
   const c=readConfig(row),rules=rulesFor(row.rule_version);
   return {shift_id:row.shift_id,status,mode:row.mode,phase:state.phase,rule_version:row.rule_version,seed:row.seed,phase_targets:{sorting:c.phase_targets.sorting,outbound:c.phase_targets.outbound},
     limits:{goal:c.goal,total_time_ms:c.total_time_ms,bundle_limit:c.bundle_limit,hp_discount_pct:c.hp_discount_pct},
-    initial_hp_u:row.initial_hp_u,accepted_seq:state.accepted_seq,checkpoint:state,alcohol_active:Boolean(row.alcohol_active),deadline_policy:"time_limit_exclusive",route_ids:c.route_ids,stamina_cost:rules.stamina,box_schedule:activeBoxes(c,rules,state),
+    initial_hp_u:row.initial_hp_u,accepted_seq:state.accepted_seq,checkpoint:state,alcohol_active:Boolean(row.alcohol_active),deadline_policy:"time_limit_exclusive",route_ids:c.route_ids,stamina_cost:rules.stamina,drop_timing:rules.drop_timing,box_schedule:activeBoxes(c,rules,state),
     ...(c.mode==="integrated"?{sorting_boards:sortingBoards(c),outbound_plan:schedule(c,rules).map(({id,route,junction_ms})=>({id,route,offset_ms:junction_ms}))}:{}),started_at:row.started_at};
 }
 export async function getShift(db:Database,p:Player,id:string){
