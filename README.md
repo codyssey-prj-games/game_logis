@@ -7,7 +7,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [fe9b427](https://github.com/codyssey-prj-games/game_logis/commit/fe9b42740338a113c12d247f50e599051a840012) · 2026-12-24 21:00 KST · feat(api): 통합 근무(분류 20+20, 출고 40, 잔업, 정산 1회)
+**집계 기준** · main [1b38738](https://github.com/codyssey-prj-games/game_logis/commit/1b387387931196806e8db18f1d6479fa02e7feb4) · 2026-12-24 21:08 KST · docs: README·대시보드에 API·로직 점검 결과 반영
 
 ### 역할별 최근 작업
 
