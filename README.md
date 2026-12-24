@@ -7,7 +7,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [a86f147](https://github.com/codyssey-prj-games/game_logis/commit/a86f147356a4f9ed0fd545aeec1a86b3bdd29eab) · 2026-12-24 21:23 KST · feat(api): 로비에서 마지막 근무 결과를 찾을 수 있게 shift_id 제공
+**집계 기준** · main [457a7bb](https://github.com/codyssey-prj-games/game_logis/commit/457a7bbfd2a77d29c7699f55c876152381a2e0d5) · 2026-12-24 21:42 KST · chore(api): 원격 시험 계정 정리 스크립트 추가
 
 ### 역할별 최근 작업
 
@@ -16,7 +16,7 @@
 | 기획 | [a5e802e](https://github.com/codyssey-prj-games/game_logis/commit/a5e802e0744401341f2ba29b2f14b88f579b0590) · 2026-12-23 15:54 KST<br>Duebii · docs(plan): add PM balance and tuning request for v2.11 | 물류왕_PM_수치밸런스_작업요청.md | 기획 화면 규칙 기재 12/12 (100%) |
 | 디자인 | [fa82a8f](https://github.com/codyssey-prj-games/game_logis/commit/fa82a8fcb4e0db8cdb4f93ad3b88fee46ebdd1d2) · 2026-12-23 00:09 KST<br>jec5500-prog · design: Outbound Option 2-B boxes &amp; borderless shapes (+4/4) + hand-drawn high top-down BGs for #4 &amp; #5 (2) — 609 PNG total | Outbound/bg/bg_outbound_warehouse_v2_3x4.png, Outbound/boxes/box_parcel_default.png 외 9개 | 디자인 원본 화면군 12/12 (100%) |
 | 엔진 | [ddebea1](https://github.com/codyssey-prj-games/game_logis/commit/ddebea156eea0a52b8a2bfae88114f960059328e) · 2026-12-24 20:23 KST<br>smong2 · feat(api): Plan v2.11 시험 규칙, 버전별 판정, 무료 물 하루 3회 | AGENTS.md | 엔진 에셋 이관 609/609 (100%) · 엔진 화면 씬 11/12 (91.7%) · 메인게임 핵심 씬 3/4 (75%) |
-| API/DB | [a86f147](https://github.com/codyssey-prj-games/game_logis/commit/a86f147356a4f9ed0fd545aeec1a86b3bdd29eab) · 2026-12-24 21:23 KST<br>smong2 · feat(api): 로비에서 마지막 근무 결과를 찾을 수 있게 shift_id 제공 | README.md, docs/API_CONTRACT.md 외 4개 | API 계약 경로 감지 25/25 (100%) |
+| API/DB | [457a7bb](https://github.com/codyssey-prj-games/game_logis/commit/457a7bbfd2a77d29c7699f55c876152381a2e0d5) · 2026-12-24 21:42 KST<br>smong2 · chore(api): 원격 시험 계정 정리 스크립트 추가 | .gitignore, README.md 외 3개 | API 계약 경로 감지 25/25 (100%) |
 
 ### 자동 집계 지표
 
