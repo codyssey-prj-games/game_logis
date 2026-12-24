@@ -27,7 +27,7 @@
 | 화면 / GET | data 내부 구조 | 갱신 기준 |
 |---|---|---|
 | #1 `/bootstrap?platform=android&build=10` | `app{min_build,update_required,store_url},session{authenticated},player|null,rule_version,catalog_version,active_shift|null,pending_operations[],features,links{download_url}` | 최초·재접속·백그라운드 복귀 |
-| #2 `/lobby` | `player,actions{can_work,blocked_reason},last_result{result_id,promoted,new_best}|null,active_shift,pending_operations` | 진입·정산·회복·장비/프로필 수정 후 |
+| #2 `/lobby` | `player,actions{can_work,blocked_reason},last_result{result_id,shift_id,promoted,new_best}|null,active_shift,pending_operations` | 진입·정산·회복·장비/프로필 수정 후 |
 | #2-1 `/badge` | `player,photos[{id,asset_id,required_level,unlocked}],promotion{next_level,next_rank,remaining_delivered,required_challenge,unlock_text},download_url|null` | 진입·사진/이름·승급 후 |
 | #2-2 `/locker` | `player,slot_limit,owned_ids,effects{extra_time_ms,hp_discount_pct,extra_capacity},items[{id,name,category,asset_id,price_krw,effect,owned,equipped,purchasable,blocked_reason}]` | 구매·장착·레벨 변경 후 |
 | #2-3 `/briefing` | `player,offer{offer_id,rule_version,mode,goal,phase_targets,base_time_ms,extra_time_ms,total_time_ms,bundle_limit,alcohol_pending,expires_at},boss{asset_id,name,line},can_start,blocked_reason` | 화면 진입·revision 변경·offer 만료 후 |

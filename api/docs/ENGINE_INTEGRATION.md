@@ -188,7 +188,7 @@ flowchart TD
 2. 서버 settled면 저장된 결과를 복원한다. prepared면 cancel하고, active + 로컬 정상 종료 marker가 있으면 finish를 복구한다.
 3. active + 정상 종료 marker가 없으면 완전 종료된 판으로 처리한다. 미전송 이벤트가 있으면 최신 ACK 이후분으로 abandon(interrupted) 제출한다. 서버에 terminal_reason이 있는 경우 정상 finish를 우선 복구한다. 조회 불가 시 미확정·재시도 표시와 거래 잠금을 유지한다.
 4. 서버 스냅샷으로 로비를 갱신하고 해당 확정 journal을 정리한다. 캐시·이벤트는 계정과 환경별로 분리한다.
-5. 기존 응답의 `last_result.result_id`는 shift_id와 다른 ID다. result GET은 반드시 저장된 shift_id 사용. 기기 변경으로 shift_id까지 유실된 마지막 결과 상세 복구는 현재 API에서 미지원이므로 API 담당에게 조회 계약 보강을 요청한다.
+5. 기존 응답의 `last_result.result_id`는 shift_id와 다른 ID다. result GET에는 shift_id를 사용한다. 기기 변경으로 저장된 shift_id가 없으면 `/lobby`의 `last_result.shift_id`로 `/shifts/{shift_id}/result`를 조회한다. 가장 최근에 정산된 1건만 제공하며, 중단·취소한 근무는 포함하지 않는다.
 
 ## 6. 검증 및 인계
 
@@ -206,4 +206,4 @@ flowchart TD
 
 완료 시 `engine/docs/TEST_REPORT.md`에 테스트 환경(Mock/local/remote), 규칙 버전, 검증 기기, 화면별 GET/POST, 결과/실패/미결 사항을 기록한다. 인증 값은 제외한다. [공통 AUDIT](../../doc_for_ai/AUDIT.md)에 전달할 변경·결과를 기록하고 API 필드/게임 정책 문제는 해당 담당에게 전달한다.
 
-현재 원격 시험은 단독·통합 근무, 게스트 인증, 시험 경제를 지원한다. 실광고·성장 갈래·정식 로그인·새 기기에서 마지막 결과 상세 조회는 후속 계약/정책 대상이다.
+현재 원격 시험은 단독·통합 근무, 게스트 인증, 시험 경제를 지원한다. 실광고·성장 갈래·정식 로그인은 후속 계약/정책 대상이다.

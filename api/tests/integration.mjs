@@ -28,7 +28,9 @@ test("free-plan Worker and D1: account, screens, atomic economy, replay, and ide
   ok(await call("/v1/players/register",{token:other,body:{name:name()}}));
   fail(await call("/v1/operations/"+registrationKey,{token:other}),404,"OPERATION_NOT_FOUND");
 
-  let p=ok(await call("/v1/lobby",{token})).player;
+  const firstLobby=ok(await call("/v1/lobby",{token}));
+  assert.equal(firstLobby.last_result,null);
+  let p=firstLobby.player;
   assert.equal(p.revision,1);
   assert.equal(ok(await call("/v1/badge",{token})).photos.length,18);
   assert.equal(ok(await call("/v1/locker",{token})).items.length,54);
@@ -138,8 +140,12 @@ test("free-plan Worker and D1: account, screens, atomic economy, replay, and ide
   const restored=ok(await call("/v1/auth/session",{body:authBody}));
   const newSession={token:restored.session.access_token};
   assert.ok(newSession.token&&newSession.token!==token);
-  const player=ok(await call("/v1/lobby",newSession)).player;
+  // 새 기기: 저장된 shift_id 없이 로비만으로 마지막 결과를 찾는다.
+  const {player,last_result}=ok(await call("/v1/lobby",newSession));
   assert.deepEqual(player,result.player);
+  assert.deepEqual([last_result.result_id,last_result.shift_id],[result.result.id,id]);
+  assert.deepEqual(ok(await call("/v1/shifts/"+last_result.shift_id+"/result",newSession)).result,result.result);
+  fail(await call("/v1/shifts/"+last_result.shift_id+"/result",{token:other}),404,"SHIFT_NOT_FOUND");
   assert.equal(ok(await call("/v1/shifts/"+sortingID+"/result",newSession)).result.id,settled.result.id);
   assert.equal(ok(await call("/v1/shifts/"+id+"/result",newSession)).result.id,result.result.id);
   console.log({nick,completed:player.completed_shifts,delivered:player.cumulative_delivered,balance:player.balance_krw,health:player.health_u,revision:player.revision});

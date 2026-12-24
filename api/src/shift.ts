@@ -187,8 +187,8 @@ export async function finish(c:Change,id:string) {
   return commit(c,next,{status:"settled",result,result_id:resultId,ranking_status:"ready",allowed_actions:[next.health_u>=WATER_HP?"briefing":"pantry","ranking","lobby"]},writes);
 }
 export async function lobby(db:Database,p:Player){
-  const [active,latest]=await Promise.all([openShift(db,p.player_id),first<{result_json:string}>(db,"SELECT result_json FROM shift_results WHERE player_id=? ORDER BY ended_at DESC LIMIT 1",p.player_id)]);
+  const [active,latest]=await Promise.all([openShift(db,p.player_id),first<{shift_id:string,result_json:string}>(db,"SELECT shift_id,result_json FROM shift_results WHERE player_id=? ORDER BY ended_at DESC LIMIT 1",p.player_id)]);
   const reason=active?"SHIFT_LOCKED":p.health_u<WATER_HP?"LOW_HEALTH":modePlan(modeFor(p),rulesFor(RULE))?null:"RULE_PENDING";
   const result=latest?JSON.parse(latest.result_json):null;
-  return {player:snapshot(p),actions:{can_work:reason===null,blocked_reason:reason},last_result:result?{result_id:result.id,promoted:result.promotion.new_level>result.promotion.old_level,new_best:result.new_best_categories.length>0}:null,active_shift:active,pending_operations:[]};
+  return {player:snapshot(p),actions:{can_work:reason===null,blocked_reason:reason},last_result:latest?{result_id:result.id,shift_id:latest.shift_id,promoted:result.promotion.new_level>result.promotion.old_level,new_best:result.new_best_categories.length>0}:null,active_shift:active,pending_operations:[]};
 }
