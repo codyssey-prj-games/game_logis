@@ -7,7 +7,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [b4fa684](https://github.com/codyssey-prj-games/game_logis/commit/b4fa684569d7db84c8e4558f65267a759373d3d9) · 2026-12-23 21:45 KST · Merge branch 'main' of https://github.com/codyssey-prj-games/game_logis
+**집계 기준** · main [fb21505](https://github.com/codyssey-prj-games/game_logis/commit/fb21505618316998e63dba2bcd851a565ef0e628) · 2026-12-24 15:49 KST · docs: sync README and dashboard with Plan v2.11 and Engine 609/609
 
 ### 역할별 최근 작업
 
