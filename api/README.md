@@ -108,7 +108,7 @@ cd api
 LOGIS_TEST_BASE=https://logis-api-trial.smong2.workers.dev npm test
 ```
 
-약 50초가 걸리며 실행마다 원격 QA 계정 2개와 거래·랭킹 기록이 남는다. 기본 `npm test`는 로컬에서 실행한다. 원격 시험은 이 배포 주소에만 초대키를 전송한다.
+약 50초가 걸리며 실행마다 원격 QA 계정 3개와 거래·랭킹 기록이 생긴다. 시험이 끝나면 `npm run clean:trial`로 대상을 확인하고 `npm run clean:trial -- --yes`로 삭제한다. 시험이 `.test-accounts`(Git 제외)에 남긴 계정 ID만 지우며, 이름이 시험용 형식이 아니면 중단한다. Cloudflare 로그인이 필요하다. 기본 `npm test`는 로컬에서 실행한다. 원격 시험은 이 배포 주소에만 초대키를 전송한다.
 
 ### 같은 서버에 변경 사항 배포
 
@@ -143,6 +143,7 @@ npm run deploy:trial
 | src/game.ts | 시험 분류/출고 결정적 생성·판정·정산 계산 |
 | src/shift.ts | 근무 상태·체크포인트·정산 저장 |
 | migrations/ | 24개 테이블 및 버전별 seed SQL |
+| scripts/clean-test-accounts.mjs | 원격 시험이 만든 계정과 연결 기록 삭제 |
 | tests/rules.mjs | 규칙 버전별 판정 단위 시험 |
 | tests/integration.mjs, water.mjs | Worker+D1 end-to-end 검증. 공용 호출은 client.mjs |
 

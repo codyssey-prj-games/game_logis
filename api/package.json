@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test:rules": "node --test tests/rules.mjs",
     "test": "node --test tests/rules.mjs tests/integration.mjs tests/water.mjs",
+    "clean:trial": "node scripts/clean-test-accounts.mjs",
     "deploy:trial": "wrangler deploy"
   },
   "devDependencies": {
