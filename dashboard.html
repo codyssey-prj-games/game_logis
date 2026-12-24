@@ -455,6 +455,7 @@ footer {
 <a href="#progress">진척도</a>
 <a href="#roles">역할별 현황</a>
 <a href="#screens">화면별 현황</a>
+<a href="#api-check">API·로직 점검</a>
 <a href="#issues">논리 검토</a>
 <a href="#gameplay">게임성</a>
 <a href="api/docs/overview.html">API·저장·DB 요약 ↗</a>
@@ -464,7 +465,7 @@ footer {
 <main class="wrap">
 <div class="notice">
 <strong>최근 수동 검토</strong>
-<br>Plan v2.11(58쪽, f488648·a5e802e) 발행과 엔진 핵심 루프 로컬 Mock 구현 및 Design v2.10 애셋 609/609(100%) WebP 이관(6f254f8~cb9a147)이 완료되었다. 자동 집계에서 공용 일시정지가 미검출로 잡히는 이유는 .tscn 대신 pause_overlay.gd 오버레이로 구현했기 때문이며, 실제로는 전 12개 화면이 연결되었다(rules.gd 173/173, 3해상도 각 175/175). 이제 PM 수치 밸런스 확정, 디자인 피드백 15건 반영, API v2.11 동기화 및 실연동·실기기 검증이 최우선 과제다.</div>
+<br>Plan v2.11(58쪽, f488648·a5e802e) 발행과 엔진 핵심 루프 로컬 Mock 구현 및 Design v2.10 애셋 609/609(100%) WebP 이관(6f254f8~cb9a147)이 완료되었다. 자동 집계에서 공용 일시정지가 미검출로 잡히는 이유는 .tscn 대신 pause_overlay.gd 오버레이로 구현했기 때문이며, 실제로는 전 12개 화면이 연결되었다(rules.gd 173/173, 3해상도 각 175/175). 이제 PM 수치 밸런스 확정, 디자인 피드백 15건 반영, API의 비정상 속도 기록 차단과 가속·폭주 계약, 엔진 실연동·실기기 검증이 최우선 과제다.</div>
 <!-- PROJECT_STATUS:START -->
 <section id="progress">
 <div class="section-head"><h2>개발 진행률</h2><span class="muted">main 푸시 자동 갱신</span></div>
@@ -520,20 +521,113 @@ footer {
 <tr><th scope="row">#6 근무 결과</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>22/22</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/result.tscn">존재</a></td></tr>
 </tbody></table></div></section>
 <!-- PROJECT_STATUS:END -->
-<section class="section" id="issues">
+<section class="section" id="api-check">
 <div class="section-head">
-<h2>확인해야 할 논리적 충돌</h2>
+<h2>API·로직 점검 결과</h2>
 <div class="issuetally">
-<span class="pill red">P0 11개</span>
-<span class="pill yellow">P1·P2 10개</span>
-<a class="muted" href="doc_for_ai/GAME_LOGIC.md">전체 상세 검토 ↗</a>
+<span class="pill red">P0 3개</span>
+<span class="pill yellow">P1 4개</span>
+<span class="muted">2026-12-24 · 코드 확인과 계산 기준, 실플레이 측정 전</span>
 </div>
 </div>
 <div class="issues">
 <article class="issue p0">
 <div class="issue-top">
 <span class="pill red">P0</span>
-<span>L01 · 기획</span>
+<span>L15 · API</span>
+</div>
+<h3>사람이 할 수 없는 속도의 기록도 급여와 랭킹에 반영된다</h3>
+<p>서버는 조작 순서와 규칙은 검사하지만 분류 조작 사이의 최소 시간은 검사하지 않는다. 계산해 보니 1ms 안에 1,115개를 옮긴 기록이 통과했고 급여는 ₩1,890,500이었다.</p>
+<div class="decision">
+<strong>할 일</strong>
+<br>분류 조작의 최소 간격을 정해 서버에서 거부하거나 랭킹에서 제외한다. 랭킹 공개 전에 필요하다.</div>
+</article>
+<article class="issue p0">
+<div class="issue-top">
+<span class="pill red">P0</span>
+<span>L03 · 기획·API·엔진</span>
+</div>
+<h3>×2 가속과 물량 폭주를 서버가 판정하지 못한다</h3>
+<p>엔진에는 두 기능이 있지만 서버의 상자 시각은 1.35초 간격으로 고정이다. 가속한 근무를 보내면 분기 시각이 달라 거부된다.</p>
+<div class="decision">
+<strong>할 일</strong>
+<br>가속 시작·종료 이벤트와 폭주 일정을 합의한다. 그 전까지 서버에 연결한 게임에서는 두 기능을 끈다.</div>
+</article>
+<article class="issue p0">
+<div class="issue-top">
+<span class="pill red">P0</span>
+<span>L04 · 기획</span>
+</div>
+<h3>출고 목표에 여유가 거의 없다</h3>
+<p>가속 없이 두 번째 근무 30초 동안 나오는 상자는 22개, 목표는 20개라 3번 틀리면 실패한다. 통합 근무는 분류 40개를 약 66초 안에 끝내야 출고 40개가 가능하다(장비 효과 제외).</p>
+<div class="decision">
+<strong>할 일</strong>
+<br>의도한 난이도인지 확인하고 목표, 상자 간격, 가속 전제를 확정한다.</div>
+</article>
+<article class="issue p1">
+<div class="issue-top">
+<span class="pill yellow">P1</span>
+<span>L08 · 기획·API</span>
+</div>
+<h3>Lv.6으로 승급할 수 없다</h3>
+<p>서버의 자동 승급은 Lv.5까지다. Lv.6 조건인 C구역 60개 초과는 통합 목표 80개를 채우면 저절로 충족돼 도전의 의미가 없다.</p>
+<div class="decision">
+<strong>할 일</strong>
+<br>일반 근무와 구분되는 도전 조건을 정한 뒤 서버에 연결한다.</div>
+</article>
+<article class="issue p1">
+<div class="issue-top">
+<span class="pill yellow">P1</span>
+<span>L04·L12 · 기획·API·엔진</span>
+</div>
+<h3>황금 물건과 직급별 배치가 서버에 없다</h3>
+<p>엔진 Mock은 12% 확률로 황금 물건을 만들지만 서버는 만들지 않는다. 서버 배치는 모든 직급이 같은 종류 5개씩 한 줄이라 Plan p43의 직급별 배치와 다르다.</p>
+<div class="decision">
+<strong>할 일</strong>
+<br>황금 빈도와 직급별 비중을 확정한다. 엔진은 황금 물건을 직접 만들지 않고 서버 배치를 표시한다.</div>
+</article>
+<article class="issue p1">
+<div class="issue-top">
+<span class="pill yellow">P1</span>
+<span>L10·L11 · 엔진</span>
+</div>
+<h3>엔진 Mock의 규칙이 서버와 다르다</h3>
+<p>Mock의 무료 물은 한 번에 30%까지 채우지만 서버는 10→4→1.6%p로 하루 3회다. Mock 새 계정은 2회 근무한 상태로, 서버 새 계정은 첫 근무부터 시작한다. 노선도 Mock은 지역명, 서버는 dock_01/02다.</p>
+<div class="decision">
+<strong>할 일</strong>
+<br>HTTP로 연결할 때 서버 값을 그대로 사용한다.</div>
+</article>
+<article class="issue p1">
+<div class="issue-top">
+<span class="pill yellow">P1</span>
+<span>L15 · API</span>
+</div>
+<h3>시험 계정이 랭킹에 남아 있다</h3>
+<p>원격 랭킹의 기록은 모두 QA 계정 것이다. 분류왕 1위 0.8초도 자동 시험이 만든 값이다.</p>
+<div class="decision">
+<strong>할 일</strong>
+<br>공개 전에 시험 계정과 기록을 정리한다.</div>
+</article>
+</div>
+<p class="notice" style="margin-top:16px">
+<strong>이번에 해소된 항목</strong>
+<br>분류·출고 이중 급여(L01), 서버의 종료·전환 처리 순서(L02·L05), Lv.2 다음 승급 목표 불일치(엔진·서버 모두 100개).</p>
+</section>
+<section class="section" id="issues">
+<div class="section-head">
+<h2>확인해야 할 논리적 충돌</h2>
+<div class="issuetally">
+<span class="pill red">P0 10개</span>
+<span class="pill blue">해소 1개</span>
+<span class="pill yellow">P1·P2 10개</span>
+<a class="muted" href="doc_for_ai/GAME_LOGIC.md">전체 상세 검토 ↗</a>
+</div>
+</div>
+<div class="issues">
+<article class="issue">
+<div class="issue-top">
+<span class="pill blue">해소</span>
+<span>L01 · 엔진 확인 대기</span>
 </div>
 <h3>분류와 출고를 모두 하면 물건 하나에 급여를 두 번 주는가?</h3>
 <p>Plan v2.11에서 분류 40개와 별도 출고 40개의 합산 80개로 정리됐다. 서로 다른 물량이므로 이중 지급이 아니다. 서버 통합 근무는 원격 배포·검증을 마쳤다.</p>
@@ -547,10 +641,10 @@ footer {
 <span>L02·L04·L05 · 기획·엔진</span>
 </div>
 <h3>근무 종료 직전에 타이머·입고·판정이 겹치면?</h3>
-<p>분류→출고 전환에서 두 시계를 멈추는지, 마감·체력 0%·첫 40개·입고·잔업이 겹치는 일부 상황의 처리 순서가 모호하다.</p>
+<p>Plan v2.11에서 전환·입고 중 시계를 멈추기로 정했고, 서버는 판정 → 체력·첫 40개 기록 → 종료 검사 → 입고·전환 순서로 처리한다. 종료가 확정되면 입고와 전환을 하지 않는다. 엔진은 아직 Mock이다.</p>
 <div class="decision">
 <strong>확인·결정</strong>
-<br>행동 판정 → 실제 소모·기록·목표 갱신 → 종료 검사 → 전환·추가 입고 순서 및 전환 시간 확정.</div>
+<br>엔진을 연결할 때 같은 순서로 처리되는지 확인. 정지와 마감이 동시에 일어나는 경우의 우선순위는 기획 확정.</div>
 </article>
 <article class="issue p0">
 <div class="issue-top">
@@ -561,7 +655,7 @@ footer {
 <p>현행은 두 방향을 토글하는 방식이다. 동일 방향이 연속되면 추가 행동이 없고, 지명으로 노선을 판단하는 구조는 지역 구분에 민감한 해석을 만들 수 있다. 디자인 v2.10(454c635·fa82a8f)과 엔진(a6e9755·82defd0)에는 중립 도형(● ▲ ■ ★) 배지·순수 도형 박스·x2 가속 멀티터치 분리가 선반영되었다.</p>
 <div class="decision">
 <strong>확인·결정</strong>
-<br>API/공통 규칙의 노선 ID를 중립 도크 번호·도형 기준으로 동기화하고, 입문용 2도크·본게임 3도크/선택형 특급 처리의 비교 시제품 및 밸런스 검증.</div>
+<br>서버는 이미 중립 ID dock_01/02를 쓴다. 엔진과 Plan에 남은 수도권·그 외 국내 표기를 정리하고, 입문용 2도크·본게임 3도크/선택형 특급 처리의 비교 시제품 및 밸런스 검증.</div>
 </article>
 <article class="issue p0">
 <div class="issue-top">
@@ -569,10 +663,10 @@ footer {
 <span>L06·L07·L09 · 기획·API·엔진</span>
 </div>
 <h3>실제 체력·술·보상이 앱 종료와 동시에 사라지는가?</h3>
-<p>완전 종료 시 근무 재개 불가 규칙은 있다. 오프라인 체력 저장, 시작/정산 응답 유실 및 반복 강제 종료 시 보존 규칙은 세부 합의가 필요하다. UI 정수 체력과 소수 판정도 충돌한다.</p>
+<p>완전 종료 시 근무 재개 불가 규칙은 있다. 서버는 고정 소수 체력, 행동 기록 재계산, 같은 요청의 중복 처리 방지를 적용했다. 앱이 꺼진 뒤 오래 남은 근무를 언제 정리할지, 반복 강제 종료 시 무엇을 보존할지는 미정이다.</p>
 <div class="decision">
 <strong>확인·결정</strong>
-<br>근무 ID·행동 로그·고정 소수 체력·멱등 정산을 적용하고 포기/중단/정상 종료를 명확히 구분.</div>
+<br>장기 미확정 근무의 정리 기준을 기획이 확정하고, 엔진은 화면용 정수 체력을 판정에 쓰지 않는다.</div>
 </article>
 <article class="issue p0">
 <div class="issue-top">
@@ -580,10 +674,10 @@ footer {
 <span>L08·L10 · 기획·API·엔진</span>
 </div>
 <h3>성장 및 첫 근무 기준이 화면마다 다른가?</h3>
-<p>Lv.2의 다음 승급 목표가 PDF 100개와 엔진 80개로 다르다. 고정 C구역 60개 도전은 일반 80개 목표로 충족될 수 있다. Mock 신규 계정이 2회 완료 상태로 시작한다.</p>
+<p>승급 목표는 Plan·엔진·서버가 일치한다. 고정 C구역 60개 도전은 일반 80개 목표로 충족돼 구분되지 않는다. Mock 신규 계정은 2회 완료 상태로 시작한다.</p>
 <div class="decision">
 <strong>확인·결정</strong>
-<br>정상 정산과 서버 누적을 기준으로 승급/첫 근무를 단일화하고 독립적인 도전 조건 및 초기 지급 확정.</div>
+<br>엔진 연결 시 서버의 누적·근무 횟수를 사용하고, 독립적인 Lv.6 도전 조건과 초기 지급을 확정.</div>
 </article>
 <article class="issue p1">
 <div class="issue-top">
@@ -591,7 +685,7 @@ footer {
 <span>L11·L12·L13·L21 · 기획·API</span>
 </div>
 <h3>무료 물·급여·장비가 반복 플레이 동기를 만드는가?</h3>
-<p>20개 목표 첫 급여 25,000원/둘째 40,000원은 시험 산식 결과이며 소비 유인이 미검증이다. 무료 물로 출격 가능하고, 54장비 중 28종의 가격·효과가 미정이다. 구매왕은 실제 구매 원장 기준이어야 한다.</p>
+<p>20개 목표 급여 25,000원(첫 판)/40,000원(둘째 판)은 묶음·연속 수당을 뺀 시험 산식 결과이며 소비 유인이 미검증이다. 무료 물로 출격 가능하고, 54장비 중 28종의 가격·효과가 미정이다. 구매왕은 실제 구매 원장 기준이어야 한다.</p>
 <div class="decision">
 <strong>확인·결정</strong>
 <br>수익/체력/묶음 효율의 서로 다른 전략을 테스트하고 장비 구매 출처·가격·환불 정책 정리.</div>
@@ -616,7 +710,7 @@ footer {
 <p>609개 PNG의 WebP 이관(609/609)과 Plan v2.11(58쪽) 반영은 완료되었다. 다만 엔진 검수 과정에서 도출된 디자인 수정 요청 15건(필수 3건 포함, engine/docs/DESIGN_FEEDBACK.md)과 PM 수치 밸런스 작업요청서가 남아 있다.</p>
 <div class="decision">
 <strong>확인·결정</strong>
-<br>DESIGN_FEEDBACK.md 필수 수정분 반영 후 재변환·시각 QA를 진행하고, API 서버의 가속·폭주 이벤트 계약 및 실연동 진행(통합 근무는 원격 배포 완료).</div>
+<br>DESIGN_FEEDBACK.md 필수 수정분 반영 후 재변환·시각 QA를 진행하고, 엔진 실연동을 진행한다. 서버의 v2.11 시험값과 통합 근무는 원격 배포 완료.</div>
 </article>
 </div>
 </section>
@@ -738,7 +832,7 @@ footer {
 <i class="off">
 </i>
 </div>
-<p>트럭 만차, 황금 상자, 연속 수당, 김반장 대사에 시청각 보상 여지가 있다. 실시간 구현은 아직 없음.</p>
+<p>트럭 만차, 황금 상자, 연속 수당, 김반장 대사에 시청각 보상 여지가 있다. 엔진 Mock에 연출을 구현했고 실플레이 평가 전.</p>
 </article>
 </div>
 <p class="notice" style="margin-top:16px">
@@ -772,7 +866,7 @@ footer {
 <article class="idea">
 <span class="id">기획 합의</span>
 <h3>분류 결과를 출고와 연결</h3>
-<p>분류한 상자의 ID·종류·황금 속성이 출고 단계에 이어지는 안을 검토한다. 큰 묶음은 운반 시간·체력을 절약하고 출고 대기 물량을 만든다. 이중 급여 금지와 부분 완료 보상 기준은 L01에서 결정한다.</p>
+<p>분류한 상자의 ID·종류·황금 속성이 출고 단계에 이어지는 안을 검토한다. 큰 묶음은 운반 시간·체력을 절약하고 출고 대기 물량을 만든다. 현재 규칙은 분류와 출고가 서로 다른 물량이므로, 채택하면 L01의 물량과 급여 기준을 다시 정해야 한다.</p>
 </article>
 <article class="idea">
 <span class="id">밸런스 검증</span>
@@ -804,13 +898,13 @@ footer {
 <div class="flow">
 <div>
 <strong>기획(PM)</strong>
-<br>v2.11 수치 밸런스(시간·체력·급여·성장·랭킹) 확정</div>
+<br>v2.11 수치 밸런스(시간·체력·급여·성장·랭킹) 확정 · 출고 목표 여유, 황금 빈도, Lv.6 조건 우선</div>
 <div>
 <strong>디자인</strong>
 <br>DESIGN_FEEDBACK.md 필수 3건 포함 15건 보완</div>
 <div>
 <strong>API/DB</strong>
-<br>통합 근무 원격 배포 완료 · 가속·폭주 계약 · 사용량 측정</div>
+<br>비정상 속도 기록 차단 → 가속·폭주 계약 → 직급별 배치 → 시험 기록 정리</div>
 <div>
 <strong>통합 검증</strong>
 <br>HTTP 실연동·정산 복구 E2E·Android 실기기</div>

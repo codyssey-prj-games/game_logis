@@ -77,3 +77,10 @@
 - 원격 배포: `logis-db`에 0004 적용, `logis-api-trial` 버전 `489bfd5b-403e-45de-9a84-1aa75976bd98`. 원격 통합 시험 2건 통과, 잔액·체력 원장 불일치 0건.
 - 영향: 엔진은 [연동 가이드의 통합 근무](../api/docs/ENGINE_INTEGRATION.md#통합-근무)를 따라 `sorting_boards`, `outbound_plan`, `outbound_started_ms`를 사용한다.
 - 남은 항목: 가속·폭주 이벤트(엔진·API), 황금 빈도(기획), 직급별 배치(API), 플레이 속도 상한 검증(L15).
+
+## 2026-12-24 · README·대시보드 API·로직 재점검 (문서만 변경)
+
+- 근거: `api/src/{game,rules,shift}.ts`, `engine/scripts/{sorting,outbound,mock_api}.gd`, Plan v2.11 p27·40·43·46, 원격 랭킹 조회.
+- 변경: `README.md`, `dashboard.html`에 점검 결과 7건(P0 3, P1 4)을 추가하고 해소된 서술을 고쳤다. 상세는 [결정 목록](GAME_LOGIC.md#2026-12-24-api로직-점검에서-추가된-확인-항목).
+- 검증: 서버 규칙 코드를 실행해 상자 수와 비정상 속도 기록의 통과를 확인했다. 게임 플레이 측정은 하지 않았다.
+- 남은 항목: 비정상 속도 차단(API), 가속·폭주 계약(기획·API·엔진), 출고 목표 여유·황금 빈도·Lv.6 조건(기획).
