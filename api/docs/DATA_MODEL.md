@@ -74,7 +74,7 @@ D1의 primary 기반 조회를 우선 사용한다. 읽기 복제 도입 시 D1 
 
 ## 4. 시험 구현 반영
 
-- 실제 migration은 api/migrations/0001_schema.sql, 0002_trial_catalog.sql, 0003_plan_v2_11.sql. 카탈로그는 규칙 버전별로 추가하고 이전 버전 행을 유지한다. 근무 판정 수치는 src/rules.ts가 기준이다. `operations_revision_guard` 트리거로 player CAS와 동일 영수증 batch를 보호한다.
-- 무료 쓰기 절감을 위해 shift_events는 배치당 한 행(from_seq와 종료 seq)이며, 단독 시험은 checkpoint의 배치·상자 순서로 중복 물품을 방지한다. shift_credits는 통합 집계 규칙 승인 후 사용한다.
+- 실제 migration은 api/migrations/0001_schema.sql, 0002_trial_catalog.sql, 0003_plan_v2_11.sql, 0004_integrated_shift.sql. 카탈로그는 규칙 버전별로 추가하고 이전 버전 행을 유지한다. 근무 판정 수치는 src/rules.ts가 기준이다. `operations_revision_guard` 트리거로 player CAS와 동일 영수증 batch를 보호한다.
+- 무료 쓰기 절감을 위해 shift_events는 배치당 한 행(from_seq와 종료 seq)이며, 단독 시험은 checkpoint의 배치·상자 순서로 중복 물품을 방지한다. 통합 근무도 배치 ID와 상자 순서로 중복을 막으므로 shift_credits는 아직 쓰지 않는다.
 - 현재 trial은 정산에 순위별 개인 최고 upsert를 같은 transaction에 연결한다. 부하나 운영 정책에 따라 ranking_jobs 기반 후속 재시도를 도입할 수 있다.
 - 무료 제한·실행: [Cloudflare Free 운영](../README.md).

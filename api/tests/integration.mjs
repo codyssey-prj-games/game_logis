@@ -1,28 +1,7 @@
-import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {randomBytes,randomUUID} from "node:crypto";
-
-const base=process.env.LOGIS_TEST_BASE ?? "http://127.0.0.1:8787";
-const remote=base==="https://logis-api-trial.smong2.workers.dev";
-if(!remote&&!/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?$/.test(base)) throw Error("Use a local or designated trial Worker");
-const invite=remote?JSON.parse(readFileSync(new URL("../.env.trial.json",import.meta.url),"utf8")).TRIAL_INVITE:undefined;
-if(remote&&(!invite||typeof invite!=="string")) throw Error("Missing trial invite");
-const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function call(path,{token,body,key=randomUUID(),method=body===undefined?"GET":"POST"}={}){
-  const headers={};
-  if(token)headers.Authorization="Bearer "+token;
-  if(method==="POST"){
-    headers["Content-Type"]="application/json";
-    headers["Idempotency-Key"]=key;
-  }
-  const res=await fetch(base+path,{method,headers,redirect:"error",body:body===undefined?undefined:JSON.stringify(body)});
-  if(!res.headers.get("content-type")?.includes("application/json")) throw Error(method+" "+path+" HTTP "+res.status+" (non-JSON)");
-  return {status:res.status,body:await res.json(),key,path};
-}
-const ok=r=>{assert.equal(r.status,200,r.path+" HTTP "+r.status+" "+(r.body.error?.code??""));return r.body.data;};
-const fail=(r,status,code)=>{assert.equal(r.status,status,r.path+" HTTP "+r.status+" "+(r.body.error?.code??""));assert.equal(r.body.error.code,code);};
-const name=()=> "qa"+randomBytes(3).toString("hex").slice(0,5);
+import {call,ok,fail,name,invite,remote,wait} from "./client.mjs";
 
 test("free-plan Worker and D1: account, screens, atomic economy, replay, and idempotent settlement",{timeout:90000},async()=>{
   assert.equal(ok(await call("/health")).ok,true);
@@ -142,12 +121,12 @@ test("free-plan Worker and D1: account, screens, atomic economy, replay, and ide
   shift=await prepare();id=shift.shift_id;
   start=ok(await call("/v1/shifts/"+id+"/start",{token,body:{revision:shift.player.revision,prepare_token:id}}));
   assert.equal(start.player.alcohol_pending,false);
-  assert.equal(start.shift.rule_version,"trial-api-2026-12-24");
+  assert.equal(start.shift.rule_version,"trial-api-2026-12-24-2");
   assert.equal(start.shift.stamina_cost.outbound_u,3500);
   assert.ok(start.shift.box_schedule.every((b,i,a)=>!i||b.junction_ms-a[i-1].junction_ms===1350));
   const box=start.shift.box_schedule[0];
-  const wrong=[];
-  if(box.route==="dock_01") wrong.push({seq:1,elapsed_ms:100,type:"switch_toggle"});
+  assert.equal(start.checkpoint.switch_route,box.route);
+  const wrong=[{seq:1,elapsed_ms:100,type:"switch_toggle"}];
   wrong.push({seq:wrong.length+1,elapsed_ms:box.junction_ms,type:"outbound_judgement",box_id:box.id});
   ck=ok(await call("/v1/shifts/"+id+"/checkpoints",{token,body:{from_seq:0,events:wrong}}));
   assert.equal(ck.checkpoint.terminal_reason,"alcohol");
@@ -162,51 +141,32 @@ test("free-plan Worker and D1: account, screens, atomic economy, replay, and ide
   assert.equal(ok(await call("/v1/shifts/"+sortingID+"/result",newSession)).result.id,settled.result.id);
   assert.equal(ok(await call("/v1/shifts/"+id+"/result",newSession)).result.id,result.result.id);
   console.log({nick,completed:player.completed_shifts,delivered:player.cumulative_delivered,balance:player.balance_krw,health:player.health_u,revision:player.revision});
-  const integrated=ok(await call("/v1/briefing",{token}));
-  assert.equal(integrated.blocked_reason,"RULE_PENDING");
-  fail(await call("/v1/shifts/prepare",{token,body:{revision:integrated.player.revision,offer_id:integrated.offer.offer_id}}),422,"RULE_PENDING");
-});
 
-test("v2.11 free water: 10/4/1.6%p, three per day, cap 30%, charged once",{timeout:60000},async()=>{
-  const token=ok(await call("/v1/auth/session",{body:{provider:"guest",credential:randomBytes(32).toString("base64url"),platform:"android",invite}})).session.access_token;
-  ok(await call("/v1/players/register",{token,body:{name:name()}}));
-  let pantry=ok(await call("/v1/pantry",{token}));
-  assert.equal(pantry.water.remaining,3);
-  assert.equal(pantry.products.find(x=>x.id==="snack-1").blocked_reason,"ABOVE_WATER_THRESHOLD");
-  assert.equal(pantry.products.find(x=>x.id==="snack-6").gain_hp_u,240000);
-  const water=(player,key)=>call("/v1/pantry/purchases",{token,key,body:{revision:player.revision,product_id:"snack-1"}});
-  fail(await water(pantry.player),422,"ABOVE_WATER_THRESHOLD");
-
-  // 오분류로 체력만 낮춘 뒤 중단한다. 0.5%p씩 차감한다.
-  const drain=async count=>{
-    const b=ok(await call("/v1/briefing",{token}));
-    const s=ok(await call("/v1/shifts/prepare",{token,body:{revision:b.player.revision,offer_id:b.offer.offer_id}})),id=s.shift_id;
-    const started=ok(await call("/v1/shifts/"+id+"/start",{token,body:{revision:s.player.revision,prepare_token:id}}));
-    const item=started.checkpoint.board[0],target=item.category==="fruit"?"toy":"fruit";
-    let seq=0;
-    while(seq<count){
-      const events=Array.from({length:Math.min(48,count-seq)},(_,i)=>({seq:seq+i+1,elapsed_ms:100,type:"sorting_drop",item_ids:[item.id],target,path:[[item.x,item.y]]}));
-      ok(await call("/v1/shifts/"+id+"/checkpoints",{token,body:{from_seq:seq,events}}));
-      seq+=events.length;
-    }
-    return ok(await call("/v1/shifts/"+id+"/abandon",{token,body:{from_seq:seq,events:[],reason:"interrupted"}})).player;
-  };
-  let p=await drain(126);
-  assert.equal(p.health_u,120000);
-  const key=randomUUID(),before=p;
-  let r=ok(await water(before,key));
-  assert.deepEqual([r.after_hp_u,r.water_remaining,r.spent_krw],[220000,2,0]);
-  assert.equal(ok(await water(before,key)).player.revision,r.player.revision);
-  assert.equal(ok(await call("/v1/pantry",{token})).water.remaining,2);
-  // 같은 revision의 동시 요청은 한 잔만 성공한다.
-  const race=await Promise.all([water(r.player),water(r.player)]);
-  assert.deepEqual(race.map(x=>x.status).sort(),[200,409]);
-  r=ok(race.find(x=>x.status===200));
-  assert.deepEqual([r.after_hp_u,r.water_remaining],[260000,1]);
-  r=ok(await water(r.player));
-  assert.deepEqual([r.after_hp_u,r.water_remaining],[276000,0]);
-  fail(await water(r.player),422,"WATER_LIMIT");
-  pantry=ok(await call("/v1/pantry",{token}));
-  const card=pantry.products.find(x=>x.id==="snack-1");
-  assert.deepEqual([pantry.water.remaining,card.gain_hp_u,card.available,card.blocked_reason],[0,0,false,"WATER_LIMIT"]);
+  // 세 번째 근무: 분류 20+20 → 출고 전환 → 술 적용 중 오분류로 종료 → 통합 정산 1회
+  assert.equal(ok(await call("/v1/bootstrap",{token})).features.integrated_work,true);
+  p=ok(await call("/v1/pantry/purchases",{token,body:{revision:player.revision,product_id:"snack-11"}})).player;
+  const brief=ok(await call("/v1/briefing",{token}));
+  assert.deepEqual([brief.offer.mode,brief.offer.goal,brief.offer.phase_targets,brief.offer.total_time_ms],["integrated",80,{sorting:40,outbound:40},122000]);
+  shift=await prepare();id=shift.shift_id;
+  assert.equal(shift.shift.sorting_boards.length,2);
+  start=ok(await call("/v1/shifts/"+id+"/start",{token,body:{revision:shift.player.revision,prepare_token:id}}));
+  assert.deepEqual([start.shift.phase,start.shift.box_schedule.length],["sorting",0]);
+  const drops=start.shift.sorting_boards.flatMap(b=>[0,1,2,3].map(y=>b.filter(x=>x.y===y))).map((items,i)=>({seq:i+1,elapsed_ms:100*(i+1),type:"sorting_drop",item_ids:items.map(x=>x.id),target:items[0].category,path:items.map(x=>[x.x,x.y])}));
+  ck=ok(await call("/v1/shifts/"+id+"/checkpoints",{token,body:{from_seq:0,events:drops}}));
+  assert.deepEqual([ck.checkpoint.phase,ck.checkpoint.sorting_count,ck.checkpoint.outbound_started_ms,ck.checkpoint.first_40.elapsed_ms],["outbound",40,800,800]);
+  const live=ok(await call("/v1/shifts/"+id,{token})).shift;
+  assert.equal(live.box_schedule[0].junction_ms,800+live.outbound_plan[0].offset_ms);
+  assert.equal(live.checkpoint.switch_route,live.box_schedule[0].route);
+  const [b0,b1]=live.box_schedule,out=[{seq:9,elapsed_ms:b0.junction_ms,type:"outbound_judgement",box_id:b0.id}];
+  if(b0.route===b1.route) out.push({seq:10,elapsed_ms:b0.junction_ms+10,type:"switch_toggle"});
+  out.push({seq:out.length+9,elapsed_ms:b1.junction_ms,type:"outbound_judgement",box_id:b1.id});
+  await wait(Math.max(0,Date.parse(start.started_at)+b1.junction_ms-Date.now()));
+  const last={from_seq:8,events:out,end_reason:"alcohol",client_metrics:{}},before=ck.player;
+  const total=ok(await call("/v1/shifts/"+id+"/finish",{token,body:last}));
+  assert.deepEqual([total.result.sorting_count,total.result.outbound_count,total.result.delivered,total.result.misses,total.result.goal_reached],[40,1,41,1,false]);
+  assert.equal(total.result.wages.total_krw,41000+8000-2000);
+  assert.equal(total.result.hp_used_u,8*4500+3500+5000);
+  assert.equal(ok(await call("/v1/shifts/"+id+"/finish",{token,body:last})).player.balance_krw,before.balance_krw+47000);
+  assert.deepEqual([total.player.completed_shifts,total.player.cumulative_delivered],[3,61]);
+  assert.equal(ok(await call("/v1/rankings?category=speed&period=weekly",{token})).my_rank.metric_value,800);
 });

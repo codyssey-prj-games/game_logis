@@ -43,6 +43,8 @@ export interface Checkpoint {
   truck_counts:Record<string,number>;
   switch_route:Route;
   box_index:number;
+  /** 출고 단계가 시작된 근무 시각. 상자 분기 시각의 기준이며 분류 중에는 null이다. */
+  outbound_started_ms:number|null;
 }
 function random(seed:number,index:number):number {
   let n=(seed ^ Math.imul(index+1,0x9e3779b1))>>>0;
@@ -58,10 +60,11 @@ function boardFor(seed:number,batch:number):Item[] {
   }
   return order.flatMap((category,y)=>Array.from({length:5},(_,x)=>({id:"s"+batch+"_"+(y*5+x),category,x,y,golden:false})));
 }
-export function schedule(config:Config,rules:RuleSet):Box[] {
+/** startedMs부터 마감 전까지 분기점에 도착하는 상자. 상자 순서와 방향은 시작 시각과 무관하다. */
+export function schedule(config:Config,rules:RuleSet,startedMs=0):Box[] {
   const boxes:Box[]=[];
   const {first_junction_ms,interval_choices_ms}=rules.outbound;
-  let elapsed=first_junction_ms;
+  let elapsed=startedMs+first_junction_ms;
   let i=0;
   while(elapsed<config.total_time_ms){
     boxes.push({id:"b"+i,route:routes[random(config.seed,i)%2],junction_ms:elapsed});
@@ -69,12 +72,29 @@ export function schedule(config:Config,rules:RuleSet):Box[] {
   }
   return boxes;
 }
-export function initial(config:Config,hp:number,alcohol:boolean):Checkpoint {
-  return {phase:config.mode==="outbound_only"?"outbound":"sorting",accepted_seq:0,elapsed_ms:0,health_u:hp,delivered:0,misses:0,sorting_count:0,outbound_count:0,max_bundle:0,golden_count:0,bundle_bonus_count:0,streak:0,streak_awards:0,paused:false,alcohol_active:alcohol,terminal_reason:null,first_40:null,board:config.mode==="sorting_only"?boardFor(config.seed,0):[],board_number:0,truck_counts:{fruit:0,toy:0,clothing:0,ball:0,dock_01:0,dock_02:0},switch_route:"dock_01",box_index:0};
+/** 통합 근무에서 두 번 나눠 받는 분류 배치. 오프라인에서도 이어 할 수 있게 시작 전에 내려준다. */
+export const sortingBoards=(config:Config)=>Array.from({length:config.phase_targets.sorting/20},(_,i)=>boardFor(config.seed,i));
+function firstSwitch(config:Config,rules:RuleSet):Route {
+  return rules.outbound.align_first_switch?routes[random(config.seed,0)%2]:"dock_01";
 }
-export function trialConfig(mode:Mode, seed:number, extraTime:number, discount:number, capacity:number):Config {
-  if(mode==="integrated") reject(422,"RULE_PENDING","통합 근무의 단계별 물량 및 급여 인정 규칙은 승인 대기입니다.");
-  return {mode,goal:20,phase_targets:{sorting:mode==="sorting_only"?20:0,outbound:mode==="outbound_only"?20:0},base_time_ms:30000,total_time_ms:30000+extraTime,bundle_limit:6+capacity,hp_discount_pct:discount,seed,route_ids:routes};
+function startOutbound(state:Checkpoint,config:Config,rules:RuleSet,elapsed:number) {
+  state.phase="outbound";
+  state.outbound_started_ms=elapsed;
+  state.switch_route=firstSwitch(config,rules);
+}
+export function initial(config:Config,rules:RuleSet,hp:number,alcohol:boolean):Checkpoint {
+  const outbound=config.mode==="outbound_only";
+  return {phase:outbound?"outbound":"sorting",accepted_seq:0,elapsed_ms:0,health_u:hp,delivered:0,misses:0,sorting_count:0,outbound_count:0,max_bundle:0,golden_count:0,bundle_bonus_count:0,streak:0,streak_awards:0,paused:false,alcohol_active:alcohol,terminal_reason:null,first_40:null,board:outbound?[]:boardFor(config.seed,0),board_number:0,truck_counts:{fruit:0,toy:0,clothing:0,ball:0,dock_01:0,dock_02:0},switch_route:outbound?firstSwitch(config,rules):"dock_01",box_index:0,outbound_started_ms:outbound?0:null};
+}
+export function modePlan(mode:Mode, rules:RuleSet) {
+  if(mode!=="integrated") return {goal:20,phase_targets:{sorting:mode==="sorting_only"?20:0,outbound:mode==="outbound_only"?20:0},base_time_ms:30000};
+  if(!rules.integrated) return null;
+  const {sorting,outbound,time_ms}=rules.integrated;
+  return {goal:sorting+outbound,phase_targets:{sorting,outbound},base_time_ms:time_ms};
+}
+export function trialConfig(mode:Mode, rules:RuleSet, seed:number, extraTime:number, discount:number, capacity:number):Config {
+  const {goal,phase_targets,base_time_ms}=modePlan(mode,rules)??reject(422,"RULE_PENDING","통합 근무를 지원하지 않는 규칙 버전입니다.");
+  return {mode,goal,phase_targets,base_time_ms,total_time_ms:base_time_ms+extraTime,bundle_limit:6+capacity,hp_discount_pct:discount,seed,route_ids:routes};
 }
 const adjacent=(a:{x:number;y:number},b:{x:number;y:number})=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))<=1;
 function invalid(message:string):never { reject(422,"INVALID_EVENT",message); }
@@ -130,7 +150,10 @@ function drop(state:Checkpoint,config:Config,rules:RuleSet,initialHp:number,even
   state.board=state.board.filter(item=>!selected.some(t=>t.id===item.id));
   gravity(state.board);
   applyCost(state,config,initialHp,rules.stamina.sorting_base_u+rules.stamina.sorting_item_u*count,true,elapsed);
-  if(!state.terminal_reason&&!state.board.length) state.board=boardFor(config.seed,++state.board_number);
+  // 종료가 확정되면 추가 입고와 출고 전환을 하지 않는다.
+  if(state.terminal_reason||state.board.length) return;
+  if(config.mode==="integrated"&&state.sorting_count>=config.phase_targets.sorting) startOutbound(state,config,rules,elapsed);
+  else state.board=boardFor(config.seed,++state.board_number);
 }
 function judgeBox(state:Checkpoint,config:Config,rules:RuleSet,hp:number,event:Record<string,unknown>,elapsed:number,box:Box|undefined) {
   if(state.phase!=="outbound"||!box||event.box_id!==box.id||elapsed!==box.junction_ms) invalid("다음 상자의 분기 시점 또는 ID가 일치하지 않습니다.");
@@ -151,9 +174,13 @@ export function validateEvents(raw:unknown):Record<string,unknown>[] {
   if(!Array.isArray(raw)||raw.length>48) reject(422,"INVALID_EVENT","이벤트 배열은 48건까지 전송할 수 있습니다.");
   return raw.map(object);
 }
+/** 출고 단계의 상자 일정. 이전 버전에서 저장된 체크포인트에는 시작 시각이 없으며 0으로 본다. */
+export function activeBoxes(config:Config,rules:RuleSet,state:Checkpoint):Box[] {
+  return state.phase==="outbound"?schedule(config,rules,state.outbound_started_ms??0):[];
+}
 export function replay(config:Config, rules:RuleSet, before:Checkpoint, initialHp:number, events:Record<string,unknown>[], wallMs:number):Checkpoint {
   const state=structuredClone(before);
-  const boxes=config.mode==="outbound_only"?schedule(config,rules):[];
+  let boxes=activeBoxes(config,rules,state);
   for(const event of events){
     const seq=integer(event.seq,"seq",1), elapsed=integer(event.elapsed_ms,"elapsed_ms",0,config.total_time_ms-1);
     if(seq!==state.accepted_seq+1||elapsed<state.elapsed_ms||elapsed>wallMs+1000||state.terminal_reason) invalid("행동 순서, 시계 또는 종료 상태가 유효하지 않습니다.");
@@ -166,7 +193,10 @@ export function replay(config:Config, rules:RuleSet, before:Checkpoint, initialH
       case "resume":
         if(!state.paused||elapsed!==state.elapsed_ms) invalid("재개 시 진행 시간은 정지 시점과 같아야 합니다.");
         state.paused=false;break;
-      case "sorting_drop": drop(state,config,rules,initialHp,event,elapsed);break;
+      case "sorting_drop":
+        drop(state,config,rules,initialHp,event,elapsed);
+        boxes=activeBoxes(config,rules,state);
+        break;
       case "cancel_selection":
         if(state.phase!=="sorting") invalid("분류 단계만 선택을 취소할 수 있습니다.");
         break;
@@ -190,7 +220,7 @@ export function finishReason(config:Config,rules:RuleSet,state:Checkpoint,reason
   if(reason!=="time_limit"||state.paused||wallMs<config.total_time_ms) invalid("아직 정상적으로 종료할 수 없습니다.");
   const claim=object(metrics);
   if(claim.elapsed_ms!==config.total_time_ms) invalid("마감 시간 기록이 다릅니다.");
-  if(config.mode==="outbound_only"&&state.box_index!==schedule(config,rules).length) invalid("마감 전 상자 판정 기록을 모두 제출해 주세요.");
+  if(state.phase==="outbound"&&state.box_index!==activeBoxes(config,rules,state).length) invalid("마감 전 상자 판정 기록을 모두 제출해 주세요.");
   state.elapsed_ms=config.total_time_ms;
   return "time_limit";
 }

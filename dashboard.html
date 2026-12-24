@@ -536,10 +536,10 @@ footer {
 <span>L01 · 기획</span>
 </div>
 <h3>분류와 출고를 모두 하면 물건 하나에 급여를 두 번 주는가?</h3>
-<p>Plan v2.11에서 분류 40개와 별도 출고 40개의 합산 80개로 정리됐다. 서로 다른 물량이므로 이중 지급이 아니다. 서버의 통합 근무는 아직 구현 전이다.</p>
+<p>Plan v2.11에서 분류 40개와 별도 출고 40개의 합산 80개로 정리됐다. 서로 다른 물량이므로 이중 지급이 아니다. 서버 통합 근무는 원격 배포·검증을 마쳤다.</p>
 <div class="decision">
 <strong>확인·결정</strong>
-<br>서버 통합 근무에서 단계별 물품 ID를 구분하고 각각 한 번만 인정하는지 검증.</div>
+<br>서버는 단계별 물품·상자 ID를 순서대로 한 번씩만 인정한다. 엔진 연결 후 실제 플레이로 확인.</div>
 </article>
 <article class="issue p0">
 <div class="issue-top">
@@ -616,7 +616,7 @@ footer {
 <p>609개 PNG의 WebP 이관(609/609)과 Plan v2.11(58쪽) 반영은 완료되었다. 다만 엔진 검수 과정에서 도출된 디자인 수정 요청 15건(필수 3건 포함, engine/docs/DESIGN_FEEDBACK.md)과 PM 수치 밸런스 작업요청서가 남아 있다.</p>
 <div class="decision">
 <strong>확인·결정</strong>
-<br>DESIGN_FEEDBACK.md 필수 수정분 반영 후 재변환·시각 QA를 진행하고, API 서버의 통합 근무 구현 및 실연동 진행(v2.11 시험값은 원격 배포 완료).</div>
+<br>DESIGN_FEEDBACK.md 필수 수정분 반영 후 재변환·시각 QA를 진행하고, API 서버의 가속·폭주 이벤트 계약 및 실연동 진행(통합 근무는 원격 배포 완료).</div>
 </article>
 </div>
 </section>
@@ -810,7 +810,7 @@ footer {
 <br>DESIGN_FEEDBACK.md 필수 3건 포함 15건 보완</div>
 <div>
 <strong>API/DB</strong>
-<br>v2.11 시험값 원격 배포 완료 · 통합 근무 구현 · 사용량 측정</div>
+<br>통합 근무 원격 배포 완료 · 가속·폭주 계약 · 사용량 측정</div>
 <div>
 <strong>통합 검증</strong>
 <br>HTTP 실연동·정산 복구 E2E·Android 실기기</div>

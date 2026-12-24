@@ -1,6 +1,6 @@
 import { all, first, stmt, hash, stable, now, reject, str, integer, snapshot, Change, Database, Env, Player, Statement, RULE, RANKS, THRESHOLDS, WATER_HP, nextPlayer, commit, health, wallet, checkRevision, kstWeek } from "./db";
 import { openShift, ensureUnlocked, gearList, effects, promotion, bestWrite } from "./account";
-import { Config, Checkpoint, Mode, initial, trialConfig, replay, finishReason, wages, validateEvents, schedule, eventError } from "./game";
+import { Config, Checkpoint, Mode, initial, trialConfig, replay, finishReason, wages, validateEvents, schedule, activeBoxes, sortingBoards, modePlan, eventError } from "./game";
 import { rulesFor } from "./rules";
 
 interface ShiftRow {
@@ -26,12 +26,11 @@ const offerId=(p:Player)=>String(p.revision)+":"+String(Math.floor(Date.now()/30
 export async function briefing(env:Env,p:Player) {
   const [gear,active]=await Promise.all([gearList(env.DB),openShift(env.DB,p.player_id)]);
   const effect=effects(gear,p.equipped_ids),mode=modeFor(p);
-  const duration=mode==="integrated"?120000:30000;
-  const reason=active?"SHIFT_LOCKED":p.health_u<WATER_HP?"LOW_HEALTH":mode==="integrated"||env.TRIAL_MODE!=="true"?"RULE_PENDING":null;
-  const goals=mode==="integrated"?null:{sorting:mode==="sorting_only"?20:0,outbound:mode==="outbound_only"?20:0};
+  const plan=modePlan(mode,rulesFor(RULE)),duration=plan?.base_time_ms??0;
+  const reason=active?"SHIFT_LOCKED":p.health_u<WATER_HP?"LOW_HEALTH":!plan||env.TRIAL_MODE!=="true"?"RULE_PENDING":null;
   const expiry=(Math.floor(Date.now()/300000)+1)*300000;
   const bosses=["김반장","박주임","최대리","정과장","오센터장","황회장"];
-  return {player:snapshot(p),offer:{offer_id:offerId(p),rule_version:RULE,mode,goal:mode==="integrated"?80:20,phase_targets:goals,base_time_ms:duration,extra_time_ms:effect.extra_time_ms,total_time_ms:duration+effect.extra_time_ms,bundle_limit:6+effect.extra_capacity,alcohol_pending:Boolean(p.alcohol_pending),expires_at:new Date(expiry).toISOString()},
+  return {player:snapshot(p),offer:{offer_id:offerId(p),rule_version:RULE,mode,goal:plan?.goal??0,phase_targets:plan?.phase_targets??null,base_time_ms:duration,extra_time_ms:effect.extra_time_ms,total_time_ms:duration+effect.extra_time_ms,bundle_limit:6+effect.extra_capacity,alcohol_pending:Boolean(p.alcohol_pending),expires_at:new Date(expiry).toISOString()},
     boss:{asset_id:"brief.boss_lv"+p.level,name:bosses[p.level-1],line:"형님, 오늘도 함께 작업합시다!"},can_start:reason===null,blocked_reason:reason};
 }
 async function ownShift(db:Database,p:Player,id:string) {
@@ -45,7 +44,8 @@ function dto(row:ShiftRow,state=readState(row),status=row.status) {
   const c=readConfig(row),rules=rulesFor(row.rule_version);
   return {shift_id:row.shift_id,status,mode:row.mode,phase:state.phase,rule_version:row.rule_version,seed:row.seed,phase_targets:{sorting:c.phase_targets.sorting,outbound:c.phase_targets.outbound},
     limits:{goal:c.goal,total_time_ms:c.total_time_ms,bundle_limit:c.bundle_limit,hp_discount_pct:c.hp_discount_pct},
-    initial_hp_u:row.initial_hp_u,accepted_seq:state.accepted_seq,checkpoint:state,alcohol_active:Boolean(row.alcohol_active),deadline_policy:"time_limit_exclusive",route_ids:c.route_ids,stamina_cost:rules.stamina,box_schedule:c.mode==="outbound_only"?schedule(c,rules):[],started_at:row.started_at};
+    initial_hp_u:row.initial_hp_u,accepted_seq:state.accepted_seq,checkpoint:state,alcohol_active:Boolean(row.alcohol_active),deadline_policy:"time_limit_exclusive",route_ids:c.route_ids,stamina_cost:rules.stamina,box_schedule:activeBoxes(c,rules,state),
+    ...(c.mode==="integrated"?{sorting_boards:sortingBoards(c),outbound_plan:schedule(c,rules).map(({id,route,junction_ms})=>({id,route,offset_ms:junction_ms}))}:{}),started_at:row.started_at};
 }
 export async function getShift(db:Database,p:Player,id:string){
   const row=await ownShift(db,p,id);
@@ -53,15 +53,15 @@ export async function getShift(db:Database,p:Player,id:string){
 }
 export async function prepare(env:Env,c:Change) {
   checkRevision(c);await ensureUnlocked(c.db,c.player.player_id);
-  if(env.TRIAL_MODE!=="true"||modeFor(c.player)==="integrated") reject(422,"RULE_PENDING","이 근무 규칙은 아직 승인되지 않았습니다.");
+  if(env.TRIAL_MODE!=="true") reject(422,"RULE_PENDING","이 근무 규칙은 아직 승인되지 않았습니다.");
   if(c.player.health_u<WATER_HP) reject(422,"LOW_HEALTH","체력 30% 이상이 필요합니다.");
   if(c.body.offer_id!==offerId(c.player)) reject(409,"OFFER_EXPIRED","최신 브리핑 정보를 다시 조회해 주세요.",true);
   const mod=modeFor(c.player),gear=await gearList(c.db),effect=effects(gear,c.player.equipped_ids);
-  const seed=crypto.getRandomValues(new Uint32Array(1))[0];
-  const config=trialConfig(mod,seed,effect.extra_time_ms,effect.hp_discount_pct,effect.extra_capacity);
-  const id=crypto.randomUUID(),state=initial(config,c.player.health_u,Boolean(c.player.alcohol_pending));
+  const rules=rulesFor(RULE),seed=crypto.getRandomValues(new Uint32Array(1))[0];
+  const config=trialConfig(mod,rules,seed,effect.extra_time_ms,effect.hp_discount_pct,effect.extra_capacity);
+  const id=crypto.randomUUID(),state=initial(config,rules,c.player.health_u,Boolean(c.player.alcohol_pending));
   const row:ShiftRow={shift_id:id,player_id:c.player.player_id,mode:mod,status:"prepared",rule_version:RULE,config_json:JSON.stringify(config),seed,initial_hp_u:c.player.health_u,alcohol_active:0,prepared_at:c.time,started_at:null,ended_at:null,terminal_reason:null,accepted_seq:0,checkpoint_json:JSON.stringify(state),checkpoint_revision:0};
-  return commit(c,nextPlayer(c.player),{shift_id:id,status:"prepared",prepare_token:id,config:{...config,initial_checkpoint:state,box_schedule:config.mode==="outbound_only"?schedule(config,rulesFor(RULE)):[]},shift:dto(row)},[
+  return commit(c,nextPlayer(c.player),{shift_id:id,status:"prepared",prepare_token:id,config:{...config,initial_checkpoint:state,box_schedule:activeBoxes(config,rules,state)},shift:dto(row)},[
     stmt(c.db,"INSERT INTO shifts(shift_id,player_id,mode,status,rule_version,config_json,seed,initial_hp_u,alcohol_active,prepared_at,checkpoint_json) VALUES(?,?,?,?,?,?,?,?,?,?,?)",id,c.player.player_id,mod,"prepared",RULE,JSON.stringify(config),seed,c.player.health_u,0,c.time,JSON.stringify(state))
   ]);
 }
@@ -73,7 +73,7 @@ export async function start(c:Change,id:string) {
   if(Date.now()-Date.parse(row.prepared_at)>300000) reject(409,"OFFER_EXPIRED","준비된 근무를 취소하고 다시 준비해 주세요.");
   if(c.player.health_u<WATER_HP) reject(422,"LOW_HEALTH","체력 30% 이상이 필요합니다.");
   const alcohol=c.player.alcohol_pending;
-  const state=initial(readConfig(row),c.player.health_u,Boolean(alcohol));
+  const state=initial(readConfig(row),rulesFor(row.rule_version),c.player.health_u,Boolean(alcohol));
   const next=nextPlayer(c.player,{alcohol_pending:0});
   const activeRow={...row,status:"active",started_at:c.time,alcohol_active:alcohol,initial_hp_u:next.health_u};
   return commit(c,next,{status:"active",started_at:c.time,shift:dto(activeRow,state),checkpoint:state},[
@@ -188,7 +188,7 @@ export async function finish(c:Change,id:string) {
 }
 export async function lobby(db:Database,p:Player){
   const [active,latest]=await Promise.all([openShift(db,p.player_id),first<{result_json:string}>(db,"SELECT result_json FROM shift_results WHERE player_id=? ORDER BY ended_at DESC LIMIT 1",p.player_id)]);
-  const reason=active?"SHIFT_LOCKED":p.health_u<WATER_HP?"LOW_HEALTH":modeFor(p)==="integrated"?"RULE_PENDING":null;
+  const reason=active?"SHIFT_LOCKED":p.health_u<WATER_HP?"LOW_HEALTH":modePlan(modeFor(p),rulesFor(RULE))?null:"RULE_PENDING";
   const result=latest?JSON.parse(latest.result_json):null;
   return {player:snapshot(p),actions:{can_work:reason===null,blocked_reason:reason},last_result:result?{result_id:result.id,promoted:result.promotion.new_level>result.promotion.old_level,new_best:result.new_best_categories.length>0}:null,active_shift:active,pending_operations:[]};
 }

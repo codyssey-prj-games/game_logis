@@ -7,7 +7,9 @@ import { reject } from "./db";
  */
 export interface RuleSet {
   stamina: { sorting_base_u:number; sorting_item_u:number; outbound_u:number; mistake_u:number };
-  outbound: { first_junction_ms:number; interval_choices_ms:number[] };
+  outbound: { first_junction_ms:number; interval_choices_ms:number[]; align_first_switch:boolean };
+  /** null이면 그 버전에서는 통합 근무를 시작할 수 없다. */
+  integrated: { sorting:number; outbound:number; time_ms:number } | null;
   wage: { base_krw:number; first_goal_krw:number; goal_krw:number; overtime_krw:number; bundle_krw:number; streak_krw:number; golden_krw:number; penalty_krw:number };
 }
 const wage = { base_krw:1000, first_goal_krw:5000, goal_krw:20000, overtime_krw:1500, bundle_krw:1000, streak_krw:1000, golden_krw:3000, penalty_krw:2000 };
@@ -15,13 +17,22 @@ const RULE_SETS: Record<string, RuleSet> = {
   // Plan v2.8 시험값
   "trial-api-2026-12-22": {
     stamina: { sorting_base_u:2000, sorting_item_u:500, outbound_u:2500, mistake_u:5000 },
-    outbound: { first_junction_ms:750, interval_choices_ms:[850,700,1050,600] },
+    outbound: { first_junction_ms:750, interval_choices_ms:[850,700,1050,600], align_first_switch:false },
+    integrated: null,
     wage
   },
   // Plan v2.11 시험값 (p15 상자 간격, p45 체력, p46 급여)
   "trial-api-2026-12-24": {
     stamina: { sorting_base_u:2000, sorting_item_u:500, outbound_u:3500, mistake_u:5000 },
-    outbound: { first_junction_ms:750, interval_choices_ms:[1350] },
+    outbound: { first_junction_ms:750, interval_choices_ms:[1350], align_first_switch:false },
+    integrated: null,
+    wage
+  },
+  // Plan v2.11 통합 근무 (p25·27·41·43: 분류 20개씩 2회 + 별도 출고 40개), 첫 송장에 맞춘 스위치 (p16·27)
+  "trial-api-2026-12-24-2": {
+    stamina: { sorting_base_u:2000, sorting_item_u:500, outbound_u:3500, mistake_u:5000 },
+    outbound: { first_junction_ms:750, interval_choices_ms:[1350], align_first_switch:true },
+    integrated: { sorting:40, outbound:40, time_ms:120_000 },
     wage
   }
 };

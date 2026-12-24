@@ -8,7 +8,7 @@
     "db:local": "wrangler d1 migrations apply logis-db --local",
     "typecheck": "tsc --noEmit",
     "test:rules": "node --test tests/rules.mjs",
-    "test": "node --test tests/rules.mjs tests/integration.mjs",
+    "test": "node --test tests/rules.mjs tests/integration.mjs tests/water.mjs",
     "deploy:trial": "wrangler deploy"
   },
   "devDependencies": {

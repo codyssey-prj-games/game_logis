@@ -102,7 +102,7 @@ prepare는 예약/설정 고정 단계. 카운트다운 끝에서 start 확정 �
 }
 ```
 
-- 이벤트: sorting_drop(item_ids, path, target), cancel_selection(선택 해제/디버그 필요 시), switch_toggle, outbound_judgement(box_id, switch 상태·시간), phase_handoff, pause/resume. 서버는 배치/아이템 ID/종류·경로/경과시간·노선 스케줄·한도·판정 결과·종료 여부를 규칙 버전으로 검증한다. 공급/황금/입고는 seed 기반 결정론적 규칙이며 보상 집계는 서버가 계산한다.
+- 이벤트: sorting_drop(item_ids, path, target), cancel_selection(선택 해제/디버그 필요 시), switch_toggle, outbound_judgement(box_id, switch 상태·시간), pause/resume. 분류→출고 전환은 별도 이벤트 없이 40번째 물건을 실은 `sorting_drop`에서 서버가 처리한다. 서버는 배치/아이템 ID/종류·경로/경과시간·노선 스케줄·한도·판정 결과·종료 여부를 규칙 버전으로 검증한다. 공급/황금/입고는 seed 기반 결정론적 규칙이며 보상 집계는 서버가 계산한다.
 - checkpoint 요약은 대조용. 중복 seq는 무효화 대신 기존 결과 반환, 누락/다른 내용은 409 또는 INVALID_EVENT. ACK 이후 로컬 기록을 정리한다.
 - 종료 예시: end_reason = time_limit / exhausted / alcohol / gave_up / interrupted. gave_up/interrupted는 abandon, 정상 종료는 finish. 종료 입력 이후 추가 이벤트 거절.
 
@@ -126,7 +126,7 @@ prepare는 예약/설정 고정 단계. 카운트다운 끝에서 start 확정 �
 }
 ```
 
-정산 응답에는 앞서 정의한 player 전체를 함께 제공한다. 비확정 상태에서는 result를 null 또는 검토용 임시 통계로 반환하되 급여·순위 확정 표시 금지. 상기 예시의 수량/체력/승급은 계약 설명용, L01에 따른 통합 집계 합의 후 실데이터를 산출한다.
+정산 응답에는 앞서 정의한 player 전체를 함께 제공한다. 비확정 상태에서는 result를 null 또는 검토용 임시 통계로 반환하되 급여·순위 확정 표시 금지. 상기 예시의 수량/체력/승급은 계약 설명용, 실제 값은 서버가 근무 기록에서 계산한다.
 
 ## 4. 엔진 이관 순서
 
@@ -137,9 +137,9 @@ prepare는 예약/설정 고정 단계. 카운트다운 끝에서 start 확정 �
 
 ## 5. 시험 구현의 계약 확장
 
-- 현재 규칙 `trial-api-2026-12-24`(Plan v2.11)와 이전 `trial-api-2026-12-22`(v2.8)를 함께 지원한다. 근무는 시작 때의 `rule_version`으로 끝까지 판정하며 `shift.stamina_cost{sorting_base_u,sorting_item_u,outbound_u,mistake_u}`가 그 버전의 장비 적용 전 비용이다.
+- 현재 규칙 `trial-api-2026-12-24-2`(Plan v2.11 + 통합 근무)와 이전 `trial-api-2026-12-24`, `trial-api-2026-12-22`를 함께 지원한다. 근무는 시작 때의 `rule_version`으로 끝까지 판정하며 `shift.stamina_cost{sorting_base_u,sorting_item_u,outbound_u,mistake_u}`가 그 버전의 장비 적용 전 비용이다.
 - 무료 물은 하루 3회 10→4→1.6%p이며 30%를 넘지 않는다. 성공할 때만 1회 차감하고 초기화는 시험값 KST 자정이다. 소진 시 `WATER_LIMIT`.
-- 단독 분류/출고(30초+장비효과)만 서버 판정한다. 통합 근무 및 실제 광고는 `RULE_PENDING` / `AD_NOT_CONFIGURED`로 잠근다. 성장 노선과 Lv.6 고정 도전도 기획 승인 대기다.
+- 단독 분류/출고(30초)와 통합 근무(120초, 분류 40+출고 40)를 판정하며 장비 시간은 한 번만 더한다. 통합 shift에는 `sorting_boards[2][20]`와 `outbound_plan[{id,route,offset_ms}]`가 추가된다. 출고 단계의 `box_schedule[].junction_ms = checkpoint.outbound_started_ms + offset_ms`이고 분류 중에는 빈 배열이다. 시작 스위치는 `checkpoint.switch_route`(첫 상자 방향)다. 실제 광고는 `AD_NOT_CONFIGURED`로 잠근다. ×2 가속·물량 폭주 이벤트는 미지원이다. 성장 노선과 Lv.6 고정 도전도 기획 승인 대기다.
 - 시험 게스트 로그인은 `provider:"guest"`, 보안 저장소의 32바이트 CSPRNG base64url `credential`, 원격 시험 초대키 `invite`, UUID 헤더를 쓴다. 성공 응답의 `session.access_token`을 Bearer 토큰으로 사용한다.
 - 이벤트는 1~48개 배치이며 `from_seq`와 순차 seq를 확인한다. 분류 시험 `path`는 5열×4행의 **격자 셀 좌표 [x,y]** 순서(건너뛰기 불가), 서버가 현재 board에서 물품 ID·동일 종류·연결을 검증한다. 출고 시험은 server config의 box_schedule과 중립 `dock_01/dock_02` 판정. `switch_toggle` 뒤 정확한 junction_ms에서 `outbound_judgement`를 제출한다. 시험에서는 황금 발생 빈도 미정으로 비활성.
 - 종료 이유는 서버가 체력·술·시계에서 확인한다. time_limit은 클라이언트 `client_metrics.elapsed_ms`가 고정 제한시간과 같고 서버 경과시간도 충족해야 한다. 출고는 마감 전 모든 상자 판정을 제출한다. 지급 근거는 서버 계산이며 클라이언트 급여·총량 보고는 사용하지 않는다.

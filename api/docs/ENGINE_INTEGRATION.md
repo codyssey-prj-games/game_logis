@@ -1,6 +1,6 @@
 # Godot 엔진 API 연동 가이드
 
-2026-12-24 · 규칙 `trial-api-2026-12-24`(원격 배포 완료) · Godot 4 / GDScript
+2026-12-24 · 규칙 `trial-api-2026-12-24-2`(원격 배포 완료) · Godot 4 / GDScript
 
 작업 범위는 [엔진·API 역할 분리](../../doc_for_ai/WORKING_STANDARD.md#엔진api-역할-분리)를 따른다.
 
@@ -123,7 +123,7 @@ flowchart TD
 
 - prepare 요청 `{"offer_id":"<offer>","revision":7}`. 응답의 `shift_id, prepare_token, config, shift, player` 저장. offer 만료 시 다시 GET. prepared는 취소할 때까지 서버에서 열린 근무이므로 만료된 예약도 cancel로 해제.
 - 카운트다운 후 start 요청 `{"prepare_token":"<prepare_token>","revision":8}` (prepare 응답의 최신 revision). `started_at, shift, checkpoint, player` 수신 후 GO. start 응답 유실이면 동일 요청을 조회/재시도한다. 준비 취소는 `{"reason":"cancel"}`.
-- 첫 정상 정산 전 `sorting_only`, 두 번째 `outbound_only`. 시험 목표 각 20개, 기본 각 30초 + 장비 효과. 세 번째 통합 근무는 `RULE_PENDING`, 통합 phase_targets=null이며 시작 버튼 차단.
+- 첫 정상 정산 전 `sorting_only`, 두 번째 `outbound_only`. 시험 목표 각 20개, 기본 각 30초 + 장비 효과. 세 번째부터 `integrated`, 목표 80(분류 40+출고 40), 기본 120초 + 장비 효과. 통합을 지원하지 않는 이전 서버는 `RULE_PENDING`을 반환하므로 `can_start`와 `features.integrated_work`로 판단한다.
 - 정산/포기/취소 ACK까지 동일 계정의 새 근무와 구매를 잠근다. 시작 ACK 시 술 예약 소비. 취소는 소비 없음.
 - 근무 시계는 단조 증가 시간(`Time.get_ticks_msec()`)에서 일시정지 시간을 제외한 정수 ms. 3·2·1 동안 경과시키지 않는다. 판정 시각은 `0 <= elapsed_ms < shift.limits.total_time_ms`이며 서버 시작 후 실제 경과보다 1초 이상 앞서면 거절된다.
 
@@ -141,12 +141,21 @@ flowchart TD
 {"from_seq":0,"events":[{"seq":1,"elapsed_ms":100,"type":"switch_toggle"},{"seq":2,"elapsed_ms":750,"type":"outbound_judgement","box_id":"b0","switch_route":"dock_02"}]}
 ```
 
-출고는 서버 `shift.box_schedule`의 id/route/junction_ms 사용. 초기 스위치 dock_01, 토글은 dock_01↔dock_02. 실제 분기 시점마다 `outbound_judgement`를 누락 없이 추가한다. 위 예의 b0/750ms는 첫 시험 상자의 시각 예시다. 경과 ms가 분기점에 도달하면 해당 상자 판정을 먼저 기록해야 한다. pause 이벤트는 분기 판정 후 처리하며 resume의 경과시간은 pause와 같다.
+출고는 서버 `shift.box_schedule`의 id/route/junction_ms 사용. 초기 스위치는 `checkpoint.switch_route`(첫 상자 방향), 토글은 dock_01↔dock_02. 실제 분기 시점마다 `outbound_judgement`를 누락 없이 추가한다. 위 예의 b0/750ms는 첫 시험 상자의 시각 예시다. 경과 ms가 분기점에 도달하면 해당 상자 판정을 먼저 기록해야 한다. pause 이벤트는 분기 판정 후 처리하며 resume의 경과시간은 pause와 같다.
 
 - seq는 1부터 연속, from_seq는 마지막 server accepted_seq. 이벤트는 제출 후 의미·순서를 변경하지 않는다.
 - 전송 기본 주기는 10초 또는 20판정 중 먼저 도달 시점, 추가로 정지·전환·백그라운드·종료에 flush. 최대 48건/64KB. 배치 중에는 다음 배치의 ACK 순서를 보호한다. checkpoint에 새 이벤트가 없으면 보내지 않는다.
 - 정상 놓기/상자 판정 등 입력 직후 journal에 즉시 내구 저장하고 조작·연출과 동기화한다. 서버 response의 `accepted_seq,checkpoint,player`를 확인하고 이후 로컬 미전송 이벤트는 유지한다. 서버 ACK가 로컬 예상과 다르면 서버 checkpoint에 미확정 이벤트를 다시 적용해 확인한다. 순서/판정 차이는 기록하고 복구한다.
-- 종료 사유 exhausted/alcohol이면 더 이상 이벤트를 만들지 않는다. 정상 제한시간 종료는 `client_metrics.elapsed_ms`를 정확히 전체 제한 ms로 설정, 출고는 모든 마감 전 상자 판정이 필요하다. 정지 상태에서 마감 처리하지 않는다. 통합 handoff·황금 발생은 정책 대기.
+- 종료 사유 exhausted/alcohol이면 더 이상 이벤트를 만들지 않는다. 정상 제한시간 종료는 `client_metrics.elapsed_ms`를 정확히 전체 제한 ms로 설정, 출고는 모든 마감 전 상자 판정이 필요하다. 정지 상태에서 마감 처리하지 않는다. 황금 발생은 정책 대기.
+
+### 통합 근무
+
+1. 분류 배치는 `shift.sorting_boards`의 두 개를 순서대로 쓴다. 첫 배치를 비우면 다음 배치가 들어온다. 입고 연출 0.2~0.3초는 `elapsed_ms`에서 제외한다.
+2. 40번째 물건을 실은 `sorting_drop`이 접수되면 서버가 바로 출고로 전환한다. 전환 이벤트는 보내지 않는다. 그 이벤트의 `elapsed_ms`가 `checkpoint.outbound_started_ms`이며 전환 연출 동안 시계를 멈춘다.
+3. 상자 분기 시각은 `outbound_started_ms + outbound_plan[i].offset_ms`다. 연결이 끊겨도 이 값으로 이어서 진행한다. 제한 시간 이상인 상자는 판정하지 않는다.
+4. 스위치는 첫 상자 방향으로 맞추고 카운트다운을 다시 하지 않는다. 출고 연속 횟수는 0에서 시작한다.
+5. 출고 40개를 채우면 같은 상자 일정으로 잔업이 이어진다. 마지막 분류에서 체력이 0%가 되면 전환하지 않고 정산한다.
+6. 분류와 출고 이벤트를 같은 배치에 보내도 결과는 같다. `finish`는 근무 전체에서 한 번만 보낸다.
 
 ### 결과 제출
 
@@ -183,7 +192,7 @@ flowchart TD
 |---|---|
 | ① 공통 클라이언트 | Mock 회귀 테스트, HTTP 200/401/422/503, 타임아웃, 서버 오류 응답, UUID 재시도 및 revision 역행 방지 |
 | ② 계정·화면 | 신규·재실행·세션 만료 복구, 로비/사원증/장비/브리핑/탕비실/랭킹/성장 실제 조회. 사진/이름/장비 변경과 구매 재조회 |
-| ③ 단독 근무 | 준비 취소·GO ACK, 분류 20개 정산·출고 단독 시험, 일시정지/실수/술/체력0/포기, result 재조회. 세 번째 통합 시작 잠금 확인 |
+| ③ 단독 근무 | 준비 취소·GO ACK, 분류 20개 정산·출고 단독 시험, 일시정지/실수/술/체력0/포기, result 재조회. 통합 근무의 두 번째 입고·전환·잔업·정산 1회 확인 |
 | ④ 복구 | 같은 POST 중복·응답 유실, 두 기기의 revision 경쟁, 앱 강제 종료, 오프라인 journal, 서버 확정값과 UI 일치 |
 | ⑤ 원격 최종 QA | API 담당의 로컬/원격 테스트와 엔진 실제 실행을 각각 확인하고 데이터 저장/결과를 비교. 시연 및 테스트 계정으로만 실행 |
 
@@ -191,4 +200,4 @@ flowchart TD
 
 완료 시 `engine/docs/TEST_REPORT.md`에 테스트 환경(Mock/local/remote), 규칙 버전, 검증 기기, 화면별 GET/POST, 결과/실패/미결 사항을 기록한다. 인증 값은 제외한다. [공통 AUDIT](../../doc_for_ai/AUDIT.md)에 전달할 변경·결과를 기록하고 API 필드/게임 정책 문제는 해당 담당에게 전달한다.
 
-현재 원격 시험은 단독 근무, 게스트 인증, 시험 경제만 지원한다. 실광고·통합 근무·성장 갈래·정식 로그인·새 기기에서 마지막 결과 상세 조회는 후속 계약/정책 대상이다.
+현재 원격 시험은 단독·통합 근무, 게스트 인증, 시험 경제를 지원한다. 실광고·성장 갈래·정식 로그인·새 기기에서 마지막 결과 상세 조회는 후속 계약/정책 대상이다.

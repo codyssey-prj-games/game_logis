@@ -1,6 +1,7 @@
 import { ApiError, Env, Player, RULE, authenticate, beginChange, first, now, operation, previous, reject, requireRegistered, snapshot, str } from "./db";
 import { badge, buyGear, buySnack, equip, guestSession, locker, openShift, pantry, profile, promotion, rankings, register, restClaim, restRequest } from "./account";
 import { abandon, briefing, cancel, checkpoint, finish, getResult, getShift, lobby, prepare, start } from "./shift";
+import { rulesFor } from "./rules";
 
 const MAX_BODY_BYTES=65536;
 async function readBody(request:Request):Promise<Record<string,unknown>> {
@@ -43,7 +44,7 @@ async function bootstrap(env:Env,request:Request,url:URL){
   const config=await first<{catalog:string|null,min_build:string|null}>(env.DB,"SELECT (SELECT value_json FROM app_config WHERE key='catalog_version') AS catalog,(SELECT value_json FROM app_config WHERE key='min_build') AS min_build");
   const min=Number(JSON.parse(config?.min_build??"0"));
   return {app:{min_build:min,update_required:Number.isFinite(build)&&build<min,store_url:null},session:{authenticated:p!==null},player:p?snapshot(p):null,
-    rule_version:RULE,catalog_version:JSON.parse(config?.catalog??'""'),active_shift:p?await openShift(env.DB,p.player_id):null,pending_operations:[],features:{trial_mode:env.TRIAL_MODE==="true",guest_login:env.TRIAL_MODE==="true",test_ads:env.TEST_ADS==="true",integrated_work:false},links:{download_url:null}};
+    rule_version:RULE,catalog_version:JSON.parse(config?.catalog??'""'),active_shift:p?await openShift(env.DB,p.player_id):null,pending_operations:[],features:{trial_mode:env.TRIAL_MODE==="true",guest_login:env.TRIAL_MODE==="true",test_ads:env.TEST_ADS==="true",integrated_work:rulesFor(RULE).integrated!==null},links:{download_url:null}};
 }
 async function dispatch(request:Request,env:Env):Promise<unknown> {
   const url=new URL(request.url), path=url.pathname.replace(/\/$/,"");
