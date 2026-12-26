@@ -47,7 +47,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [614aef5](https://github.com/codyssey-prj-games/game_logis/commit/614aef577c820bf7848be26b7a1bdb17d90403e1) · 2026-12-27 00:20 KST · test(api): 결과 보너스 하루 3회 상한 시험 추가, AdMob 콘솔 신호 확인 기록
+**집계 기준** · main [232641f](https://github.com/codyssey-prj-games/game_logis/commit/232641f2d11db333a4f36c6bb99d7015bc2fcb13) · 2026-12-27 00:26 KST · docs: README·대시보드에 광고 위치와 이용 연령 안내, 해결된 내용 접기 추가
 
 ### 역할별 최근 작업
 
