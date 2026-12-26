@@ -16,7 +16,7 @@
     {"name": "서버·DB", "bars": [
       {"metric": "API 계약 경로 감지", "label": "API"},
       {"label": "DB", "items": [["계정·프로필", true], ["체력·잔고 기록", true], ["장비·간식", true], ["근무·정산 기록", true], ["성장·랭킹", true], ["광고 지급 기록", true], ["Google 계정 연결·삭제", true]]},
-      {"label": "게임 규칙 판정", "items": [["분류 근무", true], ["출고 근무", true], ["통합 근무", true], ["급여·정산", true], ["무료 물·간식", true], ["술 효과", true], ["빠른 기록 차단", true], ["랭킹", true], ["승급 Lv.5까지", true], ["광고 보상", true], ["2배 가속·물량 폭주", true], ["황금 물건", true], ["직급별 배치", true], ["Lv.6 승급", true], ["물류대통 단계", true], ["새 규칙 원격 배포", false]]}]},
+      {"label": "게임 규칙 판정", "items": [["분류 근무", true], ["출고 근무", true], ["통합 근무", true], ["급여·정산", true], ["무료 물·간식", true], ["술 효과", true], ["빠른 기록 차단", true], ["랭킹", true], ["승급 Lv.5까지", true], ["광고 보상", true], ["2배 가속·물량 폭주", true], ["황금 물건", true], ["직급별 배치", true], ["Lv.6 승급", true], ["물류대통 단계", true], ["새 규칙 원격 배포", true]]}]},
     {"name": "연결·검증", "bars": [
       {"label": "게임과 서버 연결", "items": [["#1 타이틀", false], ["#2 로비", false], ["#2-1 사원증", false], ["#2-2 락커룸", false], ["#2-3 근무 브리핑", false], ["#2-4 탕비실", false], ["#2-5 랭킹", false], ["#3 물류대통", false], ["#4 출고", false], ["#5 분류", false], ["일시정지", false], ["#6 근무 결과", false]]},
       {"label": "실제 확인", "items": [["정산 끊김 복구", false], ["Android 실기기", false], ["실제 플레이 난이도", false]]}]},

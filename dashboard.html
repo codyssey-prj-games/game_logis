@@ -109,8 +109,8 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 <article class="area"><h3>서버·DB</h3>
 <div class="bar-row"><span>API</span><b>27/27</b><div class="meter" role="progressbar" aria-valuenow="27" aria-valuemin="0" aria-valuemax="27" aria-label="API"><i style="width:100.0%"></i></div></div>
 <div class="bar-row"><span>DB</span><b>7/7</b><div class="meter" role="progressbar" aria-valuenow="7" aria-valuemin="0" aria-valuemax="7" aria-label="DB"><i style="width:100.0%"></i></div></div>
-<div class="bar-row"><span>게임 규칙 판정</span><b>15/16</b><div class="meter" role="progressbar" aria-valuenow="15" aria-valuemin="0" aria-valuemax="16" aria-label="게임 규칙 판정"><i style="width:93.8%"></i></div></div>
-<details><summary>남은 항목 1개</summary><p>새 규칙 원격 배포</p></details>
+<div class="bar-row"><span>게임 규칙 판정</span><b>16/16</b><div class="meter" role="progressbar" aria-valuenow="16" aria-valuemin="0" aria-valuemax="16" aria-label="게임 규칙 판정"><i style="width:100.0%"></i></div></div>
+<p class="muted">파일 기준으로 모두 완료</p>
 </article>
 <article class="area"><h3>연결·검증</h3>
 <div class="bar-row"><span>게임과 서버 연결</span><b>0/12</b><div class="meter" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="12" aria-label="게임과 서버 연결"><i style="width:0.0%"></i></div></div>
@@ -183,7 +183,7 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 </tbody></table></div><p class="small-note">자동 집계는 Git에 포함된 파일·화면 ID·라우팅 코드의 정적 증거를 사용한다. 디자인 납품 승인, 씬 실행/연결, 실제 서버 배포·테스트, 게임 로직의 정합성 및 출시 완성도는 별도 검증한다. 화면이나 API 구조가 변경되면 측정 기준을 함께 갱신한다.</p></section>
 <!-- PROJECT_STATUS:END -->
 <section id="issues" data-tab="now">
-<div class="section-head"><h2>해결할 이슈 11개</h2><span class="muted">급함 3 · 중요 7 · 보통 1 · 누르면 설명이 펼쳐집니다</span></div>
+<div class="section-head"><h2>해결할 이슈 10개</h2><span class="muted">급함 2 · 중요 7 · 보통 1 · 누르면 설명이 펼쳐집니다</span></div>
 <div class="filters" role="group" aria-label="담당별로 보기" style="margin-bottom:12px"><button type="button" data-f="" aria-pressed="true">전체</button><button type="button" data-f="기획">기획</button><button type="button" data-f="디자인">디자인</button><button type="button" data-f="엔진">엔진</button><button type="button" data-f="API">API</button><button type="button" data-f="개발">개발</button></div>
 <div class="cats">
 <article class="cat"><h3>게임 규칙 적용 <span class="muted n">5</span></h3>
@@ -193,9 +193,8 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 <details class="iss" data-who="기획"><summary><span class="pill yellow">중요</span><span class="t">결정한 규칙이 기획서에 없음</span><span class="who">기획</span></summary><p>기획서 v2.11에는 이전 시험값이 있습니다.</p><p><b>할 일</b> <a href="#decisions">규칙 결정</a>의 내용을 다음 기획서에 넣습니다. <span class="muted">L04·L08·L13</span></p></details>
 <details class="iss" data-who="개발·엔진"><summary><span class="pill yellow">중요</span><span class="t">결정한 숫자를 실제 플레이로 확인하지 못함</span><span class="who">개발·엔진</span></summary><p>난이도와 가격은 모의 계산으로 정했습니다.</p><p><b>할 일</b> 앱이 서버에 연결되면 직접 플레이해 보고 조정합니다. <span class="muted">L21</span></p></details>
 </article>
-<article class="cat"><h3>서버 연결과 저장 <span class="muted n">2</span></h3>
-<details class="iss" data-who="개발"><summary><span class="pill red">급함</span><span class="t">새 규칙이 원격 서버에 아직 없음</span><span class="who">개발</span></summary><p>로컬 시험은 통과했습니다. 원격 서버는 이전 규칙으로 동작합니다.</p><p><b>할 일</b> DB 변경을 적용하고 서버를 배포합니다. <span class="muted"></span></p></details>
-<details class="iss" data-who="개발·엔진"><summary><span class="pill yellow">중요</span><span class="t">Google 계정 연결을 켜지 않음</span><span class="who">개발·엔진</span></summary><p>서버 기능은 만들었습니다. Google 로그인 설정값이 없어 잠겨 있고 앱에 버튼도 없습니다.</p><p><b>할 일</b> Google Cloud에서 로그인용 ID를 만들고, 앱에 연결·불러오기·삭제 버튼을 넣습니다. <span class="muted">L18</span></p></details>
+<article class="cat"><h3>서버 연결과 저장 <span class="muted n">1</span></h3>
+<details class="iss" data-who="개발·엔진"><summary><span class="pill yellow">중요</span><span class="t">Google 계정 연결을 켜지 않음</span><span class="who">개발·엔진</span></summary><p>서버 기능은 만들었습니다. Google 로그인 설정값이 없어 잠겨 있고 앱에 버튼도 없습니다.</p><p><b>할 일</b> 앱 포팅 때 Google Cloud에서 로그인용 ID를 만들고, 앱에 연결·불러오기·삭제 버튼을 넣습니다. <span class="muted">L18</span></p></details>
 </article>
 <article class="cat"><h3>광고와 출시 <span class="muted n">3</span></h3>
 <details class="iss" data-who="기획·디자인·엔진"><summary><span class="pill yellow">중요</span><span class="t">결과 화면에 보너스 버튼이 없음</span><span class="who">기획·디자인·엔진</span></summary><p>서버는 준비됐지만 기획서 57쪽, 디자인, 게임 화면에 버튼이 없습니다.</p><p><b>할 일</b> 기획서에 위치와 문구를 넣고 버튼을 만듭니다. <span class="muted">L14</span></p></details>
@@ -217,7 +216,7 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 <li>분류와 출고 급여가 두 번 나가는 문제(L01): 서로 다른 물량 40개씩, 합계 80개로 정리. 엔진 연결 후 실제 플레이로 한 번 더 확인</li>
 <li>Lv.2 다음 승급 목표 불일치: 엔진과 서버 모두 100개로 통일</li>
 </ul>
-<h3>규칙·로직 결정 · 서버 구현, 원격 배포 전</h3>
+<h3>규칙·로직 결정 · API 서버에 배포됨</h3>
 <ul class="plain">
 <li>두 번째 근무 목표 15개, 정지와 마감이 겹칠 때의 순서</li>
 <li>2배 가속과 물량 폭주 판정</li>
@@ -251,7 +250,7 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 </section>
 <section id="decisions" data-tab="rules">
 <div class="section-head"><h2>규칙·로직 결정</h2><span class="muted">2026-12-27 · 개발·총괄 결정</span></div>
-<p class="headline">결정 23개를 모두 정했습니다. 서버 구현과 로컬 시험을 마쳤고, 원격 서버 배포와 게임 앱 적용은 남았습니다.</p>
+<p class="headline">결정 23개를 모두 정했습니다. API 서버에 배포했고, 게임 앱 적용은 남았습니다.</p>
 <h3 class="sub-head">게임 규칙과 난이도 <span class="muted">8</span></h3>
 <div class="table-wrap"><table class="rules"><thead><tr><th>항목</th><th>이전</th><th>결정</th><th>적용</th></tr></thead><tbody>
 <tr><th scope="row">두 번째 근무 목표</th><td>20개</td><td>15개. 상자가 22개 나오므로 7개까지 놓쳐도 됩니다</td><td><span class="state doing">서버 완료 · 엔진 적용 남음</span></td></tr>
