@@ -24,7 +24,7 @@
 | #2-3 브리핑 | `/briefing` | 모드, 근무 목표·시간, 장비 효과, 대사. `offer, boss, can_start, blocked_reason, player` |
 | #2-4 탕비실 | `/pantry` | 간식·가격·실제 회복량, 필터, 물·광고 남은 횟수. `products, filters, water, rest, player, pending_operations` |
 | #2-5 랭킹 | `/rankings` | 분야/기간, TOP3, 순위/내 순위. `category, period, top3, rows, my_rank, next_cursor, update_status` |
-| #3 물류대통 | `/growth` | 성장 노선·진행도·다음 승급. `branches, promotion, policy_status, player` |
+| #3 물류대통 | `/growth` | 성장 갈래별 최고 기록과 단계·다음 승급. `branches, promotion, policy_status, player` |
 | #4·#5 메인게임 | `/shifts/{id}` | 근무 상태, 모드/단계, 규칙 버전, 배치 seed, 속성, 목표/제한, 승인 seq, checkpoint. `shift, player` |
 | #6 결과 | `/shifts/{id}/result` | 완료/잔업·체력·급여 상세, 승급, 랭킹 반영. `status, result, player, ranking_status, allowed_actions` |
 | 거래·시작·정산 복구 | `/operations/{key}` | 기존 요청 확인. `status, 저장된 기존 응답` |
@@ -135,7 +135,7 @@ flowchart LR
 | 메인게임 | `shift_results` | 기본·잔업·급여·체력·종료 사유, 한 판에 1개 |
 | 랭킹 | `ranking_best` | 분야·기간별 개인 최고·등수 집계 기준 |
 | 랭킹 | `ranking_jobs` | 정산 후 순위 업데이트 및 재시도 |
-| 성장 | `growth_progress` | 승인된 성장 목표별 진행 및 달성 |
+| 성장 | `growth_progress` | 현재 미사용. `/growth`가 정산 기록에서 계산 |
 | 운영 | `app_config` | 최소 빌드·다운로드 URL·운영 기능 토글 |
 
 ### 핵심 관계

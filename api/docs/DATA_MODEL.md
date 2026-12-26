@@ -38,7 +38,8 @@ PK/UK=고유 키, FK=외래키, JSON=버전이 지정된 구조 텍스트. 별�
 | shift_results | result_id PK, shift_id UK/FK, player_id, ended_at, rule_version, reason, goal_reached, delivered, sorting_count, outbound_count, base_count, overtime_count, misses, max_bundle, golden_count, bundle_bonus_count, streak_awards, first40_ms NULL, first40_hp_u NULL, first40_misses NULL, health_before_u, health_after_u, hp_used_u, wage_detail_json, total_krw, ranking_status | 정상 정산 불변 결과, 1회 반영 |
 | ranking_best | category+period+period_key+player_id PK, source_result_id NULL, metric_value, sort_metric, misses, achieved_at | 개인 최고 및 집계. 작은 값/큰 값 방향을 sort_metric으로 정규화 |
 | ranking_jobs | result_id PK, status, attempts, last_error, next_retry_at | 동일 결과를 재집계해도 중복 없음 |
-| growth_progress | player_id+goal_id PK, progress_value, achieved_at NULL | 성장 노드 진행도. L08 승인 규칙에만 적용 |
+| growth_progress | player_id+goal_id PK, progress_value, achieved_at NULL | 성장 노드 진행도. 현재는 쓰지 않고 `/growth`가 정산 기록에서 계산한다 |
+| emergency_water | player_id+day_kst PK, used_at | 하루 한 번의 비상 급수 |
 | app_config | key PK, value_json, revision | 최소 빌드, 다운로드 URL, 운영 기능 토글 |
 
 기본 지급/무료 획득/취소/환불과 단순 장비 보유는 구매왕에서 제외. 근무 정산에 성공한 정상 종료만 성장, 4종 근무 랭킹 기록 생성. 지연된 랭킹은 서버가 보관한 종료 UTC로 KST 주간분류한다(오프라인 시간 검증 정책 L15). 별도 XP 테이블은 기획에서 XP를 제외하므로 생성하지 않는다.
@@ -74,7 +75,7 @@ D1의 primary 기반 조회를 우선 사용한다. 읽기 복제 도입 시 D1 
 
 ## 4. 시험 구현 반영
 
-- 실제 migration은 api/migrations/0001_schema.sql, 0002_trial_catalog.sql, 0003_plan_v2_11.sql, 0004_integrated_shift.sql, 0005_drop_timing.sql, 0006_admob_rewards.sql. 카탈로그는 규칙 버전별로 추가하고 이전 버전 행을 유지한다. 근무 판정 수치는 src/rules.ts가 기준이다. `operations_revision_guard` 트리거로 player CAS와 동일 영수증 batch를 보호한다.
+- 실제 migration은 api/migrations/0001_schema.sql, 0002_trial_catalog.sql, 0003_plan_v2_11.sql, 0004_integrated_shift.sql, 0005_drop_timing.sql, 0006_admob_rewards.sql, 0007_decisions.sql. 카탈로그는 규칙 버전별로 추가하고 이전 버전 행을 유지한다. 근무 판정 수치는 src/rules.ts가 기준이다. `operations_revision_guard` 트리거로 player CAS와 동일 영수증 batch를 보호한다.
 - 무료 쓰기 절감을 위해 shift_events는 배치당 한 행(from_seq와 종료 seq)이며, 단독 시험은 checkpoint의 배치·상자 순서로 중복 물품을 방지한다. 통합 근무도 배치 ID와 상자 순서로 중복을 막으므로 shift_credits는 아직 쓰지 않는다.
 - 현재 trial은 정산에 순위별 개인 최고 upsert를 같은 transaction에 연결한다. 부하나 운영 정책에 따라 ranking_jobs 기반 후속 재시도를 도입할 수 있다.
 - 무료 제한·실행: [Cloudflare Free 운영](../README.md).

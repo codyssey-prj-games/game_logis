@@ -43,6 +43,18 @@ test("v2.11 free water: 10/4/1.6%p, three per day, cap 30%, charged once",{timeo
   assert.deepEqual([r.after_hp_u,r.water_remaining],[260000,1]);
   r=ok(await water(r.player));
   assert.deepEqual([r.after_hp_u,r.water_remaining],[276000,0]);
+  const {ads}=ok(await call("/v1/bootstrap")).features;
+  if(!ads.rest){
+    // 광고도 살 수 있는 간식도 없으면 하루 한 번 30%까지 채운다.
+    const last=ok(await call("/v1/pantry",{token}));
+    assert.deepEqual([last.water.emergency_available,last.products.find(x=>x.id==="snack-1").gain_hp_u],[true,24000]);
+    r=ok(await water(r.player));
+    assert.deepEqual([r.after_hp_u,r.emergency,r.water_remaining],[300000,true,0]);
+    p=await drain(2);
+    assert.equal(ok(await call("/v1/pantry",{token})).water.emergency_available,false);
+    fail(await water(p),422,"WATER_LIMIT");
+    return;
+  }
   fail(await water(r.player),422,"WATER_LIMIT");
   pantry=ok(await call("/v1/pantry",{token}));
   const card=pantry.products.find(x=>x.id==="snack-1");

@@ -1,7 +1,8 @@
 import { ApiError, Env, Player, RULE, authenticate, beginChange, first, now, operation, previous, reject, requireRegistered, snapshot, str } from "./db";
-import { badge, buyGear, buySnack, equip, guestSession, locker, openShift, pantry, profile, promotion, rankings, register } from "./account";
+import { badge, buyGear, buySnack, deleteAccount, equip, growth, guestSession, locker, openShift, pantry, profile, rankings, register } from "./account";
 import { admobCallback, adsEnabled, bonusRequest, claimReward, restRequest } from "./ads";
 import { abandon, briefing, cancel, checkpoint, finish, getResult, getShift, lobby, prepare, start } from "./shift";
+import { googleEnabled, linkGoogle } from "./google";
 import { rulesFor } from "./rules";
 
 const MAX_BODY_BYTES=65536;
@@ -45,7 +46,7 @@ async function bootstrap(env:Env,request:Request,url:URL){
   const config=await first<{catalog:string|null,min_build:string|null}>(env.DB,"SELECT (SELECT value_json FROM app_config WHERE key='catalog_version') AS catalog,(SELECT value_json FROM app_config WHERE key='min_build') AS min_build");
   const min=Number(JSON.parse(config?.min_build??"0"));
   return {app:{min_build:min,update_required:Number.isFinite(build)&&build<min,store_url:null},session:{authenticated:p!==null},player:p?snapshot(p):null,
-    rule_version:RULE,catalog_version:JSON.parse(config?.catalog??'""'),active_shift:p?await openShift(env.DB,p.player_id):null,pending_operations:[],features:{trial_mode:env.TRIAL_MODE==="true",guest_login:env.TRIAL_MODE==="true",test_ads:env.TEST_ADS==="true",ads:{rest:adsEnabled(env,"rest"),shift_bonus:adsEnabled(env,"shift_bonus")},integrated_work:rulesFor(RULE).integrated!==null},links:{download_url:null}};
+    rule_version:RULE,catalog_version:JSON.parse(config?.catalog??'""'),active_shift:p?await openShift(env.DB,p.player_id):null,pending_operations:[],features:{trial_mode:env.TRIAL_MODE==="true",guest_login:env.TRIAL_MODE==="true",google_login:googleEnabled(env),test_ads:env.TEST_ADS==="true",ads:{rest:adsEnabled(env,"rest"),shift_bonus:adsEnabled(env,"shift_bonus")},integrated_work:rulesFor(RULE).integrated!==null},links:{download_url:null}};
 }
 async function dispatch(request:Request,env:Env):Promise<unknown> {
   const url=new URL(request.url), path=url.pathname.replace(/\/$/,"");
@@ -60,7 +61,7 @@ async function dispatch(request:Request,env:Env):Promise<unknown> {
   if(request.method==="POST"&&path==="/v1/auth/session") return guestSession(env,request,await readBody(request));
   if(!["GET","POST"].includes(request.method)) reject(405,"METHOD_NOT_ALLOWED","허용되지 않은 요청 방식입니다.");
   const p=await authenticate(env.DB,request) as Player;
-  if(path!=="/v1/players/register"&&!path.startsWith("/v1/operations/")) requireRegistered(p);
+  if(path!=="/v1/players/register"&&path!=="/v1/players/delete"&&!path.startsWith("/v1/operations/")) requireRegistered(p);
   const shiftMatch=path.match(/^\/v1\/shifts\/([0-9a-f-]{36})(?:\/(start|cancel|checkpoints|finish|abandon|result|bonus))?$/);
   if(request.method==="GET"){
     switch(path){
@@ -70,7 +71,7 @@ async function dispatch(request:Request,env:Env):Promise<unknown> {
       case "/v1/briefing": return briefing(env,p);
       case "/v1/pantry": return pantry(env,p);
       case "/v1/rankings": return rankings(env.DB,p,url);
-      case "/v1/growth": return {player:snapshot(p),branches:[],promotion:promotion(p),policy_status:"pending"};
+      case "/v1/growth": return growth(env.DB,p);
     }
     if(shiftMatch&&shiftMatch[2]==="result") return getResult(env,p,shiftMatch[1]);
     if(shiftMatch&&!shiftMatch[2]) return getShift(env.DB,p,shiftMatch[1]);
@@ -89,9 +90,11 @@ async function dispatch(request:Request,env:Env):Promise<unknown> {
   switch(path){
     case "/v1/players/register": return register(change);
     case "/v1/players/profile": return profile(change);
+    case "/v1/players/delete": return deleteAccount(change);
+    case "/v1/auth/link": return linkGoogle(env,request,change);
     case "/v1/gear/purchases": return buyGear(change);
     case "/v1/gear/equipment": return equip(change);
-    case "/v1/pantry/purchases": return buySnack(change);
+    case "/v1/pantry/purchases": return buySnack(env,change);
     case "/v1/rest/requests": return restRequest(env,change);
     case "/v1/rest/claim":
     case "/v1/ads/claim": return claimReward(env,change);

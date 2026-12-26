@@ -28,7 +28,7 @@ query([
   `DELETE FROM ranking_jobs WHERE result_id IN (SELECT result_id FROM shift_results WHERE player_id IN ${accounts})`,
   ...["ad_claims","ranking_best","growth_progress","shift_results"].map(t=>`DELETE FROM ${t} WHERE player_id IN ${accounts}`),
   ...["shift_credits","shift_events"].map(t=>`DELETE FROM ${t} WHERE shift_id IN ${shifts}`),
-  ...["shifts","water_daily_usage","ad_daily_usage","gear_purchases","health_ledger","wallet_ledger","equipped_gear","player_gear","operations","sessions","identities","players"].map(t=>`DELETE FROM ${t} WHERE player_id IN ${accounts}`)
+  ...["shifts","water_daily_usage","emergency_water","ad_daily_usage","gear_purchases","health_ledger","wallet_ledger","equipped_gear","player_gear","operations","sessions","identities","players"].map(t=>`DELETE FROM ${t} WHERE player_id IN ${accounts}`)
 ].join(";"));
 const [[{left}],[{broken}]]=query(`SELECT count(*) AS left FROM players WHERE player_id IN ${accounts};SELECT count(*) AS broken FROM pragma_foreign_key_check`);
 if(left||broken) throw Error(`확인 필요: 남은 계정 ${left}개, 외래키 오류 ${broken}건`);

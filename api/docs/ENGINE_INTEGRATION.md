@@ -1,6 +1,6 @@
 # Godot 엔진 API 연동 가이드
 
-2026-12-24 · 규칙 `trial-api-2026-12-24-3`(원격 배포 완료) · Godot 4 / GDScript
+2026-12-24 · 규칙 `trial-api-2026-12-27`(2026-12-27 구현, 원격 배포 전. 원격은 `trial-api-2026-12-24-3`) · Godot 4 / GDScript
 
 작업 범위는 [엔진·API 역할 분리](../../doc_for_ai/WORKING_STANDARD.md#엔진api-역할-분리)를 따른다.
 
@@ -23,7 +23,7 @@
 
 Mock, 로컬 API, 원격 시험 API를 명시적 개발 설정으로 전환한다. 각 환경의 credential·세션·캐시·미결 기록을 별도 저장한다. 온라인 실패 시 화면에 연결 오류와 재시도를 제공한다. Mock의 성공 상태와 실제 잔액을 혼합하면 안 된다. 기존 `user://mock_player.json`의 예시 소유품·잔고·근무 횟수는 서버로 이관하지 않는다.
 
-원격 초대키는 API 담당이 안전하게 제공하는 QA 값이다. 배포 기기의 `api/.env.trial.json`에 보관되어 있다. 개발용 런타임 입력으로 전달한다. 내보낸 PCK/APK, Git, 화면 로그, CLI 인자, 테스트 결과에 값이 포함되지 않게 한다. 게스트 credential과 Bearer 토큰도 OS 보안 저장소에 보관한다. 출시용 인증·계정 이관은 L18 결정 이후 연결한다.
+원격 초대키는 API 담당이 안전하게 제공하는 QA 값이다. 배포 기기의 `api/.env.trial.json`에 보관되어 있다. 개발용 런타임 입력으로 전달한다. 내보낸 PCK/APK, Git, 화면 로그, CLI 인자, 테스트 결과에 값이 포함되지 않게 한다. 게스트 credential과 Bearer 토큰도 OS 보안 저장소에 보관한다. 출시용 계정 연결은 아래 [Google 계정 연결과 삭제](#google-계정-연결과-삭제)를 따른다.
 
 ## 2. 공통 HTTP 계층 및 기존 코드 수정 위치
 
@@ -80,7 +80,7 @@ Idempotency-Key: <UUID v4>
 | #2-3 브리핑 · `brief.gd` | `/briefing` → offer, boss, can_start, blocked_reason, player | `/shifts/prepare`, `/shifts/{id}/start`, `/shifts/{id}/cancel` |
 | #2-4 탕비실 · `pantry.gd` | `/pantry` → products, filters, water(남은 횟수·단계 회복량), rest, player | `/pantry/purchases` {revision,product_id}, `/rest/requests`, `/ads/claim`([광고 순서](#광고-연동)) |
 | #2-5 랭킹 · `ranking.gd` | `/rankings?category=delivery&period=weekly` → top3, rows, my_rank, next_cursor | 탭/기간/더보기 GET |
-| #3 성장 · `growth.gd` | `/growth` → player, promotion, branches, policy_status | 시험 branches는 빈 배열, 미결 표시 |
+| #3 성장 · `growth.gd` | `/growth` → player, promotion, branches, policy_status | 갈래마다 best, level, steps 4개. 예시 숫자를 쓰지 않는다 |
 | #4 출고 / #5 분류 · 신규 씬 | `/shifts/{id}` → shift(설정/체크포인트), player | `/shifts/{id}/checkpoints`, `/finish`, `/abandon` (같은 shift 경로) |
 | 일시정지 · 신규 공용 씬 | 로컬 진행 및 마지막 서버 ACK | pause/resume 이벤트, 포기 시 abandon |
 | #6 결과 · 신규 씬 | `/shifts/{id}/result` → status, result, player, ranking_status, allowed_actions | 결과 재조회 |
@@ -96,8 +96,8 @@ Idempotency-Key: <UUID v4>
 | `equip(id, replacement)` | 기존 UI에서 후보 목록 구성 후 최종 `equipped_ids` 전체 제출. 승인 목록으로만 갱신 |
 | Mock의 물 30% 무제한 회복 | `water.remaining`과 물 상품의 `gain_hp_u` 표시. 소진은 `WATER_LIMIT`. 구매 응답 `water_remaining` 사용 |
 | `shift_rules.gd` 체력 비용 상수 | `shift.stamina_cost`(장비 적용 전 단위값)와 `limits.hp_discount_pct` 사용 |
-| ×2 가속 | 서버 이벤트 미지원. 고정 `junction_ms` 판정이므로 계약 합의 전 원격 모드에서는 비활성 |
-| Mock 장비/상품 카탈로그 | 동일 stable item_id와 asset_id. 가격·효과·판매 가능 여부/잠금은 서버 items/products. 장비 price_krw=null은 미정 잠금. 상품 group은 서버 basic/alcohol/side/comic 값 기준으로 표시명 변환 |
+| ×2 가속·폭주·황금 | [가속·폭주·황금](#가속폭주황금)을 따른다. `shift.belt`가 null이면 가속과 폭주를 끈다 |
+| Mock 장비/상품 카탈로그 | 동일 stable item_id와 asset_id. 가격·효과·판매 가능 여부/잠금은 서버 items/products. 장비 54종 모두 가격과 효과가 있다. 상품 group은 서버 basic/alcohol/side/comic 값 기준으로 표시명 변환 |
 | `purchase`의 `before` | `before_hp_u`, `after_hp_u`, `spent_krw`, `alcohol`, player. 성공 후 배출·회복 토스트 |
 | 랭킹의 고정 ID=4 | 행의 `is_me`, `player_id`, `rank`, `my_rank` 사용. top3와 rows 중복 추가 방지. `next_cursor`를 다음 GET에 전달 |
 | 순위 기준 | delivery=count, speed=ms, stamina=hp_u, collection=count, wage=krw. period=weekly/all, collection은 all만. 카드 표시 단위 변환 |
@@ -123,7 +123,7 @@ flowchart TD
 
 - prepare 요청 `{"offer_id":"<offer>","revision":7}`. 응답의 `shift_id, prepare_token, config, shift, player` 저장. offer 만료 시 다시 GET. prepared는 취소할 때까지 서버에서 열린 근무이므로 만료된 예약도 cancel로 해제.
 - 카운트다운 후 start 요청 `{"prepare_token":"<prepare_token>","revision":8}` (prepare 응답의 최신 revision). `started_at, shift, checkpoint, player` 수신 후 GO. start 응답 유실이면 동일 요청을 조회/재시도한다. 준비 취소는 `{"reason":"cancel"}`.
-- 첫 정상 정산 전 `sorting_only`, 두 번째 `outbound_only`. 시험 목표 각 20개, 기본 각 30초 + 장비 효과. 세 번째부터 `integrated`, 목표 80(분류 40+출고 40), 기본 120초 + 장비 효과. 통합을 지원하지 않는 이전 서버는 `RULE_PENDING`을 반환하므로 `can_start`와 `features.integrated_work`로 판단한다.
+- 첫 정상 정산 전 `sorting_only`, 두 번째 `outbound_only`. 목표는 분류 20개, 출고 15개, 기본 각 30초 + 장비 효과. 세 번째부터 `integrated`, 목표 80(분류 40+출고 40), 기본 120초 + 장비 효과. 통합을 지원하지 않는 이전 서버는 `RULE_PENDING`을 반환하므로 `can_start`와 `features.integrated_work`로 판단한다.
 - 정산/포기/취소 ACK까지 동일 계정의 새 근무와 구매를 잠근다. 시작 ACK 시 술 예약 소비. 취소는 소비 없음.
 - 근무 시계는 단조 증가 시간(`Time.get_ticks_msec()`)에서 일시정지 시간을 제외한 정수 ms. 3·2·1 동안 경과시키지 않는다. 판정 시각은 `0 <= elapsed_ms < shift.limits.total_time_ms`이며 서버 시작 후 실제 경과보다 1초 이상 앞서면 거절된다.
 
@@ -146,7 +146,7 @@ flowchart TD
 - seq는 1부터 연속, from_seq는 마지막 server accepted_seq. 이벤트는 제출 후 의미·순서를 변경하지 않는다.
 - 전송 기본 주기는 10초 또는 20판정 중 먼저 도달 시점, 추가로 정지·전환·백그라운드·종료에 flush. 최대 48건/64KB. 배치 중에는 다음 배치의 ACK 순서를 보호한다. checkpoint에 새 이벤트가 없으면 보내지 않는다.
 - 정상 놓기/상자 판정 등 입력 직후 journal에 즉시 내구 저장하고 조작·연출과 동기화한다. 서버 response의 `accepted_seq,checkpoint,player`를 확인하고 이후 로컬 미전송 이벤트는 유지한다. 서버 ACK가 로컬 예상과 다르면 서버 checkpoint에 미확정 이벤트를 다시 적용해 확인한다. 순서/판정 차이는 기록하고 복구한다.
-- 종료 사유 exhausted/alcohol이면 더 이상 이벤트를 만들지 않는다. 정상 제한시간 종료는 `client_metrics.elapsed_ms`를 정확히 전체 제한 ms로 설정, 출고는 모든 마감 전 상자 판정이 필요하다. 정지 상태에서 마감 처리하지 않는다. 황금 발생은 정책 대기.
+- 종료 사유 exhausted/alcohol이면 더 이상 이벤트를 만들지 않는다. 정상 제한시간 종료는 `client_metrics.elapsed_ms`를 정확히 전체 제한 ms로 설정, 출고는 모든 마감 전 상자 판정이 필요하다. 정지와 마감이 같은 순간이면 마감을 먼저 처리하고, 정지한 동안에는 시계가 멈춘다.
 
 ### 분류 속도 하한
 
@@ -158,10 +158,31 @@ flowchart TD
 
 1. 분류 배치는 `shift.sorting_boards`의 두 개를 순서대로 쓴다. 첫 배치를 비우면 다음 배치가 들어온다. 입고 연출 0.2~0.3초는 `elapsed_ms`에서 제외한다.
 2. 40번째 물건을 실은 `sorting_drop`이 접수되면 서버가 바로 출고로 전환한다. 전환 이벤트는 보내지 않는다. 그 이벤트의 `elapsed_ms`가 `checkpoint.outbound_started_ms`이며 전환 연출 동안 시계를 멈춘다.
-3. 상자 분기 시각은 `outbound_started_ms + outbound_plan[i].offset_ms`다. 연결이 끊겨도 이 값으로 이어서 진행한다. 제한 시간 이상인 상자는 판정하지 않는다.
+3. 가속하지 않은 상자 분기 시각은 `outbound_started_ms + outbound_plan[i].offset_ms`다. 가속하면 다음 절의 식을 쓴다. 연결이 끊겨도 이 값으로 이어서 진행한다. 제한 시간 이상인 상자는 판정하지 않는다.
 4. 스위치는 첫 상자 방향으로 맞추고 카운트다운을 다시 하지 않는다. 출고 연속 횟수는 0에서 시작한다.
 5. 출고 40개를 채우면 같은 상자 일정으로 잔업이 이어진다. 마지막 분류에서 체력이 0%가 되면 전환하지 않고 정산한다.
 6. 분류와 출고 이벤트를 같은 배치에 보내도 결과는 같다. `finish`는 근무 전체에서 한 번만 보낸다.
+
+### 가속·폭주·황금
+
+상자는 한 번에 하나씩 분기점으로 온다. 엔진은 `checkpoint.belt`와 같은 값 세 개만 갖고 있으면 된다: 마지막으로 계산한 시각 `clock_ms`, 다음 상자까지 기본 속도로 남은 시간 `remaining_ms`, 가속 여부 `boost`.
+
+- 출고를 시작하면 `clock_ms`는 시작 시각, `remaining_ms`는 첫 상자의 `gap_ms`다.
+- 가속 중 간격은 `fast = max(belt.min_gap_ms, ceil(gap_ms / 2))`다. 폭주 상자(0.72초)는 가속해도 0.5초다.
+- 다음 상자의 분기 시각은 가속하지 않으면 `clock_ms + remaining_ms`, 가속 중이면 `clock_ms + ceil(remaining_ms × fast / gap_ms)`다.
+- 버튼을 누르거나 떼면 `boost_start`, `boost_end`를 기록한다. 이때 지난 시간 `spent = elapsed_ms − clock_ms`만큼 `remaining_ms`를 줄인다. 직전까지 가속 중이었으면 `floor(spent × gap_ms / fast)`를 뺀다. 그다음 `clock_ms = elapsed_ms`로 바꾼다.
+- 상자를 판정하면 `clock_ms`는 그 분기 시각, `remaining_ms`는 다음 상자의 `gap_ms`가 된다. 가속 상태는 유지한다.
+- 정지하면 서버가 가속을 끝낸다. 재개한 뒤에도 버튼을 누르고 있으면 `boost_start`를 다시 보낸다. 이미 가속 중일 때의 `boost_start`와 아닐 때의 `boost_end`는 오류다.
+- 분기 시각이 지난 상자가 있으면 다른 이벤트보다 그 판정을 먼저 기록한다.
+- 폭주는 `outbound_plan[].rush`, 황금은 `outbound_plan[].golden`과 `sorting_boards[][].golden`으로 표시한다. 엔진이 새로 뽑지 않는다.
+- 같은 계산을 하는 시험 코드는 [tests/play.mjs](../tests/play.mjs), 경계값은 [tests/rules.mjs](../tests/rules.mjs)에 있다.
+
+### Google 계정 연결과 삭제
+
+1. `bootstrap.features.google_login`이 false면 버튼을 숨긴다.
+2. 앱에서 Google 로그인으로 ID 토큰을 받아 `POST /v1/auth/link`에 `{"provider":"google","id_token":"..."}`를 보낸다. 토큰을 저장하거나 로그에 남기지 않는다.
+3. 새 기기에서는 `POST /v1/auth/session`에 같은 본문을 보낸다. `ACCOUNT_NOT_LINKED`면 게스트로 시작할지 묻는다.
+4. 계정 삭제는 유저가 한 번 더 확인한 뒤 `POST /v1/players/delete`에 `{"revision":n,"confirm":"DELETE"}`를 보낸다. 성공하면 기기에 저장한 credential, 토큰, 근무 기록을 지운다. 응답을 받지 못했을 때 `AUTH_REQUIRED`가 나오면 이미 삭제된 것이다.
 
 ### 결과 제출
 
@@ -218,4 +239,4 @@ flowchart TD
 
 완료 시 `engine/docs/TEST_REPORT.md`에 테스트 환경(Mock/local/remote), 규칙 버전, 검증 기기, 화면별 GET/POST, 결과/실패/미결 사항을 기록한다. 인증 값은 제외한다. [공통 AUDIT](../../doc_for_ai/AUDIT.md)에 전달할 변경·결과를 기록하고 API 필드/게임 정책 문제는 해당 담당에게 전달한다.
 
-현재 원격 시험은 단독·통합 근무, 게스트 인증, 시험 경제를 지원한다. AdMob 서버 검증은 배포됐고 AdMob 콘솔의 확인 신호를 통과했다. 앱에서 광고를 본 뒤의 지급 확인이 남았다. 성장 갈래·정식 로그인은 후속 계약/정책 대상이다.
+현재 원격 시험은 단독·통합 근무, 게스트 인증, 시험 경제를 지원한다. AdMob 서버 검증은 배포됐고 AdMob 콘솔의 확인 신호를 통과했다. 앱에서 광고를 본 뒤의 지급 확인이 남았다. 성장 갈래와 Google 계정 연결은 서버에 구현했고 원격 배포 전이다.

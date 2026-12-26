@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {createServer} from "node:http";
 import {generateKeyPairSync,randomBytes,randomUUID,sign} from "node:crypto";
 import {call,ok,fail,name,invite,remote,wait} from "./client.mjs";
+import {boostedOutbound} from "./play.mjs";
 
 // 서버를 --var ADMOB_KEYS_URL:http://127.0.0.1:8798/ 로 띄우고 LOGIS_TEST_ADMOB=1을 줄 때만 서명 시험을 실행한다.
 const REST="8933253942",BONUS="7594929579",KEY_PORT=8798;
@@ -33,6 +34,17 @@ async function drunk(token,player,mode){
   assert.equal(done.result.end_reason,"alcohol");
   return {id,done};
 }
+/** 두 번째 근무를 끝까지 정상으로 마쳐 술값을 번다. */
+async function outboundShift(token){
+  const b=ok(await call("/v1/briefing",{token})),s=ok(await call("/v1/shifts/prepare",{token,body:{revision:b.player.revision,offer_id:b.offer.offer_id}})),id=s.shift_id;
+  assert.equal(b.offer.mode,"outbound_only");
+  const started=ok(await call("/v1/shifts/"+id+"/start",{token,body:{revision:s.player.revision,prepare_token:id}})),total=started.shift.limits.total_time_ms;
+  const {events}=boostedOutbound(started.shift,started.checkpoint.switch_route,total);
+  await wait(Math.max(0,Date.parse(started.started_at)+total+100-Date.now()));
+  let sent=0;
+  for(;events.length-sent>48;sent+=48) ok(await call("/v1/shifts/"+id+"/checkpoints",{token,body:{from_seq:sent,events:events.slice(sent,sent+48)}}));
+  return {id,done:ok(await call("/v1/shifts/"+id+"/finish",{token,body:{from_seq:sent,events:events.slice(sent),end_reason:"time_limit",client_metrics:{elapsed_ms:total}}}))};
+}
 /** 오분류(회당 체력 0.5%p)를 misses번 내 체력을 모두 쓰고 정상 정산한다. */
 async function exhaust(token,misses,during){
   const b=ok(await call("/v1/briefing",{token})),s=ok(await call("/v1/shifts/prepare",{token,body:{revision:b.player.revision,offer_id:b.offer.offer_id}})),id=s.shift_id;
@@ -57,7 +69,7 @@ test("ads: unsigned callbacks are refused; unconfigured ads stay locked",async()
   fail(await call("/v1/rest/requests",{token,body:{revision:player.revision,selected_reward_hp_u:300000}}),422,"AD_NOT_CONFIGURED");
   assert.equal(ok(await call("/v1/pantry",{token})).rest.available,false);
 });
-test("ads: signed callback grants once; rest 5 and bonus 3 per day, bonus 1 per shift",{skip:!mocked&&"시험 키 주소를 설정한 로컬 서버와 LOGIS_TEST_ADMOB=1 필요",timeout:60000},async()=>{
+test("ads: signed callback grants once; rest 5 and bonus 3 per day, bonus 1 per shift",{skip:!mocked&&"시험 키 주소를 설정한 로컬 서버와 LOGIS_TEST_ADMOB=1 필요",timeout:120000},async()=>{
   const server=createServer((_,res)=>res.end(JSON.stringify({keys:[{keyId:777,pem:"",base64:publicKey.export({type:"spki",format:"der"}).toString("base64")}]}))).listen(KEY_PORT,"127.0.0.1");
   try{
     const {token}=await account(),other=await account();
@@ -105,7 +117,7 @@ test("ads: signed callback grants once; rest 5 and bonus 3 per day, bonus 1 per 
 
     // 보너스: 하루 3회. 네 번째로 정산한 근무에서는 받을 수 없다.
     for(const [i,mode] of ["outbound_only","integrated","integrated"].entries()){
-      const next=await drunk(token,p,mode);p=next.done.player;
+      const next=mode==="outbound_only"?await outboundShift(token):await drunk(token,p,mode);p=next.done.player;
       const ask=()=>call("/v1/shifts/"+next.id+"/bonus",{token,body:{revision:p.revision}}),had=p.balance_krw;
       assert.equal(next.done.bonus_ad.remaining,2-i);
       if(i<2){

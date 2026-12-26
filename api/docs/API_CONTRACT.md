@@ -31,9 +31,9 @@
 | #2-1 `/badge` | `player,photos[{id,asset_id,required_level,unlocked}],promotion{next_level,next_rank,remaining_delivered,required_challenge,unlock_text},download_url|null` | 진입·사진/이름·승급 후 |
 | #2-2 `/locker` | `player,slot_limit,owned_ids,effects{extra_time_ms,hp_discount_pct,extra_capacity},items[{id,name,category,asset_id,price_krw,effect,owned,equipped,purchasable,blocked_reason}]` | 구매·장착·레벨 변경 후 |
 | #2-3 `/briefing` | `player,offer{offer_id,rule_version,mode,goal,phase_targets,base_time_ms,extra_time_ms,total_time_ms,bundle_limit,alcohol_pending,expires_at},boss{asset_id,name,line},can_start,blocked_reason` | 화면 진입·revision 변경·offer 만료 후 |
-| #2-4 `/pantry` | `player,products[{id,name,asset_id,group,price_krw,gain_hp_u,alcohol,available,blocked_reason}],filters[],water{steps_hp_u[],cap_hp_u,remaining,reset_at},rest{options_hp_u,remaining,reset_at},pending_operations` | 회복·구매 후, 재입장·일자 전환 |
+| #2-4 `/pantry` | `player,products[{id,name,asset_id,group,price_krw,gain_hp_u,alcohol,available,blocked_reason}],filters[],water{steps_hp_u[],cap_hp_u,remaining,emergency_available,reset_at},rest{options_hp_u,remaining,reset_at},pending_operations` | 회복·구매 후, 재입장·일자 전환 |
 | #2-5 `/rankings?category=delivery&period=weekly&cursor=...` | `category,period,as_of,period_start,period_end,top3[],rows[],my_rank|null,next_cursor|null,update_status` (행: player_id,name,level,rank,metric_value,unit,misses,achieved_at,is_me) | 진입·탭 변경·더보기·다시 확인. collection은 all만 |
-| #3 `/growth` | `player,branches[{id,stage,nodes[{id,title,condition,status,progress}]}],promotion{next_level,remaining_delivered,challenge,goal_count},policy_status` | 진입·정산/승급 후. 미정 노드는 검토 상태 표시 |
+| #3 `/growth` | `player,branches[{id:stamina\|income\|speed\|accuracy,metric,better:lower\|higher,best\|null,level,steps[{step,target,achieved}]}],promotion,policy_status` | 진입·정산/승급 후 |
 | #4/#5 `/shifts/{shift_id}` | `shift{status,mode,phase,rule_version,seed,phase_targets,limits,stamina_cost,drop_timing,initial_hp_u,accepted_seq,checkpoint,alcohol_active,deadline_policy},player` | 시작 승인, 단계 이동 전 확인 필요 시, 연결 복구 |
 | Pause | 같은 실행 내 로컬 `shift_state` 및 서버 `accepted_seq` | 멈춤/재개는 로컬, 저장은 [SAVE](SAVE_AND_RECOVERY.md) |
 | #6 `/shifts/{shift_id}/result` | `status,result|null,player,ranking_status,bonus_ad{available,blocked_reason,reward_krw,remaining,reset_at}|null,allowed_actions` | 종료 제출/다시 확인/재실행 복구 |
@@ -69,12 +69,14 @@
 
 | POST | 요청 본문 핵심 | 반환 data |
 |---|---|---|
-| `/auth/session` | provider credential, platform | session/access token, player 또는 등록 요구 |
+| `/auth/session` | 게스트: provider=guest, credential, platform, invite. Google 복원: provider=google, id_token | session/access token, player 또는 등록 요구 |
+| `/auth/link` | provider=google, id_token | linked, player. 이미 다른 계정에 연결됐으면 409 ACCOUNT_ALREADY_LINKED |
+| `/players/delete` | revision, confirm="DELETE" | deleted=true. 계정과 모든 기록을 지우며 되돌릴 수 없다 |
 | `/players/register` | name | player (고정 player_id·employee_no) |
 | `/players/profile` | revision, name 또는 photo_id | player |
 | `/gear/purchases` | revision, item_id | operation_id,item_id,spent_krw,player |
 | `/gear/equipment` | revision, equipped_ids(최종 목록) | player,effects |
-| `/pantry/purchases` | revision, product_id | operation_id,product_id,before_hp_u,after_hp_u,spent_krw,alcohol,water_remaining(물만, 그 외 null),player |
+| `/pantry/purchases` | revision, product_id | operation_id,product_id,before_hp_u,after_hp_u,spent_krw,alcohol,emergency,water_remaining(물만, 그 외 null),player |
 | `/rest/requests` | revision, selected_reward_hp_u | claim_id,kind,custom_data,verification_mode,reward{hp_u,krw} |
 | `/shifts/{id}/bonus` | revision | 위와 같음. 가장 최근에 정산한 근무만 가능 |
 | `/ads/claim` (`/rest/claim`도 동일) | claim_id | kind,before_hp_u,after_hp_u,reward_krw,remaining,player |
@@ -139,19 +141,24 @@ prepare는 예약/설정 고정 단계. 카운트다운 끝에서 start 확정 �
 
 ## 5. 시험 구현의 계약 확장
 
-- 현재 규칙 `trial-api-2026-12-24-3`(Plan v2.11 + 통합 근무 + 분류 속도 하한)와 이전 `trial-api-2026-12-24-2`, `trial-api-2026-12-24`, `trial-api-2026-12-22`를 함께 지원한다. 근무는 시작 때의 `rule_version`으로 끝까지 판정하며 `shift.stamina_cost{sorting_base_u,sorting_item_u,outbound_u,mistake_u}`가 그 버전의 장비 적용 전 비용이다.
-- 무료 물은 하루 3회 10→4→1.6%p이며 30%를 넘지 않는다. 성공할 때만 1회 차감하고 초기화는 시험값 KST 자정이다. 소진 시 `WATER_LIMIT`.
+- 현재 규칙 `trial-api-2026-12-27`([규칙·로직 결정](../../doc_for_ai/DECISIONS.md))과 이전 `trial-api-2026-12-24-3`, `trial-api-2026-12-24-2`, `trial-api-2026-12-24`, `trial-api-2026-12-22`를 함께 지원한다. 근무는 시작 때의 `rule_version`으로 끝까지 판정하며 `shift.stamina_cost{sorting_base_u,sorting_item_u,outbound_u,mistake_u}`가 그 버전의 장비 적용 전 비용이다.
+- 무료 물은 하루 3회 10→4→1.6%p이며 30%를 넘지 않는다. 성공할 때만 1회 차감하고 초기화는 시험값 KST 자정이다. 소진 시 `WATER_LIMIT`. 물 3회를 다 쓰고, 가장 싼 간식도 살 수 없고, 휴식 광고도 남지 않았으면 하루 한 번 30%까지 채운다. 이때 `/pantry`의 `water.emergency_available`이 true이고 구매 응답의 `emergency`가 true다.
 - `shift.drop_timing{return_ms,per_item_ms}`는 분류 속도 하한이며 이전 버전에서는 null이다. `sorting_drop.elapsed_ms`가 `checkpoint.drop_ready_ms + per_item_ms × 물건 수`보다 이르면 묶음 전체를 `422 TOO_FAST`로 거부하고 상태를 바꾸지 않는다.
-- 단독 분류/출고(30초)와 통합 근무(120초, 분류 40+출고 40)를 판정하며 장비 시간은 한 번만 더한다. 통합 shift에는 `sorting_boards[2][20]`와 `outbound_plan[{id,route,offset_ms}]`가 추가된다. 출고 단계의 `box_schedule[].junction_ms = checkpoint.outbound_started_ms + offset_ms`이고 분류 중에는 빈 배열이다. 시작 스위치는 `checkpoint.switch_route`(첫 상자 방향)다. 광고는 광고 단위 ID가 없으면 `AD_NOT_CONFIGURED`로 잠근다. ×2 가속·물량 폭주 이벤트는 미지원이다. 성장 노선과 Lv.6 고정 도전도 기획 승인 대기다.
+- 단독 분류/출고(30초)와 통합 근무(120초, 분류 40+출고 40)를 판정하며 장비 시간은 한 번만 더한다. 통합 shift에는 `sorting_boards[2][20]`와 `outbound_plan[{id,route,offset_ms}]`가 추가된다. 출고 단계의 `box_schedule[].junction_ms = checkpoint.outbound_started_ms + offset_ms`이고 분류 중에는 빈 배열이다. 시작 스위치는 `checkpoint.switch_route`(첫 상자 방향)다. 광고는 광고 단위 ID가 없으면 `AD_NOT_CONFIGURED`로 잠근다. Lv.6은 누적 2,500개와 한 판 110개 이상·오분류 5회 이하(통합 근무, 보류 기록 제외)를 모두 채워야 한다.
+- `shift.belt{min_gap_ms,rush_every,rush_gaps_ms}`가 있으면 가속·폭주 규칙을 쓴다(이전 버전은 null). 이때 `outbound_plan[{id,route,golden,rush,gap_ms,offset_ms}]`를 출고 단독 근무에도 내려준다. `offset_ms`는 가속하지 않을 때의 시각이다. `checkpoint.belt{clock_ms,remaining_ms,boost}`와 `box_schedule`은 아직 판정하지 않은 상자만 담는다. 첫 상자의 시각은 현재 가속 상태를, 그 뒤는 기본 속도를 기준으로 한다. 이벤트는 `boost_start`, `boost_end`이며 `pause`는 가속을 끝낸다. 시각이 다른 판정은 `INVALID_EVENT`다.
+- 통합 근무의 `sorting_boards[][]`에는 `golden`이 있고 배치는 직급에 따라 다르다.
+- 시작한 지 24시간이 지난 근무는 `abandoned`로 조회되고 제출은 `SHIFT_STATE`다. 준비한 뒤 5분 안에 시작하지 않은 근무는 다음 준비를 막지 않는다.
+- 첫 40개를 10초 안에 끝낸 판은 `ranking_status:"held"`다. 급여와 누적은 인정하고 랭킹·도전·성장 목표에서 뺀다. 분류왕과 체력왕은 통합 근무만 기록한다.
+- Google 연결은 `GOOGLE_CLIENT_ID`를 설정하기 전에는 `AUTH_PROVIDER_UNAVAILABLE`이다(`bootstrap.features.google_login`). 서버는 ID 토큰의 서명·발급자·대상·만료를 확인하고 계정 번호의 해시만 저장한다. 연결된 적이 없는 Google 계정으로 복원하면 `404 ACCOUNT_NOT_LINKED`이며 새 계정을 만들지 않는다.
 - 시험 게스트 로그인은 `provider:"guest"`, 보안 저장소의 32바이트 CSPRNG base64url `credential`, 원격 시험 초대키 `invite`, UUID 헤더를 쓴다. 성공 응답의 `session.access_token`을 Bearer 토큰으로 사용한다.
-- 이벤트는 1~48개 배치이며 `from_seq`와 순차 seq를 확인한다. 분류 시험 `path`는 5열×4행의 **격자 셀 좌표 [x,y]** 순서(건너뛰기 불가), 서버가 현재 board에서 물품 ID·동일 종류·연결을 검증한다. 출고 시험은 server config의 box_schedule과 중립 `dock_01/dock_02` 판정. `switch_toggle` 뒤 정확한 junction_ms에서 `outbound_judgement`를 제출한다. 시험에서는 황금 발생 빈도 미정으로 비활성.
+- 이벤트는 1~48개 배치이며 `from_seq`와 순차 seq를 확인한다. 분류 시험 `path`는 5열×4행의 **격자 셀 좌표 [x,y]** 순서(건너뛰기 불가), 서버가 현재 board에서 물품 ID·동일 종류·연결을 검증한다. 출고 시험은 server config의 box_schedule과 중립 `dock_01/dock_02` 판정. `switch_toggle` 뒤 정확한 junction_ms에서 `outbound_judgement`를 제출한다. 황금 물건은 통합 근무마다 3개다.
 - 종료 이유는 서버가 체력·술·시계에서 확인한다. time_limit은 클라이언트 `client_metrics.elapsed_ms`가 고정 제한시간과 같고 서버 경과시간도 충족해야 한다. 출고는 마감 전 모든 상자 판정을 제출한다. 지급 근거는 서버 계산이며 클라이언트 급여·총량 보고는 사용하지 않는다.
 - 동일 성공 요청 키는 D1 영수증에서 응답 복구. 검증 실패는 상태 변경 전에 오류로 반환한다. 새 의미의 요청은 새 UUID를 사용한다. 동시 상태 변경은 revision guard로 트랜잭션 전체가 실패한다.
-- 실서비스 로그인·광고 검증·오프라인 부정행위 방지 수준은 기획/운영에서 승인 후 강화한다.
+- 오프라인 부정행위 방지 수준은 실제 기록을 본 뒤 강화한다.
 
 ## 6. AdMob 보상형 광고
 
-| 종류(`kind`) | 위치 | 보상(시험값) | 횟수 |
+| 종류(`kind`) | 위치 | 보상 | 횟수 |
 |---|---|---|---|
 | `rest` | #2-4 휴식 | 체력 +10%p 또는 +30%p, 최대 100% | 하루 5회 |
 | `shift_bonus` | #6 결과 | ₩10,000, 급여와 별도 | 하루 3회, 근무당 1회 |

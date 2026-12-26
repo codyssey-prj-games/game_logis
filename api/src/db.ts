@@ -24,14 +24,18 @@ export interface Env {
   ADMOB_BONUS_UNITS?: string;
   /** 로컬 시험에서만 쓰는 공개키 주소. */
   ADMOB_KEYS_URL?: string;
+  /** Google 로그인 웹 클라이언트 ID. 비어 있으면 계정 연결을 잠근다. */
+  GOOGLE_CLIENT_ID?: string;
+  /** 로컬 시험에서만 쓰는 공개키 주소. */
+  GOOGLE_KEYS_URL?: string;
   LOGIS_D1_METRICS?: string;
   ALLOWED_ORIGINS?: string;
 }
 
 // 신규 근무와 카탈로그에 적용하는 현재 버전. 진행 중인 근무는 rules.ts의 rulesFor(shift.rule_version)를 쓴다.
-export const RULE = "trial-api-2026-12-24-3";
+export const RULE = "trial-api-2026-12-27";
 export const RANKS = ["물류 인턴 아조씨", "일당 털린 전설", "돋보기 낀 독사", "C구역 노련한 아조씨", "양띠 물류 고인물", "물류왕"];
-export const THRESHOLDS = [0, 25, 100, 250, 500, 1000];
+export const THRESHOLDS = [0, 25, 100, 300, 900, 2500];
 export const MAX_HP = 1_000_000;
 export const WATER_HP = 300_000;
 
@@ -193,6 +197,7 @@ export async function commit(change: Change, next: Player, extra: Record<string,
     const existed = await previous(change);
     if (existed) return existed;
     if (String(error).includes("nickname_norm")) reject(422, "DUPLICATE_NAME", "이미 사용 중인 이름입니다.");
+    if (String(error).includes("identities.")) reject(409, "ACCOUNT_ALREADY_LINKED", "이미 연결된 계정입니다.");
     if (String(error).includes("REVISION_CONFLICT")) reject(409, "REVISION_CONFLICT", "사용자 상태를 다시 조회해 주세요.", true);
     if (String(error).includes("shifts.player_id")) reject(409, "SHIFT_LOCKED", "진행 중인 근무를 확인해 주세요.");
     throw error;
@@ -214,6 +219,9 @@ export function kstWeek(date = new Date()): string {
   shifted.setUTCDate(shifted.getUTCDate() - (shifted.getUTCDay() + 6) % 7);
   return shifted.toISOString().slice(0, 10);
 }
+/** 시작한 지 24시간이 지난 근무와 5분 안에 시작하지 않은 준비는 열려 있지 않은 것으로 본다. */
+export const SHIFT_TTL_MS = 24 * 3600000, PREPARED_TTL_MS = 300000;
+export const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 export function resetAt(day: string): string {
   return new Date(Date.parse(day + "T15:00:00Z")).toISOString();
 }

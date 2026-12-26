@@ -1,7 +1,7 @@
-import { all, first, stmt, hash, stable, now, reject, str, integer, snapshot, Change, Database, Env, Player, Statement, RULE, RANKS, THRESHOLDS, WATER_HP, nextPlayer, commit, health, wallet, checkRevision, kstDay, kstWeek, resetAt } from "./db";
-import { openShift, ensureUnlocked, gearList, effects, promotion, bestWrite } from "./account";
-import { Config, Checkpoint, Mode, initial, trialConfig, replay, finishReason, wages, validateEvents, schedule, activeBoxes, sortingBoards, modePlan, eventError } from "./game";
-import { rulesFor } from "./rules";
+import { all, first, stmt, hash, stable, now, reject, str, integer, snapshot, Change, Database, Env, Player, Statement, RULE, RANKS, THRESHOLDS, WATER_HP, nextPlayer, commit, health, wallet, checkRevision, kstDay, kstWeek, resetAt, ago, SHIFT_TTL_MS } from "./db";
+import { openShift, closeStale, ensureUnlocked, gearList, effects, promotion, bestWrite } from "./account";
+import { Config, Checkpoint, Mode, initial, trialConfig, replay, finishReason, wages, validateEvents, outboundPlan, activeBoxes, sortingBoards, modePlan, eventError } from "./game";
+import { rulesFor, SUSPECT_FIRST_40_MS, TOP_CHALLENGE } from "./rules";
 import { adUsage, adsEnabled, bonusOffer, unclaimedRewards, BONUS } from "./ads";
 
 interface ShiftRow {
@@ -37,6 +37,8 @@ export async function briefing(env:Env,p:Player) {
 async function ownShift(db:Database,p:Player,id:string) {
   const row=await first<ShiftRow>(db,"SELECT * FROM shifts WHERE shift_id=? AND player_id=?",id,p.player_id);
   if(!row) reject(404,"SHIFT_NOT_FOUND","근무를 확인할 수 없습니다.");
+  // 시작한 지 24시간이 지나면 정산하지 않는다. DB 상태는 다음 근무를 준비할 때 확정한다.
+  if(row.status==="active"&&row.started_at!<=ago(SHIFT_TTL_MS)) return {...row,status:"abandoned",terminal_reason:"expired"};
   return row;
 }
 const readConfig=(s:ShiftRow):Config=>JSON.parse(s.config_json);
@@ -46,7 +48,7 @@ function dto(row:ShiftRow,state=readState(row),status=row.status) {
   return {shift_id:row.shift_id,status,mode:row.mode,phase:state.phase,rule_version:row.rule_version,seed:row.seed,phase_targets:{sorting:c.phase_targets.sorting,outbound:c.phase_targets.outbound},
     limits:{goal:c.goal,total_time_ms:c.total_time_ms,bundle_limit:c.bundle_limit,hp_discount_pct:c.hp_discount_pct},
     initial_hp_u:row.initial_hp_u,accepted_seq:state.accepted_seq,checkpoint:state,alcohol_active:Boolean(row.alcohol_active),deadline_policy:"time_limit_exclusive",route_ids:c.route_ids,stamina_cost:rules.stamina,drop_timing:rules.drop_timing,box_schedule:activeBoxes(c,rules,state),
-    ...(c.mode==="integrated"?{sorting_boards:sortingBoards(c),outbound_plan:schedule(c,rules).map(({id,route,junction_ms})=>({id,route,offset_ms:junction_ms}))}:{}),started_at:row.started_at};
+    belt:rules.belt,...(c.mode==="integrated"?{sorting_boards:sortingBoards(c,rules)}:{}),...(c.mode==="integrated"||(rules.belt&&c.mode==="outbound_only")?{outbound_plan:outboundPlan(c,rules)}:{}),started_at:row.started_at};
 }
 export async function getShift(db:Database,p:Player,id:string){
   const row=await ownShift(db,p,id);
@@ -59,10 +61,11 @@ export async function prepare(env:Env,c:Change) {
   if(c.body.offer_id!==offerId(c.player)) reject(409,"OFFER_EXPIRED","최신 브리핑 정보를 다시 조회해 주세요.",true);
   const mod=modeFor(c.player),gear=await gearList(c.db),effect=effects(gear,c.player.equipped_ids);
   const rules=rulesFor(RULE),seed=crypto.getRandomValues(new Uint32Array(1))[0];
-  const config=trialConfig(mod,rules,seed,effect.extra_time_ms,effect.hp_discount_pct,effect.extra_capacity);
+  const config=trialConfig(mod,rules,seed,effect.extra_time_ms,effect.hp_discount_pct,effect.extra_capacity,c.player.level);
   const id=crypto.randomUUID(),state=initial(config,rules,c.player.health_u,Boolean(c.player.alcohol_pending));
   const row:ShiftRow={shift_id:id,player_id:c.player.player_id,mode:mod,status:"prepared",rule_version:RULE,config_json:JSON.stringify(config),seed,initial_hp_u:c.player.health_u,alcohol_active:0,prepared_at:c.time,started_at:null,ended_at:null,terminal_reason:null,accepted_seq:0,checkpoint_json:JSON.stringify(state),checkpoint_revision:0};
   return commit(c,nextPlayer(c.player),{shift_id:id,status:"prepared",prepare_token:id,config:{...config,initial_checkpoint:state,box_schedule:activeBoxes(config,rules,state)},shift:dto(row)},[
+    ...closeStale(c.db,c.player.player_id,c.time),
     stmt(c.db,"INSERT INTO shifts(shift_id,player_id,mode,status,rule_version,config_json,seed,initial_hp_u,alcohol_active,prepared_at,checkpoint_json) VALUES(?,?,?,?,?,?,?,?,?,?,?)",id,c.player.player_id,mod,"prepared",RULE,JSON.stringify(config),seed,c.player.health_u,0,c.time,JSON.stringify(state))
   ]);
 }
@@ -137,11 +140,13 @@ export async function abandon(c:Change,id:string) {
   if(next.health_u!==c.player.health_u) writes.push(health(c,next,"shift_abandon"));
   return commit(c,next,{status:"abandoned",discarded_result:true,accepted_seq:state.accepted_seq},writes);
 }
-function promotedLevel(p:Player,delivered:number) {
+async function promotedLevel(db:Database,p:Player,delivered:number,challenge:boolean) {
   let level=p.level;
-  // Level 6 additionally needs an undecided challenge; no automatic promotion past level 5.
   while(level<5&&delivered>=THRESHOLDS[level]) level++;
-  return level;
+  if(level!==5||delivered<THRESHOLDS[5]) return level;
+  // 도전은 누적량을 채우기 전에 달성해도 인정한다.
+  const done=challenge||await first(db,"SELECT 1 AS ok FROM shift_results r JOIN shifts s ON s.shift_id=r.shift_id WHERE r.player_id=? AND s.mode='integrated' AND r.delivered>=? AND r.misses<=? AND r.ranking_status<>'held' LIMIT 1",p.player_id,TOP_CHALLENGE.delivered,TOP_CHALLENGE.max_misses);
+  return done?6:5;
 }
 async function resultRow(db:Database,id:string) {
   return first<{result_json:string,ranking_status:string}>(db,"SELECT result_json,ranking_status FROM shift_results WHERE shift_id=?",id);
@@ -165,10 +170,14 @@ export async function finish(env:Env,c:Change,id:string) {
   const bonusUsed=await adUsage(c.db,c.player,"shift_bonus"),bonusReason=!adsEnabled(env,"shift_bonus")?"AD_NOT_CONFIGURED":bonusUsed>=BONUS.daily_limit?"AD_LIMIT":null;
   const resultId=crypto.randomUUID(), sums=wages(state,config,rules,c.player.completed_shifts);
   const cumulative=c.player.cumulative_delivered+state.delivered;
-  const level=promotedLevel(c.player,cumulative);
+  // 사람이 내기 어려운 속도는 급여와 누적만 인정하고 랭킹·도전·노선 목표에서 뺀다.
+  const held=state.first_40!==null&&state.first_40.elapsed_ms<SUSPECT_FIRST_40_MS,rankingStatus=held?"held":"ready";
+  const challenge=!held&&config.mode==="integrated"&&state.delivered>=TOP_CHALLENGE.delivered&&state.misses<=TOP_CHALLENGE.max_misses;
+  const level=await promotedLevel(c.db,c.player,cumulative,challenge);
   const next=nextPlayer(c.player,{health_u:state.health_u,balance_krw:c.player.balance_krw+sums.wages.total_krw,cumulative_delivered:cumulative,level,completed_shifts:c.player.completed_shifts+1});
-  const metrics=[{category:"delivery",metric:state.delivered,sort:-state.delivered,misses:state.misses},{category:"wage",metric:sums.wages.total_krw,sort:-sums.wages.total_krw,misses:state.misses}];
-  if(state.first_40){
+  const metrics=held?[]:[{category:"delivery",metric:state.delivered,sort:-state.delivered,misses:state.misses},{category:"wage",metric:sums.wages.total_krw,sort:-sums.wages.total_krw,misses:state.misses}];
+  // 분류왕과 체력왕은 조건이 같은 통합 근무만 비교한다.
+  if(!held&&state.first_40&&config.mode==="integrated"){
     metrics.push({category:"speed",metric:state.first_40.elapsed_ms,sort:state.first_40.elapsed_ms,misses:state.first_40.misses});
     metrics.push({category:"stamina",metric:state.first_40.hp_used_u,sort:state.first_40.hp_used_u,misses:state.first_40.misses});
   }
@@ -180,14 +189,14 @@ export async function finish(env:Env,c:Change,id:string) {
   }).map(m=>m.category);
   const result={id:resultId,shift_id:id,rule_version:row.rule_version,end_reason:reason,goal_reached:state.delivered>=config.goal,base_count:sums.base_count,overtime_count:sums.overtime_count,delivered:state.delivered,sorting_count:state.sorting_count,outbound_count:state.outbound_count,misses:state.misses,max_bundle:state.max_bundle,hp_before_u:row.initial_hp_u,hp_after_u:next.health_u,hp_used_u:row.initial_hp_u-next.health_u,first_40:state.first_40,wages:{...sums.wages,balance_before_krw:c.player.balance_krw,balance_after_krw:next.balance_krw},promotion:{old_level:c.player.level,new_level:level,new_photo_ids:Array.from({length:level-c.player.level},(_,i)=>["A","B","C"].map(x=>String(c.player.level+i+1)+x)).flat()},new_best_categories:newBest,ended_at:c.time};
   writes.push(stmt(c.db,`INSERT INTO shift_results(result_id,shift_id,player_id,ended_at,rule_version,reason,goal_reached,delivered,sorting_count,outbound_count,base_count,overtime_count,misses,max_bundle,golden_count,bundle_bonus_count,streak_awards,first40_ms,first40_hp_u,first40_misses,health_before_u,health_after_u,hp_used_u,wage_detail_json,total_krw,ranking_status,result_json)
-    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'ready',?)`,resultId,id,next.player_id,c.time,row.rule_version,reason,Number(result.goal_reached),state.delivered,state.sorting_count,state.outbound_count,sums.base_count,sums.overtime_count,state.misses,state.max_bundle,state.golden_count,state.bundle_bonus_count,state.streak_awards,state.first_40?.elapsed_ms??null,state.first_40?.hp_used_u??null,state.first_40?.misses??null,row.initial_hp_u,next.health_u,row.initial_hp_u-next.health_u,JSON.stringify(result.wages),sums.wages.total_krw,JSON.stringify(result)));
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,resultId,id,next.player_id,c.time,row.rule_version,reason,Number(result.goal_reached),state.delivered,state.sorting_count,state.outbound_count,sums.base_count,sums.overtime_count,state.misses,state.max_bundle,state.golden_count,state.bundle_bonus_count,state.streak_awards,state.first_40?.elapsed_ms??null,state.first_40?.hp_used_u??null,state.first_40?.misses??null,row.initial_hp_u,next.health_u,row.initial_hp_u-next.health_u,JSON.stringify(result.wages),sums.wages.total_krw,rankingStatus,JSON.stringify(result)));
   for(const m of metrics){
     writes.push(bestWrite(c.db,next.player_id,m.category,"all","all",resultId,m.metric,m.sort,m.misses,c.time));
     writes.push(bestWrite(c.db,next.player_id,m.category,"weekly",week,resultId,m.metric,m.sort,m.misses,c.time));
   }
   writes.push(shiftUpdate(c,row,state,"settled",reason),wallet(c,next,"shift_reward",sums.wages.total_krw));
   if(next.health_u!==c.player.health_u) writes.push(health(c,next,"shift_finish"));
-  return commit(c,next,{status:"settled",result,result_id:resultId,ranking_status:"ready",bonus_ad:{available:bonusReason===null,blocked_reason:bonusReason,reward_krw:BONUS.reward_krw,remaining:Math.max(0,BONUS.daily_limit-bonusUsed),reset_at:resetAt(kstDay())},allowed_actions:[next.health_u>=WATER_HP?"briefing":"pantry","ranking","lobby"]},writes);
+  return commit(c,next,{status:"settled",result,result_id:resultId,ranking_status:rankingStatus,bonus_ad:{available:bonusReason===null,blocked_reason:bonusReason,reward_krw:BONUS.reward_krw,remaining:Math.max(0,BONUS.daily_limit-bonusUsed),reset_at:resetAt(kstDay())},allowed_actions:[next.health_u>=WATER_HP?"briefing":"pantry","ranking","lobby"]},writes);
 }
 export async function lobby(db:Database,p:Player){
   const [active,rewards,latest]=await Promise.all([openShift(db,p.player_id),unclaimedRewards(db,p),first<{shift_id:string,result_json:string}>(db,"SELECT shift_id,result_json FROM shift_results WHERE player_id=? ORDER BY ended_at DESC LIMIT 1",p.player_id)]);
