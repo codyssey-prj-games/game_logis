@@ -272,26 +272,29 @@ def schedule_state(row, today):
         if not planned_end:
             return "done", "✓ 완료"
         late = (end - planned_end).days
-        return ("late", f"✓ {late}일 늦게 완료") if late > 0 else ("done", "✓ 계획 안에 완료")
+        if late > 0:
+            return "late", f"✓ {late}일 늦게 완료"
+        return "done", f"✓ {-late}일 빨리 완료" if late else "✓ 계획대로 완료"
     if planned_end and planned_end < today:
         return "late", f"! {(today - planned_end).days}일 지연"
     if start:
         return "doing", "▶ 진행 중"
     if planned_start and planned_start < today:
         return "late", f"! 시작 {(today - planned_start).days}일 지연"
-    return "todo", "○ 시작 전"
+    return "todo", "○ 대기" if row.get("plan_note") else "○ 시작 전"
 
 
 def schedule_summary(rows, today):
-    due = [row for row in rows if row["plan_end"] and day(row["plan_end"]) <= today]
-    missing = sum(not row["plan_end"] for row in rows)
-    done = sum(bool(row["end"]) for row in rows)
-    text = f"전체 {len(rows)}단계 중 {done}단계 완료."
-    if due:
-        text += f" 오늘까지 끝낼 계획이던 {len(due)}단계 중 {sum(bool(row['end']) for row in due)}단계를 마쳤습니다."
-    if missing:
-        text += f" 계획일이 없는 단계가 {missing}개라 계획 대비 진행은 " + ("일부만 계산했습니다." if due else "아직 계산할 수 없습니다.")
-    return text
+    planned = [row for row in rows if row["plan_end"]]
+    unplanned = sum(not row["plan_end"] and not row["end"] and not row.get("plan_note") for row in rows)
+    late = sum(schedule_state(row, today)[0] == "late" for row in planned)
+    text = (f"계획일이 있는 {len(planned)}단계 중 {sum(bool(row['end']) for row in planned)}단계를 마쳤고, "
+            + (f"{late}단계가 늦었습니다." if late else "늦은 단계는 없습니다.")) if planned else "계획일이 있는 단계가 없습니다."
+    return text + (f" 날짜를 정해야 할 단계가 {unplanned}개 남았습니다." if unplanned else "")
+
+
+def plan_text(row):
+    return period(row["plan_start"], row["plan_end"]) or row.get("plan_note") or ("기록 없음" if row["end"] else "날짜 미정")
 
 
 def short(value):
@@ -350,10 +353,10 @@ def render_markdown(status):
     rows = status.progress["schedule"]
     if rows:
         today = date.fromisoformat(status.source.date[:10])
-        lines.extend(["### 일정", "", schedule_summary(rows, today) + " 계획일은 [progress.json](doc_for_ai/progress.json)에 적는다.", "",
+        lines.extend(["### 일정", "", schedule_summary(rows, today) + (f" 계획일은 [{status.progress['schedule_source']['label']}]({status.progress['schedule_source']['url']}) 기준이다." if status.progress.get("schedule_source") else ""), "",
                       "| 단계 | 담당 | 계획 | 실제 | 상태 |", "|---|---|---|---|---|"])
         for row in rows:
-            lines.append(f"| {row['name']} | {row['owner']} | {period(row['plan_start'], row['plan_end']) or '미입력'} | {period(row['start'], row['end']) or '-'} | {schedule_state(row, today)[1]} |")
+            lines.append(f"| {row['name']} | {row['owner']} | {plan_text(row)} | {period(row['start'], row['end']) or '-'} | {schedule_state(row, today)[1]} |")
         lines.append("")
     lines.extend(["### 역할별 최근 작업", "",
              "| 역할 | 최근 변경 | 주요 변경 파일 | 진척도 |",
@@ -388,6 +391,10 @@ def render_areas_html(status):
         lines.append(f'<details><summary>남은 항목 {len(left)}개</summary><p>{escape(", ".join(left))}</p></details>' if left
                      else '<p class="muted">파일 기준으로 모두 완료</p>')
         lines.append("</article>")
+    rows = status.progress["schedule"]
+    if rows:
+        lines.append("</div>")
+        lines.append(f'<p class="plan-line"><b>일정</b> {escape(schedule_summary(rows, date.fromisoformat(status.source.date[:10])))} <a href="#schedule">일정 보기</a></p><div>')
     lines.extend(["</div>", f'<p class="small-note">막대는 끝난 항목 수입니다. 작업량이나 완성도를 뜻하지 않습니다. 집계 기준 {commit_link(status.source, True)} · {escape(status.source.date)}</p>', "</section>"])
     return lines
 
@@ -416,10 +423,14 @@ def render_schedule_html(status):
             track += block("plan", day(row["plan_start"] or row["plan_end"]), day(row["plan_end"]), "계획 " + period(row["plan_start"], row["plan_end"]))
         if row["start"]:
             track += block("real", day(row["start"]), day(row["end"]) or today, "실제 " + period(row["start"], row["end"]))
-        planned = period(row["plan_start"], row["plan_end"]) or '<span class="missing">미입력</span>'
+        planned = escape(plan_text(row))
+        if planned == "날짜 미정":
+            planned = f'<span class="missing">{planned}</span>'
         lines.append(f'<tr><th scope="row">{escape(row["name"])}</th><td>{escape(row["owner"])}</td><td>{planned}</td><td>{period(row["start"], row["end"]) or "-"}</td>'
                      f'<td><span class="state {kind}">{label}</span></td><td><div class="track">{track}<i class="now" style="left:{100 * ((today - first).days + 1) / span:.2f}%"></i></div></td></tr>')
-    lines.extend(['</tbody></table></div>', '<p class="small-note">실제 날짜는 Git 기록에서 확인했습니다. 계획일은 <a href="' + REPO_URL + '/blob/main/doc_for_ai/progress.json">progress.json</a>의 plan_start·plan_end에 적으면 지연 여부가 자동으로 표시됩니다.</p>', '</section>'])
+    source = status.progress.get("schedule_source")
+    origin = f'계획일은 <a href="{escape(source["url"])}">{escape(source["label"])}</a>에 적힌 일정입니다. ' if source else ""
+    lines.extend(['</tbody></table></div>', f'<p class="small-note">{origin}실제 날짜는 Git 기록 기준이며, 완료는 화면이 처음 동작한 날입니다. 이후에도 다듬는 작업은 이어집니다. 새 계획일은 <a href="{REPO_URL}/blob/main/doc_for_ai/progress.json">progress.json</a>에 적습니다.</p>', '</section>'])
     return lines
 
 

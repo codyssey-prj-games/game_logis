@@ -1,7 +1,7 @@
 {
-  "안내": "대시보드의 분야별 진행률과 일정은 이 파일로 만든다. 끝난 항목은 done을 true로, 날짜는 YYYY-MM-DD로 적고 main에 푸시하면 자동 반영된다. plan_start·plan_end는 팀이 정한 계획일만 적는다(추정 금지).",
+  "안내": "대시보드의 분야별 진행률과 일정은 이 파일로 만든다. 끝난 항목은 done을 true로, 날짜는 YYYY-MM-DD로 적고 main에 푸시하면 자동 반영된다. plan_start·plan_end는 팀이 정한 계획일만 적는다(추정 금지). 날짜 대신 순서만 정했으면 plan_note에 적는다.",
   "reviewed": "2026-12-27",
-  "summary": "게임 화면과 서버는 각각 만들어졌습니다. 둘을 연결하는 작업은 아직 시작하지 않았습니다.",
+  "summary": "게임 화면은 서버 없이 도는 시험판까지 만들었습니다. 엔진 개발이 끝나면 서버 셋팅을 시작합니다.",
   "areas": [
     {"name": "기획", "bars": [
       {"metric": "기획 화면 규칙 기재", "label": "화면 기획"},
@@ -23,17 +23,19 @@
       {"label": "스토어·정책", "items": [["대상 연령 결정", true], ["Play Console 연령 신고", false], ["이용 등급 설문", false], ["개인정보 동의", false], ["정식 로그인 방식", false]]}]}
   ],
   "schedule": [
-    {"name": "화면 기획 v2.11", "owner": "기획", "plan_start": null, "plan_end": null, "start": "2026-12-11", "end": "2026-12-23"},
-    {"name": "디자인 이미지 609개", "owner": "디자인", "plan_start": null, "plan_end": null, "start": "2026-12-14", "end": "2026-12-23"},
-    {"name": "게임 화면 12개(시험판)", "owner": "엔진", "plan_start": null, "plan_end": null, "start": "2026-12-16", "end": "2026-12-23"},
-    {"name": "서버 기본 기능과 배포", "owner": "API", "plan_start": null, "plan_end": null, "start": "2026-12-22", "end": "2026-12-24"},
-    {"name": "광고 서버", "owner": "API", "plan_start": null, "plan_end": null, "start": "2026-12-26", "end": "2026-12-27"},
+    {"name": "인트로·로비·사원증", "owner": "엔진", "plan_start": "2026-12-18", "plan_end": "2026-12-18", "start": "2026-12-16", "end": "2026-12-18"},
+    {"name": "락커룸·근무 브리핑", "owner": "엔진", "plan_start": "2026-12-19", "plan_end": "2026-12-19", "start": "2026-12-16", "end": "2026-12-19"},
+    {"name": "탕비실", "owner": "디자인·엔진", "plan_start": "2026-12-19", "plan_end": "2026-12-20", "start": "2026-12-16", "end": "2026-12-19"},
+    {"name": "랭킹·물류대통 디자인 수정", "owner": "디자인", "plan_start": "2026-12-20", "plan_end": "2026-12-20", "start": "2026-12-18", "end": "2026-12-20"},
+    {"name": "랭킹·물류대통 개발", "owner": "엔진", "plan_start": "2026-12-24", "plan_end": "2026-12-24", "start": "2026-12-20", "end": "2026-12-20"},
+    {"name": "분류·출고·정산 화면", "owner": "엔진", "plan_start": "2026-12-23", "plan_end": "2026-12-28", "start": "2026-12-22", "end": "2026-12-23"},
+    {"name": "엔진 마무리(수정 이미지·광고·보너스 버튼)", "owner": "엔진", "plan_start": null, "plan_end": null, "start": null, "end": null},
+    {"name": "서버 셋팅·게임 연결", "owner": "API·엔진", "plan_start": null, "plan_end": null, "start": null, "end": null, "plan_note": "엔진 개발 완료 후"},
+    {"name": "시험 서버 준비", "owner": "API", "plan_start": null, "plan_end": null, "start": "2026-12-22", "end": "2026-12-27", "plan_note": "먼저 진행한 작업"},
     {"name": "수치 확정", "owner": "기획", "plan_start": null, "plan_end": null, "start": "2026-12-23", "end": null},
-    {"name": "디자인 추가·수정 요청", "owner": "디자인", "plan_start": null, "plan_end": null, "start": null, "end": null},
-    {"name": "게임과 서버 연결", "owner": "엔진·API", "plan_start": null, "plan_end": null, "start": null, "end": null},
-    {"name": "앱에 실제 광고 연결", "owner": "엔진", "plan_start": null, "plan_end": null, "start": null, "end": null},
     {"name": "Android 실기기 시험", "owner": "담당 미정", "plan_start": null, "plan_end": null, "start": null, "end": null},
     {"name": "스토어 등록·등급 설문", "owner": "담당 미정", "plan_start": null, "plan_end": null, "start": null, "end": null},
     {"name": "출시", "owner": "전체", "plan_start": null, "plan_end": null, "start": null, "end": null}
-  ]
+  ],
+  "schedule_source": {"label": "2026-12-18 엔진 문서", "url": "https://github.com/codyssey-prj-games/game_logis/blob/fbbb102/engine/docs/SCREEN_FLOW.md"}
 }
