@@ -60,7 +60,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [232641f](https://github.com/codyssey-prj-games/game_logis/commit/232641f2d11db333a4f36c6bb99d7015bc2fcb13) · 2026-12-27 00:26 KST · docs: README·대시보드에 광고 위치와 이용 연령 안내, 해결된 내용 접기 추가
+**집계 기준** · main [9070098](https://github.com/codyssey-prj-games/game_logis/commit/9070098152cac5ee76691ce7f8be018b478acd9b) · 2026-12-27 00:43 KST · docs: 대시보드를 현황·일정·광고·이용 연령 탭으로 재구성
 
 ### 분야별 진행
 
