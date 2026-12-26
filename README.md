@@ -60,7 +60,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [9fe2814](https://github.com/codyssey-prj-games/game_logis/commit/9fe2814f7bf59cfb193ae6d0ffd48751d018d836) · 2026-12-27 00:52 KST · docs: 화면별 계획일을 되살리고 서버 셋팅을 엔진 완료 후로 표시
+**집계 기준** · main [0386ba0](https://github.com/codyssey-prj-games/game_logis/commit/0386ba0965279e1bb67092f64cf29d8a64e7af6b) · 2026-12-27 00:58 KST · docs: 현황에 DB·AdMob·문서 작업과 담당, 전체 완료 예정일(1/8) 추가
 
 ### 분야별 진행
 
