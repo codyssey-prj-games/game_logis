@@ -248,6 +248,46 @@ tbody tr:last-child>* {
   background:#dcebf6;
   color:#204f76;
 }
+.pill.green {
+  background:#d9efe4;
+  color:#12603f;
+}
+.ad-flow .has-ad {
+  border:2px solid var(--green);
+}
+.ad-flow .pill {
+  margin-left:6px;
+}
+.plain {
+  margin:12px 0 0;
+  padding-left:20px;
+}
+.plain li {
+  margin-top:5px;
+}
+.sub-head {
+  margin:24px 0 10px;
+}
+#ads {
+  margin-bottom:37px;
+}
+#ads table {
+  min-width:0;
+}
+.done-box {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:16px 19px;
+}
+.done-box summary {
+  cursor:pointer;
+  font-size:17px;
+  font-weight:700;
+}
+.done-box h3 {
+  margin-top:18px;
+}
 .issuetally {
   display:flex;
   flex-wrap:wrap;
@@ -448,16 +488,18 @@ footer {
 <body>
 <header>
 <div class="wrap">
-<div class="sub">수동 검토 기준 2026-12-24 · Plan v2.11 (58쪽) · Design v2.10 (609 PNG) · Engine 609/609 · Godot 4</div>
+<div class="sub">수동 검토 기준 2026-12-24(광고·연령 12-27) · Plan v2.11 (58쪽) · Design v2.10 (609 PNG) · Engine 609/609 · Godot 4</div>
 <h1>물류왕 프로젝트 현황</h1>
 <nav class="nav" aria-label="페이지 메뉴">
 <a href="https://logis-api-trial.smong2.workers.dev/health">시험 서버 상태 ↗</a>
+<a href="#ads">광고·연령</a>
 <a href="#progress">진척도</a>
 <a href="#roles">역할별 현황</a>
 <a href="#screens">화면별 현황</a>
 <a href="#api-check">API·로직 점검</a>
 <a href="#issues">논리 검토</a>
 <a href="#gameplay">게임성</a>
+<a href="#done">해결된 내용</a>
 <a href="api/docs/overview.html">API·저장·DB 요약 ↗</a>
 </nav>
 </div>
@@ -466,6 +508,65 @@ footer {
 <div class="notice">
 <strong>최근 수동 검토</strong>
 <br>Plan v2.11(58쪽, f488648·a5e802e) 발행과 엔진 핵심 루프 로컬 Mock 구현 및 Design v2.10 애셋 609/609(100%) WebP 이관(6f254f8~cb9a147)이 완료되었다. 자동 집계에서 공용 일시정지가 미검출로 잡히는 이유는 .tscn 대신 pause_overlay.gd 오버레이로 구현했기 때문이며, 실제로는 전 12개 화면이 연결되었다(rules.gd 173/173, 3해상도 각 175/175). 이제 PM 수치 밸런스 확정, 디자인 피드백 15건 반영, API 가속·폭주 계약, 엔진 실연동·실기기 검증이 최우선 과제다.</div>
+<section class="section" id="ads">
+<div class="section-head">
+<h2>광고와 이용 연령</h2>
+<span class="muted">2026-12-27 · 모든 멤버 확인</span>
+</div>
+<p class="notice"><strong>지금 상태</strong>
+<br>서버는 준비됐습니다. 앱에는 아직 실제 광고가 연결되지 않아, 지금 게임에서는 모의 광고 창만 나옵니다.</p>
+<h3 class="sub-head">광고가 나오는 곳</h3>
+<div class="flow ad-flow">
+<div>
+<strong>로비</strong>
+<br>광고 없음</div>
+<div class="has-ad">
+<strong>탕비실 → 휴식</strong><span class="pill green">광고 ①</span>
+<br>체력 +10%p 또는 +30%p<br>하루 5회</div>
+<div>
+<strong>근무 중</strong>
+<br>광고 없음</div>
+<div class="has-ad">
+<strong>결과 화면</strong><span class="pill green">광고 ②</span>
+<br>보너스 ₩10,000(게임 머니)<br>하루 3회, 근무당 1회</div>
+</div>
+<ul class="plain">
+<li>유저가 버튼을 눌렀을 때만 광고가 나오고, 끝까지 봐야 보상을 받습니다.</li>
+<li>결과 화면 보너스는 급여와 따로 지급하며 정산왕 랭킹에 넣지 않습니다.</li>
+<li>저절로 화면을 덮는 전면 광고는 첫 출시에서 뺍니다.</li>
+<li>₩10,000과 하루 3회는 시험값이라 바뀔 수 있습니다.</li>
+</ul>
+<h3 class="sub-head">이용 연령</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th scope="col">항목</th><th scope="col">현재</th><th scope="col">설명</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Google Play 대상 연령</th><td>우선 <b>16세 이상</b>으로 결정</td><td>우리가 Play Console에 직접 신고합니다.</td></tr>
+<tr><th scope="row">이용 등급</th><td><b>미정</b> · 15세 예상</td><td>등급 설문이나 심사로 정해집니다. 우리가 고르는 값이 아닙니다.</td></tr>
+<tr><th scope="row">소주·맥주</th><td>기획대로 <b>유지</b></td><td>“19세 미만 판매 금지” 표시도 유지합니다.</td></tr>
+</tbody>
+</table>
+</div>
+<p>처음에는 모두가 이용할 수 있게 하려 했습니다. 하지만 게임에서 술을 사서 마실 수 있어 전체이용가는 어려울 것으로 봅니다. 비슷하게 술이 나오는 게임도 15세를 받았습니다. 사례: <a href="https://play.google.com/store/apps/details?id=com.chucklefish.stardewvalley&amp;hl=ko&amp;gl=KR">스타듀 밸리</a>, <a href="https://play.google.com/store/apps/details?id=com.dongdonggs.cattavern&amp;hl=ko&amp;gl=KR">고양이 주점 키우기</a>, <a href="https://play.google.com/store/apps/details?id=com.pochatycoon.game&amp;hl=ko&amp;gl=KR">포장마차 타이쿤</a>.</p>
+<p>등급분류 규정에는 “이용자 선택에 따라 자유롭게 음주”할 수 있으면 청소년이용불가라는 기준도 있습니다. 그 등급이 나오면 술을 다른 음료로 바꾸는 안을 다시 검토합니다. <a href="https://www.law.go.kr/LSW/schlPubRulInfoP.do?chrClsCd=&amp;schlPubRulSeq=2200000127949">규정 제10조</a></p>
+<h3 class="sub-head">남은 일</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th scope="col">담당</th><th scope="col">할 일</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">기획</th><td>결과 화면(기획서 57쪽)에 보너스 버튼 위치와 문구 추가, 보너스 금액·횟수 확정</td></tr>
+<tr><th scope="row">디자인</th><td>결과 화면 보너스 버튼 제작</td></tr>
+<tr><th scope="row">엔진</th><td>AdMob SDK 연결, 결과 화면 버튼, 광고 중 소리·입력 정지</td></tr>
+<tr><th scope="row">API</th><td>앱 연결 후 광고 시청부터 보상 지급까지 확인</td></tr>
+<tr><th scope="row">출시 준비 · 담당 미정</th><td>Play Console 대상 연령 신고와 이용 등급 설문, 개인정보 동의</td></tr>
+</tbody>
+</table>
+</div>
+</section>
 <!-- PROJECT_STATUS:START -->
 <section id="progress">
 <div class="section-head"><h2>개발 진행률</h2><span class="muted">main 푸시 자동 갱신</span></div>
@@ -598,32 +699,17 @@ footer {
 <br>HTTP로 연결할 때 서버 값을 그대로 사용한다.</div>
 </article>
 </div>
-<p class="notice" style="margin-top:16px">
-<strong>이번에 해소된 항목</strong>
-<br>분류·출고 이중 급여(L01), 서버의 종료·전환 처리 순서(L02·L05), Lv.2 다음 승급 목표 불일치(엔진·서버 모두 100개), 원격 랭킹의 시험 기록 정리.</p>
 </section>
 <section class="section" id="issues">
 <div class="section-head">
 <h2>확인해야 할 논리적 충돌</h2>
 <div class="issuetally">
 <span class="pill red">P0 10개</span>
-<span class="pill blue">해소 1개</span>
 <span class="pill yellow">P1·P2 10개</span>
 <a class="muted" href="doc_for_ai/GAME_LOGIC.md">전체 상세 검토 ↗</a>
 </div>
 </div>
 <div class="issues">
-<article class="issue">
-<div class="issue-top">
-<span class="pill blue">해소</span>
-<span>L01 · 엔진 확인 대기</span>
-</div>
-<h3>분류와 출고를 모두 하면 물건 하나에 급여를 두 번 주는가?</h3>
-<p>Plan v2.11에서 분류 40개와 별도 출고 40개의 합산 80개로 정리됐다. 서로 다른 물량이므로 이중 지급이 아니다. 서버 통합 근무는 원격 배포·검증을 마쳤다.</p>
-<div class="decision">
-<strong>확인·결정</strong>
-<br>서버는 단계별 물품·상자 ID를 순서대로 한 번씩만 인정한다. 엔진 연결 후 실제 플레이로 확인.</div>
-</article>
 <article class="issue p0">
 <div class="issue-top">
 <span class="pill red">P0</span>
@@ -685,7 +771,7 @@ footer {
 <span>L14·L15·L16·L18 · 기획·API·엔진</span>
 </div>
 <h3>랭킹·광고·계정 연동의 최종 상태를 누가 확정하는가?</h3>
-<p>광고는 AdMob 보상형 두 곳(탕비실 휴식, 결과 화면 보너스)으로 결정했고 서버의 시청 검증·중복 방지를 원격 시험 서버에 배포했다. AdMob 콘솔의 확인 신호는 실제 Google 서명으로 통과했고, 앱 SDK 연결과 실제 광고 시청 후 지급 확인이 남았다. Google Play 대상 연령은 우선 16세 이상이다. 모드별 첫 40개 난이도 차이, 계정 복원, 미확정 저장 중 구매·새 판의 동시 처리에 정책이 필요하다.</p>
+<p>모드별 첫 40개 난이도 차이, 계정 복원, 미확정 저장 중 구매·새 판의 동시 처리에 정책이 필요하다.</p>
 <div class="decision">
 <strong>확인·결정</strong>
 <br>승인된 규칙 버전·실적·회복·거래 키를 서버에서 검증하고, 랭킹 지연/정산 지연/인증 실패의 UI 분리.</div>
@@ -893,11 +979,44 @@ footer {
 <br>DESIGN_FEEDBACK.md 필수 3건 포함 15건 보완</div>
 <div>
 <strong>API/DB</strong>
-<br>속도 하한 원격 배포 완료 · 가속·폭주 계약 → 직급별 배치 → 사용량 측정</div>
+<br>가속·폭주 계약 → 직급별 배치 → 사용량 측정</div>
 <div>
 <strong>통합 검증</strong>
 <br>HTTP 실연동·정산 복구 E2E·Android 실기기</div>
 </div>
+</section>
+<section class="section" id="done">
+<div class="section-head">
+<h2>해결된 내용</h2>
+<span class="muted">2026-12-27 기준</span>
+</div>
+<details class="done-box">
+<summary>해결된 15개 항목 펼쳐 보기</summary>
+<h3>기획 결정</h3>
+<ul class="plain">
+<li>광고 회사와 위치: AdMob, 탕비실 휴식과 결과 화면 보너스 두 곳</li>
+<li>대상 연령: 우선 16세 이상, 술 유지</li>
+<li>분류와 출고 급여가 두 번 나가는 문제(L01): 서로 다른 물량 40개씩, 합계 80개로 정리. 엔진 연결 후 실제 플레이로 한 번 더 확인</li>
+<li>Lv.2 다음 승급 목표 불일치: 엔진과 서버 모두 100개로 통일</li>
+</ul>
+<h3>서버 · 시험 서버에 배포됨</h3>
+<ul class="plain">
+<li>광고를 실제로 끝까지 봤는지 Google 신호로 확인한 뒤 한 번만 지급</li>
+<li>자정을 넘겨 끝난 광고, 앱이 꺼져 못 받은 보상도 받을 수 있게 처리</li>
+<li>AdMob과 서버 연결 확인: 콘솔의 확인 신호 4건 모두 통과</li>
+<li>통합 근무(분류 → 출고 → 잔업 → 정산) 판정</li>
+<li>근무 종료와 화면 전환이 겹칠 때의 서버 처리 순서(L02·L05). 엔진 적용은 남음</li>
+<li>무료 물 하루 3회 제한</li>
+<li>사람이 낼 수 없는 속도의 분류 기록 거부(L15). 랭킹 보류 기준은 남음</li>
+<li>앱을 다시 켜도 마지막 근무 결과를 찾는 기능</li>
+<li>시험용 계정과 랭킹 기록 정리</li>
+</ul>
+<h3>엔진·디자인</h3>
+<ul class="plain">
+<li>디자인 이미지 609개를 게임에 모두 적용</li>
+<li>12개 화면을 서버 없이 도는 시험판으로 연결</li>
+</ul>
+</details>
 </section>
 <section class="section">
 <div class="section-head">
