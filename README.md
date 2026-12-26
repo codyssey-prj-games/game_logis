@@ -155,7 +155,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [da72815](https://github.com/codyssey-prj-games/game_logis/commit/da7281591c1a6c255f7d07971a723c701cdf1783) · 2026-12-27 01:03 KST · docs: 일정을 진행 순서로 배열하고 앱 포팅, 엔진 마무리 예정일(12/31) 추가
+**집계 기준** · main [cafb731](https://github.com/codyssey-prj-games/game_logis/commit/cafb731d12a4fb8ca8d26cafd7929f2dbb8ff804) · 2026-12-27 01:33 KST · docs: 규칙·로직 결정표를 대시보드와 README에 추가하고 현황에서 링크
 
 ### 분야별 진행
 
@@ -212,7 +212,7 @@
 | 기획 | [a5e802e](https://github.com/codyssey-prj-games/game_logis/commit/a5e802e0744401341f2ba29b2f14b88f579b0590) · 2026-12-23 15:54 KST<br>Duebii · docs(plan): add PM balance and tuning request for v2.11 | 물류왕_PM_수치밸런스_작업요청.md | 기획 화면 규칙 기재 12/12 (100%) |
 | 디자인 | [fa82a8f](https://github.com/codyssey-prj-games/game_logis/commit/fa82a8fcb4e0db8cdb4f93ad3b88fee46ebdd1d2) · 2026-12-23 00:09 KST<br>jec5500-prog · design: Outbound Option 2-B boxes &amp; borderless shapes (+4/4) + hand-drawn high top-down BGs for #4 &amp; #5 (2) — 609 PNG total | Outbound/bg/bg_outbound_warehouse_v2_3x4.png, Outbound/boxes/box_parcel_default.png 외 9개 | 디자인 원본 화면군 12/12 (100%) |
 | 엔진 | [ddebea1](https://github.com/codyssey-prj-games/game_logis/commit/ddebea156eea0a52b8a2bfae88114f960059328e) · 2026-12-24 20:23 KST<br>smong2 · feat(api): Plan v2.11 시험 규칙, 버전별 판정, 무료 물 하루 3회 | AGENTS.md | 엔진 에셋 이관 609/609 (100%) · 엔진 화면 씬 12/12 (100%) · 메인게임 핵심 씬 4/4 (100%) |
-| API/DB | [614aef5](https://github.com/codyssey-prj-games/game_logis/commit/614aef577c820bf7848be26b7a1bdb17d90403e1) · 2026-12-27 00:20 KST<br>smong2 · test(api): 결과 보너스 하루 3회 상한 시험 추가, AdMob 콘솔 신호 확인 기록 | README.md, docs/ENGINE_API_ROLES.md 외 3개 | API 계약 경로 감지 27/27 (100%) |
+| API/DB | [556e010](https://github.com/codyssey-prj-games/game_logis/commit/556e0105c695b3a9a5bd295cbe9bad673cd4aad5) · 2026-12-27 01:33 KST<br>smong2 · feat(api): 규칙·로직 결정 구현(가속·폭주·황금·직급별 배치·장비 28종·승급·랭킹 보류·계정 연결) | README.md, docs/API_CONTRACT.md 외 21개 | API 계약 경로 감지 27/27 (100%) |
 
 ### 자동 집계 지표
 
@@ -223,7 +223,7 @@
 | 엔진 에셋 이관 | `████████████████████` | **100%** (609/609) | Design PNG와 engine WebP의 동일 상대 경로·파일명 · 0개 남음 |
 | 엔진 화면 씬 | `████████████████████` | **100%** (12/12) | 지정 화면 파일(.tscn 또는 일시정지 스크립트) 존재 · 서버 연결 전 시험판 |
 | 메인게임 핵심 씬 | `████████████████████` | **100%** (4/4) | 분류·출고·정지·정산 씬 파일 존재 |
-| API 계약 경로 감지 | `████████████████████` | **100%** (27/27) | 문서 GET/POST 대비 Worker 라우팅 코드 · D1 CREATE TABLE 선언 24개 |
+| API 계약 경로 감지 | `████████████████████` | **100%** (27/27) | 문서 GET/POST 대비 Worker 라우팅 코드 · D1 CREATE TABLE 선언 25개 |
 
 ### 화면별 파일 현황
 
