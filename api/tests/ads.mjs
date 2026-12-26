@@ -17,6 +17,35 @@ async function account(){
   const token=ok(await call("/v1/auth/session",{body:{provider:"guest",credential:randomBytes(32).toString("base64url"),platform:"android",invite}})).session.access_token;
   return {token,player:ok(await call("/v1/players/register",{token,body:{name:name()}})).player};
 }
+/** 술을 마신 뒤 첫 실수로 바로 끝나는 근무. 분류·출고·통합 어느 유형이든 정상 정산된다. */
+async function drunk(token,player,mode){
+  const bought=ok(await call("/v1/pantry/purchases",{token,body:{revision:player.revision,product_id:"snack-11"}})).player;
+  const b=ok(await call("/v1/briefing",{token}));
+  assert.equal(b.offer.mode,mode);
+  const s=ok(await call("/v1/shifts/prepare",{token,body:{revision:bought.revision,offer_id:b.offer.offer_id}})),id=s.shift_id;
+  const started=ok(await call("/v1/shifts/"+id+"/start",{token,body:{revision:s.player.revision,prepare_token:id}}));
+  const item=started.checkpoint.board?.[0],box=started.shift.box_schedule?.[0];
+  const events=mode==="outbound_only"
+    ?[{seq:1,elapsed_ms:100,type:"switch_toggle"},{seq:2,elapsed_ms:box.junction_ms,type:"outbound_judgement",box_id:box.id}]
+    :[{seq:1,elapsed_ms:200,type:"sorting_drop",item_ids:[item.id],target:item.category==="fruit"?"toy":"fruit",path:[[item.x,item.y]]}];
+  await wait(Math.max(0,Date.parse(started.started_at)+events.at(-1).elapsed_ms-Date.now()));
+  const done=ok(await call("/v1/shifts/"+id+"/finish",{token,body:{from_seq:0,events,end_reason:"alcohol",client_metrics:{}}}));
+  assert.equal(done.result.end_reason,"alcohol");
+  return {id,done};
+}
+/** 오분류(회당 체력 0.5%p)를 misses번 내 체력을 모두 쓰고 정상 정산한다. */
+async function exhaust(token,misses,during){
+  const b=ok(await call("/v1/briefing",{token})),s=ok(await call("/v1/shifts/prepare",{token,body:{revision:b.player.revision,offer_id:b.offer.offer_id}})),id=s.shift_id;
+  const started=ok(await call("/v1/shifts/"+id+"/start",{token,body:{revision:s.player.revision,prepare_token:id}}));
+  await during?.(id,started.player);
+  const item=started.checkpoint.board[0],target=item.category==="fruit"?"toy":"fruit";
+  for(let seq=0;seq<misses;seq+=30){
+    const events=Array.from({length:Math.min(30,misses-seq)},(_,i)=>({seq:seq+i+1,elapsed_ms:130*(seq+i+1),type:"sorting_drop",item_ids:[item.id],target,path:[[item.x,item.y]]}));
+    await wait(Math.max(0,Date.parse(started.started_at)+events.at(-1).elapsed_ms-Date.now()));
+    ok(await call("/v1/shifts/"+id+"/checkpoints",{token,body:{from_seq:seq,events}}));
+  }
+  return {id,done:ok(await call("/v1/shifts/"+id+"/finish",{token,body:{from_seq:misses,events:[],end_reason:"exhausted",client_metrics:{}}}))};
+}
 const {ads}=ok(await call("/v1/bootstrap")).features;
 const mocked=!remote&&process.env.LOGIS_TEST_ADMOB==="1"&&ads.rest&&ads.shift_bonus;
 
@@ -28,21 +57,12 @@ test("ads: unsigned callbacks are refused; unconfigured ads stay locked",async()
   fail(await call("/v1/rest/requests",{token,body:{revision:player.revision,selected_reward_hp_u:300000}}),422,"AD_NOT_CONFIGURED");
   assert.equal(ok(await call("/v1/pantry",{token})).rest.available,false);
 });
-test("ads: signed callback grants once; rest 5 and shift bonus 1 per shift",{skip:!mocked&&"시험 키 주소를 설정한 로컬 서버와 LOGIS_TEST_ADMOB=1 필요",timeout:60000},async()=>{
+test("ads: signed callback grants once; rest 5 and bonus 3 per day, bonus 1 per shift",{skip:!mocked&&"시험 키 주소를 설정한 로컬 서버와 LOGIS_TEST_ADMOB=1 필요",timeout:60000},async()=>{
   const server=createServer((_,res)=>res.end(JSON.stringify({keys:[{keyId:777,pem:"",base64:publicKey.export({type:"spki",format:"der"}).toString("base64")}]}))).listen(KEY_PORT,"127.0.0.1");
   try{
     const {token}=await account(),other=await account();
-    // 오분류 150회로 체력 75%를 모두 써서 정상 정산한다.
-    const b=ok(await call("/v1/briefing",{token})),s=ok(await call("/v1/shifts/prepare",{token,body:{revision:b.player.revision,offer_id:b.offer.offer_id}})),id=s.shift_id;
-    const started=ok(await call("/v1/shifts/"+id+"/start",{token,body:{revision:s.player.revision,prepare_token:id}}));
-    fail(await call("/v1/shifts/"+id+"/bonus",{token,body:{revision:started.player.revision}}),409,"SHIFT_LOCKED");
-    const item=started.checkpoint.board[0],target=item.category==="fruit"?"toy":"fruit";
-    for(let seq=0;seq<150;seq+=30){
-      const events=Array.from({length:30},(_,i)=>({seq:seq+i+1,elapsed_ms:130*(seq+i+1),type:"sorting_drop",item_ids:[item.id],target,path:[[item.x,item.y]]}));
-      await wait(Math.max(0,Date.parse(started.started_at)+events.at(-1).elapsed_ms-Date.now()));
-      ok(await call("/v1/shifts/"+id+"/checkpoints",{token,body:{from_seq:seq,events}}));
-    }
-    const done=ok(await call("/v1/shifts/"+id+"/finish",{token,body:{from_seq:150,events:[],end_reason:"exhausted",client_metrics:{}}}));
+    const first=await exhaust(token,150,async(id,player)=>fail(await call("/v1/shifts/"+id+"/bonus",{token,body:{revision:player.revision}}),409,"SHIFT_LOCKED"));
+    const {id,done}=first;
     assert.deepEqual([done.player.health_u,done.bonus_ad.available,done.bonus_ad.reward_krw,done.bonus_ad.remaining],[0,true,10000,3]);
     let p=done.player;
     const wageRank=async()=>ok(await call("/v1/rankings?category=wage&period=all",{token})).my_rank.metric_value,before=await wageRank();
@@ -71,7 +91,7 @@ test("ads: signed callback grants once; rest 5 and shift bonus 1 per shift",{ski
     assert.equal(ok(await call("/v1/shifts/"+id+"/result",{token})).bonus_ad.blocked_reason,"AD_ALREADY_USED");
     assert.equal(await wageRank(),before,"광고 보너스는 정산왕 기록에 넣지 않는다");
 
-    // 휴식: 하루 5회, 30%p는 상한 100%까지
+    // 휴식: 하루 5회
     for(let i=1;i<=5;i++){
       const r=ok(await call("/v1/rest/requests",{token,body:{revision:p.revision,selected_reward_hp_u:100000}}));
       ok(await callback(REST,r.custom_data));
@@ -82,5 +102,22 @@ test("ads: signed callback grants once; rest 5 and shift bonus 1 per shift",{ski
     assert.equal(p.balance_krw,balance);
     fail(await call("/v1/rest/requests",{token,body:{revision:p.revision,selected_reward_hp_u:100000}}),422,"AD_LIMIT");
     assert.deepEqual([ok(await call("/v1/pantry",{token})).rest.remaining],[0]);
+
+    // 보너스: 하루 3회. 네 번째로 정산한 근무에서는 받을 수 없다.
+    for(const [i,mode] of ["outbound_only","integrated","integrated"].entries()){
+      const next=await drunk(token,p,mode);p=next.done.player;
+      const ask=()=>call("/v1/shifts/"+next.id+"/bonus",{token,body:{revision:p.revision}}),had=p.balance_krw;
+      assert.equal(next.done.bonus_ad.remaining,2-i);
+      if(i<2){
+        const r=ok(await ask());
+        ok(await callback(BONUS,r.custom_data));
+        const paid=ok(await call("/v1/ads/claim",{token,body:{claim_id:r.claim_id}}));p=paid.player;
+        assert.deepEqual([paid.reward_krw,paid.remaining,p.balance_krw],[10000,1-i,had+10000]);
+      }else{
+        assert.deepEqual([next.done.bonus_ad.available,next.done.bonus_ad.blocked_reason],[false,"AD_LIMIT"]);
+        fail(await ask(),422,"AD_LIMIT");
+        assert.equal(ok(await call("/v1/lobby",{token})).player.balance_krw,had);
+      }
+    }
   }finally{server.close();}
 });
