@@ -60,7 +60,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [0386ba0](https://github.com/codyssey-prj-games/game_logis/commit/0386ba0965279e1bb67092f64cf29d8a64e7af6b) · 2026-12-27 00:58 KST · docs: 현황에 DB·AdMob·문서 작업과 담당, 전체 완료 예정일(1/8) 추가
+**집계 기준** · main [da72815](https://github.com/codyssey-prj-games/game_logis/commit/da7281591c1a6c255f7d07971a723c701cdf1783) · 2026-12-27 01:03 KST · docs: 일정을 진행 순서로 배열하고 앱 포팅, 엔진 마무리 예정일(12/31) 추가
 
 ### 분야별 진행
 
