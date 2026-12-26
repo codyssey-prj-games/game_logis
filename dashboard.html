@@ -82,12 +82,12 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>물류왕 프로젝트 현황</h1><span>기획 v2.11 · 디자인 v2.10 · 내용 확인 2026-12-27 · <a href="https://logis-api-trial.smong2.workers.dev/health">시험 서버 상태</a></span></div></header>
+<header><div class="wrap"><h1>물류왕 프로젝트 현황</h1><span>기획 v2.11 · 디자인 v2.10 · 내용 확인 2026-12-27 · <a href="https://logis-api-trial.smong2.workers.dev/health">API 서버 상태</a></span></div></header>
 <nav class="tabs" aria-label="대시보드 메뉴"><div class="wrap"><a href="#progress" data-t="now">현황</a><a href="#schedule" data-t="schedule">일정</a><a href="#ads" data-t="ads">광고</a><a href="#age" data-t="age">이용 연령</a><a href="#screens" data-t="detail">화면별 상세</a><a href="#gameplay" data-t="game">게임성</a></div></nav>
 <main class="wrap">
 <!-- PROJECT_STATUS:START -->
 <section id="progress" data-tab="now">
-<p class="headline">게임 화면은 서버 없이 도는 시험판까지 만들었습니다. 엔진 개발이 끝나면 서버 셋팅을 시작합니다.</p>
+<p class="headline">게임 화면은 서버 없이 도는 시험판까지 만들었습니다. 엔진 개발이 끝나면 서버 셋팅을 시작하고, 전체 완료 예정일은 1월 8일입니다.</p>
 <div class="areas">
 <article class="area"><h3>기획</h3>
 <div class="bar-row"><span>화면 기획</span><b>12/12</b><div class="meter" role="progressbar" aria-valuenow="12" aria-valuemin="0" aria-valuemax="12" aria-label="화면 기획"><i style="width:100.0%"></i></div></div>
@@ -104,46 +104,50 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 <div class="bar-row"><span>이미지 적용</span><b>609/609</b><div class="meter" role="progressbar" aria-valuenow="609" aria-valuemin="0" aria-valuemax="609" aria-label="이미지 적용"><i style="width:100.0%"></i></div></div>
 <p class="muted">파일 기준으로 모두 완료</p>
 </article>
-<article class="area"><h3>서버</h3>
+<article class="area"><h3>서버·DB</h3>
 <div class="bar-row"><span>API</span><b>27/27</b><div class="meter" role="progressbar" aria-valuenow="27" aria-valuemin="0" aria-valuemax="27" aria-label="API"><i style="width:100.0%"></i></div></div>
+<div class="bar-row"><span>DB</span><b>6/7</b><div class="meter" role="progressbar" aria-valuenow="6" aria-valuemin="0" aria-valuemax="7" aria-label="DB"><i style="width:85.7%"></i></div></div>
 <div class="bar-row"><span>게임 규칙 판정</span><b>10/14</b><div class="meter" role="progressbar" aria-valuenow="10" aria-valuemin="0" aria-valuemax="14" aria-label="게임 규칙 판정"><i style="width:71.4%"></i></div></div>
-<details><summary>남은 항목 4개</summary><p>2배 가속·물량 폭주, 황금 물건, 직급별 배치, Lv.6 승급</p></details>
+<details><summary>남은 항목 5개</summary><p>정식 로그인·계정 복원, 2배 가속·물량 폭주, 황금 물건, 직급별 배치, Lv.6 승급</p></details>
 </article>
 <article class="area"><h3>연결·검증</h3>
 <div class="bar-row"><span>게임과 서버 연결</span><b>0/12</b><div class="meter" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="12" aria-label="게임과 서버 연결"><i style="width:0.0%"></i></div></div>
-<div class="bar-row"><span>실제 확인</span><b>0/4</b><div class="meter" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="4" aria-label="실제 확인"><i style="width:0.0%"></i></div></div>
-<details><summary>남은 항목 16개</summary><p>#1 타이틀, #2 로비, #2-1 사원증, #2-2 락커룸, #2-3 근무 브리핑, #2-4 탕비실, #2-5 랭킹, #3 물류대통, #4 출고, #5 분류, 일시정지, #6 근무 결과, 정산 끊김 복구, Android 실기기, 광고 시청 후 지급, 실제 플레이 난이도</p></details>
+<div class="bar-row"><span>실제 확인</span><b>0/3</b><div class="meter" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="3" aria-label="실제 확인"><i style="width:0.0%"></i></div></div>
+<details><summary>남은 항목 15개</summary><p>#1 타이틀, #2 로비, #2-1 사원증, #2-2 락커룸, #2-3 근무 브리핑, #2-4 탕비실, #2-5 랭킹, #3 물류대통, #4 출고, #5 분류, 일시정지, #6 근무 결과, 정산 끊김 복구, Android 실기기, 실제 플레이 난이도</p></details>
 </article>
 <article class="area"><h3>출시 준비</h3>
-<div class="bar-row"><span>광고 등록</span><b>2/3</b><div class="meter" role="progressbar" aria-valuenow="2" aria-valuemin="0" aria-valuemax="3" aria-label="광고 등록"><i style="width:66.7%"></i></div></div>
+<div class="bar-row"><span>AdMob 설정</span><b>3/5</b><div class="meter" role="progressbar" aria-valuenow="3" aria-valuemin="0" aria-valuemax="5" aria-label="AdMob 설정"><i style="width:60.0%"></i></div></div>
 <div class="bar-row"><span>스토어·정책</span><b>1/5</b><div class="meter" role="progressbar" aria-valuenow="1" aria-valuemin="0" aria-valuemax="5" aria-label="스토어·정책"><i style="width:20.0%"></i></div></div>
-<details><summary>남은 항목 5개</summary><p>앱에 광고 연결, Play Console 연령 신고, 이용 등급 설문, 개인정보 동의, 정식 로그인 방식</p></details>
+<details><summary>남은 항목 6개</summary><p>앱에 광고 연결, 광고 시청 후 지급 확인, Play Console 연령 신고, 이용 등급 설문, 개인정보 동의, 정식 로그인 방식</p></details>
 </article>
 </div>
-<p class="plan-line"><b>일정</b> 계획일이 있는 6단계 중 6단계를 마쳤고, 늦은 단계는 없습니다. 날짜를 정해야 할 단계가 5개 남았습니다. <a href="#schedule">일정 보기</a></p><div>
+<p class="plan-line"><b>일정</b> 계획일이 있는 7단계 중 6단계를 마쳤고, 늦은 단계는 없습니다. 날짜를 정해야 할 단계가 5개 남았습니다. <a href="#schedule">일정 보기</a></p><div>
 </div>
 <p class="small-note">막대는 끝난 항목 수입니다. 작업량이나 완성도를 뜻하지 않습니다. 집계 기준 <a href="https://github.com/codyssey-prj-games/game_logis/commit/9fe2814f7bf59cfb193ae6d0ffd48751d018d836">9fe2814</a> · 2026-12-27 00:52 KST</p>
 </section>
 <section id="schedule" data-tab="schedule">
 <div class="section-head"><h2>일정</h2><span class="muted">기준일 2026-12-27</span></div>
-<p class="headline">계획일이 있는 6단계 중 6단계를 마쳤고, 늦은 단계는 없습니다. 날짜를 정해야 할 단계가 5개 남았습니다.</p>
+<p class="headline">계획일이 있는 7단계 중 6단계를 마쳤고, 늦은 단계는 없습니다. 날짜를 정해야 할 단계가 5개 남았습니다.</p>
 <p class="legend"><span><i class="k plan"></i>계획</span><span><i class="k real"></i>실제</span><span><i class="k now"></i>기준일</span></p>
-<div class="table-wrap"><table class="plan-table"><thead><tr><th>단계</th><th>담당</th><th>계획</th><th>실제</th><th>상태</th><th class="track-head"><span>12/16</span><span>12/28</span></th></tr></thead><tbody>
-<tr><th scope="row">인트로·로비·사원증</th><td>엔진</td><td>12/18</td><td>12/16 ~ 12/18</td><td><span class="state done">✓ 계획대로 완료</span></td><td><div class="track"><i class="plan" style="left:15.38%;width:7.69%" title="계획 12/18"></i><i class="real" style="left:0.00%;width:23.08%" title="실제 12/16 ~ 12/18"></i><i class="now" style="left:92.31%"></i></div></td></tr>
-<tr><th scope="row">락커룸·근무 브리핑</th><td>엔진</td><td>12/19</td><td>12/16 ~ 12/19</td><td><span class="state done">✓ 계획대로 완료</span></td><td><div class="track"><i class="plan" style="left:23.08%;width:7.69%" title="계획 12/19"></i><i class="real" style="left:0.00%;width:30.77%" title="실제 12/16 ~ 12/19"></i><i class="now" style="left:92.31%"></i></div></td></tr>
-<tr><th scope="row">탕비실</th><td>디자인·엔진</td><td>12/19 ~ 12/20</td><td>12/16 ~ 12/19</td><td><span class="state done">✓ 1일 빨리 완료</span></td><td><div class="track"><i class="plan" style="left:23.08%;width:15.38%" title="계획 12/19 ~ 12/20"></i><i class="real" style="left:0.00%;width:30.77%" title="실제 12/16 ~ 12/19"></i><i class="now" style="left:92.31%"></i></div></td></tr>
-<tr><th scope="row">랭킹·물류대통 디자인 수정</th><td>디자인</td><td>12/20</td><td>12/18 ~ 12/20</td><td><span class="state done">✓ 계획대로 완료</span></td><td><div class="track"><i class="plan" style="left:30.77%;width:7.69%" title="계획 12/20"></i><i class="real" style="left:15.38%;width:23.08%" title="실제 12/18 ~ 12/20"></i><i class="now" style="left:92.31%"></i></div></td></tr>
-<tr><th scope="row">랭킹·물류대통 개발</th><td>엔진</td><td>12/24</td><td>12/20</td><td><span class="state done">✓ 4일 빨리 완료</span></td><td><div class="track"><i class="plan" style="left:61.54%;width:7.69%" title="계획 12/24"></i><i class="real" style="left:30.77%;width:7.69%" title="실제 12/20"></i><i class="now" style="left:92.31%"></i></div></td></tr>
-<tr><th scope="row">분류·출고·정산 화면</th><td>엔진</td><td>12/23 ~ 12/28</td><td>12/22 ~ 12/23</td><td><span class="state done">✓ 5일 빨리 완료</span></td><td><div class="track"><i class="plan" style="left:53.85%;width:46.15%" title="계획 12/23 ~ 12/28"></i><i class="real" style="left:46.15%;width:15.38%" title="실제 12/22 ~ 12/23"></i><i class="now" style="left:92.31%"></i></div></td></tr>
-<tr><th scope="row">엔진 마무리(수정 이미지·광고·보너스 버튼)</th><td>엔진</td><td><span class="missing">날짜 미정</span></td><td>-</td><td><span class="state todo">○ 시작 전</span></td><td><div class="track"><i class="now" style="left:92.31%"></i></div></td></tr>
-<tr><th scope="row">서버 셋팅·게임 연결</th><td>API·엔진</td><td>엔진 개발 완료 후</td><td>-</td><td><span class="state todo">○ 대기</span></td><td><div class="track"><i class="now" style="left:92.31%"></i></div></td></tr>
-<tr><th scope="row">시험 서버 준비</th><td>API</td><td>먼저 진행한 작업</td><td>12/22 ~ 12/27</td><td><span class="state done">✓ 완료</span></td><td><div class="track"><i class="real" style="left:46.15%;width:46.15%" title="실제 12/22 ~ 12/27"></i><i class="now" style="left:92.31%"></i></div></td></tr>
-<tr><th scope="row">수치 확정</th><td>기획</td><td><span class="missing">날짜 미정</span></td><td>12/23 ~</td><td><span class="state doing">▶ 진행 중</span></td><td><div class="track"><i class="real" style="left:53.85%;width:38.46%" title="실제 12/23 ~"></i><i class="now" style="left:92.31%"></i></div></td></tr>
-<tr><th scope="row">Android 실기기 시험</th><td>담당 미정</td><td><span class="missing">날짜 미정</span></td><td>-</td><td><span class="state todo">○ 시작 전</span></td><td><div class="track"><i class="now" style="left:92.31%"></i></div></td></tr>
-<tr><th scope="row">스토어 등록·등급 설문</th><td>담당 미정</td><td><span class="missing">날짜 미정</span></td><td>-</td><td><span class="state todo">○ 시작 전</span></td><td><div class="track"><i class="now" style="left:92.31%"></i></div></td></tr>
-<tr><th scope="row">출시</th><td>전체</td><td><span class="missing">날짜 미정</span></td><td>-</td><td><span class="state todo">○ 시작 전</span></td><td><div class="track"><i class="now" style="left:92.31%"></i></div></td></tr>
+<div class="table-wrap"><table class="plan-table"><thead><tr><th>단계</th><th>담당</th><th>계획</th><th>실제</th><th>상태</th><th class="track-head"><span>12/16</span><span>1/8</span></th></tr></thead><tbody>
+<tr><th scope="row">인트로·로비·사원증</th><td>엔진</td><td>12/18</td><td>12/16 ~ 12/18</td><td><span class="state done">✓ 계획대로 완료</span></td><td><div class="track"><i class="plan" style="left:8.33%;width:4.17%" title="계획 12/18"></i><i class="real" style="left:0.00%;width:12.50%" title="실제 12/16 ~ 12/18"></i><i class="now" style="left:50.00%"></i></div></td></tr>
+<tr><th scope="row">락커룸·근무 브리핑</th><td>엔진</td><td>12/19</td><td>12/16 ~ 12/19</td><td><span class="state done">✓ 계획대로 완료</span></td><td><div class="track"><i class="plan" style="left:12.50%;width:4.17%" title="계획 12/19"></i><i class="real" style="left:0.00%;width:16.67%" title="실제 12/16 ~ 12/19"></i><i class="now" style="left:50.00%"></i></div></td></tr>
+<tr><th scope="row">탕비실</th><td>디자인·엔진</td><td>12/19 ~ 12/20</td><td>12/16 ~ 12/19</td><td><span class="state done">✓ 1일 빨리 완료</span></td><td><div class="track"><i class="plan" style="left:12.50%;width:8.33%" title="계획 12/19 ~ 12/20"></i><i class="real" style="left:0.00%;width:16.67%" title="실제 12/16 ~ 12/19"></i><i class="now" style="left:50.00%"></i></div></td></tr>
+<tr><th scope="row">랭킹·물류대통 디자인 수정</th><td>디자인</td><td>12/20</td><td>12/18 ~ 12/20</td><td><span class="state done">✓ 계획대로 완료</span></td><td><div class="track"><i class="plan" style="left:16.67%;width:4.17%" title="계획 12/20"></i><i class="real" style="left:8.33%;width:12.50%" title="실제 12/18 ~ 12/20"></i><i class="now" style="left:50.00%"></i></div></td></tr>
+<tr><th scope="row">랭킹·물류대통 개발</th><td>엔진</td><td>12/24</td><td>12/20</td><td><span class="state done">✓ 4일 빨리 완료</span></td><td><div class="track"><i class="plan" style="left:33.33%;width:4.17%" title="계획 12/24"></i><i class="real" style="left:16.67%;width:4.17%" title="실제 12/20"></i><i class="now" style="left:50.00%"></i></div></td></tr>
+<tr><th scope="row">분류·출고·정산 화면</th><td>엔진</td><td>12/23 ~ 12/28</td><td>12/22 ~ 12/23</td><td><span class="state done">✓ 5일 빨리 완료</span></td><td><div class="track"><i class="plan" style="left:29.17%;width:25.00%" title="계획 12/23 ~ 12/28"></i><i class="real" style="left:25.00%;width:8.33%" title="실제 12/22 ~ 12/23"></i><i class="now" style="left:50.00%"></i></div></td></tr>
+<tr><th scope="row">엔진 마무리(수정 이미지·광고·보너스 버튼)</th><td>엔진</td><td><span class="missing">날짜 미정</span></td><td>-</td><td><span class="state todo">○ 시작 전</span></td><td><div class="track"><i class="now" style="left:50.00%"></i></div></td></tr>
+<tr><th scope="row">서버 셋팅·게임 연결</th><td>개발·엔진</td><td>엔진 개발 완료 후</td><td>-</td><td><span class="state todo">○ 대기</span></td><td><div class="track"><i class="now" style="left:50.00%"></i></div></td></tr>
+<tr><th scope="row">API 서버 개발·배포</th><td>개발·총괄</td><td>먼저 진행한 작업</td><td>12/22 ~ 12/27</td><td><span class="state done">✓ 완료</span></td><td><div class="track"><i class="real" style="left:25.00%;width:25.00%" title="실제 12/22 ~ 12/27"></i><i class="now" style="left:50.00%"></i></div></td></tr>
+<tr><th scope="row">DB 설계·구축</th><td>개발·총괄</td><td>먼저 진행한 작업</td><td>12/22 ~ 12/27</td><td><span class="state done">✓ 완료</span></td><td><div class="track"><i class="real" style="left:25.00%;width:25.00%" title="실제 12/22 ~ 12/27"></i><i class="now" style="left:50.00%"></i></div></td></tr>
+<tr><th scope="row">AdMob 설정(광고)</th><td>개발·총괄</td><td><span class="missing">날짜 미정</span></td><td>12/26 ~</td><td><span class="state doing">▶ 진행 중</span></td><td><div class="track"><i class="real" style="left:41.67%;width:8.33%" title="실제 12/26 ~"></i><i class="now" style="left:50.00%"></i></div></td></tr>
+<tr><th scope="row">현황 문서·대시보드</th><td>개발·총괄</td><td>계속 진행</td><td>12/22 ~</td><td><span class="state doing">▶ 진행 중</span></td><td><div class="track"><i class="real" style="left:25.00%;width:25.00%" title="실제 12/22 ~"></i><i class="now" style="left:50.00%"></i></div></td></tr>
+<tr><th scope="row">수치 확정</th><td>기획</td><td><span class="missing">날짜 미정</span></td><td>12/23 ~</td><td><span class="state doing">▶ 진행 중</span></td><td><div class="track"><i class="real" style="left:29.17%;width:20.83%" title="실제 12/23 ~"></i><i class="now" style="left:50.00%"></i></div></td></tr>
+<tr><th scope="row">Android 실기기 시험</th><td>개발</td><td><span class="missing">날짜 미정</span></td><td>-</td><td><span class="state todo">○ 시작 전</span></td><td><div class="track"><i class="now" style="left:50.00%"></i></div></td></tr>
+<tr><th scope="row">스토어 등록·등급 설문</th><td>개발</td><td><span class="missing">날짜 미정</span></td><td>-</td><td><span class="state todo">○ 시작 전</span></td><td><div class="track"><i class="now" style="left:50.00%"></i></div></td></tr>
+<tr><th scope="row">전체 완료</th><td>전체</td><td>1/8</td><td>-</td><td><span class="state todo">○ 시작 전</span></td><td><div class="track"><i class="plan" style="left:95.83%;width:4.17%" title="계획 1/8"></i><i class="now" style="left:50.00%"></i></div></td></tr>
 </tbody></table></div>
-<p class="small-note">계획일은 <a href="https://github.com/codyssey-prj-games/game_logis/blob/fbbb102/engine/docs/SCREEN_FLOW.md">2026-12-18 엔진 문서</a>에 적힌 일정입니다. 실제 날짜는 Git 기록 기준이며, 완료는 화면이 처음 동작한 날입니다. 이후에도 다듬는 작업은 이어집니다. 새 계획일은 <a href="https://github.com/codyssey-prj-games/game_logis/blob/main/doc_for_ai/progress.json">progress.json</a>에 적습니다.</p>
+<p class="small-note">계획일은 <a href="https://github.com/codyssey-prj-games/game_logis/blob/fbbb102/engine/docs/SCREEN_FLOW.md">2026-12-18 엔진 문서</a>에 적힌 화면별 일정입니다. 전체 완료 예정일은 2026-12-27에 정했습니다. 개발·총괄은 API 서버, DB, AdMob 설정, 현황 문서를 맡습니다. 실제 날짜는 Git 기록 기준이며, 완료는 화면이 처음 동작한 날입니다. 이후에도 다듬는 작업은 이어집니다. 새 계획일은 <a href="https://github.com/codyssey-prj-games/game_logis/blob/main/doc_for_ai/progress.json">progress.json</a>에 적습니다.</p>
 </section>
 <section id="screens" data-tab="detail"><div class="section-head"><h2>화면별 진행</h2><span class="muted">파일 기준 자동 집계</span></div>
 <div class="table-wrap"><table><thead><tr><th>화면</th><th>기획</th><th>디자인 이미지 → 게임 적용</th><th>게임 화면</th></tr></thead><tbody>
@@ -170,7 +174,7 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 <!-- PROJECT_STATUS:END -->
 <section id="issues" data-tab="now">
 <div class="section-head"><h2>해결할 이슈 15개</h2><span class="muted">급함 6 · 중요 8 · 보통 1 · 누르면 설명이 펼쳐집니다</span></div>
-<div class="filters" role="group" aria-label="담당별로 보기" style="margin-bottom:12px"><button type="button" data-f="" aria-pressed="true">전체</button><button type="button" data-f="기획">기획</button><button type="button" data-f="디자인">디자인</button><button type="button" data-f="엔진">엔진</button><button type="button" data-f="API">API</button><button type="button" data-f="담당 미정">담당 미정</button></div>
+<div class="filters" role="group" aria-label="담당별로 보기" style="margin-bottom:12px"><button type="button" data-f="" aria-pressed="true">전체</button><button type="button" data-f="기획">기획</button><button type="button" data-f="디자인">디자인</button><button type="button" data-f="엔진">엔진</button><button type="button" data-f="API">API</button><button type="button" data-f="개발">개발</button></div>
 <div class="cats">
 <article class="cat"><h3>게임 규칙과 난이도 <span class="muted n">5</span></h3>
 <details class="iss" data-who="기획"><summary><span class="pill red">급함</span><span class="t">출고 목표에 여유가 거의 없음</span><span class="who">기획</span></summary><p>두 번째 근무 30초 동안 나오는 상자는 22개, 목표는 20개라 3번 틀리면 실패합니다. 통합 근무는 분류 40개를 약 66초 안에 끝내야 출고 40개가 가능합니다(장비 효과 제외).</p><p><b>할 일</b> 의도한 난이도인지 확인하고 목표와 상자 간격을 확정합니다. <span class="muted">L04</span></p></details>
@@ -192,7 +196,7 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 <article class="cat"><h3>광고와 출시 <span class="muted n">3</span></h3>
 <details class="iss" data-who="기획·디자인·엔진"><summary><span class="pill yellow">중요</span><span class="t">결과 화면에 보너스 버튼이 없음</span><span class="who">기획·디자인·엔진</span></summary><p>서버는 준비됐지만 기획서 57쪽, 디자인, 게임 화면에 버튼이 없습니다.</p><p><b>할 일</b> 기획서에 위치와 문구를 넣고 버튼을 만듭니다. <span class="muted">L14</span></p></details>
 <details class="iss" data-who="엔진"><summary><span class="pill yellow">중요</span><span class="t">앱에 실제 광고가 연결되지 않음</span><span class="who">엔진</span></summary><p>지금은 모의 광고 창만 나옵니다.</p><p><b>할 일</b> AdMob SDK를 연결하고 시험용 광고로 확인합니다. <span class="muted">L14</span></p></details>
-<details class="iss" data-who="담당 미정"><summary><span class="pill yellow">중요</span><span class="t">스토어 연령 신고와 등급 설문이 남음</span><span class="who">담당 미정</span></summary><p>이용 등급은 설문이나 심사 결과가 나와야 확정됩니다.</p><p><b>할 일</b> 담당자를 정하고 이용 연령 탭의 순서대로 진행합니다. <span class="muted">L18</span></p></details>
+<details class="iss" data-who="개발"><summary><span class="pill yellow">중요</span><span class="t">스토어 연령 신고와 등급 설문이 남음</span><span class="who">개발</span></summary><p>이용 등급은 설문이나 심사 결과가 나와야 확정됩니다.</p><p><b>할 일</b> 이용 연령 탭의 순서대로 진행합니다. <span class="muted">L18</span></p></details>
 </article>
 <article class="cat"><h3>디자인 <span class="muted n">1</span></h3>
 <details class="iss" data-who="디자인"><summary><span class="pill gray">보통</span><span class="t">필수 수정 요청 3건</span><span class="who">디자인</span></summary><p>다시 확인 버튼 추가, 종료 사유 테두리 수정, 목표 달성 리본 통일입니다. <a href="engine/docs/DESIGN_FEEDBACK.md">요청 내용</a></p><p><b>할 일</b> 수정한 이미지를 전달하고 게임에 다시 적용합니다. <span class="muted">L17·L19</span></p></details>
@@ -209,7 +213,7 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 <li>분류와 출고 급여가 두 번 나가는 문제(L01): 서로 다른 물량 40개씩, 합계 80개로 정리. 엔진 연결 후 실제 플레이로 한 번 더 확인</li>
 <li>Lv.2 다음 승급 목표 불일치: 엔진과 서버 모두 100개로 통일</li>
 </ul>
-<h3>서버 · 시험 서버에 배포됨</h3>
+<h3>API 서버 · 배포됨</h3>
 <ul class="plain">
 <li>광고를 실제로 끝까지 봤는지 Google 신호로 확인한 뒤 한 번만 지급</li>
 <li>자정을 넘겨 끝난 광고, 앱이 꺼져 못 받은 보상도 받을 수 있게 처리</li>

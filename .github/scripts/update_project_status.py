@@ -353,7 +353,7 @@ def render_markdown(status):
     rows = status.progress["schedule"]
     if rows:
         today = date.fromisoformat(status.source.date[:10])
-        lines.extend(["### 일정", "", schedule_summary(rows, today) + (f" 계획일은 [{status.progress['schedule_source']['label']}]({status.progress['schedule_source']['url']}) 기준이다." if status.progress.get("schedule_source") else ""), "",
+        lines.extend(["### 일정", "", schedule_summary(rows, today) + (f" 계획일은 [{status.progress['schedule_source']['label']}]({status.progress['schedule_source']['url']}) 기준이다." if status.progress.get("schedule_source") else "") + (" " + status.progress["schedule_note"] if status.progress.get("schedule_note") else ""), "",
                       "| 단계 | 담당 | 계획 | 실제 | 상태 |", "|---|---|---|---|---|"])
         for row in rows:
             lines.append(f"| {row['name']} | {row['owner']} | {plan_text(row)} | {period(row['start'], row['end']) or '-'} | {schedule_state(row, today)[1]} |")
@@ -429,7 +429,8 @@ def render_schedule_html(status):
         lines.append(f'<tr><th scope="row">{escape(row["name"])}</th><td>{escape(row["owner"])}</td><td>{planned}</td><td>{period(row["start"], row["end"]) or "-"}</td>'
                      f'<td><span class="state {kind}">{label}</span></td><td><div class="track">{track}<i class="now" style="left:{100 * ((today - first).days + 1) / span:.2f}%"></i></div></td></tr>')
     source = status.progress.get("schedule_source")
-    origin = f'계획일은 <a href="{escape(source["url"])}">{escape(source["label"])}</a>에 적힌 일정입니다. ' if source else ""
+    origin = f'계획일은 <a href="{escape(source["url"])}">{escape(source["label"])}</a>에 적힌 화면별 일정입니다. ' if source else ""
+    origin += escape(status.progress["schedule_note"]) + " " if status.progress.get("schedule_note") else ""
     lines.extend(['</tbody></table></div>', f'<p class="small-note">{origin}실제 날짜는 Git 기록 기준이며, 완료는 화면이 처음 동작한 날입니다. 이후에도 다듬는 작업은 이어집니다. 새 계획일은 <a href="{REPO_URL}/blob/main/doc_for_ai/progress.json">progress.json</a>에 적습니다.</p>', '</section>'])
     return lines
 
