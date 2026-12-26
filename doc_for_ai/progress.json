@@ -1,7 +1,7 @@
 {
   "안내": "대시보드의 분야별 진행률과 일정은 이 파일로 만든다. 끝난 항목은 done을 true로, 날짜는 YYYY-MM-DD로 적고 main에 푸시하면 자동 반영된다. plan_start·plan_end는 팀이 정한 계획일만 적는다(추정 금지). 날짜 대신 순서만 정했으면 plan_note에 적는다.",
   "reviewed": "2026-12-27",
-  "summary": "게임 화면은 서버 없이 도는 시험판까지 만들었습니다. 엔진 개발이 끝나면 서버 셋팅을 시작하고, 전체 완료 예정일은 1월 8일입니다.",
+  "summary": "게임 화면은 서버 없이 도는 시험판까지 만들었습니다. 엔진은 12월 31일까지 마무리하고, 서버 셋팅과 앱 포팅을 거쳐 1월 8일에 완료할 예정입니다.",
   "areas": [
     {"name": "기획", "bars": [
       {"metric": "기획 화면 규칙 기재", "label": "화면 기획"},
@@ -20,6 +20,7 @@
       {"label": "게임과 서버 연결", "items": [["#1 타이틀", false], ["#2 로비", false], ["#2-1 사원증", false], ["#2-2 락커룸", false], ["#2-3 근무 브리핑", false], ["#2-4 탕비실", false], ["#2-5 랭킹", false], ["#3 물류대통", false], ["#4 출고", false], ["#5 분류", false], ["일시정지", false], ["#6 근무 결과", false]]},
       {"label": "실제 확인", "items": [["정산 끊김 복구", false], ["Android 실기기", false], ["실제 플레이 난이도", false]]}]},
     {"name": "출시 준비", "bars": [
+      {"label": "앱 포팅(Android)", "items": [["세로 화면·모바일 화면 설정", true], ["Android 내보내기 설정", false], ["앱 아이콘·패키지 이름", false], ["시험용 앱(APK) 빌드", false], ["서명 키·출시용 앱(AAB)", false]]},
       {"label": "AdMob 설정", "items": [["앱 등록", true], ["광고 단위 2개", true], ["서버 인증 주소", true], ["앱에 광고 연결", false], ["광고 시청 후 지급 확인", false]]},
       {"label": "스토어·정책", "items": [["대상 연령 결정", true], ["Play Console 연령 신고", false], ["이용 등급 설문", false], ["개인정보 동의", false], ["정식 로그인 방식", false]]}]}
   ],
@@ -30,17 +31,19 @@
     {"name": "랭킹·물류대통 디자인 수정", "owner": "디자인", "plan_start": "2026-12-20", "plan_end": "2026-12-20", "start": "2026-12-18", "end": "2026-12-20"},
     {"name": "랭킹·물류대통 개발", "owner": "엔진", "plan_start": "2026-12-24", "plan_end": "2026-12-24", "start": "2026-12-20", "end": "2026-12-20"},
     {"name": "분류·출고·정산 화면", "owner": "엔진", "plan_start": "2026-12-23", "plan_end": "2026-12-28", "start": "2026-12-22", "end": "2026-12-23"},
-    {"name": "엔진 마무리(수정 이미지·광고·보너스 버튼)", "owner": "엔진", "plan_start": null, "plan_end": null, "start": null, "end": null},
-    {"name": "서버 셋팅·게임 연결", "owner": "개발·엔진", "plan_start": null, "plan_end": null, "start": null, "end": null, "plan_note": "엔진 개발 완료 후"},
     {"name": "API 서버 개발·배포", "owner": "개발·총괄", "plan_start": null, "plan_end": null, "start": "2026-12-22", "end": "2026-12-27", "plan_note": "먼저 진행한 작업"},
     {"name": "DB 설계·구축", "owner": "개발·총괄", "plan_start": null, "plan_end": null, "start": "2026-12-22", "end": "2026-12-27", "plan_note": "먼저 진행한 작업"},
-    {"name": "AdMob 설정(광고)", "owner": "개발·총괄", "plan_start": null, "plan_end": null, "start": "2026-12-26", "end": null},
+    {"name": "AdMob 등록·서버 인증", "owner": "개발·총괄", "plan_start": null, "plan_end": null, "start": "2026-12-26", "end": "2026-12-27", "plan_note": "먼저 진행한 작업"},
     {"name": "현황 문서·대시보드", "owner": "개발·총괄", "plan_start": null, "plan_end": null, "start": "2026-12-22", "end": null, "plan_note": "계속 진행"},
     {"name": "수치 확정", "owner": "기획", "plan_start": null, "plan_end": null, "start": "2026-12-23", "end": null},
-    {"name": "Android 실기기 시험", "owner": "개발", "plan_start": null, "plan_end": null, "start": null, "end": null},
-    {"name": "스토어 등록·등급 설문", "owner": "개발", "plan_start": null, "plan_end": null, "start": null, "end": null},
+    {"name": "엔진 마무리(수정 이미지·보너스 버튼)", "owner": "엔진", "plan_start": null, "plan_end": "2026-12-31", "start": "2026-12-23", "end": null},
+    {"name": "서버 셋팅·게임 연결", "owner": "개발·엔진", "plan_start": null, "plan_end": null, "start": null, "end": null, "plan_note": "엔진 마무리 후"},
+    {"name": "앱 포팅(Android 빌드)", "owner": "개발·엔진", "plan_start": null, "plan_end": null, "start": null, "end": null, "plan_note": "엔진 마무리 후"},
+    {"name": "앱에 광고 연결·지급 확인", "owner": "엔진·개발", "plan_start": null, "plan_end": null, "start": null, "end": null, "plan_note": "앱 포팅 후"},
+    {"name": "Android 실기기 시험", "owner": "개발", "plan_start": null, "plan_end": null, "start": null, "end": null, "plan_note": "서버·광고 연결 후"},
+    {"name": "스토어 등록·등급 설문", "owner": "개발", "plan_start": null, "plan_end": null, "start": null, "end": null, "plan_note": "실기기 시험 후"},
     {"name": "전체 완료", "owner": "전체", "plan_start": "2027-01-08", "plan_end": "2027-01-08", "start": null, "end": null}
   ],
-  "schedule_note": "전체 완료 예정일은 2026-12-27에 정했습니다. 개발·총괄은 API 서버, DB, AdMob 설정, 현황 문서를 맡습니다.",
+  "schedule_note": "엔진 마무리(12/31)와 전체 완료(1/8) 예정일은 2026-12-27에 정했습니다. 개발·총괄은 API 서버, DB, AdMob 설정, 현황 문서를 맡습니다.",
   "schedule_source": {"label": "2026-12-18 엔진 문서", "url": "https://github.com/codyssey-prj-games/game_logis/blob/fbbb102/engine/docs/SCREEN_FLOW.md"}
 }

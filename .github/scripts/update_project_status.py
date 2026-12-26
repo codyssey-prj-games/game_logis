@@ -290,7 +290,13 @@ def schedule_summary(rows, today):
     late = sum(schedule_state(row, today)[0] == "late" for row in planned)
     text = (f"계획일이 있는 {len(planned)}단계 중 {sum(bool(row['end']) for row in planned)}단계를 마쳤고, "
             + (f"{late}단계가 늦었습니다." if late else "늦은 단계는 없습니다.")) if planned else "계획일이 있는 단계가 없습니다."
-    return text + (f" 날짜를 정해야 할 단계가 {unplanned}개 남았습니다." if unplanned else "")
+    waiting = sum(not row["plan_end"] and not row["start"] and not row["end"] and bool(row.get("plan_note")) for row in rows)
+    return (text + (f" 순서만 정하고 날짜는 아직인 단계가 {waiting}개입니다." if waiting else "")
+            + (f" 날짜를 정해야 할 단계가 {unplanned}개 남았습니다." if unplanned else ""))
+
+
+def schedule_group(row):
+    return "끝난 일" if row["end"] else "지금 하는 일" if row["start"] else "앞으로 할 일"
 
 
 def plan_text(row):
@@ -306,6 +312,8 @@ def period(start, end):
         return ""
     if start and not end:
         return f"{short(start)} ~"
+    if end and not start:
+        return f"~ {short(end)}"
     return short(end) if start in (None, end) else f"{short(start)} ~ {short(end)}"
 
 
@@ -354,9 +362,9 @@ def render_markdown(status):
     if rows:
         today = date.fromisoformat(status.source.date[:10])
         lines.extend(["### 일정", "", schedule_summary(rows, today) + (f" 계획일은 [{status.progress['schedule_source']['label']}]({status.progress['schedule_source']['url']}) 기준이다." if status.progress.get("schedule_source") else "") + (" " + status.progress["schedule_note"] if status.progress.get("schedule_note") else ""), "",
-                      "| 단계 | 담당 | 계획 | 실제 | 상태 |", "|---|---|---|---|---|"])
-        for row in rows:
-            lines.append(f"| {row['name']} | {row['owner']} | {plan_text(row)} | {period(row['start'], row['end']) or '-'} | {schedule_state(row, today)[1]} |")
+                      "| 순서 | 단계 | 담당 | 계획 | 실제 | 상태 |", "|---:|---|---|---|---|---|"])
+        for number, row in enumerate(rows, 1):
+            lines.append(f"| {number} | {row['name']} | {row['owner']} | {plan_text(row)} | {period(row['start'], row['end']) or '-'} | {schedule_state(row, today)[1]} |")
         lines.append("")
     lines.extend(["### 역할별 최근 작업", "",
              "| 역할 | 최근 변경 | 주요 변경 파일 | 진척도 |",
@@ -416,7 +424,11 @@ def render_schedule_html(status):
              '<p class="legend"><span><i class="k plan"></i>계획</span><span><i class="k real"></i>실제</span><span><i class="k now"></i>기준일</span></p>',
              '<div class="table-wrap"><table class="plan-table"><thead><tr><th>단계</th><th>담당</th><th>계획</th><th>실제</th><th>상태</th>'
              f'<th class="track-head"><span>{short(first.isoformat())}</span><span>{short(last.isoformat())}</span></th></tr></thead><tbody>']
-    for row in rows:
+    group = None
+    for number, row in enumerate(rows, 1):
+        if schedule_group(row) != group:
+            group = schedule_group(row)
+            lines.append(f'<tr class="group"><th colspan="6" scope="colgroup">{group}</th></tr>')
         kind, label = schedule_state(row, today)
         track = ""
         if row["plan_end"]:
@@ -426,7 +438,7 @@ def render_schedule_html(status):
         planned = escape(plan_text(row))
         if planned == "날짜 미정":
             planned = f'<span class="missing">{planned}</span>'
-        lines.append(f'<tr><th scope="row">{escape(row["name"])}</th><td>{escape(row["owner"])}</td><td>{planned}</td><td>{period(row["start"], row["end"]) or "-"}</td>'
+        lines.append(f'<tr><th scope="row">{number}. {escape(row["name"])}</th><td>{escape(row["owner"])}</td><td>{planned}</td><td>{period(row["start"], row["end"]) or "-"}</td>'
                      f'<td><span class="state {kind}">{label}</span></td><td><div class="track">{track}<i class="now" style="left:{100 * ((today - first).days + 1) / span:.2f}%"></i></div></td></tr>')
     source = status.progress.get("schedule_source")
     origin = f'계획일은 <a href="{escape(source["url"])}">{escape(source["label"])}</a>에 적힌 화면별 일정입니다. ' if source else ""

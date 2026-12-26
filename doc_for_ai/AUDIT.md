@@ -120,5 +120,5 @@
 ## 2026-12-27 · 대시보드 구조 변경
 
 - 대시보드를 현황·일정·광고·이용 연령·화면별 상세·게임성 탭으로 나눴다. 분야별 진행률과 일정은 [progress.json](progress.json)과 자동 집계 스크립트로 만든다.
-- 작업을 끝낸 역할은 `progress.json`의 해당 항목을 `done: true`로 바꾸고 일정의 `start`·`end`에 실제 날짜를 적는다. 계획일(`plan_start`·`plan_end`)은 팀이 정한 날짜만 적는다. 화면별 계획일은 12/22에 정리된 엔진 문서(`fbbb102:engine/docs/SCREEN_FLOW.md`)에서 되살렸다. 서버 셋팅은 엔진 개발이 끝난 뒤 시작하고 전체 완료 예정일은 2027-01-08이다(2026-12-27 사용자 확인). Android 실기기 시험과 스토어 등록·등급 설문은 개발 담당이 맡는다.
+- 작업을 끝낸 역할은 `progress.json`의 해당 항목을 `done: true`로 바꾸고 일정의 `start`·`end`에 실제 날짜를 적는다. 계획일(`plan_start`·`plan_end`)은 팀이 정한 날짜만 적는다. 화면별 계획일은 12/22에 정리된 엔진 문서(`fbbb102:engine/docs/SCREEN_FLOW.md`)에서 되살렸다. 서버 셋팅은 엔진 개발이 끝난 뒤 시작하고 엔진 마무리 예정일은 2026-12-31, 전체 완료 예정일은 2027-01-08이다(2026-12-27 사용자 확인). Android 실기기 시험과 스토어 등록·등급 설문은 개발 담당이 맡는다. 일정은 진행 순서로 배열하고 앱 포팅(Android 내보내기 설정·APK·AAB)을 추가했다. `engine/export_presets.cfg`가 없고 APK/AAB는 아직 만들지 않았다.
 - 이슈 목록은 `dashboard.html`의 `#issues`에서 고친다. 판정 근거는 계속 [GAME_LOGIC.md](GAME_LOGIC.md)가 기준이다.

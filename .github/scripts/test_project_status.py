@@ -119,6 +119,7 @@ if(shiftMatch){switch(action){case "finish": return finish();}}
         )
         for dates, kind, label in cases:
             self.assertEqual(schedule_state(dates, today), (kind, label))
+        self.assertIn("날짜는 아직인 단계가 1개", schedule_summary([row(), row(plan_note="엔진 완료 후")], today))
         self.assertIn("정해야 할 단계가 1개", schedule_summary([row(), row(plan_note="엔진 완료 후")], today))
         self.assertIn("2단계 중 1단계를 마쳤고, 1단계가 늦었습니다", schedule_summary([cases[1][0], cases[3][0]], today))
 
