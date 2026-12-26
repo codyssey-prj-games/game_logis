@@ -5,7 +5,8 @@ import {call,ok,fail,name,invite,remote,wait} from "./client.mjs";
 
 test("free-plan Worker and D1: account, screens, atomic economy, replay, and idempotent settlement",{timeout:90000},async()=>{
   assert.equal(ok(await call("/health")).ok,true);
-  assert.equal(ok(await call("/v1/bootstrap")).session.authenticated,false);
+  const boot=ok(await call("/v1/bootstrap"));
+  assert.equal(boot.session.authenticated,false);
   fail(await call("/v1/lobby"),401,"AUTH_REQUIRED");
   const credential=randomBytes(32).toString("base64url"),authKey=randomUUID();
   const authBody={provider:"guest",credential,platform:"android",invite};
@@ -50,14 +51,19 @@ test("free-plan Worker and D1: account, screens, atomic economy, replay, and ide
   fail(await call("/v1/pantry/purchases",{token,body:{revision:p.revision,product_id:"snack-4"}}),422,"INSUFFICIENT_FUNDS");
 
   const requestAd=await call("/v1/rest/requests",{token,body:{revision:p.revision,selected_reward_hp_u:100000}});
-  if(!remote&&requestAd.status===200){
+  if(boot.features.test_ads){
     const ad=ok(requestAd);
-    fail(await call("/v1/rest/claim",{token,body:{claim_id:ad.claim_id,provider_verification:"fake"}}),422,"AD_NOT_VERIFIED");
+    fail(await call("/v1/rest/claim",{token,body:{claim_id:ad.claim_id,provider_verification:"fake"}}),409,"AD_PENDING");
     const adKey=randomUUID(),claim={claim_id:ad.claim_id,provider_verification:"local-test-only"};
     p=ok(await call("/v1/rest/claim",{token,body:claim,key:adKey})).player;
     assert.equal(p.health_u,900000);
     assert.equal(ok(await call("/v1/rest/claim",{token,body:claim,key:adKey})).player.revision,p.revision);
     fail(await call("/v1/rest/claim",{token,body:claim}),422,"AD_NOT_VERIFIED");
+  }else if(boot.features.ads.rest){
+    // 실제 광고 설정: Google 신호 없이는 지급하지 않는다.
+    const ad=ok(requestAd);p=ad.player;
+    assert.equal(ad.verification_mode,"admob");
+    fail(await call("/v1/ads/claim",{token,body:{claim_id:ad.claim_id,provider_verification:"local-test-only"}}),409,"AD_PENDING");
   }else fail(requestAd,422,"AD_NOT_CONFIGURED");
   const prepare=async()=>{
     const b=ok(await call("/v1/briefing",{token}));

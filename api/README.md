@@ -1,6 +1,6 @@
 # 물류왕 API · Cloudflare 무료 운영 시험 서버
 
-**Cloudflare Free 배포 완료** · API 25개 경로 · 원격 게임 테이블 23개 · Godot HTTP 연동 대기
+**Cloudflare Free 배포 완료** · API 28개 경로(조회 12, 변경 16) · 원격 게임 테이블 24개 · Godot HTTP 연동 대기
 
 **시험 API** `https://logis-api-trial.smong2.workers.dev/v1` · [서버 상태](https://logis-api-trial.smong2.workers.dev/health) · [초기 데이터](https://logis-api-trial.smong2.workers.dev/v1/bootstrap?platform=android&build=1)
 
@@ -17,7 +17,7 @@
 | 근무 정산·누적·랭킹 | 서버 replay에서 급여·체력 산출. 시험 성장 Lv.2~5, Lv.6 도전 규칙 대기 |
 | 통합 근무 | 분류 20+20 → 출고 40 → 잔업 → 정산 1회. 원격 검증 완료 |
 | 성장 네 갈래 | L08 정책 대기 |
-| 광고 | 요청/검증 경로 구현. 실제 광고 제공자 검증 미연결. 로컬 시험만 모의 보상 |
+| 광고 | AdMob 서버 검증, 휴식·결과 보너스 지급 배포됨(Android 광고 단위 2개). 실제 AdMob 신호 확인 대기 |
 | Cloudflare 원격 | Workers Free `logis-api-trial` · D1 `logis-db` (APAC) · 바인딩 `DB` |
 
 로컬과 원격의 시험 규칙은 `trial-api-2026-12-24-3`(Plan v2.11 + 통합 근무 + 분류 속도 하한)이다. 이전 버전으로 시작한 근무는 그 버전으로 정산한다. 신규 게스트의 체력 75%, 잔고 1,200원, G00은 엔진 Mock의 시험값이며 서버에서 지급한다. 시험 출고는 중립 도크 01/02를 사용하고, 도크 확장(L20)은 승인 후 연결한다. 공개 출시용 최종 규칙은 아니다.
@@ -74,6 +74,8 @@ Wrangler 4.171.0/로컬 D1의 실제 batch meta를 확인한 값이다. 원격 C
 
 2026-12-24 마지막 결과 찾기: `/v1/lobby`의 `last_result`에 `shift_id`를 추가해 Worker `e6d484f2-f373-4146-81c0-da905effc64c`로 배포했다. migration은 없으며 로컬·원격 시험 모두 통과했다.
 
+2026-12-26 AdMob 보상형 광고: 로컬 DB에 `0006`을 적용해 전체 시험 13건 통과(약 35초). 시험용 키로 서명·위조·변조·중복·횟수를 확인했고 자정 넘김은 DB 날짜를 바꿔 확인했다. 이어서 12-27 원격에 `0006`을 적용하고 Worker `669d9502-b38c-4f21-8397-27ca7b905029`를 배포했다. 원격 시험은 12건 통과, 서명 시험 1건은 로컬 전용이라 건너뛰었다(약 59초). 배포 직후 몇 초간 이전 버전 응답과 연결 거부가 있었고 재실행에서 통과했다. 실제 AdMob 신호와 보너스 하루 3회 상한은 미확인.
+
 ## 로컬 실행
 
 Node.js 22 이상 및 npm 권장. 프로젝트는 고정 Wrangler/TypeScript 의존성과 D1 migration을 포함한다.
@@ -86,7 +88,7 @@ npm run db:local
 npm run dev
 ```
 
-로컬 접속: `http://127.0.0.1:8787/health`, `GET /v1/bootstrap?platform=android&build=1`. `npm run test:rules`는 서버 없이 규칙만 검사한다. 별도 터미널에서 `npm test`로 전체 테스트 실행. 약 30초 걸리며 다른 테스트 계정을 생성하므로 오직 로컬/시험 DB에서만 실행한다. 로컬 광고까지 검사하려면 `npx wrangler dev --local --var TEST_ADS:true --var LOGIS_D1_METRICS:true`로 서버를 실행한다.
+로컬 접속: `http://127.0.0.1:8787/health`, `GET /v1/bootstrap?platform=android&build=1`. `npm run test:rules`는 서버 없이 규칙만 검사한다. 별도 터미널에서 `npm test`로 전체 테스트 실행. 약 30초 걸리며 다른 테스트 계정을 생성하므로 오직 로컬/시험 DB에서만 실행한다. 로컬 광고까지 검사하려면 `npx wrangler dev --local --var TEST_ADS:true --var LOGIS_D1_METRICS:true --var ADMOB_KEYS_URL:http://127.0.0.1:8798/`로 서버를 실행하고 시험에 `LOGIS_TEST_ADMOB=1`을 준다.
 
 ## 원격 시험 서버와 재검증
 
@@ -143,10 +145,11 @@ npm run deploy:trial
 | src/game.ts | 시험 분류/출고 결정적 생성·판정·정산 계산 |
 | src/shift.ts | 근무 상태·체크포인트·정산 저장 |
 | migrations/ | 24개 테이블 및 버전별 seed SQL |
+| tests/ads.mjs | 광고 서명 검증·지급 시험. 시험 키 주소를 준 로컬 서버에서 전체 실행 |
 | scripts/clean-test-accounts.mjs | 원격 시험이 만든 계정과 연결 기록 삭제 |
 | tests/rules.mjs | 규칙 버전별 판정 단위 시험 |
 | tests/integration.mjs, water.mjs | Worker+D1 end-to-end 검증. 공용 호출은 client.mjs |
 
 ## 미결 항목
 
-실제 OAuth/플랫폼 로그인(L18), 광고 SDK 서버 인증(L14), 노선/승급(L08/L20), 가속·폭주 이벤트, 장비 미정 수치·정산 보존 정책, 엔진 실제 게임 이벤트 계약 및 Cloudflare 원격 CPU/할당량 실측이 남아 있다. 공개 출시 승인 전에 기획의 승인 버전으로 시험 수치와 시제품 이벤트 규칙을 교체해야 한다.
+실제 OAuth/플랫폼 로그인(L18), 노선/승급(L08/L20), 가속·폭주 이벤트, 장비 미정 수치·정산 보존 정책, 엔진 실제 게임 이벤트 계약 및 Cloudflare 원격 CPU/할당량 실측이 남아 있다. 공개 출시 승인 전에 기획의 승인 버전으로 시험 수치와 시제품 이벤트 규칙을 교체해야 한다.

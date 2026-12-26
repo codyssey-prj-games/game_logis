@@ -4,6 +4,7 @@ import {
   checkRevision, nextPlayer, commit, health, wallet, kstDay, kstWeek, resetAt
 } from "./db";
 import { WATER_STEPS_U } from "./rules";
+import { adUsage, adsEnabled, REST_LIMIT, REST_OPTIONS_U } from "./ads";
 
 export interface Gear {
   gear_id: string;
@@ -195,17 +196,13 @@ async function waterUsage(db:Database,p:Player,day:string) {
   const row=await first<{used_count:number}>(db,"SELECT used_count FROM water_daily_usage WHERE player_id=? AND day_kst=?",p.player_id,day);
   return row?.used_count??0;
 }
-async function adUsage(db:Database,p:Player,day:string) {
-  const row=await first<{used_count:number}>(db,"SELECT used_count FROM ad_daily_usage WHERE player_id=? AND day_kst=?",p.player_id,day);
-  return row?.used_count??0;
-}
 export async function pantry(env:Env,p:Player) {
   const db=env.DB, day=kstDay();
-  const [list,used,waterUsed,active]=await Promise.all([products(db),adUsage(db,p,day),waterUsage(db,p,day),openShift(db,p.player_id)]);
+  const [list,used,waterUsed,active]=await Promise.all([products(db),adUsage(db,p,"rest",day),waterUsage(db,p,day),openShift(db,p.player_id)]);
   return {player:snapshot(p),products:list.map(s=>{
     const reason=active?"SHIFT_LOCKED":snackReason(p,s,waterUsed);
     return {id:s.product_id,name:s.name,asset_id:s.asset_id,group:s.category,price_krw:s.price_krw,gain_hp_u:gain(p,s,waterUsed),alcohol:Boolean(s.alcohol),available:reason===null,blocked_reason:reason};
-  }),filters:["all","basic","alcohol_and_side","comic"],water:{steps_hp_u:WATER_STEPS_U,cap_hp_u:WATER_HP,remaining:Math.max(0,WATER_STEPS_U.length-waterUsed),reset_at:resetAt(day)},rest:{options_hp_u:[100000,300000],remaining:5-used,reset_at:resetAt(day),available:env.TEST_ADS==="true"&&!active&&p.health_u<MAX_HP&&used<5},pending_operations:[]};
+  }),filters:["all","basic","alcohol_and_side","comic"],water:{steps_hp_u:WATER_STEPS_U,cap_hp_u:WATER_HP,remaining:Math.max(0,WATER_STEPS_U.length-waterUsed),reset_at:resetAt(day)},rest:{options_hp_u:REST_OPTIONS_U,remaining:Math.max(0,REST_LIMIT-used),reset_at:resetAt(day),available:adsEnabled(env,"rest")&&!active&&p.health_u<MAX_HP&&used<REST_LIMIT},pending_operations:[]};
 }
 export async function buySnack(c:Change) {
   checkRevision(c);await ensureUnlocked(c.db,c.player.player_id);
@@ -219,33 +216,6 @@ export async function buySnack(c:Change) {
   const writes=[wallet(c,next,"snack",-s.price_krw),health(c,next,"snack")];
   if(s.water) writes.push(stmt(c.db,"INSERT INTO water_daily_usage VALUES(?,?,1) ON CONFLICT(player_id,day_kst) DO UPDATE SET used_count=used_count+1",c.player.player_id,day));
   return commit(c,next,{operation_id:c.key,product_id:id,before_hp_u:c.player.health_u,after_hp_u:next.health_u,spent_krw:s.price_krw,alcohol:Boolean(s.alcohol),water_remaining:s.water?WATER_STEPS_U.length-waterUsed-1:null},writes);
-}
-export async function restRequest(env:Env,c:Change) {
-  if (env.TEST_ADS!=="true") reject(422,"AD_NOT_CONFIGURED","실제 광고 검증 제공자가 설정되지 않았습니다.");
-  checkRevision(c);await ensureUnlocked(c.db,c.player.player_id);
-  const selected=integer(c.body.selected_reward_hp_u,"selected_reward_hp_u");
-  if (![100000,300000].includes(selected)) reject(422,"INVALID_REQUEST","광고 회복량을 선택해 주세요.");
-  const day=kstDay();
-  if(c.player.health_u>=MAX_HP) reject(422,"FULL_HEALTH","체력이 최대입니다.");
-  if(await adUsage(c.db,c.player,day)>=5) reject(422,"AD_LIMIT","오늘의 광고 보상을 모두 받았습니다.");
-  const id=crypto.randomUUID();
-  return commit(c,nextPlayer(c.player),{claim_id:id,status:"pending",verification_mode:"test"},[stmt(c.db,"INSERT INTO ad_claims VALUES(?,NULL,?,?,'pending',?,?)",id,c.player.player_id,selected,c.time,day)]);
-}
-export async function restClaim(env:Env,c:Change) {
-  if(env.TEST_ADS!=="true"||c.body.provider_verification!=="local-test-only") reject(422,"AD_NOT_VERIFIED","광고 검증이 완료되지 않았습니다.");
-  await ensureUnlocked(c.db,c.player.player_id);
-  const id=str(c.body.claim_id,"claim_id");
-  const claim=await first<{selected_gain_u:number, day_kst:string, status:string}>(c.db,"SELECT selected_gain_u,day_kst,status FROM ad_claims WHERE claim_id=? AND player_id=?",id,c.player.player_id);
-  if(!claim||claim.status!=="pending"||claim.day_kst!==kstDay()) reject(422,"AD_NOT_VERIFIED","처리 가능한 광고 요청이 없습니다.");
-  const used=await adUsage(c.db,c.player,claim.day_kst);
-  if(used>=5) reject(422,"AD_LIMIT","오늘의 광고 보상을 모두 받았습니다.");
-  if(c.player.health_u===MAX_HP) reject(422,"FULL_HEALTH","체력이 최대입니다.");
-  const next=nextPlayer(c.player,{health_u:Math.min(MAX_HP,c.player.health_u+claim.selected_gain_u)});
-  return commit(c,next,{claim_id:id,status:"verified",before_hp_u:c.player.health_u,after_hp_u:next.health_u,remaining:4-used},[
-    stmt(c.db,"UPDATE ad_claims SET status='verified',provider_event_id=? WHERE claim_id=?", "test:"+id,id),
-    stmt(c.db,"INSERT INTO ad_daily_usage VALUES(?,?,1) ON CONFLICT(player_id,day_kst) DO UPDATE SET used_count=used_count+1",c.player.player_id,claim.day_kst),
-    health(c,next,"rest")
-  ]);
 }
 interface RankRow {
  player_id:string; nickname:string; level:number; metric_value:number; sort_metric:number; misses:number; achieved_at:string;

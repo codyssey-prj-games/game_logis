@@ -1,7 +1,8 @@
 # 물류왕 · API / 저장 / DB 한눈에 보기
 
 > **개발 계약 v1 초안 · 2026-12-24**  
-> Cloudflare Free 배포 완료 · API 25개(조회 11, 변경 14) · 원격 D1 게임 테이블 24개 · 저장·재로그인 검증 통과  
+> Cloudflare Free 배포 완료 · 원격 API 28개(조회 12, 변경 16) · 원격 D1 게임 테이블 24개 · 저장·재로그인 검증 통과
+>
 > v2.11 시험값·물 하루 3회는 원격 배포·검증 완료(2026-12-24)
 >
 > 시험 주소 `https://logis-api-trial.smong2.workers.dev/v1` · [상태 확인](https://logis-api-trial.smong2.workers.dev/health) · [초기 데이터](https://logis-api-trial.smong2.workers.dev/v1/bootstrap)
@@ -42,7 +43,9 @@
 | #2-2 장비 장착/해제 | `/gear/equipment` | revision, equipped_ids → effects, player |
 | #2-4 간식 구매 | `/pantry/purchases` | revision, product_id → before_hp_u, after_hp_u, spent_krw, alcohol, water_remaining, player |
 | #2-4 휴식 광고 요청 | `/rest/requests` | revision, selected_reward_hp_u → claim_id, status |
-| #2-4 휴식 광고 보상 | `/rest/claim` | claim_id, provider_verification → player, before/after, remaining |
+| #2-4 휴식 광고 보상 | `/rest/claim` | claim_id → player, before/after, remaining |
+| #6 결과 보너스 광고 요청 | `/shifts/{id}/bonus` | revision → claim_id, custom_data, reward |
+| #6·#2 광고 보상 받기(공통) | `/ads/claim` | claim_id → player, reward_krw, remaining |
 | #2-3 준비 | `/shifts/prepare` | offer_id, revision → shift_id, config, prepared |
 | #2-3 카운트다운 끝 | `/shifts/{id}/start` | 준비 식별값, revision → active, started_at, player, checkpoint |
 | #2-3 준비 취소 | `/shifts/{id}/cancel` | reason → cancelled, player |
@@ -62,7 +65,7 @@
 
 공통 단위는 원(정수), ms(정수), 체력 0.0001%p(정수), UTC 타임스탬프다. 예: health_u 750000 = 75%. 모든 변경 요청은 같은 요청의 멱등 key와 최신 revision/seq를 보낸다. 무응답 때는 같은 key를 조회한다. 서버의 최신 player를 적용한다.
 
-현재 API는 단독 30초 근무, 통합 120초 근무와 중립 도크 01/02를 판정하며 실제 광고는 정책 대기 상태다. 노선 개선안 L20이 승인되면 기존 route/target의 ID, 도크 개수 및 판정 이벤트를 규칙 버전에 반영해야 한다. 현재 계약 경로와 화면 매핑은 유지하는 것을 기본안으로 한다.
+현재 API는 단독 30초 근무, 통합 120초 근무와 중립 도크 01/02를 판정한다. 광고는 AdMob 보상형 두 종류(휴식, 결과 보너스)가 배포됐고 실제 AdMob 신호 확인이 남았다. Google은 `GET /ads/admob/callback`으로 시청 완료를 알린다. 노선 개선안 L20이 승인되면 기존 route/target의 ID, 도크 개수 및 판정 이벤트를 규칙 버전에 반영해야 한다. 현재 계약 경로와 화면 매핑은 유지하는 것을 기본안으로 한다.
 
 ## 2. 저장은 어디서, 언제 하는가?
 
@@ -123,7 +126,7 @@ flowchart LR
 | 거래 | `wallet_ledger` | 모든 잔고 증감 원장 |
 | 거래 | `health_ledger` | 체력 증감과 출처·전후 값 |
 | 거래 | `gear_purchases` | 유료 장비 구매·환불 이력, 구매왕 집계 원천 |
-| 광고 | `ad_claims` | 광고 검증 요청·공급자 이벤트 ID·상태 |
+| 광고 | `ad_claims` | 광고 종류·검증 요청·공급자 이벤트 ID·확인/지급 시각 |
 | 광고 | `ad_daily_usage` | 계정별 당일 광고 사용 횟수 |
 | 회복 | `water_daily_usage` | 계정별 당일 무료 물 횟수 |
 | 메인게임 | `shifts` | 근무 ID, 상태, 고정 config, 승인 seq, checkpoint |

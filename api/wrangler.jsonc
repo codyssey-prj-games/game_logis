@@ -7,6 +7,8 @@
   "vars": {
     "TRIAL_MODE": "true",
     "TEST_ADS": "false",
+    "ADMOB_REST_UNITS": "8933253942",
+    "ADMOB_BONUS_UNITS": "7594929579",
     "ALLOWED_ORIGINS": ""
   },
   "d1_databases": [

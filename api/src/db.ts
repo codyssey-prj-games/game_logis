@@ -19,6 +19,11 @@ export interface Env {
   TRIAL_MODE?: string;
   TEST_ADS?: string;
   TRIAL_INVITE?: string;
+  /** AdMob 광고 단위의 숫자 ID. Android와 iOS를 쉼표로 나눈다. 비어 있으면 그 광고를 잠근다. */
+  ADMOB_REST_UNITS?: string;
+  ADMOB_BONUS_UNITS?: string;
+  /** 로컬 시험에서만 쓰는 공개키 주소. */
+  ADMOB_KEYS_URL?: string;
   LOGIS_D1_METRICS?: string;
   ALLOWED_ORIGINS?: string;
 }

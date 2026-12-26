@@ -78,7 +78,7 @@ Idempotency-Key: <UUID v4>
 | #2-1 사원증 · `badge.gd`, `main.gd` | `/badge` → photos, promotion, player, download_url(없으면 QR 비활성) | `/players/profile` {revision,name 또는 photo_id} |
 | #2-2 장비 · `locker.gd` | `/locker` → items, slot_limit, effects, owned_ids, player | `/gear/purchases` {revision,item_id}, `/gear/equipment` {revision,equipped_ids} (최종 배열) |
 | #2-3 브리핑 · `brief.gd` | `/briefing` → offer, boss, can_start, blocked_reason, player | `/shifts/prepare`, `/shifts/{id}/start`, `/shifts/{id}/cancel` |
-| #2-4 탕비실 · `pantry.gd` | `/pantry` → products, filters, water(남은 횟수·단계 회복량), rest, player | `/pantry/purchases` {revision,product_id}, `/rest/requests`, `/rest/claim`(원격 광고 잠금) |
+| #2-4 탕비실 · `pantry.gd` | `/pantry` → products, filters, water(남은 횟수·단계 회복량), rest, player | `/pantry/purchases` {revision,product_id}, `/rest/requests`, `/ads/claim`([광고 순서](#광고-연동)) |
 | #2-5 랭킹 · `ranking.gd` | `/rankings?category=delivery&period=weekly` → top3, rows, my_rank, next_cursor | 탭/기간/더보기 GET |
 | #3 성장 · `growth.gd` | `/growth` → player, promotion, branches, policy_status | 시험 branches는 빈 배열, 미결 표시 |
 | #4 출고 / #5 분류 · 신규 씬 | `/shifts/{id}` → shift(설정/체크포인트), player | `/shifts/{id}/checkpoints`, `/finish`, `/abandon` (같은 shift 경로) |
@@ -173,6 +173,18 @@ flowchart TD
 
 직접 포기/중단은 `POST /v1/shifts/{id}/abandon`에 `{"from_seq":4,"events":[],"reason":"gave_up"}` 또는 `interrupted`. 결과/급여 미지급, 기존 체력·술 소모 유지. 이미 종료 사유가 확정된 근무에 `FINISH_REQUIRED`가 나오면 동일한 미전송 이벤트를 보존하고 서버 ACK 기준으로 정상 finish를 복구한다.
 
+### 광고 연동
+
+1. 버튼은 `/bootstrap`의 `features.ads`와 `/pantry`의 `rest.available`, 결과 응답의 `bonus_ad.available`이 참일 때만 켠다. 사용자가 누르기 전에는 광고를 시작하지 않는다.
+2. 광고를 먼저 불러온다. 불러오지 못하면 서버에 요청하지 않고 "지금은 광고가 없어요"로 안내한다.
+3. `/rest/requests` 또는 `/shifts/{id}/bonus`를 호출하고, 응답의 `custom_data`를 `ServerSideVerificationOptions.custom_data`에 **광고를 보여주기 전에** 넣는다. `claim_id`는 기기에 저장한다. 닉네임이나 이메일은 넣지 않는다.
+4. 광고 중에는 소리와 입력을 멈춘다. 시청 완료 콜백을 받으면 `/ads/claim`을 부른다. `AD_PENDING`이면 1초, 2초, 4초 간격으로 다시 시도하고 "보상 확인 중"을 표시한다. 성공 응답 전에는 체력이나 잔고를 올리지 않는다.
+5. 중간에 닫으면 보상 없이 원래 화면으로 돌아간다.
+6. 앱을 다시 켜면 `/lobby`의 `unclaimed_ad_rewards`를 확인해 남은 보상을 `/ads/claim`으로 받는다.
+7. 보너스 버튼은 `급여 입금 확인 중` 화면과 직접 포기한 근무에는 표시하지 않는다. 문구에는 "게임 머니"라고 적는다.
+8. AdMob 앱 ID는 `ca-app-pub-3035062638914262~4581432627`(앱에 하나), 휴식 광고 단위는 `ca-app-pub-3035062638914262/8933253942`다. +10%p와 +30%p는 같은 광고 단위를 쓰고 회복량은 서버가 정한다. 결과 보너스 광고 단위는 `ca-app-pub-3035062638914262/7594929579`다. 모두 Android용이다.
+9. 개발 중에는 Google 시험용 광고 단위를 쓴다. 실제 광고를 직접 반복 시청하지 않는다.
+
 ## 5. 저장 및 재실행 순서
 
 | 로컬 내구 저장 | 서버 확정(D1) |
@@ -202,8 +214,8 @@ flowchart TD
 | ④ 복구 | 같은 POST 중복·응답 유실, 두 기기의 revision 경쟁, 앱 강제 종료, 오프라인 journal, 서버 확정값과 UI 일치 |
 | ⑤ 원격 최종 QA | API 담당의 로컬/원격 테스트와 엔진 실제 실행을 각각 확인하고 데이터 저장/결과를 비교. 시연 및 테스트 계정으로만 실행 |
 
-[API 통합 테스트](../tests/integration.mjs)는 25개 API 시험 범위의 HTTP/DB 검증 예제다. 분류 4묶음 20개, 첫 정상 정산 29,000원, 중복 지급 0건이 원격에서 확인됐다. 엔진 실행 검증은 별도 수행한다.
+[API 통합 테스트](../tests/integration.mjs)는 API 시험 범위의 HTTP/DB 검증 예제다. 분류 4묶음 20개, 첫 정상 정산 29,000원, 중복 지급 0건이 원격에서 확인됐다. 엔진 실행 검증은 별도 수행한다.
 
 완료 시 `engine/docs/TEST_REPORT.md`에 테스트 환경(Mock/local/remote), 규칙 버전, 검증 기기, 화면별 GET/POST, 결과/실패/미결 사항을 기록한다. 인증 값은 제외한다. [공통 AUDIT](../../doc_for_ai/AUDIT.md)에 전달할 변경·결과를 기록하고 API 필드/게임 정책 문제는 해당 담당에게 전달한다.
 
-현재 원격 시험은 단독·통합 근무, 게스트 인증, 시험 경제를 지원한다. 실광고·성장 갈래·정식 로그인은 후속 계약/정책 대상이다.
+현재 원격 시험은 단독·통합 근무, 게스트 인증, 시험 경제를 지원한다. AdMob 서버 검증은 배포됐고 실제 AdMob 신호 확인이 남았다. 성장 갈래·정식 로그인은 후속 계약/정책 대상이다.

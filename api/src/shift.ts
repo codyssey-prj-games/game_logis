@@ -1,7 +1,8 @@
-import { all, first, stmt, hash, stable, now, reject, str, integer, snapshot, Change, Database, Env, Player, Statement, RULE, RANKS, THRESHOLDS, WATER_HP, nextPlayer, commit, health, wallet, checkRevision, kstWeek } from "./db";
+import { all, first, stmt, hash, stable, now, reject, str, integer, snapshot, Change, Database, Env, Player, Statement, RULE, RANKS, THRESHOLDS, WATER_HP, nextPlayer, commit, health, wallet, checkRevision, kstDay, kstWeek, resetAt } from "./db";
 import { openShift, ensureUnlocked, gearList, effects, promotion, bestWrite } from "./account";
 import { Config, Checkpoint, Mode, initial, trialConfig, replay, finishReason, wages, validateEvents, schedule, activeBoxes, sortingBoards, modePlan, eventError } from "./game";
 import { rulesFor } from "./rules";
+import { adUsage, adsEnabled, bonusOffer, unclaimedRewards, BONUS } from "./ads";
 
 interface ShiftRow {
   shift_id:string;
@@ -145,21 +146,23 @@ function promotedLevel(p:Player,delivered:number) {
 async function resultRow(db:Database,id:string) {
   return first<{result_json:string,ranking_status:string}>(db,"SELECT result_json,ranking_status FROM shift_results WHERE shift_id=?",id);
 }
-export async function getResult(db:Database,p:Player,id:string) {
+export async function getResult(env:Env,p:Player,id:string) {
+  const db=env.DB;
   const row=await ownShift(db,p,id);
   const stored=await resultRow(db,id);
   const canContinue=row.status==="settled"||row.status==="abandoned"||row.status==="cancelled";
-  return {status:row.status,result:stored?JSON.parse(stored.result_json):null,player:snapshot(p),ranking_status:stored?.ranking_status??"pending",allowed_actions:canContinue?[p.health_u>=WATER_HP?"briefing":"pantry","ranking","lobby"]:["lobby"]};
+  return {status:row.status,result:stored?JSON.parse(stored.result_json):null,player:snapshot(p),ranking_status:stored?.ranking_status??"pending",bonus_ad:stored?await bonusOffer(env,db,p,id):null,allowed_actions:canContinue?[p.health_u>=WATER_HP?"briefing":"pantry","ranking","lobby"]:["lobby"]};
 }
-export async function finish(c:Change,id:string) {
+export async function finish(env:Env,c:Change,id:string) {
   const row=await ownShift(c.db,c.player,id);
   if(row.status==="settled"){
-    const {player: _snapshot, ...data}=await getResult(c.db,c.player,id);
+    const {player: _snapshot, ...data}=await getResult(env,c.player,id);
     return commit(c,c.player,data);
   }
   const {state,writes}=await collect(c,row,true);
   const config=readConfig(row),rules=rulesFor(row.rule_version);
   const reason=finishReason(config,rules,state,c.body.end_reason,wall(row),c.body.client_metrics);
+  const bonusUsed=await adUsage(c.db,c.player,"shift_bonus"),bonusReason=!adsEnabled(env,"shift_bonus")?"AD_NOT_CONFIGURED":bonusUsed>=BONUS.daily_limit?"AD_LIMIT":null;
   const resultId=crypto.randomUUID(), sums=wages(state,config,rules,c.player.completed_shifts);
   const cumulative=c.player.cumulative_delivered+state.delivered;
   const level=promotedLevel(c.player,cumulative);
@@ -184,11 +187,11 @@ export async function finish(c:Change,id:string) {
   }
   writes.push(shiftUpdate(c,row,state,"settled",reason),wallet(c,next,"shift_reward",sums.wages.total_krw));
   if(next.health_u!==c.player.health_u) writes.push(health(c,next,"shift_finish"));
-  return commit(c,next,{status:"settled",result,result_id:resultId,ranking_status:"ready",allowed_actions:[next.health_u>=WATER_HP?"briefing":"pantry","ranking","lobby"]},writes);
+  return commit(c,next,{status:"settled",result,result_id:resultId,ranking_status:"ready",bonus_ad:{available:bonusReason===null,blocked_reason:bonusReason,reward_krw:BONUS.reward_krw,remaining:Math.max(0,BONUS.daily_limit-bonusUsed),reset_at:resetAt(kstDay())},allowed_actions:[next.health_u>=WATER_HP?"briefing":"pantry","ranking","lobby"]},writes);
 }
 export async function lobby(db:Database,p:Player){
-  const [active,latest]=await Promise.all([openShift(db,p.player_id),first<{shift_id:string,result_json:string}>(db,"SELECT shift_id,result_json FROM shift_results WHERE player_id=? ORDER BY ended_at DESC LIMIT 1",p.player_id)]);
+  const [active,rewards,latest]=await Promise.all([openShift(db,p.player_id),unclaimedRewards(db,p),first<{shift_id:string,result_json:string}>(db,"SELECT shift_id,result_json FROM shift_results WHERE player_id=? ORDER BY ended_at DESC LIMIT 1",p.player_id)]);
   const reason=active?"SHIFT_LOCKED":p.health_u<WATER_HP?"LOW_HEALTH":modePlan(modeFor(p),rulesFor(RULE))?null:"RULE_PENDING";
   const result=latest?JSON.parse(latest.result_json):null;
-  return {player:snapshot(p),actions:{can_work:reason===null,blocked_reason:reason},last_result:latest?{result_id:result.id,shift_id:latest.shift_id,promoted:result.promotion.new_level>result.promotion.old_level,new_best:result.new_best_categories.length>0}:null,active_shift:active,pending_operations:[]};
+  return {player:snapshot(p),actions:{can_work:reason===null,blocked_reason:reason},last_result:latest?{result_id:result.id,shift_id:latest.shift_id,promoted:result.promotion.new_level>result.promotion.old_level,new_best:result.new_best_categories.length>0}:null,active_shift:active,unclaimed_ad_rewards:rewards,pending_operations:[]};
 }

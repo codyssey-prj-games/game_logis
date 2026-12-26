@@ -584,8 +584,8 @@ footer {
 <main class="wrap api-main">
 <div class="summary-grid">
 <article>
-<b>25개</b>
-<span>API · GET 11 / POST 14</span>
+<b>28개</b>
+<span>원격 API · GET 12 / POST 16</span>
 </article>
 <article>
 <b>24개</b>
@@ -772,7 +772,21 @@ footer {
 <td>
 <code>/rest/claim</code>
 </td>
-<td>claim_id, provider_verification → player, before/after, remaining</td>
+<td>claim_id → player, before/after, remaining</td>
+</tr>
+<tr>
+<td>#6 결과 보너스 광고 요청</td>
+<td>
+<code>/shifts/{id}/bonus</code>
+</td>
+<td>revision → claim_id, custom_data, reward</td>
+</tr>
+<tr>
+<td>#6·#2 광고 보상 받기</td>
+<td>
+<code>/ads/claim</code>
+</td>
+<td>claim_id → player, reward_krw, remaining</td>
 </tr>
 <tr>
 <td>#2-3 준비</td>
