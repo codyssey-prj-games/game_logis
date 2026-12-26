@@ -353,7 +353,8 @@ def render_markdown(status):
              "", f"**집계 기준** · main {commit_link(status.source)} · {status.source.date} · {markdown_text(status.source.subject)}",
              ""]
     if status.progress["areas"]:
-        lines.extend(["### 분야별 진행", "", status.progress.get("summary", ""), "", "| 분야 | 항목 | 진행 | 남은 항목 |", "|---|---|---|---|"])
+        links = [f"{x['text']} [{x['label']}]({x['md']})" for x in status.progress.get("links", [])]
+        lines.extend(["### 분야별 진행", "", " ".join([status.progress.get("summary", ""), *links]), "", "| 분야 | 항목 | 진행 | 남은 항목 |", "|---|---|---|---|"])
         for name, bars in area_bars(status):
             for metric, items in bars:
                 lines.append(f"| {name} | {metric.name} | `{bar(metric, 10)}` {metric.fraction} | {', '.join(text for text, done in items if not done) or '-'} |")
@@ -388,7 +389,9 @@ def render_markdown(status):
 
 def render_areas_html(status):
     lines = ['<section id="progress" data-tab="now">',
-             f'<p class="headline">{escape(status.progress.get("summary", ""))}</p>', '<div class="areas">']
+             f'<p class="headline">{escape(status.progress.get("summary", ""))}</p>',
+             *(f'<p class="plan-line" style="margin-bottom:12px"><b>결정 완료</b> {escape(x["text"])} <a href="{escape(x["html"])}">{escape(x["label"])}</a></p>' for x in status.progress.get("links", [])),
+             '<div class="areas">']
     for name, bars in area_bars(status):
         lines.append(f'<article class="area"><h3>{escape(name)}</h3>')
         for metric, items in bars:

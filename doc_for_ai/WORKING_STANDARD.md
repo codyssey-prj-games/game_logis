@@ -40,7 +40,7 @@
 - **양쪽 공통** 같은 seed·행동에는 같은 판정이 나와야 한다. 배치·낙하·상자 스케줄·이벤트 형식을 바꾸면 양쪽 담당이 합의하고 API_CONTRACT.md와 ENGINE_INTEGRATION.md를 함께 갱신한다.
 - **규칙 버전** 배포된 버전의 수치와 이미 적용된 migration은 수정하지 않는다. 수치 변경은 `api/src/rules.ts`의 새 버전, 새 migration의 카탈로그, `db.ts`의 `RULE`을 함께 추가·변경한다. 진행 중인 근무는 `shifts.rule_version`으로 끝까지 판정한다.
 - **배포 순서** 원격 migration 적용 후 Worker를 배포한다. 배포는 사용자가 요청할 때만 한다.
-- **미정 규칙** 황금 빈도, 폭주 시점, 가속 중 간격 하한, 비상 급수는 [GAME_LOGIC.md](GAME_LOGIC.md)의 결정 전까지 한쪽에서 확정하지 않는다.
+- **결정된 규칙** 가속·폭주·황금·배치·비상 급수·승급·장비·랭킹 기준은 [DECISIONS.md](DECISIONS.md)를 따른다. 그 밖의 미정 규칙은 [GAME_LOGIC.md](GAME_LOGIC.md)의 결정 전까지 한쪽에서 확정하지 않는다.
 - 역할이나 진행 상태가 바뀌면 이 표와 사람용 [역할 설명서](../api/docs/ENGINE_API_ROLES.md)를 함께 고친다.
 
 ## 변경의 전달과 완료
