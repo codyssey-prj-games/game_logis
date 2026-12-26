@@ -5,791 +5,262 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>물류왕 프로젝트 현황</title>
 <style>
-:root {
-  --ink:#142438;
-  --muted:#57677a;
-  --line:#dce4ec;
-  --panel:#fff;
-  --page:#f2f5f8;
-  --navy:#183854;
-  --green:#16815a;
-  --blue:#2677b7;
-  --amber:#a56a11;
-  --red:#ac3234;
-}
-* {
-  box-sizing:border-box;
-}
-html {
-  scroll-behavior:smooth;
-}
-body {
-  margin:0;
-  background:var(--page);
-  color:var(--ink);
-  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
-  font-size:15px;
-  line-height:1.65;
-}
-a {
-  color:#21649a;
-  text-underline-offset:3px;
-}
-a:hover {
-  text-decoration:none;
-}
-header {
-  background:#183854;
-  color:#fff;
-  padding:38px 28px 33px;
-}
-header .wrap {
-  position:relative;
-}
-header a {
-  color:#fff;
-}
-header h1 {
-  font-size:clamp(29px,4vw,42px);
-  letter-spacing:-.06em;
-  line-height:1.16;
-  margin:7px 0 13px;
-  font-weight:800;
-}
-.sub {
-  color:#dfe9f3;
-  font-size:14px;
-}
-.nav {
-  display:flex;
-  gap:15px;
-  flex-wrap:wrap;
-  margin-top:18px;
-  font-size:14px;
-}
-.nav a {
-  font-weight:650;
-  text-decoration:none;
-  color:#eaf1f7;
-}
-.wrap {
-  max-width:1160px;
-  margin:auto;
-}
-main {
-  padding:25px 28px 48px;
-}
-.section {
-  margin-top:37px;
-}
-.section-head {
-  display:flex;
-  align-items:flex-end;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:7px;
-  margin-bottom:14px;
-}
-h2 {
-  font-size:25px;
-  margin:0;
-  letter-spacing:-.05em;
-  line-height:1.2;
-}
-h3 {
-  font-size:17px;
-  margin:0;
-  line-height:1.4;
-  letter-spacing:-.02em;
-}
-p {
-  margin:7px 0 0;
-}
-.muted {
-  color:var(--muted);
-  font-size:13px;
-}
-.notice {
-  margin-bottom:22px;
-  background:#fff;
-  border:1px solid var(--line);
-  border-left:5px solid var(--red);
-  border-radius:10px;
-  padding:18px 21px;
-  font-size:16px;
-}
-.notice strong {
-  font-size:17px;
-}
-.grid {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:13px;
-}
-.metric,.issue,.score,.idea {
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:13px;
-  padding:19px;
-  min-width:0;
-}
-.metric h3 {
-  font-size:14px;
-  color:var(--muted);
-}
-.metric-value {
-  font-size:34px;
-  letter-spacing:-.065em;
-  line-height:1.22;
-  font-weight:800;
-  font-variant-numeric:tabular-nums;
-  margin:9px 0 11px;
-}
-.metric-value small {
-  font-size:14px;
-  color:var(--muted);
-  font-weight:650;
-  letter-spacing:0;
-}
-.meter {
-  height:10px;
-  background:#e7ecf1;
-  border-radius:7px;
-  overflow:hidden;
-}
-.meter i,.asset-meter i {
-  height:100%;
-  display:block;
-  border-radius:inherit;
-  background:var(--blue);
-}
-.metric.done .meter i,.metric.coverage .meter i {
-  background:var(--green);
-}
-.metric.blocked .meter {
-  background:#f5d7d7;
-}
-.metric.blocked .metric-value {
-  color:var(--red);
-}
-.metric p,.score p,.idea p {
-  font-size:14px;
-  color:var(--muted);
-}
-.table-wrap {
-  overflow-x:auto;
-  background:#fff;
-  border-radius:13px;
-  border:1px solid var(--line);
-}
-table {
-  border-collapse:collapse;
-  width:100%;
-  min-width:600px;
-  table-layout:auto;
-}
-thead th {
-  background:#e9f0f6;
-  text-align:left;
-  font-size:13px;
-  color:#374d63;
-}
-td,th {
-  padding:11px 14px;
-  border-bottom:1px solid var(--line);
-  text-align:left;
-  vertical-align:middle;
-}
-tbody th {
-  font-weight:650;
-}
-tbody tr:last-child>* {
-  border-bottom:0;
-}
-.asset {
-  min-width:150px;
-  display:table-cell;
-  font-variant-numeric:tabular-nums;
-}
-.asset-meter {
-  width:85px;
-  height:7px;
-  background:#e5ebf0;
-  display:inline-block;
-  vertical-align:middle;
-  border-radius:6px;
-  margin-right:8px;
-  overflow:hidden;
-}
-.id {
-  font-size:12px;
-  color:var(--muted);
-  font-weight:650;
-  margin-right:5px;
-}
-.pill {
-  display:inline-block;
-  font-size:12px;
-  line-height:1.2;
-  font-weight:750;
-  padding:5px 8px;
-  border-radius:6px;
-  white-space:nowrap;
-}
-.pill.red {
-  background:#fce3e3;
-  color:#96252a;
-}
-.pill.yellow {
-  background:#fcf0d2;
-  color:#7d5208;
-}
-.pill.blue {
-  background:#dcebf6;
-  color:#204f76;
-}
-.pill.green {
-  background:#d9efe4;
-  color:#12603f;
-}
-.ad-flow .has-ad {
-  border:2px solid var(--green);
-}
-.ad-flow .pill {
-  margin-left:6px;
-}
-.plain {
-  margin:12px 0 0;
-  padding-left:20px;
-}
-.plain li {
-  margin-top:5px;
-}
-.sub-head {
-  margin:24px 0 10px;
-}
-#ads {
-  margin-bottom:37px;
-}
-#ads table {
-  min-width:0;
-}
-.done-box {
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:13px;
-  padding:16px 19px;
-}
-.done-box summary {
-  cursor:pointer;
-  font-size:17px;
-  font-weight:700;
-}
-.done-box h3 {
-  margin-top:18px;
-}
-.issuetally {
-  display:flex;
-  flex-wrap:wrap;
-  gap:7px;
-}
-.issues {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:13px;
-}
-.issue.p0 {
-  border-top:3px solid #c45252;
-}
-.issue.p1 {
-  border-top:3px solid #d69a37;
-}
-.issue.p2 {
-  border-top:3px solid #8d9cad;
-}
-.issue-top {
-  display:flex;
-  gap:9px;
-  align-items:center;
-  color:var(--muted);
-  font-size:12px;
-  margin-bottom:10px;
-}
-.issue h3 {
-  font-size:18px;
-}
-.issue p {
-  color:#405267;
-  font-size:14px;
-}
-.decision {
-  background:#f0f5f9;
-  border-radius:8px;
-  padding:12px;
-  margin-top:12px;
-  font-size:14px;
-  color:#2b4055;
-}
-.decision strong {
-  font-size:12px;
-  color:#567087;
-}
-.score-label {
-  display:flex;
-  justify-content:space-between;
-  gap:8px;
-  font-size:15px;
-}
-.score-label b {
-  font-variant-numeric:tabular-nums;
-  color:var(--navy);
-  white-space:nowrap;
-}
-.score-meter {
-  display:flex;
-  gap:5px;
-  margin-top:14px;
-}
-.score-meter i {
-  flex:1;
-  height:9px;
-  border-radius:3px;
-  background:#e4e9ef;
-}
-.score-meter i.on {
-  background:#2d709b;
-}
-.score:nth-child(3) .score-meter i.on {
-  background:var(--red);
-}
-.score:nth-child(3) {
-  border-color:#dba7a7;
-}
-.idea h3 {
-  margin-top:8px;
-}
-.variants {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:12px;
-  margin:15px 0;
-}
-.variants>div {
-  border:1px solid var(--line);
-  border-radius:10px;
-  background:#fff;
-  padding:15px;
-}
-.variants p {
-  color:var(--muted);
-  font-size:14px;
-}
-.flow {
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:12px;
-}
-.flow>div {
-  background:#fff;
-  border:1px solid var(--line);
-  border-radius:10px;
-  padding:13px;
-  font-size:14px;
-}
-.linkbar {
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-}
-.linkbar a {
-  border:1px solid #cbd7e2;
-  border-radius:7px;
-  background:#fff;
-  padding:9px 13px;
-  text-decoration:none;
-  font-weight:650;
-}
-.small-note {
-  font-size:13px;
-  color:var(--muted);
-  margin-top:10px;
-}
-footer {
-  padding:20px 28px;
-  background:white;
-  border-top:1px solid var(--line);
-  color:var(--muted);
-  font-size:13px;
-}
-@media(max-width:840px) {
-  .grid,.flow {
-    grid-template-columns:repeat(2,minmax(0,1fr));
-  }
-  .variants {
-    grid-template-columns:1fr;
-  }
-  .issues {
-    grid-template-columns:1fr;
-  }
-}
-@media(max-width:520px) {
-  header,main {
-    padding-left:16px;
-    padding-right:16px;
-  }
-  .grid,.flow {
-    grid-template-columns:1fr;
-  }
-  .metric-value {
-    font-size:30px;
-  }
-  .section {
-    margin-top:30px;
-  }
-  .notice {
-    font-size:15px;
-  }
-  .table-wrap {
-    font-size:13px;
-  }
-  .score-label {
-    font-size:14px;
-  }
-}
-@media print {
-  body {
-    background:white;
-  }
-  .nav,footer {
-    display:none;
-  }
-  header {
-    color:#142438;
-    background:white;
-  }
-  header .sub {
-    color:#57677a;
-  }
-  .metric,.issue,.idea,.score {
-    break-inside:avoid;
-  }
-  .grid {
-    grid-template-columns:repeat(3,minmax(0,1fr));
-  }
-  main {
-    padding:0;
-  }
-  * {
-    print-color-adjust:exact;
-  }
-}
+:root{--ink:#191919;--muted:#5f6670;--line:#e1e5ea;--page:#f5f7f9;--navy:#183854;--blue:#257de0;--green:#006c10;--red:#a8272c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:#1b5fae;text-underline-offset:3px}
+.wrap{max-width:1160px;margin:auto;padding:0 24px}
+header{background:var(--navy);color:#fff;padding:18px 0 14px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px}
+h1{font-size:23px;margin:0;letter-spacing:-.03em}
+header span{font-size:13px;color:#d3dfea}header a{color:#fff}
+.tabs{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tabs a{padding:12px 13px 10px;color:var(--muted);font-weight:650;text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}
+.tabs a[aria-current]{color:var(--navy);border-color:var(--blue)}
+main{padding-top:20px!important;padding-bottom:40px!important}
+section{margin-bottom:28px;scroll-margin-top:60px}
+.js main>[data-tab]{display:none}.js main>[data-tab].on{display:block}
+h2{font-size:20px;margin:0;letter-spacing:-.03em}h3{font-size:16px;margin:0}p{margin:6px 0 0}
+.section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-bottom:10px}
+.muted,.small-note{color:var(--muted);font-size:13px}
+.headline{font-size:17px;font-weight:650;margin:0 0 14px}
+.sub-head{margin:22px 0 9px}
+.areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.area,.cat,.done-box,.score,.idea,.variants>div,.flow>div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.bar-row{display:grid;grid-template-columns:1fr auto;gap:3px 8px;margin-top:9px;font-size:14px}
+.bar-row b{font-variant-numeric:tabular-nums}.bar-row .meter{grid-column:1/-1}
+.meter,.asset-meter{height:8px;background:#e4ebf3;border-radius:4px;overflow:hidden}
+.meter i,.asset-meter i{display:block;height:100%;background:var(--blue);border-radius:0 4px 4px 0}
+.area details{margin-top:10px;font-size:13px;color:var(--muted)}.area>.muted{margin-top:10px}
+summary{cursor:pointer}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters button{font:inherit;font-size:13px;padding:4px 11px;border:1px solid #c6d0da;border-radius:16px;background:#fff;color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.cats{columns:2;column-gap:12px}
+.cat{break-inside:avoid;margin-bottom:12px;padding:13px 16px 7px}
+.cat h3{margin-bottom:4px}.cat .n{font-weight:400;margin-left:3px}
+.iss{border-top:1px solid var(--line)}
+.iss summary{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:baseline;padding:8px 0;list-style:none}
+.iss summary::-webkit-details-marker{display:none}
+.iss .t{font-weight:600}.iss .t::after{content:" ＋";color:#8995a2;font-weight:400}.iss[open] .t::after{content:" －"}
+.iss .who{font-size:12px;color:var(--muted)}
+.iss p{font-size:14px;margin:0 0 9px}
+[hidden]{display:none!important}
+.pill{font-size:12px;font-weight:700;padding:1px 7px;border-radius:5px;white-space:nowrap}
+.pill.red{background:#fbe3e3;color:var(--red)}.pill.yellow{background:#fdf0cf;color:#6f4a04}.pill.gray{background:#e8ecf0;color:#48525d}
+.table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbody tr:last-child>*{border-bottom:0}
+.cmp{min-width:760px}.plan-table{min-width:820px}.ages{min-width:560px}
+.state{font-size:13px;font-weight:650;white-space:nowrap;color:var(--muted)}.state.done{color:var(--green)}.state.late{color:var(--red);white-space:normal}.state.doing{color:#1b5fae}
+#roles th,#roles td:nth-child(2){white-space:nowrap}
+.missing{color:var(--red)}
+.track-head{width:34%}.track-head span:last-child{float:right}
+.track{position:relative;height:22px;background:#f1f4f7;border-radius:4px}
+.track i{position:absolute;border-radius:4px}.track .plan{top:2px;height:7px;background:#b9c4cf}.track .real{bottom:2px;height:9px;background:var(--blue)}
+.track .now{top:0;bottom:0;width:0;border-left:2px solid #191919;border-radius:0;margin-left:-2px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin:0 0 8px}.k{display:inline-block;width:16px;height:8px;border-radius:3px;margin-right:5px}.k.plan{background:#b9c4cf}.k.real{background:var(--blue)}.k.now{width:2px;height:12px;background:#191919;vertical-align:-2px}
+.asset{white-space:nowrap}.asset-meter{display:inline-block;width:110px;margin-right:9px;vertical-align:middle}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.flow p{font-size:14px;color:var(--muted)}
+.flow .ad{border:2px solid var(--blue)}.pill-ad{margin-left:7px;font-size:12px;font-weight:700;background:#dceafb;color:#174f90;padding:1px 7px;border-radius:5px}
+.plain,.why{margin:10px 0 0;padding-left:20px}.plain li,.why li{margin-top:6px}
+.bands{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.bands div{padding:10px 8px;text-align:center;background:#e8ecf0;color:#4d5762}.bands div:first-child{border-radius:8px 0 0 8px}.bands div:last-child{border-radius:0 8px 8px 0}
+.bands .yes{background:#1b64be;color:#fff}.bands strong,.bands span{display:block}.bands span{font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px}
+.done-box h3{margin-top:14px}.done-box summary{font-weight:650}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.score p,.idea p,.variants p{font-size:14px;color:var(--muted)}
+.score-label{display:flex;justify-content:space-between}.score-meter{display:flex;gap:4px;margin-top:9px}.score-meter i{flex:1;height:8px;border-radius:3px;background:#e4ebf3}.score-meter .on{background:var(--blue)}
+.notice{margin:14px 0 24px}.id{font-size:12px;color:var(--muted)}.variants{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+.linkbar{display:flex;flex-wrap:wrap;gap:8px 18px}
+@media(max-width:840px){.areas,.grid,.flow{grid-template-columns:1fr 1fr}.cats{columns:1}.two,.variants{grid-template-columns:1fr}}
+@media(max-width:560px){.wrap{padding:0 14px}.grid{grid-template-columns:1fr}.areas{gap:8px}.area{padding:11px 12px}.bar-row{font-size:13px}.iss summary{display:block}.iss .t{margin:0 8px}.bands div{font-size:13px;padding:8px 3px}}
+@media print{.tabs{display:none}.js main>[data-tab]{display:block}*{print-color-adjust:exact}}
 </style>
 </head>
 <body>
-<header>
-<div class="wrap">
-<div class="sub">수동 검토 기준 2026-12-24(광고·연령 12-27) · Plan v2.11 (58쪽) · Design v2.10 (609 PNG) · Engine 609/609 · Godot 4</div>
-<h1>물류왕 프로젝트 현황</h1>
-<nav class="nav" aria-label="페이지 메뉴">
-<a href="https://logis-api-trial.smong2.workers.dev/health">시험 서버 상태 ↗</a>
-<a href="#ads">광고·연령</a>
-<a href="#progress">진척도</a>
-<a href="#roles">역할별 현황</a>
-<a href="#screens">화면별 현황</a>
-<a href="#api-check">API·로직 점검</a>
-<a href="#issues">논리 검토</a>
-<a href="#gameplay">게임성</a>
-<a href="#done">해결된 내용</a>
-<a href="api/docs/overview.html">API·저장·DB 요약 ↗</a>
-</nav>
-</div>
-</header>
+<header><div class="wrap"><h1>물류왕 프로젝트 현황</h1><span>기획 v2.11 · 디자인 v2.10 · 내용 확인 2026-12-27 · <a href="https://logis-api-trial.smong2.workers.dev/health">시험 서버 상태</a></span></div></header>
+<nav class="tabs" aria-label="대시보드 메뉴"><div class="wrap"><a href="#progress" data-t="now">현황</a><a href="#schedule" data-t="schedule">일정</a><a href="#ads" data-t="ads">광고</a><a href="#age" data-t="age">이용 연령</a><a href="#screens" data-t="detail">화면별 상세</a><a href="#gameplay" data-t="game">게임성</a></div></nav>
 <main class="wrap">
-<div class="notice">
-<strong>최근 수동 검토</strong>
-<br>Plan v2.11(58쪽, f488648·a5e802e) 발행과 엔진 핵심 루프 로컬 Mock 구현 및 Design v2.10 애셋 609/609(100%) WebP 이관(6f254f8~cb9a147)이 완료되었다. 자동 집계에서 공용 일시정지가 미검출로 잡히는 이유는 .tscn 대신 pause_overlay.gd 오버레이로 구현했기 때문이며, 실제로는 전 12개 화면이 연결되었다(rules.gd 173/173, 3해상도 각 175/175). 이제 PM 수치 밸런스 확정, 디자인 피드백 15건 반영, API 가속·폭주 계약, 엔진 실연동·실기기 검증이 최우선 과제다.</div>
-<section class="section" id="ads">
-<div class="section-head">
-<h2>광고와 이용 연령</h2>
-<span class="muted">2026-12-27 · 모든 멤버 확인</span>
-</div>
-<p class="notice"><strong>지금 상태</strong>
-<br>서버는 준비됐습니다. 앱에는 아직 실제 광고가 연결되지 않아, 지금 게임에서는 모의 광고 창만 나옵니다.</p>
-<h3 class="sub-head">광고가 나오는 곳</h3>
-<div class="flow ad-flow">
-<div>
-<strong>로비</strong>
-<br>광고 없음</div>
-<div class="has-ad">
-<strong>탕비실 → 휴식</strong><span class="pill green">광고 ①</span>
-<br>체력 +10%p 또는 +30%p<br>하루 5회</div>
-<div>
-<strong>근무 중</strong>
-<br>광고 없음</div>
-<div class="has-ad">
-<strong>결과 화면</strong><span class="pill green">광고 ②</span>
-<br>보너스 ₩10,000(게임 머니)<br>하루 3회, 근무당 1회</div>
-</div>
-<ul class="plain">
-<li>유저가 버튼을 눌렀을 때만 광고가 나오고, 끝까지 봐야 보상을 받습니다.</li>
-<li>결과 화면 보너스는 급여와 따로 지급하며 정산왕 랭킹에 넣지 않습니다.</li>
-<li>저절로 화면을 덮는 전면 광고는 첫 출시에서 뺍니다.</li>
-<li>₩10,000과 하루 3회는 시험값이라 바뀔 수 있습니다.</li>
-</ul>
-<h3 class="sub-head">이용 연령</h3>
-<div class="table-wrap">
-<table>
-<thead>
-<tr><th scope="col">항목</th><th scope="col">현재</th><th scope="col">설명</th></tr>
-</thead>
-<tbody>
-<tr><th scope="row">Google Play 대상 연령</th><td>우선 <b>16세 이상</b>으로 결정</td><td>우리가 Play Console에 직접 신고합니다.</td></tr>
-<tr><th scope="row">이용 등급</th><td><b>미정</b> · 15세 예상</td><td>등급 설문이나 심사로 정해집니다. 우리가 고르는 값이 아닙니다.</td></tr>
-<tr><th scope="row">소주·맥주</th><td>기획대로 <b>유지</b></td><td>“19세 미만 판매 금지” 표시도 유지합니다.</td></tr>
-</tbody>
-</table>
-</div>
-<p>처음에는 모두가 이용할 수 있게 하려 했습니다. 하지만 게임에서 술을 사서 마실 수 있어 전체이용가는 어려울 것으로 봅니다. 비슷하게 술이 나오는 게임도 15세를 받았습니다. 사례: <a href="https://play.google.com/store/apps/details?id=com.chucklefish.stardewvalley&amp;hl=ko&amp;gl=KR">스타듀 밸리</a>, <a href="https://play.google.com/store/apps/details?id=com.dongdonggs.cattavern&amp;hl=ko&amp;gl=KR">고양이 주점 키우기</a>, <a href="https://play.google.com/store/apps/details?id=com.pochatycoon.game&amp;hl=ko&amp;gl=KR">포장마차 타이쿤</a>.</p>
-<p>등급분류 규정에는 “이용자 선택에 따라 자유롭게 음주”할 수 있으면 청소년이용불가라는 기준도 있습니다. 그 등급이 나오면 술을 다른 음료로 바꾸는 안을 다시 검토합니다. <a href="https://www.law.go.kr/LSW/schlPubRulInfoP.do?chrClsCd=&amp;schlPubRulSeq=2200000127949">규정 제10조</a></p>
-<h3 class="sub-head">남은 일</h3>
-<div class="table-wrap">
-<table>
-<thead>
-<tr><th scope="col">담당</th><th scope="col">할 일</th></tr>
-</thead>
-<tbody>
-<tr><th scope="row">기획</th><td>결과 화면(기획서 57쪽)에 보너스 버튼 위치와 문구 추가, 보너스 금액·횟수 확정</td></tr>
-<tr><th scope="row">디자인</th><td>결과 화면 보너스 버튼 제작</td></tr>
-<tr><th scope="row">엔진</th><td>AdMob SDK 연결, 결과 화면 버튼, 광고 중 소리·입력 정지</td></tr>
-<tr><th scope="row">API</th><td>앱 연결 후 광고 시청부터 보상 지급까지 확인</td></tr>
-<tr><th scope="row">출시 준비 · 담당 미정</th><td>Play Console 대상 연령 신고와 이용 등급 설문, 개인정보 동의</td></tr>
-</tbody>
-</table>
-</div>
-</section>
 <!-- PROJECT_STATUS:START -->
-<section id="progress">
-<div class="section-head"><h2>개발 진행률</h2><span class="muted">main 푸시 자동 갱신</span></div>
-<p class="small-note">집계 기준 <a href="https://github.com/codyssey-prj-games/game_logis/commit/232641f2d11db333a4f36c6bb99d7015bc2fcb13">232641f</a> · 2026-12-27 00:26 KST · docs: README·대시보드에 광고 위치와 이용 연령 안내, 해결된 내용 접기 추가</p>
-<div class="grid">
-<article class="metric done"><h3>기획 화면 규칙 기재</h3>
-<div class="metric-value">100% <small>12/12</small></div>
-<div class="meter" role="progressbar" aria-valuenow="12" aria-valuemin="0" aria-valuemax="12" aria-label="기획 화면 규칙 기재"><i style="width:100.0000%"></i></div>
-<p>Plan HTML의 지정 화면/공용 규칙 ID 존재 여부</p></article>
-<article class="metric done"><h3>디자인 원본 화면군</h3>
-<div class="metric-value">100% <small>12/12</small></div>
-<div class="meter" role="progressbar" aria-valuenow="12" aria-valuemin="0" aria-valuemax="12" aria-label="디자인 원본 화면군"><i style="width:100.0000%"></i></div>
-<p>원본 PNG 609개 · 12개 지정 폴더에 파일 존재 여부</p></article>
-<article class="metric done"><h3>엔진 에셋 이관</h3>
-<div class="metric-value">100% <small>609/609</small></div>
-<div class="meter" role="progressbar" aria-valuenow="609" aria-valuemin="0" aria-valuemax="609" aria-label="엔진 에셋 이관"><i style="width:100.0000%"></i></div>
-<p>Design PNG와 engine WebP의 동일 상대 경로·파일명 · 0개 남음</p></article>
-<article class="metric progress"><h3>엔진 화면 씬</h3>
-<div class="metric-value">91.7% <small>11/12</small></div>
-<div class="meter" role="progressbar" aria-valuenow="11" aria-valuemin="0" aria-valuemax="12" aria-label="엔진 화면 씬"><i style="width:91.6667%"></i></div>
-<p>지정 .tscn 파일 존재 · 실제 화면 진입 및 동작은 별도</p></article>
-<article class="metric progress"><h3>메인게임 핵심 씬</h3>
-<div class="metric-value">75% <small>3/4</small></div>
-<div class="meter" role="progressbar" aria-valuenow="3" aria-valuemin="0" aria-valuemax="4" aria-label="메인게임 핵심 씬"><i style="width:75.0000%"></i></div>
-<p>분류·출고·정지·정산 씬 파일 존재</p></article>
-<article class="metric done"><h3>API 계약 경로 감지</h3>
-<div class="metric-value">100% <small>27/27</small></div>
-<div class="meter" role="progressbar" aria-valuenow="27" aria-valuemin="0" aria-valuemax="27" aria-label="API 계약 경로 감지"><i style="width:100.0000%"></i></div>
-<p>문서 GET/POST 대비 Worker 라우팅 코드 · D1 CREATE TABLE 선언 24개</p></article>
+<section id="progress" data-tab="now">
+<p class="headline">게임 화면과 서버는 각각 만들어졌습니다. 둘을 연결하는 작업은 아직 시작하지 않았습니다.</p>
+<div class="areas">
+<article class="area"><h3>기획</h3>
+<div class="bar-row"><span>화면 기획</span><b>12/12</b><div class="meter" role="progressbar" aria-valuenow="12" aria-valuemin="0" aria-valuemax="12" aria-label="화면 기획"><i style="width:100.0%"></i></div></div>
+<div class="bar-row"><span>수치 확정</span><b>0/5</b><div class="meter" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="5" aria-label="수치 확정"><i style="width:0.0%"></i></div></div>
+<details><summary>남은 항목 5개</summary><p>플레이 시간·난이도, 체력·회복, 급여·가격, 성장, 랭킹</p></details>
+</article>
+<article class="area"><h3>디자인</h3>
+<div class="bar-row"><span>화면 이미지</span><b>12/12</b><div class="meter" role="progressbar" aria-valuenow="12" aria-valuemin="0" aria-valuemax="12" aria-label="화면 이미지"><i style="width:100.0%"></i></div></div>
+<div class="bar-row"><span>추가·수정 요청</span><b>0/4</b><div class="meter" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="4" aria-label="추가·수정 요청"><i style="width:0.0%"></i></div></div>
+<details><summary>남은 항목 4개</summary><p>다시 확인 버튼, 종료 사유 테두리 수정, 목표 달성 리본 통일, 결과 화면 보너스 버튼</p></details>
+</article>
+<article class="area"><h3>엔진</h3>
+<div class="bar-row"><span>게임 화면(시험판)</span><b>12/12</b><div class="meter" role="progressbar" aria-valuenow="12" aria-valuemin="0" aria-valuemax="12" aria-label="게임 화면(시험판)"><i style="width:100.0%"></i></div></div>
+<div class="bar-row"><span>이미지 적용</span><b>609/609</b><div class="meter" role="progressbar" aria-valuenow="609" aria-valuemin="0" aria-valuemax="609" aria-label="이미지 적용"><i style="width:100.0%"></i></div></div>
+<p class="muted">파일 기준으로 모두 완료</p>
+</article>
+<article class="area"><h3>서버</h3>
+<div class="bar-row"><span>API</span><b>27/27</b><div class="meter" role="progressbar" aria-valuenow="27" aria-valuemin="0" aria-valuemax="27" aria-label="API"><i style="width:100.0%"></i></div></div>
+<div class="bar-row"><span>게임 규칙 판정</span><b>10/14</b><div class="meter" role="progressbar" aria-valuenow="10" aria-valuemin="0" aria-valuemax="14" aria-label="게임 규칙 판정"><i style="width:71.4%"></i></div></div>
+<details><summary>남은 항목 4개</summary><p>2배 가속·물량 폭주, 황금 물건, 직급별 배치, Lv.6 승급</p></details>
+</article>
+<article class="area"><h3>연결·검증</h3>
+<div class="bar-row"><span>게임과 서버 연결</span><b>0/12</b><div class="meter" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="12" aria-label="게임과 서버 연결"><i style="width:0.0%"></i></div></div>
+<div class="bar-row"><span>실제 확인</span><b>0/4</b><div class="meter" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="4" aria-label="실제 확인"><i style="width:0.0%"></i></div></div>
+<details><summary>남은 항목 16개</summary><p>#1 타이틀, #2 로비, #2-1 사원증, #2-2 락커룸, #2-3 근무 브리핑, #2-4 탕비실, #2-5 랭킹, #3 물류대통, #4 출고, #5 분류, 일시정지, #6 근무 결과, 정산 끊김 복구, Android 실기기, 광고 시청 후 지급, 실제 플레이 난이도</p></details>
+</article>
+<article class="area"><h3>출시 준비</h3>
+<div class="bar-row"><span>광고 등록</span><b>2/3</b><div class="meter" role="progressbar" aria-valuenow="2" aria-valuemin="0" aria-valuemax="3" aria-label="광고 등록"><i style="width:66.7%"></i></div></div>
+<div class="bar-row"><span>스토어·정책</span><b>1/5</b><div class="meter" role="progressbar" aria-valuenow="1" aria-valuemin="0" aria-valuemax="5" aria-label="스토어·정책"><i style="width:20.0%"></i></div></div>
+<details><summary>남은 항목 5개</summary><p>앱에 광고 연결, Play Console 연령 신고, 이용 등급 설문, 개인정보 동의, 정식 로그인 방식</p></details>
+</article>
 </div>
-<p class="small-note">자동 집계는 Git에 포함된 파일·화면 ID·라우팅 코드의 정적 증거를 사용한다. 디자인 납품 승인, 씬 실행/연결, 실제 서버 배포·테스트, 게임 로직의 정합성 및 출시 완성도는 별도 검증한다. 화면이나 API 구조가 변경되면 측정 기준을 함께 갱신한다.</p>
+<p class="small-note">막대는 끝난 항목 수입니다. 작업량이나 완성도를 뜻하지 않습니다. 집계 기준 <a href="https://github.com/codyssey-prj-games/game_logis/commit/232641f2d11db333a4f36c6bb99d7015bc2fcb13">232641f</a> · 2026-12-27 00:26 KST</p>
 </section>
-<section class="section" id="roles"><div class="section-head"><h2>역할별 최근 작업</h2><span class="muted">역할 디렉토리의 마지막 커밋</span></div>
-<div class="table-wrap"><table><thead><tr><th>역할</th><th>최근 변경</th><th>주요 변경 파일</th><th>진척도</th></tr></thead><tbody>
-<tr><th scope="row">기획</th><td><a href="https://github.com/codyssey-prj-games/game_logis/commit/a5e802e0744401341f2ba29b2f14b88f579b0590">a5e802e</a> · 2026-12-23 15:54 KST<br><strong>Duebii</strong> · docs(plan): add PM balance and tuning request for v2.11</td><td>물류왕_PM_수치밸런스_작업요청.md</td><td>기획 화면 규칙 기재 12/12 (100%)</td></tr>
-<tr><th scope="row">디자인</th><td><a href="https://github.com/codyssey-prj-games/game_logis/commit/fa82a8fcb4e0db8cdb4f93ad3b88fee46ebdd1d2">fa82a8f</a> · 2026-12-23 00:09 KST<br><strong>jec5500-prog</strong> · design: Outbound Option 2-B boxes &amp; borderless shapes (+4/4) + hand-drawn high top-down BGs for #4 &amp; #5 (2) — 609 PNG total</td><td>Outbound/bg/bg_outbound_warehouse_v2_3x4.png, Outbound/boxes/box_parcel_default.png 외 9개</td><td>디자인 원본 화면군 12/12 (100%)</td></tr>
-<tr><th scope="row">엔진</th><td><a href="https://github.com/codyssey-prj-games/game_logis/commit/ddebea156eea0a52b8a2bfae88114f960059328e">ddebea1</a> · 2026-12-24 20:23 KST<br><strong>smong2</strong> · feat(api): Plan v2.11 시험 규칙, 버전별 판정, 무료 물 하루 3회</td><td>AGENTS.md</td><td>엔진 에셋 이관 609/609 (100%) · 엔진 화면 씬 11/12 (91.7%) · 메인게임 핵심 씬 3/4 (75%)</td></tr>
-<tr><th scope="row">API/DB</th><td><a href="https://github.com/codyssey-prj-games/game_logis/commit/614aef577c820bf7848be26b7a1bdb17d90403e1">614aef5</a> · 2026-12-27 00:20 KST<br><strong>smong2</strong> · test(api): 결과 보너스 하루 3회 상한 시험 추가, AdMob 콘솔 신호 확인 기록</td><td>README.md, docs/ENGINE_API_ROLES.md 외 3개</td><td>API 계약 경로 감지 27/27 (100%)</td></tr>
+<section id="schedule" data-tab="schedule">
+<div class="section-head"><h2>일정</h2><span class="muted">기준일 2026-12-27</span></div>
+<p class="headline">전체 12단계 중 5단계 완료. 계획일이 없는 단계가 12개라 계획 대비 진행은 아직 계산할 수 없습니다.</p>
+<p class="legend"><span><i class="k plan"></i>계획</span><span><i class="k real"></i>실제</span><span><i class="k now"></i>기준일</span></p>
+<div class="table-wrap"><table class="plan-table"><thead><tr><th>단계</th><th>담당</th><th>계획</th><th>실제</th><th>상태</th><th class="track-head"><span>12/11</span><span>12/27</span></th></tr></thead><tbody>
+<tr><th scope="row">화면 기획 v2.11</th><td>기획</td><td><span class="missing">미입력</span></td><td>12/11 ~ 12/23</td><td><span class="state done">✓ 완료</span></td><td><div class="track"><i class="real" style="left:0.00%;width:76.47%" title="실제 12/11 ~ 12/23"></i><i class="now" style="left:100.00%"></i></div></td></tr>
+<tr><th scope="row">디자인 이미지 609개</th><td>디자인</td><td><span class="missing">미입력</span></td><td>12/14 ~ 12/23</td><td><span class="state done">✓ 완료</span></td><td><div class="track"><i class="real" style="left:17.65%;width:58.82%" title="실제 12/14 ~ 12/23"></i><i class="now" style="left:100.00%"></i></div></td></tr>
+<tr><th scope="row">게임 화면 12개(시험판)</th><td>엔진</td><td><span class="missing">미입력</span></td><td>12/16 ~ 12/23</td><td><span class="state done">✓ 완료</span></td><td><div class="track"><i class="real" style="left:29.41%;width:47.06%" title="실제 12/16 ~ 12/23"></i><i class="now" style="left:100.00%"></i></div></td></tr>
+<tr><th scope="row">서버 기본 기능과 배포</th><td>API</td><td><span class="missing">미입력</span></td><td>12/22 ~ 12/24</td><td><span class="state done">✓ 완료</span></td><td><div class="track"><i class="real" style="left:64.71%;width:17.65%" title="실제 12/22 ~ 12/24"></i><i class="now" style="left:100.00%"></i></div></td></tr>
+<tr><th scope="row">광고 서버</th><td>API</td><td><span class="missing">미입력</span></td><td>12/26 ~ 12/27</td><td><span class="state done">✓ 완료</span></td><td><div class="track"><i class="real" style="left:88.24%;width:11.76%" title="실제 12/26 ~ 12/27"></i><i class="now" style="left:100.00%"></i></div></td></tr>
+<tr><th scope="row">수치 확정</th><td>기획</td><td><span class="missing">미입력</span></td><td>12/23 ~</td><td><span class="state doing">▶ 진행 중</span></td><td><div class="track"><i class="real" style="left:70.59%;width:29.41%" title="실제 12/23 ~"></i><i class="now" style="left:100.00%"></i></div></td></tr>
+<tr><th scope="row">디자인 추가·수정 요청</th><td>디자인</td><td><span class="missing">미입력</span></td><td>-</td><td><span class="state todo">○ 시작 전</span></td><td><div class="track"><i class="now" style="left:100.00%"></i></div></td></tr>
+<tr><th scope="row">게임과 서버 연결</th><td>엔진·API</td><td><span class="missing">미입력</span></td><td>-</td><td><span class="state todo">○ 시작 전</span></td><td><div class="track"><i class="now" style="left:100.00%"></i></div></td></tr>
+<tr><th scope="row">앱에 실제 광고 연결</th><td>엔진</td><td><span class="missing">미입력</span></td><td>-</td><td><span class="state todo">○ 시작 전</span></td><td><div class="track"><i class="now" style="left:100.00%"></i></div></td></tr>
+<tr><th scope="row">Android 실기기 시험</th><td>담당 미정</td><td><span class="missing">미입력</span></td><td>-</td><td><span class="state todo">○ 시작 전</span></td><td><div class="track"><i class="now" style="left:100.00%"></i></div></td></tr>
+<tr><th scope="row">스토어 등록·등급 설문</th><td>담당 미정</td><td><span class="missing">미입력</span></td><td>-</td><td><span class="state todo">○ 시작 전</span></td><td><div class="track"><i class="now" style="left:100.00%"></i></div></td></tr>
+<tr><th scope="row">출시</th><td>전체</td><td><span class="missing">미입력</span></td><td>-</td><td><span class="state todo">○ 시작 전</span></td><td><div class="track"><i class="now" style="left:100.00%"></i></div></td></tr>
+</tbody></table></div>
+<p class="small-note">실제 날짜는 Git 기록에서 확인했습니다. 계획일은 <a href="https://github.com/codyssey-prj-games/game_logis/blob/main/doc_for_ai/progress.json">progress.json</a>의 plan_start·plan_end에 적으면 지연 여부가 자동으로 표시됩니다.</p>
+</section>
+<section id="screens" data-tab="detail"><div class="section-head"><h2>화면별 진행</h2><span class="muted">파일 기준 자동 집계</span></div>
+<div class="table-wrap"><table><thead><tr><th>화면</th><th>기획</th><th>디자인 이미지 → 게임 적용</th><th>게임 화면</th></tr></thead><tbody>
+<tr><th scope="row">#1 타이틀</th><td>✓ 완료</td><td class="asset"><div class="asset-meter"><i style="width:100.0%"></i></div>22/22</td><td><a href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/title.tscn">✓ 있음</a></td></tr>
+<tr><th scope="row">#2 로비</th><td>✓ 완료</td><td class="asset"><div class="asset-meter"><i style="width:100.0%"></i></div>37/37</td><td><a href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/lobby.tscn">✓ 있음</a></td></tr>
+<tr><th scope="row">#2-1 사원증</th><td>✓ 완료</td><td class="asset"><div class="asset-meter"><i style="width:100.0%"></i></div>55/55</td><td><a href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/badge.tscn">✓ 있음</a></td></tr>
+<tr><th scope="row">#2-2 락커룸</th><td>✓ 완료</td><td class="asset"><div class="asset-meter"><i style="width:100.0%"></i></div>117/117</td><td><a href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/locker.tscn">✓ 있음</a></td></tr>
+<tr><th scope="row">#2-3 근무 브리핑</th><td>✓ 완료</td><td class="asset"><div class="asset-meter"><i style="width:100.0%"></i></div>26/26</td><td><a href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/brief.tscn">✓ 있음</a></td></tr>
+<tr><th scope="row">#2-4 탕비실</th><td>✓ 완료</td><td class="asset"><div class="asset-meter"><i style="width:100.0%"></i></div>100/100</td><td><a href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/pantry.tscn">✓ 있음</a></td></tr>
+<tr><th scope="row">#2-5 랭킹</th><td>✓ 완료</td><td class="asset"><div class="asset-meter"><i style="width:100.0%"></i></div>60/60</td><td><a href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/ranking.tscn">✓ 있음</a></td></tr>
+<tr><th scope="row">#3 물류대통</th><td>✓ 완료</td><td class="asset"><div class="asset-meter"><i style="width:100.0%"></i></div>47/47</td><td><a href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/growth.tscn">✓ 있음</a></td></tr>
+<tr><th scope="row">#4 출고</th><td>✓ 완료</td><td class="asset"><div class="asset-meter"><i style="width:100.0%"></i></div>60/60</td><td><a href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/outbound.tscn">✓ 있음</a></td></tr>
+<tr><th scope="row">#5 분류</th><td>✓ 완료</td><td class="asset"><div class="asset-meter"><i style="width:100.0%"></i></div>52/52</td><td><a href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/sorting.tscn">✓ 있음</a></td></tr>
+<tr><th scope="row">공용 일시정지</th><td>✓ 완료</td><td class="asset"><div class="asset-meter"><i style="width:100.0%"></i></div>11/11</td><td><a href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scripts/pause_overlay.gd">✓ 있음</a></td></tr>
+<tr><th scope="row">#6 근무 결과</th><td>✓ 완료</td><td class="asset"><div class="asset-meter"><i style="width:100.0%"></i></div>22/22</td><td><a href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/result.tscn">✓ 있음</a></td></tr>
 </tbody></table></div></section>
-<section class="section" id="screens"><div class="section-head"><h2>화면별 파일 현황</h2><span class="muted">기획 · 디자인 · 엔진</span></div>
-<div class="table-wrap"><table><thead><tr><th>화면</th><th>기획 HTML</th><th>디자인 → 엔진 에셋</th><th>엔진 씬 파일</th></tr></thead><tbody>
-<tr><th scope="row">#1 타이틀</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>22/22</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/title.tscn">존재</a></td></tr>
-<tr><th scope="row">#2 로비</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>37/37</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/lobby.tscn">존재</a></td></tr>
-<tr><th scope="row">#2-1 사원증</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>55/55</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/badge.tscn">존재</a></td></tr>
-<tr><th scope="row">#2-2 락커룸</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>117/117</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/locker.tscn">존재</a></td></tr>
-<tr><th scope="row">#2-3 근무 브리핑</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>26/26</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/brief.tscn">존재</a></td></tr>
-<tr><th scope="row">#2-4 탕비실</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>100/100</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/pantry.tscn">존재</a></td></tr>
-<tr><th scope="row">#2-5 랭킹</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>60/60</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/ranking.tscn">존재</a></td></tr>
-<tr><th scope="row">#3 물류대통</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>47/47</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/growth.tscn">존재</a></td></tr>
-<tr><th scope="row">#4 출고</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>60/60</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/outbound.tscn">존재</a></td></tr>
-<tr><th scope="row">#5 분류</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>52/52</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/sorting.tscn">존재</a></td></tr>
-<tr><th scope="row">공용 일시정지</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>11/11</td><td><span class="pill red">미검출</span></td></tr>
-<tr><th scope="row">#6 근무 결과</th><td><span class="pill blue">기재</span></td><td class="asset"><div class="asset-meter"><i style="width:100.0000%"></i></div>22/22</td><td><a class="pill blue" href="https://github.com/codyssey-prj-games/game_logis/blob/main/engine/scenes/result.tscn">존재</a></td></tr>
-</tbody></table></div></section>
+<section id="roles" data-tab="detail"><div class="section-head"><h2>역할별 최근 작업</h2></div>
+<div class="table-wrap"><table><thead><tr><th>역할</th><th>날짜</th><th>작업</th></tr></thead><tbody>
+<tr><th scope="row">기획</th><td>2026-12-23</td><td>Duebii · docs(plan): add PM balance and tuning request for v2.11 (<a href="https://github.com/codyssey-prj-games/game_logis/commit/a5e802e0744401341f2ba29b2f14b88f579b0590">a5e802e</a>)</td></tr>
+<tr><th scope="row">디자인</th><td>2026-12-23</td><td>jec5500-prog · design: Outbound Option 2-B boxes &amp; borderless shapes (+4/4) + hand-drawn high top-down BGs for #4 &amp; #5 (2) — 609 PNG total (<a href="https://github.com/codyssey-prj-games/game_logis/commit/fa82a8fcb4e0db8cdb4f93ad3b88fee46ebdd1d2">fa82a8f</a>)</td></tr>
+<tr><th scope="row">엔진</th><td>2026-12-24</td><td>smong2 · feat(api): Plan v2.11 시험 규칙, 버전별 판정, 무료 물 하루 3회 (<a href="https://github.com/codyssey-prj-games/game_logis/commit/ddebea156eea0a52b8a2bfae88114f960059328e">ddebea1</a>)</td></tr>
+<tr><th scope="row">API/DB</th><td>2026-12-27</td><td>smong2 · test(api): 결과 보너스 하루 3회 상한 시험 추가, AdMob 콘솔 신호 확인 기록 (<a href="https://github.com/codyssey-prj-games/game_logis/commit/614aef577c820bf7848be26b7a1bdb17d90403e1">614aef5</a>)</td></tr>
+</tbody></table></div><p class="small-note">자동 집계는 Git에 포함된 파일·화면 ID·라우팅 코드의 정적 증거를 사용한다. 디자인 납품 승인, 씬 실행/연결, 실제 서버 배포·테스트, 게임 로직의 정합성 및 출시 완성도는 별도 검증한다. 화면이나 API 구조가 변경되면 측정 기준을 함께 갱신한다.</p></section>
 <!-- PROJECT_STATUS:END -->
-<section class="section" id="api-check">
-<div class="section-head">
-<h2>API·로직 점검 결과</h2>
-<div class="issuetally">
-<span class="pill red">P0 2개</span>
-<span class="pill yellow">P1 4개</span>
-<span class="muted">2026-12-24 · 코드 확인과 계산 기준, 실플레이 측정 전</span>
-</div>
-</div>
-<div class="issues">
-<article class="issue p1">
-<div class="issue-top">
-<span class="pill yellow">P1</span>
-<span>L15 · 기획·API</span>
-</div>
-<h3>지나치게 빠른 분류 기록의 랭킹 정책이 없다</h3>
-<p>분류 놓기 사이에 최소 시간(100ms + 물건당 30ms)을 두어 불가능한 속도는 서버가 거부한다(원격 배포 완료). 하한에 딱 맞춘 자동 조작은 30초에 665개까지 통과할 수 있다.</p>
-<div class="decision">
-<strong>할 일</strong>
-<br>실제 플레이 기록을 모아 의심 기준을 정하고, 그런 기록을 랭킹에서 보류할지 확정한다.</div>
+<section id="issues" data-tab="now">
+<div class="section-head"><h2>해결할 이슈 15개</h2><span class="muted">급함 6 · 중요 8 · 보통 1 · 누르면 설명이 펼쳐집니다</span></div>
+<div class="filters" role="group" aria-label="담당별로 보기" style="margin-bottom:12px"><button type="button" data-f="" aria-pressed="true">전체</button><button type="button" data-f="기획">기획</button><button type="button" data-f="디자인">디자인</button><button type="button" data-f="엔진">엔진</button><button type="button" data-f="API">API</button><button type="button" data-f="담당 미정">담당 미정</button></div>
+<div class="cats">
+<article class="cat"><h3>게임 규칙과 난이도 <span class="muted n">5</span></h3>
+<details class="iss" data-who="기획"><summary><span class="pill red">급함</span><span class="t">출고 목표에 여유가 거의 없음</span><span class="who">기획</span></summary><p>두 번째 근무 30초 동안 나오는 상자는 22개, 목표는 20개라 3번 틀리면 실패합니다. 통합 근무는 분류 40개를 약 66초 안에 끝내야 출고 40개가 가능합니다(장비 효과 제외).</p><p><b>할 일</b> 의도한 난이도인지 확인하고 목표와 상자 간격을 확정합니다. <span class="muted">L04</span></p></details>
+<details class="iss" data-who="기획·API·엔진"><summary><span class="pill red">급함</span><span class="t">2배 가속과 물량 폭주를 서버가 판정하지 못함</span><span class="who">기획·API·엔진</span></summary><p>게임에는 두 기능이 있지만 서버는 상자가 1.35초마다 나온다고 봅니다. 가속한 근무를 보내면 거부됩니다.</p><p><b>할 일</b> 가속 시작·종료와 폭주 규칙을 합의합니다. 그 전까지 서버에 연결한 게임에서는 두 기능을 끕니다. <span class="muted">L03</span></p></details>
+<details class="iss" data-who="기획·디자인·엔진"><summary><span class="pill red">급함</span><span class="t">출고 조작이 단순하고 지역명이 남아 있음</span><span class="who">기획·디자인·엔진</span></summary><p>같은 방향 상자가 이어지면 할 일이 없습니다. “수도권·그 외 국내” 표기는 지역 구분으로 오해받을 수 있습니다.</p><p><b>할 일</b> 지역명을 도크 번호와 도형으로 바꾸고, 도크 3개 방식과 비교해 봅니다. <span class="muted">L03·L20</span></p></details>
+<details class="iss" data-who="기획·엔진"><summary><span class="pill red">급함</span><span class="t">종료와 일시정지가 겹칠 때의 순서가 없음</span><span class="who">기획·엔진</span></summary><p>서버의 처리 순서는 정했습니다. 정지와 마감이 동시에 일어날 때 무엇이 먼저인지는 정하지 않았습니다.</p><p><b>할 일</b> 우선순위를 정하고, 엔진을 연결할 때 서버와 같은 순서인지 확인합니다. <span class="muted">L02·L05</span></p></details>
+<details class="iss" data-who="기획·API·엔진"><summary><span class="pill yellow">중요</span><span class="t">황금 물건과 직급별 배치가 서버에 없음</span><span class="who">기획·API·엔진</span></summary><p>게임 시험판은 12% 확률로 황금 물건을 만들지만 서버는 만들지 않습니다. 직급별 배치도 기획서 43쪽과 다릅니다.</p><p><b>할 일</b> 황금 빈도와 직급별 비중을 확정합니다. <span class="muted">L04·L12</span></p></details>
 </article>
-<article class="issue p0">
-<div class="issue-top">
-<span class="pill red">P0</span>
-<span>L03 · 기획·API·엔진</span>
-</div>
-<h3>×2 가속과 물량 폭주를 서버가 판정하지 못한다</h3>
-<p>엔진에는 두 기능이 있지만 서버의 상자 시각은 1.35초 간격으로 고정이다. 가속한 근무를 보내면 분기 시각이 달라 거부된다.</p>
-<div class="decision">
-<strong>할 일</strong>
-<br>가속 시작·종료 이벤트와 폭주 일정을 합의한다. 그 전까지 서버에 연결한 게임에서는 두 기능을 끈다.</div>
+<article class="cat"><h3>성장·보상·랭킹 <span class="muted n">3</span></h3>
+<details class="iss" data-who="기획·API"><summary><span class="pill red">급함</span><span class="t">Lv.6으로 승급할 수 없음</span><span class="who">기획·API</span></summary><p>Lv.6 조건인 C구역 60개 초과는 일반 목표 80개를 채우면 저절로 충족돼 도전의 의미가 없습니다.</p><p><b>할 일</b> 일반 근무와 구분되는 도전 조건을 정합니다. <span class="muted">L08</span></p></details>
+<details class="iss" data-who="기획"><summary><span class="pill yellow">중요</span><span class="t">장비 28종의 가격과 효과가 없음</span><span class="who">기획</span></summary><p>장비 54종 중 28종이 미정입니다. 급여와 간식 가격이 다시 플레이할 이유가 되는지도 확인하지 못했습니다.</p><p><b>할 일</b> 장비 가격·효과와 환불 기준을 정하고 실제 플레이로 확인합니다. <span class="muted">L11·L12·L13·L21</span></p></details>
+<details class="iss" data-who="기획·API"><summary><span class="pill yellow">중요</span><span class="t">랭킹에서 의심 기록을 보류할 기준이 없음</span><span class="who">기획·API</span></summary><p>불가능한 속도는 서버가 막습니다. 다만 한계 속도에 맞춘 자동 조작은 통과할 수 있고, 근무 종류마다 첫 40개의 난이도도 다릅니다.</p><p><b>할 일</b> 실제 플레이 기록을 모아 의심 기준과 근무별 기록 구분을 정합니다. <span class="muted">L15</span></p></details>
 </article>
-<article class="issue p0">
-<div class="issue-top">
-<span class="pill red">P0</span>
-<span>L04 · 기획</span>
-</div>
-<h3>출고 목표에 여유가 거의 없다</h3>
-<p>가속 없이 두 번째 근무 30초 동안 나오는 상자는 22개, 목표는 20개라 3번 틀리면 실패한다. 통합 근무는 분류 40개를 약 66초 안에 끝내야 출고 40개가 가능하다(장비 효과 제외).</p>
-<div class="decision">
-<strong>할 일</strong>
-<br>의도한 난이도인지 확인하고 목표, 상자 간격, 가속 전제를 확정한다.</div>
+<article class="cat"><h3>서버 연결과 저장 <span class="muted n">3</span></h3>
+<details class="iss" data-who="기획·API·엔진"><summary><span class="pill red">급함</span><span class="t">앱이 꺼진 뒤 남은 근무를 언제 정리할지 없음</span><span class="who">기획·API·엔진</span></summary><p>체력과 술 효과는 서버가 보존합니다. 끝나지 않은 채 오래 남은 근무의 처리와 반복 강제 종료 기준은 미정입니다.</p><p><b>할 일</b> 정리 기준 시간을 정합니다. <span class="muted">L06·L07·L09</span></p></details>
+<details class="iss" data-who="엔진"><summary><span class="pill yellow">중요</span><span class="t">게임 시험판의 규칙이 서버와 다름</span><span class="who">엔진</span></summary><p>무료 물 회복량, 새 계정의 시작 상태, 노선 이름이 다릅니다.</p><p><b>할 일</b> 서버에 연결할 때 서버 값을 그대로 씁니다. <span class="muted">L10·L11</span></p></details>
+<details class="iss" data-who="기획·API"><summary><span class="pill yellow">중요</span><span class="t">정식 로그인과 계정 복원 방식이 없음</span><span class="who">기획·API</span></summary><p>지금은 게스트 로그인만 됩니다. 기기를 바꿨을 때 계정을 되찾는 방법이 없습니다.</p><p><b>할 일</b> 로그인 방식과 게스트 계정 이전 방법을 정합니다. <span class="muted">L16·L18</span></p></details>
 </article>
-<article class="issue p1">
-<div class="issue-top">
-<span class="pill yellow">P1</span>
-<span>L08 · 기획·API</span>
-</div>
-<h3>Lv.6으로 승급할 수 없다</h3>
-<p>서버의 자동 승급은 Lv.5까지다. Lv.6 조건인 C구역 60개 초과는 통합 목표 80개를 채우면 저절로 충족돼 도전의 의미가 없다.</p>
-<div class="decision">
-<strong>할 일</strong>
-<br>일반 근무와 구분되는 도전 조건을 정한 뒤 서버에 연결한다.</div>
+<article class="cat"><h3>광고와 출시 <span class="muted n">3</span></h3>
+<details class="iss" data-who="기획·디자인·엔진"><summary><span class="pill yellow">중요</span><span class="t">결과 화면에 보너스 버튼이 없음</span><span class="who">기획·디자인·엔진</span></summary><p>서버는 준비됐지만 기획서 57쪽, 디자인, 게임 화면에 버튼이 없습니다.</p><p><b>할 일</b> 기획서에 위치와 문구를 넣고 버튼을 만듭니다. <span class="muted">L14</span></p></details>
+<details class="iss" data-who="엔진"><summary><span class="pill yellow">중요</span><span class="t">앱에 실제 광고가 연결되지 않음</span><span class="who">엔진</span></summary><p>지금은 모의 광고 창만 나옵니다.</p><p><b>할 일</b> AdMob SDK를 연결하고 시험용 광고로 확인합니다. <span class="muted">L14</span></p></details>
+<details class="iss" data-who="담당 미정"><summary><span class="pill yellow">중요</span><span class="t">스토어 연령 신고와 등급 설문이 남음</span><span class="who">담당 미정</span></summary><p>이용 등급은 설문이나 심사 결과가 나와야 확정됩니다.</p><p><b>할 일</b> 담당자를 정하고 이용 연령 탭의 순서대로 진행합니다. <span class="muted">L18</span></p></details>
 </article>
-<article class="issue p1">
-<div class="issue-top">
-<span class="pill yellow">P1</span>
-<span>L04·L12 · 기획·API·엔진</span>
-</div>
-<h3>황금 물건과 직급별 배치가 서버에 없다</h3>
-<p>엔진 Mock은 12% 확률로 황금 물건을 만들지만 서버는 만들지 않는다. 서버 배치는 모든 직급이 같은 종류 5개씩 한 줄이라 Plan p43의 직급별 배치와 다르다.</p>
-<div class="decision">
-<strong>할 일</strong>
-<br>황금 빈도와 직급별 비중을 확정한다. 엔진은 황금 물건을 직접 만들지 않고 서버 배치를 표시한다.</div>
-</article>
-<article class="issue p1">
-<div class="issue-top">
-<span class="pill yellow">P1</span>
-<span>L10·L11 · 엔진</span>
-</div>
-<h3>엔진 Mock의 규칙이 서버와 다르다</h3>
-<p>Mock의 무료 물은 한 번에 30%까지 채우지만 서버는 10→4→1.6%p로 하루 3회다. Mock 새 계정은 2회 근무한 상태로, 서버 새 계정은 첫 근무부터 시작한다. 노선도 Mock은 지역명, 서버는 dock_01/02다.</p>
-<div class="decision">
-<strong>할 일</strong>
-<br>HTTP로 연결할 때 서버 값을 그대로 사용한다.</div>
+<article class="cat"><h3>디자인 <span class="muted n">1</span></h3>
+<details class="iss" data-who="디자인"><summary><span class="pill gray">보통</span><span class="t">필수 수정 요청 3건</span><span class="who">디자인</span></summary><p>다시 확인 버튼 추가, 종료 사유 테두리 수정, 목표 달성 리본 통일입니다. <a href="engine/docs/DESIGN_FEEDBACK.md">요청 내용</a></p><p><b>할 일</b> 수정한 이미지를 전달하고 게임에 다시 적용합니다. <span class="muted">L17·L19</span></p></details>
 </article>
 </div>
 </section>
-<section class="section" id="issues">
-<div class="section-head">
-<h2>확인해야 할 논리적 충돌</h2>
-<div class="issuetally">
-<span class="pill red">P0 10개</span>
-<span class="pill yellow">P1·P2 10개</span>
-<a class="muted" href="doc_for_ai/GAME_LOGIC.md">전체 상세 검토 ↗</a>
-</div>
-</div>
-<div class="issues">
-<article class="issue p0">
-<div class="issue-top">
-<span class="pill red">P0</span>
-<span>L02·L04·L05 · 기획·엔진</span>
-</div>
-<h3>근무 종료 직전에 타이머·입고·판정이 겹치면?</h3>
-<p>Plan v2.11에서 전환·입고 중 시계를 멈추기로 정했고, 서버는 판정 → 체력·첫 40개 기록 → 종료 검사 → 입고·전환 순서로 처리한다. 종료가 확정되면 입고와 전환을 하지 않는다. 엔진은 아직 Mock이다.</p>
-<div class="decision">
-<strong>확인·결정</strong>
-<br>엔진을 연결할 때 같은 순서로 처리되는지 확인. 정지와 마감이 동시에 일어나는 경우의 우선순위는 기획 확정.</div>
-</article>
-<article class="issue p0">
-<div class="issue-top">
-<span class="pill red">P0</span>
-<span>L03·L20 · 기획·디자인·엔진</span>
-</div>
-<h3>컨베이어벨트의 조작과 명칭을 다시 설계해야 하나?</h3>
-<p>현행은 두 방향을 토글하는 방식이다. 동일 방향이 연속되면 추가 행동이 없고, 지명으로 노선을 판단하는 구조는 지역 구분에 민감한 해석을 만들 수 있다. 디자인 v2.10(454c635·fa82a8f)과 엔진(a6e9755·82defd0)에는 중립 도형(● ▲ ■ ★) 배지·순수 도형 박스·x2 가속 멀티터치 분리가 선반영되었다.</p>
-<div class="decision">
-<strong>확인·결정</strong>
-<br>서버는 이미 중립 ID dock_01/02를 쓴다. 엔진과 Plan에 남은 수도권·그 외 국내 표기를 정리하고, 입문용 2도크·본게임 3도크/선택형 특급 처리의 비교 시제품 및 밸런스 검증.</div>
-</article>
-<article class="issue p0">
-<div class="issue-top">
-<span class="pill red">P0</span>
-<span>L06·L07·L09 · 기획·API·엔진</span>
-</div>
-<h3>실제 체력·술·보상이 앱 종료와 동시에 사라지는가?</h3>
-<p>완전 종료 시 근무 재개 불가 규칙은 있다. 서버는 고정 소수 체력, 행동 기록 재계산, 같은 요청의 중복 처리 방지를 적용했다. 앱이 꺼진 뒤 오래 남은 근무를 언제 정리할지, 반복 강제 종료 시 무엇을 보존할지는 미정이다.</p>
-<div class="decision">
-<strong>확인·결정</strong>
-<br>장기 미확정 근무의 정리 기준을 기획이 확정하고, 엔진은 화면용 정수 체력을 판정에 쓰지 않는다.</div>
-</article>
-<article class="issue p0">
-<div class="issue-top">
-<span class="pill red">P0</span>
-<span>L08·L10 · 기획·API·엔진</span>
-</div>
-<h3>성장 및 첫 근무 기준이 화면마다 다른가?</h3>
-<p>승급 목표는 Plan·엔진·서버가 일치한다. 고정 C구역 60개 도전은 일반 80개 목표로 충족돼 구분되지 않는다. Mock 신규 계정은 2회 완료 상태로 시작한다.</p>
-<div class="decision">
-<strong>확인·결정</strong>
-<br>엔진 연결 시 서버의 누적·근무 횟수를 사용하고, 독립적인 Lv.6 도전 조건과 초기 지급을 확정.</div>
-</article>
-<article class="issue p1">
-<div class="issue-top">
-<span class="pill yellow">P1</span>
-<span>L11·L12·L13·L21 · 기획·API</span>
-</div>
-<h3>무료 물·급여·장비가 반복 플레이 동기를 만드는가?</h3>
-<p>20개 목표 급여 25,000원(첫 판)/40,000원(둘째 판)은 묶음·연속 수당을 뺀 시험 산식 결과이며 소비 유인이 미검증이다. 무료 물로 출격 가능하고, 54장비 중 28종의 가격·효과가 미정이다. 구매왕은 실제 구매 원장 기준이어야 한다.</p>
-<div class="decision">
-<strong>확인·결정</strong>
-<br>수익/체력/묶음 효율의 서로 다른 전략을 테스트하고 장비 구매 출처·가격·환불 정책 정리.</div>
-</article>
-<article class="issue p1">
-<div class="issue-top">
-<span class="pill yellow">P1</span>
-<span>L14·L15·L16·L18 · 기획·API·엔진</span>
-</div>
-<h3>랭킹·광고·계정 연동의 최종 상태를 누가 확정하는가?</h3>
-<p>모드별 첫 40개 난이도 차이, 계정 복원, 미확정 저장 중 구매·새 판의 동시 처리에 정책이 필요하다.</p>
-<div class="decision">
-<strong>확인·결정</strong>
-<br>승인된 규칙 버전·실적·회복·거래 키를 서버에서 검증하고, 랭킹 지연/정산 지연/인증 실패의 UI 분리.</div>
-</article>
-<article class="issue p2">
-<div class="issue-top">
-<span class="pill yellow">P2</span>
-<span>L17·L19 · 기획·디자인·엔진</span>
-</div>
-<h3>최신 디자인과 기획에 반영되지 않은 시안이 있는가?</h3>
-<p>609개 PNG의 WebP 이관(609/609)과 Plan v2.11(58쪽) 반영은 완료되었다. 다만 엔진 검수 과정에서 도출된 디자인 수정 요청 15건(필수 3건 포함, engine/docs/DESIGN_FEEDBACK.md)과 PM 수치 밸런스 작업요청서가 남아 있다.</p>
-<div class="decision">
-<strong>확인·결정</strong>
-<br>DESIGN_FEEDBACK.md 필수 수정분 반영 후 재변환·시각 QA를 진행하고, 엔진 실연동을 진행한다. 서버의 v2.11 시험값과 통합 근무는 원격 배포 완료.</div>
-</article>
-</div>
+<section id="done" data-tab="now">
+<details class="done-box">
+<summary>해결된 15개 항목 펼쳐 보기</summary>
+<h3>기획 결정</h3>
+<ul class="plain">
+<li>광고 회사와 위치: AdMob, 탕비실 휴식과 결과 화면 보너스 두 곳</li>
+<li>대상 연령: 우선 16세 이상, 술 유지</li>
+<li>분류와 출고 급여가 두 번 나가는 문제(L01): 서로 다른 물량 40개씩, 합계 80개로 정리. 엔진 연결 후 실제 플레이로 한 번 더 확인</li>
+<li>Lv.2 다음 승급 목표 불일치: 엔진과 서버 모두 100개로 통일</li>
+</ul>
+<h3>서버 · 시험 서버에 배포됨</h3>
+<ul class="plain">
+<li>광고를 실제로 끝까지 봤는지 Google 신호로 확인한 뒤 한 번만 지급</li>
+<li>자정을 넘겨 끝난 광고, 앱이 꺼져 못 받은 보상도 받을 수 있게 처리</li>
+<li>AdMob과 서버 연결 확인: 콘솔의 확인 신호 4건 모두 통과</li>
+<li>통합 근무(분류 → 출고 → 잔업 → 정산) 판정</li>
+<li>근무 종료와 화면 전환이 겹칠 때의 서버 처리 순서(L02·L05). 엔진 적용은 남음</li>
+<li>무료 물 하루 3회 제한</li>
+<li>사람이 낼 수 없는 속도의 분류 기록 거부(L15). 랭킹 보류 기준은 남음</li>
+<li>앱을 다시 켜도 마지막 근무 결과를 찾는 기능</li>
+<li>시험용 계정과 랭킹 기록 정리</li>
+</ul>
+<h3>엔진·디자인</h3>
+<ul class="plain">
+<li>디자인 이미지 609개를 게임에 모두 적용</li>
+<li>12개 화면을 서버 없이 도는 시험판으로 연결</li>
+</ul>
+</details>
 </section>
-<section class="section" id="gameplay">
+<section id="ads" data-tab="ads">
+<div class="section-head"><h2>광고</h2><span class="muted">2026-12-27 기준</span></div>
+<p class="headline">광고는 두 곳에만 나옵니다. 서버는 준비됐고, 앱에는 아직 모의 광고만 있습니다.</p>
+<div class="flow"><div class=""><strong>로비</strong><p>광고 없음</p></div><div class="ad"><strong>탕비실 휴식</strong><span class=pill-ad>광고 1</span><p>체력 +10%p 또는 +30%p<br>하루 5회</p></div><div class=""><strong>근무 중</strong><p>광고 없음</p></div><div class="ad"><strong>결과 화면</strong><span class=pill-ad>광고 2</span><p>게임 머니 ₩10,000<br>하루 3회, 근무당 1회</p></div></div>
+<ul class="plain"><li>유저가 버튼을 눌렀을 때만 나오고, 끝까지 봐야 보상을 받습니다.</li><li>보너스는 급여와 따로 지급하며 정산왕 랭킹에 넣지 않습니다. 금액과 횟수는 시험값입니다.</li><li>저절로 화면을 덮는 전면 광고는 첫 출시에서 뺍니다.</li></ul>
+<h3 class="sub-head">기획과 구현의 차이</h3>
+<div class="table-wrap"><table class="cmp"><thead><tr><th>항목</th><th>기획서 v2.11</th><th>서버</th><th>게임 앱</th><th>차이</th></tr></thead><tbody>
+<tr><th scope="row">탕비실 휴식 위치</th><td>탕비실 휴식 버튼</td><td>지원함</td><td>버튼과 선택 창 있음</td><td><span class="state done">✓ 같음</span></td></tr>
+<tr><th scope="row">휴식 회복량</th><td>+10%p 또는 +30%p, 최대 100%</td><td>기획서와 같음</td><td>기획서와 같음</td><td><span class="state done">✓ 같음</span></td></tr>
+<tr><th scope="row">휴식 횟수</th><td>하루 5회</td><td>하루 5회</td><td>하루 5회</td><td><span class="state done">✓ 같음</span></td></tr>
+<tr><th scope="row">횟수 초기화 시각</th><td>협의 필요</td><td>한국 시각 자정</td><td>기기 날짜 기준</td><td><span class="state late">! 앱을 서버 기준으로</span></td></tr>
+<tr><th scope="row">중간에 닫으면</th><td>보상 없음, 다시 시도 가능</td><td>보상 없음</td><td>회복 없음</td><td><span class="state done">✓ 같음</span></td></tr>
+<tr><th scope="row">광고를 봤는지 확인</th><td>성공 결과만 한 번 반영</td><td>Google 신호 확인 후 한 번 지급</td><td>모의 광고 결과를 고르는 창</td><td><span class="state late">! 앱에 실제 광고 연결</span></td></tr>
+<tr><th scope="row">결과 화면 보너스</th><td>없음(12/26 추가 결정)</td><td>₩10,000, 하루 3회, 근무당 1회</td><td>버튼 없음</td><td><span class="state late">! 기획서·디자인·앱에 추가</span></td></tr>
+<tr><th scope="row">전면 광고</th><td>없음</td><td>없음</td><td>없음</td><td><span class="state done">✓ 같음</span></td></tr>
+</tbody></table></div>
+</section>
+<section id="age" data-tab="age">
+<div class="section-head"><h2>이용 연령</h2><span class="muted">2026-12-27 우선 결정</span></div>
+<p class="headline">Google Play 대상 연령은 16세 이상으로 신고합니다. 게임에서 유저가 직접 술을 사서 마시기 때문입니다.</p>
+<div class="bands" aria-label="Google Play 대상 연령 구간 선택"><div class="no"><strong>12세 이하</strong><span>선택 안 함</span></div><div class="no"><strong>13~15세</strong><span>선택 안 함</span></div><div class="yes"><strong>16~17세</strong><span>선택</span></div><div class="yes"><strong>18세 이상</strong><span>선택</span></div></div>
+<h3 class="sub-head">왜 16세인가</h3>
+<ol class="why">
+<li><b>유저가 술을 다루는 비슷한 게임 3개가 모두 15세 등급입니다.</b> <a href="https://play.google.com/store/apps/details?id=com.chucklefish.stardewvalley&amp;hl=ko&amp;gl=KR">스타듀 밸리</a>, <a href="https://play.google.com/store/apps/details?id=com.dongdonggs.cattavern&amp;hl=ko&amp;gl=KR">고양이 주점 키우기</a>, <a href="https://play.google.com/store/apps/details?id=com.pochatycoon.game&amp;hl=ko&amp;gl=KR">포장마차 타이쿤</a>입니다. 그래서 우리 게임도 15세로 예상합니다.</li>
+<li><b>13~15세 구간을 고르면 13세와 14세도 대상이 됩니다.</b> Google Play는 나이를 <a href="https://support.google.com/googleplay/android-developer/answer/9867159?hl=ko">구간</a>으로만 고를 수 있습니다. 15세 등급이 나오면 이용할 수 없는 나이까지 대상으로 신고하게 됩니다.</li>
+<li><b>그래서 그다음 구간인 16~17세부터 고릅니다.</b> 어린이 대상 앱으로 분류돼 광고가 제한될 부담도 줄어듭니다.</li>
+</ol>
+<h3 class="sub-head">헷갈리기 쉬운 세 가지 나이</h3>
+<div class="table-wrap"><table class="ages"><thead><tr><th>나이</th><th>무엇인가</th><th>누가 정하나</th><th>지금 상태</th></tr></thead><tbody>
+<tr><th scope="row">16세 이상</th><td>Google Play에 신고하는 <b>대상 연령</b></td><td>우리 팀</td><td><span class="state done">✓ 우선 결정</span></td></tr>
+<tr><th scope="row">15세</th><td>등급 설문이나 심사로 받는 <b>이용 등급</b>의 예상값</td><td>등급 심사 결과</td><td><span class="state doing">미정</span></td></tr>
+<tr><th scope="row">19세 미만 판매 금지</th><td>게임 속 소주·맥주에 붙는 <b>상품 표시</b></td><td>기획서 12쪽</td><td><span class="state done">✓ 유지</span></td></tr>
+</tbody></table></div>
+<p class="small-note">게임 자체가 19세 이용가라는 뜻이 아닙니다. 대상 연령을 신고한다고 게임에 나이 확인 화면을 만들 필요도 없습니다.</p>
+<div class="two"><div><h3 class="sub-head">담당자가 할 일</h3><ul class="plain"><li><b>출시 담당(미정)</b> Play Console에서 16~17세와 18세 이상만 선택합니다. 등급 설문에는 술이 나오고 유저가 마실 수 있다고 그대로 답합니다.</li><li><b>기획·디자인</b> 술과 판매 금지 표시를 그대로 둡니다.</li><li><b>엔진·API</b> 바꿀 것이 없습니다.</li></ul></div>
+<div><h3 class="sub-head">등급이 나온 뒤</h3><ul class="plain"><li><b>15세 이하</b> 지금 계획대로 진행합니다.</li><li><b>청소년이용불가</b> 술을 다른 음료로 바꿀지 다시 정합니다. <a href="https://www.law.go.kr/LSW/schlPubRulInfoP.do?chrClsCd=&amp;schlPubRulSeq=2200000127949">등급 규정 제10조</a>에 유저가 자유롭게 음주할 수 있으면 청소년이용불가라는 기준이 있어 가능성이 있습니다.</li></ul></div></div>
+</section>
+<section id="gameplay" data-tab="game">
 <div class="section-head">
 <h2>게임성 분석</h2>
 <span class="muted">기획 근거의 주관적 5점 평가 · 실측 전</span>
@@ -966,62 +437,7 @@ footer {
 </div>
 <p class="small-note">비교 지표: 첫 판 규칙 이해 및 성공률, 3판 자발적 재도전율, 5판 지루함 점수, 의미 있는 선택 횟수, 실수 원인(정보/조작/전략), 판당 시간·보수·체력 차이.</p>
 </section>
-<section class="section">
-<div class="section-head">
-<h2>개발 순서</h2>
-</div>
-<div class="flow">
-<div>
-<strong>기획(PM)</strong>
-<br>v2.11 수치 밸런스(시간·체력·급여·성장·랭킹) 확정 · 출고 목표 여유, 황금 빈도, Lv.6 조건 우선</div>
-<div>
-<strong>디자인</strong>
-<br>DESIGN_FEEDBACK.md 필수 3건 포함 15건 보완</div>
-<div>
-<strong>API/DB</strong>
-<br>가속·폭주 계약 → 직급별 배치 → 사용량 측정</div>
-<div>
-<strong>통합 검증</strong>
-<br>HTTP 실연동·정산 복구 E2E·Android 실기기</div>
-</div>
-</section>
-<section class="section" id="done">
-<div class="section-head">
-<h2>해결된 내용</h2>
-<span class="muted">2026-12-27 기준</span>
-</div>
-<details class="done-box">
-<summary>해결된 15개 항목 펼쳐 보기</summary>
-<h3>기획 결정</h3>
-<ul class="plain">
-<li>광고 회사와 위치: AdMob, 탕비실 휴식과 결과 화면 보너스 두 곳</li>
-<li>대상 연령: 우선 16세 이상, 술 유지</li>
-<li>분류와 출고 급여가 두 번 나가는 문제(L01): 서로 다른 물량 40개씩, 합계 80개로 정리. 엔진 연결 후 실제 플레이로 한 번 더 확인</li>
-<li>Lv.2 다음 승급 목표 불일치: 엔진과 서버 모두 100개로 통일</li>
-</ul>
-<h3>서버 · 시험 서버에 배포됨</h3>
-<ul class="plain">
-<li>광고를 실제로 끝까지 봤는지 Google 신호로 확인한 뒤 한 번만 지급</li>
-<li>자정을 넘겨 끝난 광고, 앱이 꺼져 못 받은 보상도 받을 수 있게 처리</li>
-<li>AdMob과 서버 연결 확인: 콘솔의 확인 신호 4건 모두 통과</li>
-<li>통합 근무(분류 → 출고 → 잔업 → 정산) 판정</li>
-<li>근무 종료와 화면 전환이 겹칠 때의 서버 처리 순서(L02·L05). 엔진 적용은 남음</li>
-<li>무료 물 하루 3회 제한</li>
-<li>사람이 낼 수 없는 속도의 분류 기록 거부(L15). 랭킹 보류 기준은 남음</li>
-<li>앱을 다시 켜도 마지막 근무 결과를 찾는 기능</li>
-<li>시험용 계정과 랭킹 기록 정리</li>
-</ul>
-<h3>엔진·디자인</h3>
-<ul class="plain">
-<li>디자인 이미지 609개를 게임에 모두 적용</li>
-<li>12개 화면을 서버 없이 도는 시험판으로 연결</li>
-</ul>
-</details>
-</section>
-<section class="section">
-<div class="section-head">
-<h2>관련 자료</h2>
-</div>
+<section id="links" data-tab="detail"><div class="section-head"><h2>관련 자료</h2></div>
 <div class="linkbar">
 <a href="README.md">프로젝트 README</a>
 <a href="api/docs/overview.html">API·저장·DB 요약</a>
@@ -1035,8 +451,18 @@ footer {
 </div>
 </section>
 </main>
-<footer>
-<div class="wrap">물류왕 개발 현황 · README.md와 같은 기준으로 갱신</div>
-</footer>
+<script>
+const root=document.documentElement,tabs=[...document.querySelectorAll('.tabs a')],secs=[...document.querySelectorAll('main>[data-tab]')];
+root.classList.add('js');
+function show(){const el=document.getElementById(location.hash.slice(1)),sec=el&&el.closest('main>[data-tab]'),tab=sec?sec.dataset.tab:'now';
+secs.forEach(s=>s.classList.toggle('on',s.dataset.tab===tab));
+tabs.forEach(a=>{const on=a.dataset.t===tab;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})});
+if(el&&el.id==='done')el.querySelector('details').open=true;
+const top=!sec||tabs.some(a=>a.hash===location.hash);requestAnimationFrame(()=>top?scrollTo(0,0):el.scrollIntoView())}
+addEventListener('hashchange',show);show();
+const btns=[...document.querySelectorAll('.filters button')];
+btns.forEach(b=>b.addEventListener('click',()=>{btns.forEach(x=>x.setAttribute('aria-pressed',x===b));
+document.querySelectorAll('.cat').forEach(c=>{let n=0;c.querySelectorAll('.iss').forEach(i=>{i.hidden=b.dataset.f&&!i.dataset.who.split('·').includes(b.dataset.f);n+=!i.hidden});c.hidden=!n;c.querySelector('.n').textContent=n})}));
+</script>
 </body>
 </html>

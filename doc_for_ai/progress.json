@@ -1,0 +1,39 @@
+{
+  "안내": "대시보드의 분야별 진행률과 일정은 이 파일로 만든다. 끝난 항목은 done을 true로, 날짜는 YYYY-MM-DD로 적고 main에 푸시하면 자동 반영된다. plan_start·plan_end는 팀이 정한 계획일만 적는다(추정 금지).",
+  "reviewed": "2026-12-27",
+  "summary": "게임 화면과 서버는 각각 만들어졌습니다. 둘을 연결하는 작업은 아직 시작하지 않았습니다.",
+  "areas": [
+    {"name": "기획", "bars": [
+      {"metric": "기획 화면 규칙 기재", "label": "화면 기획"},
+      {"label": "수치 확정", "items": [["플레이 시간·난이도", false], ["체력·회복", false], ["급여·가격", false], ["성장", false], ["랭킹", false]]}]},
+    {"name": "디자인", "bars": [
+      {"metric": "디자인 원본 화면군", "label": "화면 이미지"},
+      {"label": "추가·수정 요청", "items": [["다시 확인 버튼", false], ["종료 사유 테두리 수정", false], ["목표 달성 리본 통일", false], ["결과 화면 보너스 버튼", false]]}]},
+    {"name": "엔진", "bars": [
+      {"metric": "엔진 화면 씬", "label": "게임 화면(시험판)"},
+      {"metric": "엔진 에셋 이관", "label": "이미지 적용"}]},
+    {"name": "서버", "bars": [
+      {"metric": "API 계약 경로 감지", "label": "API"},
+      {"label": "게임 규칙 판정", "items": [["분류 근무", true], ["출고 근무", true], ["통합 근무", true], ["급여·정산", true], ["무료 물·간식", true], ["술 효과", true], ["빠른 기록 차단", true], ["랭킹", true], ["승급 Lv.5까지", true], ["광고 보상", true], ["2배 가속·물량 폭주", false], ["황금 물건", false], ["직급별 배치", false], ["Lv.6 승급", false]]}]},
+    {"name": "연결·검증", "bars": [
+      {"label": "게임과 서버 연결", "items": [["#1 타이틀", false], ["#2 로비", false], ["#2-1 사원증", false], ["#2-2 락커룸", false], ["#2-3 근무 브리핑", false], ["#2-4 탕비실", false], ["#2-5 랭킹", false], ["#3 물류대통", false], ["#4 출고", false], ["#5 분류", false], ["일시정지", false], ["#6 근무 결과", false]]},
+      {"label": "실제 확인", "items": [["정산 끊김 복구", false], ["Android 실기기", false], ["광고 시청 후 지급", false], ["실제 플레이 난이도", false]]}]},
+    {"name": "출시 준비", "bars": [
+      {"label": "광고 등록", "items": [["AdMob 광고 단위 2개", true], ["서버 인증 주소", true], ["앱에 광고 연결", false]]},
+      {"label": "스토어·정책", "items": [["대상 연령 결정", true], ["Play Console 연령 신고", false], ["이용 등급 설문", false], ["개인정보 동의", false], ["정식 로그인 방식", false]]}]}
+  ],
+  "schedule": [
+    {"name": "화면 기획 v2.11", "owner": "기획", "plan_start": null, "plan_end": null, "start": "2026-12-11", "end": "2026-12-23"},
+    {"name": "디자인 이미지 609개", "owner": "디자인", "plan_start": null, "plan_end": null, "start": "2026-12-14", "end": "2026-12-23"},
+    {"name": "게임 화면 12개(시험판)", "owner": "엔진", "plan_start": null, "plan_end": null, "start": "2026-12-16", "end": "2026-12-23"},
+    {"name": "서버 기본 기능과 배포", "owner": "API", "plan_start": null, "plan_end": null, "start": "2026-12-22", "end": "2026-12-24"},
+    {"name": "광고 서버", "owner": "API", "plan_start": null, "plan_end": null, "start": "2026-12-26", "end": "2026-12-27"},
+    {"name": "수치 확정", "owner": "기획", "plan_start": null, "plan_end": null, "start": "2026-12-23", "end": null},
+    {"name": "디자인 추가·수정 요청", "owner": "디자인", "plan_start": null, "plan_end": null, "start": null, "end": null},
+    {"name": "게임과 서버 연결", "owner": "엔진·API", "plan_start": null, "plan_end": null, "start": null, "end": null},
+    {"name": "앱에 실제 광고 연결", "owner": "엔진", "plan_start": null, "plan_end": null, "start": null, "end": null},
+    {"name": "Android 실기기 시험", "owner": "담당 미정", "plan_start": null, "plan_end": null, "start": null, "end": null},
+    {"name": "스토어 등록·등급 설문", "owner": "담당 미정", "plan_start": null, "plan_end": null, "start": null, "end": null},
+    {"name": "출시", "owner": "전체", "plan_start": null, "plan_end": null, "start": null, "end": null}
+  ]
+}

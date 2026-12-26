@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 import argparse
+import json
 import re
 import subprocess
 
@@ -182,6 +183,7 @@ class Status:
     roles: tuple[tuple[str, str, Commit | None], ...]
     metrics: tuple[Metric, ...]
     screens: tuple[ScreenStatus, ...]
+    progress: dict
 
 
 def collect(root):
@@ -198,6 +200,9 @@ def collect(root):
     for path in sorted(present):
         if path.startswith("engine/scenes/") and path.lower().endswith(".tscn"):
             scenes[re.sub("[^a-z0-9]", "", Path(path).stem.lower())] = path
+    # 일시정지는 별도 씬 없이 모든 근무 화면 위에 덮는 스크립트로 구현한다.
+    if "engine/scripts/pause_overlay.gd" in present:
+        scenes.setdefault("pause", "engine/scripts/pause_overlay.gd")
     plan = PlanSections()
     if "Plan/index.html" in present:
         plan.feed((root / "Plan/index.html").read_text(encoding="utf-8"))
@@ -225,7 +230,7 @@ def collect(root):
         Metric("기획 화면 규칙 기재", sum(row.planned for row in screens), len(SCREENS), "Plan HTML의 지정 화면/공용 규칙 ID 존재 여부"),
         Metric("디자인 원본 화면군", sum(row.originals > 0 for row in screens), len(SCREENS), design_detail),
         Metric("엔진 에셋 이관", len(matched), len(original_png), f"Design PNG와 engine WebP의 동일 상대 경로·파일명 · {len(original_png)-len(matched)}개 남음"),
-        Metric("엔진 화면 씬", sum(row.scene_file is not None for row in screens), len(SCREENS), "지정 .tscn 파일 존재 · 실제 화면 진입 및 동작은 별도"),
+        Metric("엔진 화면 씬", sum(row.scene_file is not None for row in screens), len(SCREENS), "지정 화면 파일(.tscn 또는 일시정지 스크립트) 존재 · 서버 연결 전 시험판"),
         Metric("메인게임 핵심 씬", sum(row.scene_file is not None and row.screen.core for row in screens), sum(screen.core for screen in SCREENS), "분류·출고·정지·정산 씬 파일 존재"),
         Metric("API 계약 경로 감지", len(expected & actual), len(expected), f"문서 GET/POST 대비 Worker 라우팅 코드 · D1 CREATE TABLE 선언 {len(tables)}개"
                + ("" if reliable else " · 디스패처 검출 기준 확인 필요"), reliable),
@@ -233,7 +238,72 @@ def collect(root):
     source = latest_commit(root)
     if source is None:
         raise ValueError("No source commit found")
-    return Status(source, tuple((name, folder, latest_commit(root, folder)) for name, folder in ROLES), metrics, tuple(screens))
+    return Status(source, tuple((name, folder, latest_commit(root, folder)) for name, folder in ROLES), metrics, tuple(screens), load_progress(root, present))
+
+
+def load_progress(root, present):
+    name = "doc_for_ai/progress.json"
+    return json.loads((root / name).read_text(encoding="utf-8")) if name in present else {"areas": [], "schedule": []}
+
+
+def area_bars(status):
+    """분야별 막대. metric은 자동 집계 지표, items는 사람이 확인하는 목록이다."""
+    metrics = {metric.name: metric for metric in status.metrics}
+    for area in status.progress["areas"]:
+        bars = []
+        for spec in area["bars"]:
+            if "metric" in spec:
+                source = metrics[spec["metric"]]
+                bars.append((Metric(spec["label"], source.complete, source.total, source.detail, source.measurable), ()))
+            else:
+                items = tuple((text, bool(done)) for text, done in spec["items"])
+                bars.append((Metric(spec["label"], sum(done for _, done in items), len(items), ""), items))
+        yield area["name"], bars
+
+
+def day(value):
+    return date.fromisoformat(value) if value else None
+
+
+def schedule_state(row, today):
+    """계획 대비 상태. 계획일이 없으면 실제 상태만 알린다."""
+    start, end, planned_start, planned_end = (day(row[key]) for key in ("start", "end", "plan_start", "plan_end"))
+    if end:
+        if not planned_end:
+            return "done", "✓ 완료"
+        late = (end - planned_end).days
+        return ("late", f"✓ {late}일 늦게 완료") if late > 0 else ("done", "✓ 계획 안에 완료")
+    if planned_end and planned_end < today:
+        return "late", f"! {(today - planned_end).days}일 지연"
+    if start:
+        return "doing", "▶ 진행 중"
+    if planned_start and planned_start < today:
+        return "late", f"! 시작 {(today - planned_start).days}일 지연"
+    return "todo", "○ 시작 전"
+
+
+def schedule_summary(rows, today):
+    due = [row for row in rows if row["plan_end"] and day(row["plan_end"]) <= today]
+    missing = sum(not row["plan_end"] for row in rows)
+    done = sum(bool(row["end"]) for row in rows)
+    text = f"전체 {len(rows)}단계 중 {done}단계 완료."
+    if due:
+        text += f" 오늘까지 끝낼 계획이던 {len(due)}단계 중 {sum(bool(row['end']) for row in due)}단계를 마쳤습니다."
+    if missing:
+        text += f" 계획일이 없는 단계가 {missing}개라 계획 대비 진행은 " + ("일부만 계산했습니다." if due else "아직 계산할 수 없습니다.")
+    return text
+
+
+def short(value):
+    return f"{day(value).month}/{day(value).day}" if value else "미입력"
+
+
+def period(start, end):
+    if not start and not end:
+        return ""
+    if start and not end:
+        return f"{short(start)} ~"
+    return short(end) if start in (None, end) else f"{short(start)} ~ {short(end)}"
 
 
 def markdown_text(value):
@@ -270,9 +340,24 @@ def recent_files(commit, folder):
 def render_markdown(status):
     lines = ["## 1. 진행률 대시보드 · 자동 갱신",
              "", f"**집계 기준** · main {commit_link(status.source)} · {status.source.date} · {markdown_text(status.source.subject)}",
-             "", "### 역할별 최근 작업", "",
+             ""]
+    if status.progress["areas"]:
+        lines.extend(["### 분야별 진행", "", status.progress.get("summary", ""), "", "| 분야 | 항목 | 진행 | 남은 항목 |", "|---|---|---|---|"])
+        for name, bars in area_bars(status):
+            for metric, items in bars:
+                lines.append(f"| {name} | {metric.name} | `{bar(metric, 10)}` {metric.fraction} | {', '.join(text for text, done in items if not done) or '-'} |")
+        lines.extend(["", "막대는 끝난 항목 수이며 작업량이나 완성도를 뜻하지 않는다.", ""])
+    rows = status.progress["schedule"]
+    if rows:
+        today = date.fromisoformat(status.source.date[:10])
+        lines.extend(["### 일정", "", schedule_summary(rows, today) + " 계획일은 [progress.json](doc_for_ai/progress.json)에 적는다.", "",
+                      "| 단계 | 담당 | 계획 | 실제 | 상태 |", "|---|---|---|---|---|"])
+        for row in rows:
+            lines.append(f"| {row['name']} | {row['owner']} | {period(row['plan_start'], row['plan_end']) or '미입력'} | {period(row['start'], row['end']) or '-'} | {schedule_state(row, today)[1]} |")
+        lines.append("")
+    lines.extend(["### 역할별 최근 작업", "",
              "| 역할 | 최근 변경 | 주요 변경 파일 | 진척도 |",
-             "|---|---|---|---|"]
+             "|---|---|---|---|"])
     for name, folder, commit in status.roles:
         change = f"{commit_link(commit)} · {commit.date}<br>{markdown_text(commit.author)} · {markdown_text(commit.subject)}" if commit else "기록 없음"
         files = markdown_text(recent_files(commit, folder)) if commit else "—"
@@ -290,35 +375,69 @@ def render_markdown(status):
     return "\n".join(lines)
 
 
+def render_areas_html(status):
+    lines = ['<section id="progress" data-tab="now">',
+             f'<p class="headline">{escape(status.progress.get("summary", ""))}</p>', '<div class="areas">']
+    for name, bars in area_bars(status):
+        lines.append(f'<article class="area"><h3>{escape(name)}</h3>')
+        for metric, items in bars:
+            value = metric.percentage
+            lines.append(f'<div class="bar-row"><span>{escape(metric.name)}</span><b>{metric.fraction}</b>'
+                         f'<div class="meter" role="progressbar" aria-valuenow="{metric.complete}" aria-valuemin="0" aria-valuemax="{metric.total}" aria-label="{escape(metric.name)}"><i style="width:{value or 0:.1f}%"></i></div></div>')
+        left = [text for metric, items in bars for text, done in items if not done]
+        lines.append(f'<details><summary>남은 항목 {len(left)}개</summary><p>{escape(", ".join(left))}</p></details>' if left
+                     else '<p class="muted">파일 기준으로 모두 완료</p>')
+        lines.append("</article>")
+    lines.extend(["</div>", f'<p class="small-note">막대는 끝난 항목 수입니다. 작업량이나 완성도를 뜻하지 않습니다. 집계 기준 {commit_link(status.source, True)} · {escape(status.source.date)}</p>', "</section>"])
+    return lines
+
+
+def render_schedule_html(status):
+    rows, today = status.progress["schedule"], date.fromisoformat(status.source.date[:10])
+    if not rows:
+        return []
+    days = [day(row[key]) for row in rows for key in ("start", "end", "plan_start", "plan_end") if row[key]] + [today]
+    first, last = min(days), max(days)
+    span = (last - first).days + 1
+
+    def block(kind, start, end, label):
+        left, width = 100 * (start - first).days / span, 100 * ((end - start).days + 1) / span
+        return f'<i class="{kind}" style="left:{left:.2f}%;width:{width:.2f}%" title="{escape(label)}"></i>'
+    lines = ['<section id="schedule" data-tab="schedule">', '<div class="section-head"><h2>일정</h2>'
+             f'<span class="muted">기준일 {today.isoformat()}</span></div>',
+             f'<p class="headline">{escape(schedule_summary(rows, today))}</p>',
+             '<p class="legend"><span><i class="k plan"></i>계획</span><span><i class="k real"></i>실제</span><span><i class="k now"></i>기준일</span></p>',
+             '<div class="table-wrap"><table class="plan-table"><thead><tr><th>단계</th><th>담당</th><th>계획</th><th>실제</th><th>상태</th>'
+             f'<th class="track-head"><span>{short(first.isoformat())}</span><span>{short(last.isoformat())}</span></th></tr></thead><tbody>']
+    for row in rows:
+        kind, label = schedule_state(row, today)
+        track = ""
+        if row["plan_end"]:
+            track += block("plan", day(row["plan_start"] or row["plan_end"]), day(row["plan_end"]), "계획 " + period(row["plan_start"], row["plan_end"]))
+        if row["start"]:
+            track += block("real", day(row["start"]), day(row["end"]) or today, "실제 " + period(row["start"], row["end"]))
+        planned = period(row["plan_start"], row["plan_end"]) or '<span class="missing">미입력</span>'
+        lines.append(f'<tr><th scope="row">{escape(row["name"])}</th><td>{escape(row["owner"])}</td><td>{planned}</td><td>{period(row["start"], row["end"]) or "-"}</td>'
+                     f'<td><span class="state {kind}">{label}</span></td><td><div class="track">{track}<i class="now" style="left:{100 * ((today - first).days + 1) / span:.2f}%"></i></div></td></tr>')
+    lines.extend(['</tbody></table></div>', '<p class="small-note">실제 날짜는 Git 기록에서 확인했습니다. 계획일은 <a href="' + REPO_URL + '/blob/main/doc_for_ai/progress.json">progress.json</a>의 plan_start·plan_end에 적으면 지연 여부가 자동으로 표시됩니다.</p>', '</section>'])
+    return lines
+
+
 def render_html(status):
-    lines = ['<section id="progress">',
-             '<div class="section-head"><h2>개발 진행률</h2><span class="muted">main 푸시 자동 갱신</span></div>',
-             f'<p class="small-note">집계 기준 {commit_link(status.source, True)} · {escape(status.source.date)} · {escape(status.source.subject)}</p>',
-             '<div class="grid">']
-    for metric in status.metrics:
-        value = metric.percentage
-        kind = "blocked" if value == 0 else "done" if value == 100 else "progress"
-        meter = (f'<div class="meter" role="progressbar" aria-valuenow="{metric.complete}" aria-valuemin="0" aria-valuemax="{metric.total}" aria-label="{escape(metric.name)}"><i style="width:{value:.4f}%"></i></div>'
-                 if value is not None else '<div class="meter"></div>')
-        lines.extend([f'<article class="metric {kind}"><h3>{escape(metric.name)}</h3>',
-                      f'<div class="metric-value">{escape(metric.label)} <small>{metric.fraction}</small></div>',
-                      meter, f'<p>{escape(metric.detail)}</p></article>'])
-    lines.extend(["</div>", f'<p class="small-note">{escape(NOTE)}</p>', "</section>",
-                  '<section class="section" id="roles"><div class="section-head"><h2>역할별 최근 작업</h2><span class="muted">역할 디렉토리의 마지막 커밋</span></div>',
-                  '<div class="table-wrap"><table><thead><tr><th>역할</th><th>최근 변경</th><th>주요 변경 파일</th><th>진척도</th></tr></thead><tbody>'])
-    for name, folder, commit in status.roles:
-        change = f'{commit_link(commit, True)} · {escape(commit.date)}<br><strong>{escape(commit.author)}</strong> · {escape(commit.subject)}' if commit else "기록 없음"
-        files = escape(recent_files(commit, folder)) if commit else "—"
-        lines.append(f'<tr><th scope="row">{escape(name)}</th><td>{change}</td><td>{files}</td><td>{escape(role_progress(status, folder))}</td></tr>')
-    lines.extend(["</tbody></table></div></section>",
-                  '<section class="section" id="screens"><div class="section-head"><h2>화면별 파일 현황</h2><span class="muted">기획 · 디자인 · 엔진</span></div>',
-                  '<div class="table-wrap"><table><thead><tr><th>화면</th><th>기획 HTML</th><th>디자인 → 엔진 에셋</th><th>엔진 씬 파일</th></tr></thead><tbody>'])
+    lines = [*render_areas_html(status), *render_schedule_html(status),
+             '<section id="screens" data-tab="detail"><div class="section-head"><h2>화면별 진행</h2><span class="muted">파일 기준 자동 집계</span></div>',
+             '<div class="table-wrap"><table><thead><tr><th>화면</th><th>기획</th><th>디자인 이미지 → 게임 적용</th><th>게임 화면</th></tr></thead><tbody>']
     for row in status.screens:
         assets = Metric("", row.imported, row.originals, "")
-        scan = f'<span class="pill {"blue" if row.planned else "yellow"}">{"기재" if row.planned else "확인 필요"}</span>'
-        scene = (f'<a class="pill blue" href="{REPO_URL}/blob/main/{escape(row.scene_file)}">존재</a>' if row.scene_file else '<span class="pill red">미검출</span>')
-        lines.append(f'<tr><th scope="row">{escape(row.screen.label)}</th><td>{scan}</td><td class="asset"><div class="asset-meter"><i style="width:{assets.percentage or 0:.4f}%"></i></div>{assets.fraction}</td><td>{scene}</td></tr>')
-    lines.extend(["</tbody></table></div></section>"])
+        plan = "✓ 완료" if row.planned else "확인 필요"
+        scene = (f'<a href="{REPO_URL}/blob/main/{escape(row.scene_file)}">✓ 있음</a>' if row.scene_file else "없음")
+        lines.append(f'<tr><th scope="row">{escape(row.screen.label)}</th><td>{plan}</td><td class="asset"><div class="asset-meter"><i style="width:{assets.percentage or 0:.1f}%"></i></div>{assets.fraction}</td><td>{scene}</td></tr>')
+    lines.extend(['</tbody></table></div></section>',
+                  '<section id="roles" data-tab="detail"><div class="section-head"><h2>역할별 최근 작업</h2></div>',
+                  '<div class="table-wrap"><table><thead><tr><th>역할</th><th>날짜</th><th>작업</th></tr></thead><tbody>'])
+    for name, folder, commit in status.roles:
+        lines.append(f'<tr><th scope="row">{escape(name)}</th>' + (f'<td>{escape(commit.date[:10])}</td><td>{escape(commit.author)} · {escape(commit.subject)} ({commit_link(commit, True)})</td></tr>' if commit else '<td>-</td><td>기록 없음</td></tr>'))
+    lines.append(f'</tbody></table></div><p class="small-note">{escape(NOTE)}</p></section>')
     return "\n".join(lines)
 
 

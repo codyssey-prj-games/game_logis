@@ -1,10 +1,12 @@
 """Exercise status changes, both rendered formats, and repeatable generation."""
 from pathlib import Path
+import json
 import subprocess
 import tempfile
 import unittest
+from datetime import date
 
-from update_project_status import START, END, BOT_SUBJECT, collect, update, documented_routes, declared_routes
+from update_project_status import START, END, BOT_SUBJECT, collect, update, documented_routes, declared_routes, schedule_state, schedule_summary
 
 
 class ProjectStatusTests(unittest.TestCase):
@@ -28,6 +30,10 @@ if(env.TRIAL_MODE!=="true") reject();
 switch(path){case "/v1/players/register": return register();}
 ''')
         self.write("api/migrations/0001.sql", "CREATE TABLE players(id INTEGER);")
+        self.write("doc_for_ai/progress.json", json.dumps({
+            "summary": "요약", "schedule": [{"name": "단계", "owner": "기획", "plan_start": None, "plan_end": None, "start": None, "end": None}],
+            "areas": [{"name": "기획", "bars": [{"metric": "기획 화면 규칙 기재", "label": "화면"}, {"label": "목록", "items": [["끝", True], ["남음", False]]}]},
+                      {"name": "서버", "bars": [{"metric": "API 계약 경로 감지", "label": "API"}]}]}, ensure_ascii=False))
         for name in ("README.md", "dashboard.html"):
             self.write(name, "manual before\n" + START + "\nplaceholder\n" + END + "\nmanual after\n")
         self.commit("initial")
@@ -51,6 +57,8 @@ switch(path){case "/v1/players/register": return register();}
             content = (self.root / name).read_text()
             self.assertIn("1/12", content)
             self.assertIn("2/2", content)
+            self.assertIn("남음", content)
+            self.assertIn("단계", content)
             self.assertIn(snapshot.source.sha[:7], content)
             self.assertIn("manual before", content)
             self.assertTrue(content.endswith("manual after\n"))
@@ -93,6 +101,24 @@ if(shiftMatch){switch(action){case "finish": return finish();}}
         self.assertTrue(reliable)
         self.assertEqual(documented_routes(docs), actual)
         self.assertFalse(declared_routes("router.get('/v1/new')")[1])
+
+    def test_schedule_compares_plan_with_actual(self):
+        def row(**dates):
+            return {"start": None, "end": None, "plan_start": None, "plan_end": None, **dates}
+        today = date(2026, 12, 27)
+        cases = (
+            (row(start="2026-12-20", end="2026-12-23"), "done", "✓ 완료"),
+            (row(end="2026-12-23", plan_end="2026-12-23"), "done", "✓ 계획 안에 완료"),
+            (row(end="2026-12-25", plan_end="2026-12-23"), "late", "✓ 2일 늦게 완료"),
+            (row(start="2026-12-20", plan_end="2026-12-24"), "late", "! 3일 지연"),
+            (row(plan_start="2026-12-26", plan_end="2026-12-30"), "late", "! 시작 1일 지연"),
+            (row(start="2026-12-26", plan_end="2026-12-27"), "doing", "▶ 진행 중"),
+            (row(), "todo", "○ 시작 전"),
+        )
+        for dates, kind, label in cases:
+            self.assertEqual(schedule_state(dates, today), (kind, label))
+        self.assertIn("아직 계산할 수 없습니다", schedule_summary([row()], today))
+        self.assertIn("2단계 중 1단계", schedule_summary([cases[1][0], cases[3][0]], today))
 
 
 if __name__ == "__main__":
