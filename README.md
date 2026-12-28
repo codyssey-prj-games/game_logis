@@ -155,7 +155,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [9347b87](https://github.com/codyssey-prj-games/game_logis/commit/9347b873da335a972ee5971738f039de8cd32beb) · 2026-12-28 15:41 KST · feat(engine): apply DECISIONS.md (trial-api-2026-12-27) rules &amp; UI and clean up obsolete docs
+**집계 기준** · main [2b9b5b5](https://github.com/codyssey-prj-games/game_logis/commit/2b9b5b513ce8f5643a18fed81af46a5c037dde49) · 2026-12-28 15:56 KST · fix(docs): remove broken DESIGN_FEEDBACK.md links in dashboard and README
 
 ### 분야별 진행
 
