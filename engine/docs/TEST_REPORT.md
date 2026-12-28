@@ -1,18 +1,25 @@
-# 물류왕 검증 보고서 (2026-12-23 · v2.10 디자인 애셋 609종 & 핵심 플레이 루프 반영)
+# 물류왕 검증 보고서 (2026-12-28 · `trial-api-2026-12-27` 결정 9건 & 결과 UI 애셋 반영)
 
 - 기준 환경: Windows · Godot `4.7.2.stable.official.ed1daf0bf` · Compatibility (OpenGL 3.3 · RTX 3090)
-- 기준 원본: `Design/README.md` (`v2.10` · 609 PNG 전량 WebP 변환 / `asset_catalog.json` 610슬롯)
+- 기준 원본: `Design/README.md` (`v2.11` · 615 PNG 전량 WebP 변환 / `asset_catalog.json` 616슬롯) · `doc_for_ai/DECISIONS.md` (`trial-api-2026-12-27`)
 - 테스트 격리: 자동 검사는 별도 QA `user://` 디렉터리(`engine/.godot/qa_run`)를 사용하며, 캡처는 Git 제외 경로(`engine/.godot/qa/phase4g/`)에만 저장합니다.
 
 ## 1. 최신 검증 결과 요약
 
 | 검사 항목 | 결과 | 검증 내용 |
 |---|---:|---|
-| 도메인·인게임 규칙 (`rules.gd`) | **Pass 173/173** | 로딩·닉네임·한글 IME·장비·탕비실·랭킹·체력 소모(**출고 `0.35%p` 포함**)·일당 급여(`combo_bonus` 분리 포함)·종료 우선순위·8방향 인접 드래그·중력 낙하·승급 목표(`25/100`)·정산 지연/복구·랭킹만 지연·출고 폭주×가속 최소 간격 하한(`0.50초`)·v2.10 신규 9애셋 카탈로그·`B01.ogg` 루프 |
-| 그래픽 630×1400 (`graphics.tscn`) | **Pass 175/175** | 9:20 세로 긴 폰 비율 · 전 화면 캡처 + 분류→출고 트럭 와이프 중간 캡처(`handoff_wipe`)·좌표·물류왕 분리 가속/멀티터치 즉시 전환 + 결과→탕비실 회복 후 동일 명세서 복귀 E2E 검수 |
-| 그래픽 720×1280 (`graphics.tscn`) | **Pass 175/175** | 9:16 기준 해상도 · 전 화면 캡처 및 실제 핸드오프(`handoff_wipe`) E2E 육안 검수 |
-| 그래픽 960×1280 (`graphics.tscn`) | **Pass 175/175** | 3:4 태블릿 비율 · 전 화면 캡처 및 실제 핸드오프(`handoff_wipe`) E2E 육안 검수 |
-| Android 실기기 · 서버 HTTP 연동 | Not Run | 실기기 터치/노치/성능, APK/AAB 빌드, Cloudflare Workers 시험 API 실연동 (`api/docs/ENGINE_INTEGRATION.md` 대기) |
+| 도메인·인게임 규칙 (`rules.gd`) | **Pass 191/191** | 로딩·닉네임·한글 IME·장비 54종 확정 가격/효과/해금 레벨·탕비실 20종 v2.11+5배 가격·무료 물 3회(`10→4→1.6%p`)+비상 급수·랭킹·체력 소모·일당 급여·서버 동일 벨트 가속(`min 500ms`)·`sorting_boards`(직급별 배치+황금)·`outbound_plan`(10개마다 폭주+황금)·승급 목표(`25/100/300/900/2500`)+Lv.6 도전·물류대통 4갈래·정산 지연/복구·`ranking_status=held`·결과 광고 보너스(`+₩10,000`, 3/일)·Google 연결/삭제 |
+| 씬·스크립트 파싱 (`parse.tscn`) | **Pass 54/54** | 전 씬·스크립트 로드 및 문법 무결성 검증 |
+| 그래픽 630×1400 (`graphics.tscn`) | **Pass 175/175** | 9:20 세로 긴 폰 비율 · 전 화면 캡처(결과 보너스 버튼·설정 계정 관리·물류대통 실기록·탕비실 무료 물 3회 포함) E2E 검수 |
+| 그래픽 720×1280 (`graphics.tscn`) | **Pass 175/175** | 9:16 기준 해상도 · 전 화면 캡처 및 육안 검수 |
+| 그래픽 960×1280 (`graphics.tscn`) | **Pass 175/175** | 3:4 태블릿 비율 · 전 화면 캡처 및 육안 검수 |
+| Android 실기기 · 서버 HTTP 연동 | Not Run | 실기기 터치/노치/성능, APK/AAB 빌드, Cloudflare Workers 시험 API 실연동 (`api/docs/ENGINE_INTEGRATION.md` 다음 단계) |
+
+### 주요 반영 사항 (2026-12-28)
+- **Design 최종 보완 애셋 8종 반영 (`60475fe`, `asset_catalog.json`, `result.gd`, `modal.gd`)**: `btn_recheck_{default,pressed,disabled}`(정산 대기·업데이트/점검 모달), `btn_result_ad_bonus_{default,pressed,disabled}`(결과 보너스 광고), `ui_result_reason_pill`(돌출 수정), `ui_result_ribbon_clear`(빈 골드 리본 통일 + `"목표 달성!"` 라벨). 완료된 `DESIGN_FEEDBACK.md` 정리 삭제.
+- **`DECISIONS.md` (`trial-api-2026-12-27`) 엔진 작업 9건 반영 (`mock_catalog.gd`, `shift_rules.gd`, `mock_api.gd`, `app_state.gd`, `main.gd`, `sorting.gd`, `outbound.gd`, `growth.gd`, `badge.gd`, `locker.gd`, `pantry.gd`, `result.gd`, `modal.gd`)**:
+  - 가속 이벤트(`boost_start`/`boost_end`)·서버 동일 벨트 계산식(`min 500ms`), 서버 `sorting_boards`/`outbound_plan` 직접 표시(로컬 랜덤 황금/폭주 제거), 두 번째 근무 목표 `15개`, 도크 명칭(`1번 도크`/`2번 도크`), 정지·마감 충돌 시 마감 우선.
+  - 물류대통 4갈래 실기록 연동(`/v1/growth` 구조), 승급 누적(`25·100·300·900·2,500`) 및 Lv.6 도전(`통합 110개, 오분류 ≤5`), 장비 54종 확정 가격·효과·해금 직급, 간식 20종 5배 가격·v2.11 회복량, 무료 물 3회+비상 급수, Google 계정 연결·불러오기·계정 삭제, 결과 `ranking_status == "held"` `"랭킹 확인 중"` 및 결과 광고 보너스(`+₩10,000`, 3/일) 버튼.
 
 ### 주요 인게임 · v2.10 애셋 검증 반영 사항 (2026-12-23)
 - **Design v2.10 WebP 일괄 반영 (`asset_catalog.json`, `engine/assets/`)**: 신규 9종(`icon_box_shape_01~04`, `icon_dock_shape_01~04`, `ui_boost_indicator_x2`) + 교체 10종(`bg_outbound_warehouse_v2_3x4`, `bg_sorting_warehouse_v2_3x4`, `box_parcel_{default,gold,hint_metro,hint_other}`, `ui_badge_free_water`, `ui_pause_modal_panel`, `ui_giveup_confirm_panel`, `ui_result_envelope_receipt`) 변환 및 Godot 임포트 완료.
@@ -50,5 +57,5 @@ foreach ($res in @('630x1400','720x1280','960x1280')) {
 
 ## 3. 관련 문서
 
-- [화면 흐름](SCREEN_FLOW.md) · [디자인 피드백](DESIGN_FEEDBACK.md) · [애셋 매핑표](ASSET_MANIFEST.md)
+- [화면 흐름](SCREEN_FLOW.md) · [애셋 매핑표](ASSET_MANIFEST.md)
 - [엔진 API 연동 가이드](../../api/docs/ENGINE_INTEGRATION.md) · [서버 API 계약](../../api/docs/API_CONTRACT.md) · [게임 로직 결정 목록](../../doc_for_ai/GAME_LOGIC.md)

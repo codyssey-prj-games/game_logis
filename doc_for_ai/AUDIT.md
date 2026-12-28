@@ -129,3 +129,12 @@
 - 변경: 규칙 버전 `trial-api-2026-12-27`, migration `0007_decisions.sql`, 가속·폭주·황금·직급별 배치 판정, 비상 급수, 24시간 정리, Lv.6 도전, 랭킹 보류, 성장 목표, Google 계정 연결·복원, 계정 삭제. 이전 버전으로 시작한 근무는 그 버전으로 판정한다.
 - 검증: 타입 검사와 로컬 시험 통과. 자세한 기록은 [api/README.md](../api/README.md#검증-기록)에 있다. 같은 날 원격에 배포했다. 실제 Google 로그인은 확인하지 않았다.
 - 영향: 엔진은 DECISIONS.md의 요청 목록, 기획은 규칙 반영, 디자인은 도크 표기를 맡는다.
+
+## 2026-12-28 · 엔진 최종 보완 애셋 및 `DECISIONS.md` 9대 규칙·UI 반영
+
+- 근거: [DECISIONS.md](DECISIONS.md) (`trial-api-2026-12-27`), `Design/Result/ui/` 최종 납품 8종, [ENGINE_INTEGRATION.md](../api/docs/ENGINE_INTEGRATION.md).
+- 변경:
+  - 결과 화면 애셋 8종(`btn_recheck_*`, `btn_result_ad_bonus_*`, `ui_result_reason_pill`, `ui_result_ribbon_clear`) WebP 변환·카탈로그(616슬롯) 등록 및 `result.gd`/`modal.gd` 연결(`60475fe`). 완료된 `engine/docs/DESIGN_FEEDBACK.md` 삭제.
+  - `DECISIONS.md` 엔진 요청 9건 반영(`mock_catalog.gd`, `shift_rules.gd`, `mock_api.gd`, `app_state.gd`, `main.gd`, `sorting.gd`, `outbound.gd`, `growth.gd`, `badge.gd`, `locker.gd`, `pantry.gd`, `result.gd`, `modal.gd`): 가속 이벤트·서버 동일 벨트 계산식, `sorting_boards`/`outbound_plan` 직접 재생, 2회차 목표 15개, `1번 도크`/`2번 도크` 명칭, 정지·마감 충돌 시 마감 우선, 물류대통 4갈래 실기록 및 승급 목표(`25·100·300·900·2,500`)·Lv.6 도전, 장비 54종 확정 가격·효과·해금 직급, 간식 20종 5배 가격·v2.11 회복량, 무료 물 3회+비상 급수, Google 계정 연결·불러오기·계정 삭제, 결과 `ranking_status == "held"` 표시 및 광고 보너스(`+₩10,000`, 3/일) 버튼.
+- 검증: `rules.gd` **191/191**, `parse.tscn` **54/54**, `graphics.tscn` 3개 해상도(`630×1400`, `720×1280`, `960×1280`) 전부 **175/175** 통과 및 주요 화면 육안 검수 완료([TEST_REPORT.md](../engine/docs/TEST_REPORT.md)).
+- 남은 항목: 실제 HTTP API 클라이언트(`http_api.gd`) 연결·원격 시험 E2E, Android 내보내기/AdMob·Google SDK 연결(엔진·개발).

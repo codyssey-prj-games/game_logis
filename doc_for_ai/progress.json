@@ -37,7 +37,7 @@
     {"name": "AdMob 등록·서버 인증", "owner": "개발·총괄", "plan_start": null, "plan_end": null, "start": "2026-12-26", "end": "2026-12-27", "plan_note": "먼저 진행한 작업"},
     {"name": "현황 문서·대시보드", "owner": "개발·총괄", "plan_start": null, "plan_end": null, "start": "2026-12-22", "end": null, "plan_note": "계속 진행"},
     {"name": "규칙·수치 결정, 서버 구현", "owner": "개발·총괄", "plan_start": null, "plan_end": null, "start": "2026-12-23", "end": "2026-12-27", "plan_note": "먼저 진행한 작업"},
-    {"name": "엔진 마무리(수정 이미지·보너스 버튼)", "owner": "엔진", "plan_start": null, "plan_end": "2026-12-31", "start": "2026-12-23", "end": null},
+    {"name": "엔진 마무리(수정 이미지·보너스 버튼)", "owner": "엔진", "plan_start": null, "plan_end": "2026-12-31", "start": "2026-12-23", "end": "2026-12-28"},
     {"name": "서버 셋팅·게임 연결", "owner": "개발·엔진", "plan_start": null, "plan_end": null, "start": null, "end": null, "plan_note": "엔진 마무리 후"},
     {"name": "앱 포팅(Android 빌드)", "owner": "개발·엔진", "plan_start": null, "plan_end": null, "start": null, "end": null, "plan_note": "엔진 마무리 후"},
     {"name": "앱에 광고 연결·지급 확인", "owner": "엔진·개발", "plan_start": null, "plan_end": null, "start": null, "end": null, "plan_note": "앱 포팅 후"},

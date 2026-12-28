@@ -65,6 +65,13 @@ var _boost_pulse := 0.0
 var _belt_top_y := 180.0
 var _fork_y := 648.0
 var _boxes: Array = [] # Array[Dictionary]
+var _outbound_plan: Array = []
+var _plan_spawn_idx := 0
+var _min_gap_ms := ShiftRules.OUTBOUND_MIN_GAP_MS
+var _belt_state := {"clock_ms": 0, "remaining_ms": ShiftRules.OUTBOUND_FIRST_JUNCTION_MS, "boost": false}
+var _first40_ms := 0
+var _first40_hp := 0.0
+var _events: Array = []
 
 # Trucks (0 = metro/left, 1 = other/right)
 var _bay_xs := [163.0, 557.0]
@@ -141,17 +148,16 @@ func build() -> void:
 		_starting_cd = true
 		_cd_wrap.hide()
 		_guide_banner.hide()
-		_next_scripted_other = true
+		_next_scripted_other = false
 	elif _from_brief:
 		# Plan v2.11 BRIEF-02-3: Stage 2 enters directly after Brief 3-2-1 without duplicate countdown
 		_starting_cd = false
 		_cd_wrap.hide()
-		_spawn_box("경기 수원시", true, false, _belt_top_y - 24.0)
+		_spawn_next_box(_belt_top_y - 24.0)
 		_spawn_elapsed = 0.0
-		_spawn_base_interval = 1.05
 		_schedule_guide_fade()
 	else:
-		_spawn_box("경기 수원시", true, false, _belt_top_y + 150.0)
+		_spawn_next_box(_belt_top_y + 150.0)
 		_run_start_countdown()
 
 
@@ -255,9 +261,13 @@ func _on_viewport_resized() -> void:
 func begin_after_handoff() -> void:
 	_starting_cd = false
 	_spawn_elapsed = 0.0
-	_spawn_base_interval = 1.05
+	_belt_state = {
+		"clock_ms": int(round(_elapsed * 1000.0)),
+		"remaining_ms": int(_outbound_plan[0].get("gap_ms", ShiftRules.OUTBOUND_FIRST_JUNCTION_MS)) if not _outbound_plan.is_empty() else ShiftRules.OUTBOUND_FIRST_JUNCTION_MS,
+		"boost": false,
+	}
 	if _boxes.is_empty():
-		_spawn_box("경기 수원시", true, false, _belt_top_y - 24.0)
+		_spawn_next_box(_belt_top_y - 24.0)
 
 
 func _draw_bg() -> void:
@@ -315,6 +325,24 @@ func _init_state() -> void:
 	_wrong_count = int(plan.get("wrong_count", 0))
 	_max_bundle = int(plan.get("max_bundle", 0))
 	_elapsed = float(plan.get("elapsed", 0.0))
+	_first40_ms = int(plan.get("first40_ms", 0))
+	_first40_hp = float(plan.get("first40_hp", 0.0))
+	_events = plan.get("events", []).duplicate(true)
+	var bc: Dictionary = plan.get("belt_config", {})
+	_min_gap_ms = int(bc.get("min_gap_ms", ShiftRules.OUTBOUND_MIN_GAP_MS))
+	var raw_plan: Array = plan.get("outbound_plan", [])
+	if not raw_plan.is_empty():
+		_outbound_plan = raw_plan.duplicate(true)
+	else:
+		var seed_val := int(plan.get("seed", int(Time.get_ticks_usec()) & 0x7FFFFFFF))
+		var total_ms := int(round((_elapsed + _time_left) * 1000.0))
+		_outbound_plan = ShiftRules.outbound_plan_for(seed_val, maxi(30000, total_ms), str(plan.get("mode", "outbound_only")))
+	_plan_spawn_idx = 0
+	var first_gap := int(_outbound_plan[0].get("gap_ms", ShiftRules.OUTBOUND_FIRST_JUNCTION_MS)) if not _outbound_plan.is_empty() else ShiftRules.OUTBOUND_FIRST_JUNCTION_MS
+	_belt_state = {"clock_ms": int(round(_elapsed * 1000.0)), "remaining_ms": first_gap, "boost": false}
+	_spawn_base_interval = float(ShiftRules.OUTBOUND_NORMAL_GAP_MS) / 1000.0
+	if not _outbound_plan.is_empty():
+		_switch_left = str(_outbound_plan[0].get("route", "dock_01")) == "dock_01"
 
 
 func _build_layout() -> void:
@@ -482,8 +510,8 @@ func _build_layout() -> void:
 		]
 	$BgArt.queue_redraw()
 	var specs := [
-		{"key": "metro", "name": "수도권", "cx": _bay_xs[0], "shapes": [1, 2]},
-		{"key": "other", "name": "그 외 국내", "cx": _bay_xs[1], "shapes": [3, 4]},
+		{"key": "metro", "name": "1번 도크", "cx": _bay_xs[0], "shapes": [1, 2]},
+		{"key": "other", "name": "2번 도크", "cx": _bay_xs[1], "shapes": [3, 4]},
 	]
 	for i: int in 2:
 		var sp: Dictionary = specs[i]
@@ -745,6 +773,11 @@ func _handle_pointer(pointer_id: int, pressed: bool, pos: Vector2) -> void:
 			return
 		# Immediate 0ms direction switch on press-down (works even while another finger holds x2 boost)
 		_switch_left = not _switch_left
+		_events.append({
+			"seq": _events.size() + 1,
+			"elapsed_ms": int(round(_elapsed * 1000.0)),
+			"type": "switch_toggle",
+		})
 		AppState.play_sfx("S03")
 		_sync_switch_visuals(false)
 	else:
@@ -801,6 +834,17 @@ func _set_boost(active: bool) -> void:
 		return
 	_boost_active = active
 	_boost_pulse = 0.0
+	if not _starting_cd and not _finished:
+		var elapsed_ms := int(round(_elapsed * 1000.0))
+		var cur_gap := ShiftRules.OUTBOUND_NORMAL_GAP_MS
+		if _plan_spawn_idx < _outbound_plan.size():
+			cur_gap = int(_outbound_plan[_plan_spawn_idx].get("gap_ms", ShiftRules.OUTBOUND_NORMAL_GAP_MS))
+		_belt_state = ShiftRules.belt_apply_boost(_belt_state, cur_gap, elapsed_ms, active, _min_gap_ms)
+		_events.append({
+			"seq": _events.size() + 1,
+			"elapsed_ms": elapsed_ms,
+			"type": "boost_start" if active else "boost_end",
+		})
 	if _boost_badge == null:
 		return
 	if _boost_tween and _boost_tween.is_valid():
@@ -901,20 +945,14 @@ func _process(delta: float) -> void:
 		_rush_pulse += delta * 6.0
 		_rush_vignette.modulate.a = 0.45 + 0.35 * sin(_rush_pulse)
 
-	# Spawn parcels with >= 0.50s minimum interval floor even when rush & x2 boost overlap
+	# Spawn parcels driven strictly by server outbound_plan + server boost formula (floor >= 500ms)
 	_spawn_elapsed += delta
-	var wait_sec := ShiftRules.outbound_spawn_interval(_spawn_base_interval, _boost_active)
+	var next_gap_ms := int(_outbound_plan[_plan_spawn_idx].get("gap_ms", ShiftRules.OUTBOUND_NORMAL_GAP_MS)) if _plan_spawn_idx < _outbound_plan.size() else ShiftRules.OUTBOUND_NORMAL_GAP_MS
+	var wait_ms := ShiftRules.boosted_gap_ms(next_gap_ms, _min_gap_ms) if _boost_active else next_gap_ms
+	var wait_sec := float(wait_ms) / 1000.0
 	if _spawn_elapsed >= wait_sec:
 		_spawn_elapsed = 0.0
-		_spawn_next_box()
-		if _rush_queue > 0:
-			_rush_queue -= 1
-			_spawn_base_interval = 0.72
-			if _rush_queue == 0:
-				_spawn_base_interval = 1.85 # Longer gap after 3-box rush (4-4 spec)
-				_end_rush()
-		else:
-			_spawn_base_interval = 1.35
+		_spawn_next_box(_belt_top_y - 42.0)
 
 	# Advance parcels on belt
 	for i: int in range(_boxes.size() - 1, -1, -1):
@@ -951,16 +989,26 @@ func _process(delta: float) -> void:
 				_boxes.remove_at(i)
 
 
-func _spawn_next_box() -> void:
-	if _next_scripted_other:
-		_next_scripted_other = false
-		_spawn_box("부산 남구", false, false, _belt_top_y - 42.0)
+func _spawn_next_box(start_y := -9999.0) -> void:
+	var sy := (_belt_top_y - 42.0) if start_y < -5000.0 else start_y
+	if _plan_spawn_idx < _outbound_plan.size():
+		var pbox: Dictionary = _outbound_plan[_plan_spawn_idx]
+		_plan_spawn_idx += 1
+		var route := str(pbox.get("route", "dock_01"))
+		var is_dock1 := (route == "dock_01")
+		var is_gold := bool(pbox.get("golden", false))
+		var is_rush := bool(pbox.get("rush", false))
+		var box_id := str(pbox.get("id", "b%d" % (_plan_spawn_idx - 1)))
+		if is_rush and not _rush_active:
+			_start_rush()
+		elif not is_rush and _rush_active:
+			_end_rush()
+		var shape_id := (1 + (_plan_spawn_idx % 2)) if is_dock1 else (3 + (_plan_spawn_idx % 2))
+		_spawn_box(route, is_dock1, is_gold, sy, box_id, shape_id)
 		return
-	var is_metro := _rng.randf() < 0.5
-	var pool: Array = ShiftRules.METRO_ADDRESSES if is_metro else ShiftRules.OTHER_ADDRESSES
-	var addr: String = pool[_rng.randi_range(0, pool.size() - 1)]
-	var is_gold := _rng.randf() < 0.12
-	_spawn_box(addr, is_metro, is_gold, _belt_top_y - 42.0)
+	var is_dock1_fb := (_plan_spawn_idx % 2 == 0)
+	_plan_spawn_idx += 1
+	_spawn_box("dock_01" if is_dock1_fb else "dock_02", is_dock1_fb, false, sy, "b%d" % (_plan_spawn_idx - 1))
 
 
 func _shape_for_address(addr: String, is_metro: bool) -> int:
@@ -971,10 +1019,10 @@ func _shape_for_address(addr: String, is_metro: bool) -> int:
 	return 3 + posmod(maxi(0, idx2), 2)
 
 
-func _spawn_box(addr: String, is_metro: bool, is_gold: bool, start_y: float) -> void:
+func _spawn_box(addr: String, is_metro: bool, is_gold: bool, start_y: float, box_id := "", shape_override := 0) -> void:
 	# Option 2-B box with huge pure shape centered inside expanded white waybill (no region text)
 	var bsz := BOX_SZ
-	var shape_id := _shape_for_address(addr, is_metro)
+	var shape_id := shape_override if shape_override > 0 else _shape_for_address(addr, is_metro)
 	var wrap := Control.new()
 	wrap.mouse_filter = MOUSE_FILTER_IGNORE
 	put(_box_layer, wrap, "Box%d" % Time.get_ticks_msec(), Rect2(360.0 - BOX_HALF, start_y - BOX_HALF, bsz, bsz))
@@ -992,6 +1040,7 @@ func _spawn_box(addr: String, is_metro: bool, is_gold: bool, start_y: float) -> 
 	shape.mouse_filter = MOUSE_FILTER_IGNORE
 	put(wrap, shape, "Shape", Rect2(BOX_HALF - 31.0, bsz * 0.635 - 31.0, 62, 62))
 	_boxes.append({
+		"id": box_id if not box_id.is_empty() else ("b%d" % _boxes.size()),
 		"node": wrap, "addr": addr, "is_metro": is_metro, "gold": is_gold,
 		"shape_id": shape_id, "y": start_y, "state": "belt", "routed_left": true, "ok": false, "t": 0.0,
 	})
@@ -1002,6 +1051,13 @@ func _resolve_box_at_fork(b: Dictionary) -> void:
 	b.routed_left = _switch_left
 	var ok: bool = (_switch_left == bool(b.is_metro))
 	b.ok = ok
+	_events.append({
+		"seq": _events.size() + 1,
+		"elapsed_ms": int(round(_elapsed * 1000.0)),
+		"type": "outbound_judgement",
+		"box_id": str(b.get("id", "")),
+		"switch_route": "dock_01" if _switch_left else "dock_02",
+	})
 	# Stamp check/wrong badge at top-right corner of parcel box
 	var bdg := TextureRect.new()
 	bdg.texture = catalog.texture("outbound.badge_box_check" if ok else "outbound.badge_box_wrong") if catalog else null
@@ -1014,6 +1070,7 @@ func _resolve_box_at_fork(b: Dictionary) -> void:
 	bdg_tw.tween_property(bdg, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	if ok:
+		var prev_delivered := _delivered
 		_delivered += 1
 		_outbound_done += 1
 		_combo += 1
@@ -1027,14 +1084,15 @@ func _resolve_box_at_fork(b: Dictionary) -> void:
 		var next_hp := ShiftRules.apply_stamina_delta(_health_pct, cost)
 		_used_health += (_health_pct - next_hp)
 		_health_pct = next_hp
+		if _first40_ms == 0 and prev_delivered < 40 and _delivered >= 40:
+			_first40_ms = int(round(_elapsed * 1000.0))
+			_first40_hp = _used_health
 		AppState.play_sfx("S04")
 		var ok_msg := ("+1개 · %d연속!\n+₩1,000" % _combo) if hit_combo5 else ("+1개\n%d연속" % _combo)
 		_show_feedback(true, ok_msg, hit_combo5)
 		if not _overtime and _delivered >= _target:
 			_overtime = true
 			_show_event_banner("outbound.ui_event_banner_outbound_overtime", "출고 잔업! (+₩1,500/개)")
-		elif _outbound_done > 0 and _outbound_done % 8 == 0 and not _rush_active:
-			_start_rush()
 	else:
 		_wrong_count += 1
 		_combo = 0
@@ -1049,7 +1107,7 @@ func _resolve_box_at_fork(b: Dictionary) -> void:
 			_first_wrong_coached = true
 			var sid := int(b.get("shape_id", 1 if bool(b.is_metro) else 3))
 			var shape_name: String = SHAPE_COACH.get(sid, "이 도형")
-			var dock_side := "왼쪽 트럭!" if bool(b.is_metro) else "오른쪽 트럭!"
+			var dock_side := "1번 도크!" if bool(b.is_metro) else "2번 도크!"
 			_show_mistake_coach("%s →\n%s" % [shape_name, dock_side])
 
 	_refresh_hud()
@@ -1351,6 +1409,10 @@ func _sync_sound_btn() -> void:
 func _open_pause() -> void:
 	if _paused or _finished or _starting_cd:
 		return
+	# DECISIONS.md #4: Deadline takes precedence if pause and time-up collide
+	if _time_left <= 0.0:
+		_finish_shift("time_up", false)
+		return
 	AppState.play_sfx("S03")
 	_paused = true
 	_boost_pointer_id = -99
@@ -1408,4 +1470,7 @@ func _finish_shift(reason: String, gave_up: bool) -> void:
 		"gave_up": gave_up,
 		"alcohol_consumed": _alcohol_risk,
 		"elapsed_sec": _elapsed,
+		"first40_ms": _first40_ms,
+		"first40_hp": _first40_hp,
+		"events": _events.duplicate(true),
 	})

@@ -11,7 +11,170 @@ const OTHER_ADDRESSES := [
 	"대전 유성구", "광주 서구", "울산 남구", "강원 춘천시", "충북 청주시",
 	"전북 전주시", "경남 창원시", "제주 제주시",
 ]
+const DOCK_ROUTES := ["dock_01", "dock_02"]
+const DOCK_LABELS := {"dock_01": "1번 도크", "dock_02": "2번 도크"}
 const OUTBOUND_MIN_SPAWN_SEC := 0.50
+const OUTBOUND_MIN_GAP_MS := 500
+const OUTBOUND_FIRST_JUNCTION_MS := 750
+const OUTBOUND_NORMAL_GAP_MS := 1350
+const OUTBOUND_RUSH_EVERY := 10
+const OUTBOUND_RUSH_GAPS_MS := [720, 720, 720, 1850]
+const LEVEL_BOARDS := [
+	[5, 5, 5, 5],
+	[8, 4, 4, 4],
+	[9, 4, 4, 3],
+	[10, 4, 3, 3],
+	[10, 4, 3, 3],
+	[12, 3, 3, 2],
+]
+const LEVEL_MAIN_CATEGORY := ["", "fruit", "toy", "clothing", "ball", ""]
+const SERVER_CATEGORIES := ["fruit", "toy", "clothing", "ball"]
+const DROP_RETURN_MS := 100
+const DROP_PER_ITEM_MS := 30
+
+
+static func _imul32(a: int, b: int) -> int:
+	var a32 := a & 0xFFFFFFFF
+	var b32 := b & 0xFFFFFFFF
+	var lo := (a32 & 0xFFFF) * b32
+	var hi := (((a32 >> 16) & 0xFFFF) * b32) << 16
+	return (lo + hi) & 0xFFFFFFFF
+
+
+static func server_random(seed_val: int, index: int) -> int:
+	var n := ((seed_val & 0xFFFFFFFF) ^ _imul32(index + 1, 0x9e3779b1)) & 0xFFFFFFFF
+	n = (n ^ ((n >> 16) & 0xFFFF)) & 0xFFFFFFFF
+	n = _imul32(n, 0x21f0aaad)
+	n = (n ^ ((n >> 15) & 0x1FFFF)) & 0xFFFFFFFF
+	n = _imul32(n, 0x735a2d97)
+	n = (n ^ ((n >> 15) & 0x1FFFF)) & 0xFFFFFFFF
+	return n & 0xFFFFFFFF
+
+
+static func engine_category(server_cat: String) -> String:
+	return "clothes" if server_cat == "clothing" else server_cat
+
+
+static func server_category(eng_cat: String) -> String:
+	return "clothing" if eng_cat == "clothes" else eng_cat
+
+
+static func _snake_cells(columns: bool, flip_x: bool, flip_y: bool) -> Array:
+	var length := 4 if columns else 5
+	var out: Array = []
+	for n: int in 20:
+		var line := n / length
+		var step := n % length
+		var at := (length - 1 - step) if (line % 2 == 1) else step
+		var cx := line if columns else at
+		var cy := at if columns else line
+		out.append(Vector2i(4 - cx if flip_x else cx, 3 - cy if flip_y else cy))
+	return out
+
+
+static func sorting_board_for(seed_val: int, level: int, mode: String, batch: int) -> Array:
+	var is_integrated := mode == "integrated"
+	var golden_idx := int(server_random(seed_val, 8000 + batch) % 20) if is_integrated else -1
+	if mode == "sorting_only" and batch == 0:
+		var order: Array = SERVER_CATEGORIES.duplicate()
+		for i: int in range(order.size() - 1, 0, -1):
+			var j := int(server_random(seed_val, batch * 4 + i) % (i + 1))
+			var tmp: String = order[i]
+			order[i] = order[j]
+			order[j] = tmp
+		var rows_out: Array = []
+		for y: int in 4:
+			for x: int in 5:
+				rows_out.append({
+					"id": "s%d_%d" % [batch, y * 5 + x],
+					"category": order[y],
+					"x": x, "y": y, "golden": false,
+				})
+		return rows_out
+	var lv := clampi(level, 1, 6)
+	var counts: Array = LEVEL_BOARDS[lv - 1]
+	var main_cat: String = LEVEL_MAIN_CATEGORY[lv - 1]
+	if main_cat.is_empty():
+		main_cat = SERVER_CATEGORIES[int(server_random(seed_val, 8100 + batch) % 4)]
+	var ordered_cats: Array[String] = [main_cat]
+	for c: String in SERVER_CATEGORIES:
+		if c != main_cat:
+			ordered_cats.append(c)
+	var groups: Array = []
+	for i: int in 4:
+		groups.append({"category": ordered_cats[i], "count": int(counts[i])})
+	for i: int in range(3, 0, -1):
+		var j := int(server_random(seed_val, 8200 + batch * 4 + i) % (i + 1))
+		var tmp: Dictionary = groups[i]
+		groups[i] = groups[j]
+		groups[j] = tmp
+	var shape := server_random(seed_val, 8300 + batch)
+	var cells := _snake_cells((shape & 1) == 1, (shape & 2) == 2, (shape & 4) == 4)
+	var flat_cats: Array[String] = []
+	for g: Dictionary in groups:
+		for _k: int in int(g.count):
+			flat_cats.append(str(g.category))
+	var out: Array = []
+	for n: int in 20:
+		var pt: Vector2i = cells[n]
+		out.append({
+			"id": "s%d_%d" % [batch, pt.y * 5 + pt.x],
+			"category": flat_cats[n],
+			"x": pt.x, "y": pt.y, "golden": (n == golden_idx),
+		})
+	return out
+
+
+static func outbound_plan_for(seed_val: int, total_time_ms: int, mode: String) -> Array:
+	var plan: Array = []
+	var golden_index := (5 + int(server_random(seed_val, 8400) % 30)) if mode == "integrated" else -1
+	var offset := 0
+	var i := 0
+	while true:
+		var turn := i % OUTBOUND_RUSH_EVERY
+		var rushing := i >= OUTBOUND_RUSH_EVERY and turn < OUTBOUND_RUSH_GAPS_MS.size()
+		var gap_ms: int = OUTBOUND_FIRST_JUNCTION_MS if i == 0 else (
+				int(OUTBOUND_RUSH_GAPS_MS[turn]) if rushing else OUTBOUND_NORMAL_GAP_MS)
+		offset += gap_ms
+		if offset >= total_time_ms * 2:
+			break
+		var route: String = DOCK_ROUTES[int(server_random(seed_val, i) % 2)]
+		plan.append({
+			"id": "b%d" % i,
+			"route": route,
+			"gap_ms": gap_ms,
+			"offset_ms": offset,
+			"golden": (i == golden_index),
+			"rush": rushing and turn < OUTBOUND_RUSH_GAPS_MS.size() - 1,
+		})
+		i += 1
+	return plan
+
+
+static func boosted_gap_ms(gap_ms: int, min_gap_ms := OUTBOUND_MIN_GAP_MS) -> int:
+	return maxi(min_gap_ms, int(ceil(float(gap_ms) / 2.0)))
+
+
+static func belt_due_ms(belt: Dictionary, gap_ms: int, min_gap_ms := OUTBOUND_MIN_GAP_MS) -> int:
+	var clock_ms := int(belt.get("clock_ms", 0))
+	var rem_ms := int(belt.get("remaining_ms", gap_ms))
+	if bool(belt.get("boost", false)):
+		var fast := boosted_gap_ms(gap_ms, min_gap_ms)
+		return clock_ms + int(ceil(float(rem_ms) * float(fast) / maxf(1.0, float(gap_ms))))
+	return clock_ms + rem_ms
+
+
+static func belt_apply_boost(belt: Dictionary, gap_ms: int, elapsed_ms: int, boost: bool, min_gap_ms := OUTBOUND_MIN_GAP_MS) -> Dictionary:
+	var clock_ms := int(belt.get("clock_ms", 0))
+	var rem_ms := int(belt.get("remaining_ms", gap_ms))
+	var prev_boost := bool(belt.get("boost", false))
+	var spent := maxi(0, elapsed_ms - clock_ms)
+	var delta_rem := int(floor(float(spent) * float(gap_ms) / maxf(1.0, float(boosted_gap_ms(gap_ms, min_gap_ms))))) if prev_boost else spent
+	return {
+		"clock_ms": elapsed_ms,
+		"remaining_ms": maxi(0, rem_ms - delta_rem),
+		"boost": boost,
+	}
 
 
 static func outbound_spawn_interval(base_interval: float, boost_active: bool) -> float:
@@ -20,7 +183,7 @@ static func outbound_spawn_interval(base_interval: float, boost_active: bool) ->
 
 
 static func is_metro_address(addr: String) -> bool:
-	return addr.begins_with("서울") or addr.begins_with("경기") or addr.begins_with("인천")
+	return addr == "dock_01" or addr.begins_with("서울") or addr.begins_with("경기") or addr.begins_with("인천")
 
 
 static func is_adjacent_8(a: int, b: int, cols: int) -> bool:

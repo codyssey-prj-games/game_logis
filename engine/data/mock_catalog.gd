@@ -5,9 +5,9 @@ const PROMOTIONS := [
 	{"level": 1, "target": 0, "slots": 2, "unlock": "장착 2개"},
 	{"level": 2, "target": 25, "slots": 2, "unlock": "프로필 3종 추가"},
 	{"level": 3, "target": 100, "slots": 3, "unlock": "장착 3개 · 프로필 3종"},
-	{"level": 4, "target": 250, "slots": 3, "unlock": "프로필 3종 추가"},
-	{"level": 5, "target": 500, "slots": 4, "unlock": "장착 4개 · 프로필 3종"},
-	{"level": 6, "target": 1000, "slots": 4, "unlock": "왕관 프로필 3종 · 최고 직급", "extra": "고정 C구역 기록 60개 초과"},
+	{"level": 4, "target": 300, "slots": 3, "unlock": "프로필 3종 추가"},
+	{"level": 5, "target": 900, "slots": 4, "unlock": "장착 4개 · 프로필 3종"},
+	{"level": 6, "target": 2500, "slots": 4, "unlock": "왕관 프로필 3종 · 최고 직급", "extra": "통합 한 판 110개 이상 · 오분류 5회 이하"},
 ]
 const PHOTO_VARIANTS := ["A", "B", "C"]
 const TYPES := {"H":"모자", "F":"얼굴", "G":"장갑", "S":"신발", "T":"도구"}
@@ -68,14 +68,26 @@ const GEAR := {
 	"T17": "고물상 초대형 말굽자석",
 	"T18": "파란 2륜 리어카",
 }
-## 시험표 26종 [가격(KRW), 효과 수치]. 나머지 23종은 가격·효과 미정(null).
+## 전체 54종 [가격(KRW), 효과 수치] — trial-api-2026-12-27 (DECISIONS.md / 0007_decisions.sql)
 const GEAR_TRIAL := {
-	"G00": [0, 0],
-	"H01": [15000, 2], "H02": [35000, 3], "H03": [79000, 4], "H04": [159000, 5], "H05": [319000, 7],
-	"F01": [8000, 1], "F02": [15000, 2], "F03": [35000, 3], "F04": [79000, 4], "F05": [159000, 5],
-	"G01": [9000, 4], "G02": [23000, 6], "G03": [49000, 8], "G04": [79000, 9], "G05": [129000, 10],
-	"S01": [45000, 6], "S02": [79000, 8], "S03": [139000, 10], "S04": [229000, 12], "S05": [349000, 14],
+	"G00": [0, 0], "G06": [4000, 2],
+	"G01": [9000, 4], "G02": [23000, 6], "G03": [49000, 8], "G04": [79000, 9], "G05": [129000, 10], "G07": [179000, 11],
+	"H00": [7000, 1], "H06": [30000, 3], "H07": [135000, 5], "H08": [490000, 8],
+	"H01": [15000, 2], "H02": [35000, 3], "H03": [79000, 4], "H04": [159000, 5], "H05": [319000, 7], "H09": [230000, 6],
+	"F00": [30000, 3], "F06": [13000, 2], "F07": [67000, 4], "F08": [135000, 5],
+	"F01": [8000, 1], "F02": [15000, 2], "F03": [35000, 3], "F04": [79000, 4], "F05": [159000, 5], "F09": [239000, 6],
+	"S00": [15000, 3], "S06": [55000, 7],
+	"S01": [45000, 6], "S02": [79000, 8], "S03": [139000, 10], "S04": [229000, 12], "S05": [349000, 14], "S07": [285000, 13],
+	"T00": [19000, 1], "T06": [20000, 1], "T07": [72000, 2], "T08": [70000, 2],
 	"T01": [22000, 1], "T02": [85000, 2], "T03": [189000, 3], "T04": [389000, 4], "T05": [690000, 5],
+	"T09": [88000, 2], "T10": [399000, 4], "T11": [25000, 1], "T12": [195000, 3], "T14": [175000, 3],
+	"T15": [199000, 3], "T16": [650000, 5], "T17": [370000, 4], "T18": [890000, 6],
+}
+const GEAR_UNLOCK_LEVEL := {
+	"H00": 2, "H06": 3, "H07": 5, "H08": 6,
+	"F00": 4, "F06": 3, "F07": 4, "F08": 5,
+	"S06": 3,
+	"T00": 2, "T06": 2, "T07": 4, "T08": 4, "T14": 4, "T16": 5, "T17": 5,
 }
 const GEAR_TAGS := {
 	"G00": "기본 착장", "G06": "Lv.1~2 프로필",
@@ -91,32 +103,40 @@ const GEAR_ORDER := {
 	"S": ["S00", "S06", "S01", "S02", "S03", "S04", "S05", "S07"],
 	"T": ["T00", "T06", "T07", "T08", "T01", "T02", "T03", "T04", "T05", "T09", "T10", "T11", "T12", "T14", "T15", "T16", "T17", "T18"],
 }
+const WATER_STEPS_PCT := [10.0, 4.0, 1.6]
 const PRODUCTS := {
-	"snack-1": {"name":"물", "group":"기본", "price":0, "recovery":30, "water":true, "icon":"snack.s01"},
-	"snack-2": {"name":"믹스커피", "group":"기본", "price":500, "recovery":10, "icon":"snack.s02"},
-	"snack-3": {"name":"바나나우유", "group":"기본", "price":1500, "recovery":30, "icon":"snack.s03"},
-	"snack-4": {"name":"초코바", "group":"기본", "price":1200, "recovery":25, "icon":"snack.s04"},
-	"snack-5": {"name":"크림빵", "group":"기본", "price":1800, "recovery":35, "icon":"snack.s05"},
-	"snack-6": {"name":"컵라면", "group":"기본", "price":2000, "recovery":40, "icon":"snack.s06"},
-	"snack-7": {"name":"닭가슴살", "group":"기본", "price":2800, "recovery":50, "icon":"snack.s07"},
-	"snack-8": {"name":"왕소시지", "group":"기본", "price":1500, "recovery":30, "icon":"snack.s08"},
-	"snack-9": {"name":"프로틴바", "group":"기본", "price":2400, "recovery":45, "icon":"snack.s09"},
-	"snack-10": {"name":"에너지드링크", "group":"기본", "price":2800, "recovery":50, "icon":"snack.s10"},
-	"snack-11": {"name":"소주", "group":"술", "price":2500, "recovery":70, "icon":"snack.s11"},
-	"snack-12": {"name":"맥주", "group":"술", "price":2500, "recovery":70, "icon":"snack.s12"},
-	"snack-13": {"name":"오징어", "group":"안주", "price":1500, "recovery":30, "icon":"snack.s13"},
-	"snack-14": {"name":"육포", "group":"안주", "price":2000, "recovery":40, "icon":"snack.s14"},
-	"snack-15": {"name":"매운 닭발", "group":"안주", "price":3200, "recovery":55, "icon":"snack.s15"},
-	"snack-16": {"name":"뽁뽁이 젤리", "group":"병맛", "price":700, "recovery":15, "icon":"snack.s16"},
-	"snack-17": {"name":"택배박스 케이크", "group":"병맛", "price":3900, "recovery":60, "icon":"snack.s17"},
-	"snack-18": {"name":"안전모 푸딩", "group":"병맛", "price":1800, "recovery":35, "icon":"snack.s18"},
-	"snack-19": {"name":"왕주먹 주먹밥", "group":"병맛", "price":3200, "recovery":55, "icon":"snack.s19"},
-	"snack-20": {"name":"김반장 분노맛 껌", "group":"병맛", "price":1000, "recovery":20, "icon":"snack.s20"},
+	"snack-1": {"name":"물", "group":"기본", "price":0, "recovery":10, "water":true, "icon":"snack.s01"},
+	"snack-2": {"name":"믹스커피", "group":"기본", "price":2500, "recovery":5, "icon":"snack.s02"},
+	"snack-3": {"name":"바나나우유", "group":"기본", "price":7500, "recovery":17, "icon":"snack.s03"},
+	"snack-4": {"name":"초코바", "group":"기본", "price":6000, "recovery":13, "icon":"snack.s04"},
+	"snack-5": {"name":"크림빵", "group":"기본", "price":9000, "recovery":21, "icon":"snack.s05"},
+	"snack-6": {"name":"컵라면", "group":"기본", "price":10000, "recovery":24, "icon":"snack.s06"},
+	"snack-7": {"name":"닭가슴살", "group":"기본", "price":14000, "recovery":34, "icon":"snack.s07"},
+	"snack-8": {"name":"왕소시지", "group":"기본", "price":7500, "recovery":17, "icon":"snack.s08"},
+	"snack-9": {"name":"프로틴바", "group":"기본", "price":12000, "recovery":29, "icon":"snack.s09"},
+	"snack-10": {"name":"에너지드링크", "group":"기본", "price":14000, "recovery":34, "icon":"snack.s10"},
+	"snack-11": {"name":"소주", "group":"술", "price":12500, "recovery":45, "icon":"snack.s11"},
+	"snack-12": {"name":"맥주", "group":"술", "price":12500, "recovery":45, "icon":"snack.s12"},
+	"snack-13": {"name":"오징어", "group":"안주", "price":7500, "recovery":17, "icon":"snack.s13"},
+	"snack-14": {"name":"육포", "group":"안주", "price":10000, "recovery":24, "icon":"snack.s14"},
+	"snack-15": {"name":"매운 닭발", "group":"안주", "price":16000, "recovery":39, "icon":"snack.s15"},
+	"snack-16": {"name":"뽁뽁이 젤리", "group":"병맛", "price":3500, "recovery":7, "icon":"snack.s16"},
+	"snack-17": {"name":"택배박스 케이크", "group":"병맛", "price":19500, "recovery":48, "icon":"snack.s17"},
+	"snack-18": {"name":"안전모 푸딩", "group":"병맛", "price":9000, "recovery":21, "icon":"snack.s18"},
+	"snack-19": {"name":"왕주먹 주먹밥", "group":"병맛", "price":16000, "recovery":39, "icon":"snack.s19"},
+	"snack-20": {"name":"김반장 분노맛 껌", "group":"병맛", "price":5000, "recovery":11, "icon":"snack.s20"},
 }
 const SHIFT := {
 	"target": 80, "duration": 120,
 	"first_target": 20, "first_duration": 30,
-	"second_target": 20, "second_duration": 30,
+	"second_target": 15, "second_duration": 30,
+}
+const TOP_CHALLENGE := {"delivered": 110, "max_misses": 5}
+const GROWTH_GOALS := {
+	"stamina": {"targets": [7, 6, 5, 4], "unit": "%p", "better": "lower"},
+	"income": {"targets": [100000, 120000, 140000, 160000], "unit": "krw", "better": "higher"},
+	"speed": {"targets": [50, 40, 30, 20], "unit": "sec", "better": "lower"},
+	"accuracy": {"targets": [5, 3, 1, 0], "unit": "miss", "better": "lower"},
 }
 const BOSSES := [
 	{"level": 1, "name": "김반장", "job": "현장 반장", "portrait": "brief.boss_lv1"},
@@ -154,6 +174,10 @@ static func gear_price(id: String) -> Variant:
 
 static func gear_amount(id: String) -> Variant:
 	return GEAR_TRIAL[id][1] if GEAR_TRIAL.has(id) else null
+
+
+static func gear_unlock_level(id: String) -> int:
+	return int(GEAR_UNLOCK_LEVEL.get(id, 1))
 
 
 static func gear_tag(id: String) -> String:

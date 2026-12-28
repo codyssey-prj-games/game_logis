@@ -396,9 +396,9 @@ func _promotion() -> void:
 		body_text = "%s · 최고 직급\n누적 실적 계속 기록\n랭킹에서 기록을 이어가세요" % Data.RANKS[5]
 	else:
 		var next_info: Dictionary = Data.PROMOTIONS[level]
-		var cond := "누적 %s개 (시험값)" % _comma(next_info.target)
+		var cond := "누적 %s개" % _comma(next_info.target)
 		if next_info.has("extra"):
-			cond = "누적 %s개 + C구역 60개 초과" % _comma(next_info.target)
+			cond = "누적 %s개 + 통합 110개(오분류 ≤5)" % _comma(next_info.target)
 		body_text = "%s → %s\n승급 · %s\n해금 · %s" % [Data.RANKS[level - 1], Data.RANKS[level], cond, next_info.unlock]
 	offer("직급 안내", body_text, {"닫기": Callable()})
 	var big := _is_tall_phone()

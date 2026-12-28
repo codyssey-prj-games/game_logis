@@ -345,7 +345,7 @@ func _ready() -> void:
 	await snap("pantry")
 	await click(app.page.get_node("Stock/Products/snack-4"))
 	await get_tree().create_timer(0.85).timeout
-	check(app.page.get_node("Toast").visible and AppState.player.health_pct == 50, "pantry toast recovery")
+	check(app.page.get_node("Toast").visible and AppState.player.health_pct == 38, "pantry toast recovery")
 	await snap("pantry_toast")
 	await click(app.page.get_node("Rest"))
 	await snap("pantry_rest")

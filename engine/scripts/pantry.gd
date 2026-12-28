@@ -636,26 +636,47 @@ func refresh() -> void:
 		var price_text := ""
 		var price_color := Color("6e6257")
 		if is_water:
+			var wstate: Dictionary = api.water_state() if api and api.has_method("water_state") else {"remaining": 3, "max_count": 3, "next_gain_pct": 10.0, "emergency_available": false}
+			var rem: int = int(wstate.get("remaining", 3))
+			var em_ok: bool = bool(wstate.get("emergency_available", false))
+			var step_pct: float = float(wstate.get("next_gain_pct", 10.0))
 			var wbadge: Control = card.get_node_or_null("WaterBadge")
 			var wlbl: Label = wbadge.get_node_or_null("BadgeText") if wbadge else null
-			if hp < 30:
+			if hp < 30 and rem > 0:
 				disabled = false
-				var gain := 30 - hp
-				rec_lbl.text = "30%%까지 회복 (+%d%%)" % gain
+				var step_str := ("%d" % int(round(step_pct))) if is_equal_approx(step_pct, round(step_pct)) else ("%.1f" % step_pct)
+				rec_lbl.text = "체력 +%s%% (30%%까지)" % step_str
 				price_tex_id = "pantry.buy_price_default"
-				price_text = "무료 보충"
+				price_text = "무료 (%d/3)" % rem
 				price_color = Color("2b1e17")
 				if wbadge:
 					wbadge.modulate = Color.WHITE
 				if wlbl:
-					wlbl.text = "무료 · 30%"
-			else:
-				rec_lbl.text = "체력 30% 미만 전용"
-				price_text = "무료 · 30% 미만"
+					wlbl.text = "남은 %d/3" % rem
+			elif hp < 30 and em_ok:
+				disabled = false
+				rec_lbl.text = "비상 급수 · 30%까지"
+				price_tex_id = "pantry.buy_price_default"
+				price_text = "비상 급수 (1일 1회)"
+				price_color = Color("2b1e17")
+				if wbadge:
+					wbadge.modulate = Color.WHITE
+				if wlbl:
+					wlbl.text = "비상 급수"
+			elif hp < 30:
+				rec_lbl.text = "오늘 무료 물 소진 (0/3)"
+				price_text = "오늘 소진"
 				if wbadge:
 					wbadge.modulate = Color(1, 1, 1, 0.72)
 				if wlbl:
-					wlbl.text = "30% 미만"
+					wlbl.text = "소진 (0/3)"
+			else:
+				rec_lbl.text = "체력 30% 미만 전용"
+				price_text = "무료 (%d/3)" % rem if rem > 0 else "오늘 소진"
+				if wbadge:
+					wbadge.modulate = Color(1, 1, 1, 0.72)
+				if wlbl:
+					wlbl.text = ("남은 %d/3" % rem) if rem > 0 else "소진 (0/3)"
 		elif hp >= 100:
 			rec_lbl.text = "체력 가득"
 			price_text = "체력 100%"
@@ -912,6 +933,10 @@ func _execute_purchase(id: String) -> void:
 		busy = false
 		freeze_input(false)
 		AppState.play_sfx("S18")
+		if str(response.error) == "water_limit":
+			_show_status("오늘 무료 물 횟수를 모두 사용했어요.")
+			refresh()
+			return
 		_show_status("구매 실패 · 잔고와 체력이 유지됩니다.")
 		offer("구매 실패", "간식을 구매하지 못했어요.", {"다시 시도": _execute_purchase.bind(id), "취소": Callable()})
 		return

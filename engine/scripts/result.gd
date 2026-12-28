@@ -9,6 +9,8 @@ var _recheck_btn: Button
 var _pending_busy := false
 var _animate_stamp := true
 var _primary_cta: Button
+var _ad_bonus_btn: Button
+var _balance_lbl: Label
 var _cta_can_work := true
 var _stamp_tween: Tween
 
@@ -67,13 +69,22 @@ func _build_ui() -> void:
 	var total_pay := int(wage.get("total", 0))
 	var before_bal := int(receipt.get("before_balance", 0))
 	var after_bal := int(receipt.get("after_balance", before_bal + total_pay))
-	var ranking_pending := bool(receipt.get("ranking_pending", false))
-	var new_record := bool(receipt.get("new_record", false)) and not ranking_pending
+	var ranking_status := str(receipt.get("ranking_status", ""))
+	var ranking_held := (ranking_status == "held")
+	var ranking_pending := bool(receipt.get("ranking_pending", false)) or (ranking_status == "pending")
+	var new_record := bool(receipt.get("new_record", false)) and not ranking_pending and not ranking_held
 	var mode := str(receipt.get("mode", "integrated"))
 	var max_combo := int(receipt.get("max_combo", 0))
+	var gave_up := bool(receipt.get("gave_up", false))
+	var bonus_ad: Dictionary = receipt.get("bonus_ad", {})
+	var show_ad_bonus := (not gave_up) and bool(AppState.features.get("ads", true)) and (bool(bonus_ad.get("available", false)) or bool(bonus_ad.get("claimed", false)))
 
 	var safe := safe_canvas()
-	var top_y: float = maxf(safe.position.y + 20.0, 80.0 if _tall_phone else 90.0)
+	var top_y: float
+	if show_ad_bonus:
+		top_y = maxf(safe.position.y + 10.0, 40.0 if _tall_phone else 44.0)
+	else:
+		top_y = maxf(safe.position.y + 20.0, 80.0 if _tall_phone else 90.0)
 
 	# --- Celebration gold FX (behind receipt if goal_reached) ---
 	var fx_layer := Control.new()
@@ -111,10 +122,10 @@ func _build_ui() -> void:
 	put(self, pill, "ReasonPill", Rect2(220, top_y + 132.0, 280, 59))
 	caption(pill, "Text", Rect2(10, 4, 260, 51), reason_text, 24 if _tall_phone else 22, INK)
 
-	# --- Kraft Envelope Receipt (1480x1560 -> 668x704, exact 1:1 ratio across all 3 resolutions) ---
-	var rec_y := top_y + (220.0 if _tall_phone else 198.0)
+	# --- Kraft Envelope Receipt (1480x1560 -> 668x704, slightly trimmed height when AdBonusBtn is present) ---
+	var rec_y := top_y + ((196.0 if _tall_phone else 186.0) if show_ad_bonus else (220.0 if _tall_phone else 198.0))
 	var rec_w := 668.0
-	var rec_h := 704.0
+	var rec_h := 684.0 if show_ad_bonus else 704.0
 	var rec := Panel.new()
 	rec.mouse_filter = MOUSE_FILTER_IGNORE
 	var etex: Texture2D = catalog.texture("result.ui_result_envelope_receipt") if catalog else null
@@ -199,7 +210,7 @@ func _build_ui() -> void:
 				x += 8.0)
 
 	# Total payout box raised to give generous bottom margin below balance line
-	var tot_y := 498.0
+	var tot_y := 486.0 if show_ad_bonus else 498.0
 	var tot := Panel.new()
 	tot.mouse_filter = MOUSE_FILTER_IGNORE
 	var ttex: Texture2D = catalog.texture("result.ui_result_total_box") if catalog else null
@@ -217,19 +228,27 @@ func _build_ui() -> void:
 		var ctw := tv.create_tween()
 		ctw.tween_method(func(v: float): tv.text = Rules.won(int(round(v))), 0.0, float(total_pay), 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
-	# Balance delta text + inline NEW! or '랭킹 갱신 중' pill with ample bottom margin above serrated edge
-	var show_right_tag := ranking_pending or (new_record and catalog != null)
-	var bal_w := (390.0 if ranking_pending else 436.0) if show_right_tag else 528.0
-	caption(rec, "Balance", Rect2(70, tot_y + 92.0, bal_w, 42),
+	# Balance delta text + inline NEW! or '랭킹 확인 중' (held) / '랭킹 갱신 중' (pending) pill
+	var show_right_tag := ranking_held or ranking_pending or (new_record and catalog != null)
+	var bal_w := (390.0 if (ranking_held or ranking_pending) else 436.0) if show_right_tag else 528.0
+	_balance_lbl = caption(rec, "Balance", Rect2(70, tot_y + (88.0 if show_ad_bonus else 92.0), bal_w, 42),
 			"잔고  %s → %s" % [Rules.won(before_bal), Rules.won(after_bal)],
 			24 if not _tall_phone else 26, Color("4a3828"))
-	if ranking_pending:
+	if ranking_held:
+		var hpill := Panel.new()
+		hpill.mouse_filter = MOUSE_FILTER_IGNORE
+		var hstyle := Style.panel(Color("fff3dc"), 12, 2)
+		hstyle.border_color = Color("b35d00")
+		hpill.add_theme_stylebox_override("panel", hstyle)
+		put(rec, hpill, "RankingHeld", Rect2(464, tot_y + (91.0 if show_ad_bonus else 95.0), 134, 38))
+		caption(hpill, "Text", Rect2(4, 0, 126, 38), "랭킹 확인 중", 18, Color("b35d00"))
+	elif ranking_pending:
 		var rpill := Panel.new()
 		rpill.mouse_filter = MOUSE_FILTER_IGNORE
 		var rstyle := Style.panel(Color("e6f4f1"), 12, 2)
 		rstyle.border_color = TEAL
 		rpill.add_theme_stylebox_override("panel", rstyle)
-		put(rec, rpill, "RankingPending", Rect2(464, tot_y + 95.0, 134, 38))
+		put(rec, rpill, "RankingPending", Rect2(464, tot_y + (91.0 if show_ad_bonus else 95.0), 134, 38))
 		caption(rpill, "Text", Rect2(4, 0, 126, 38), "랭킹 갱신 중", 18, TEAL)
 	elif new_record and catalog:
 		var nbdg := TextureRect.new()
@@ -237,7 +256,7 @@ func _build_ui() -> void:
 		nbdg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		nbdg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		nbdg.mouse_filter = MOUSE_FILTER_IGNORE
-		put(rec, nbdg, "NewBadge", Rect2(506, tot_y + 95.0, 88, 38))
+		put(rec, nbdg, "NewBadge", Rect2(506, tot_y + (91.0 if show_ad_bonus else 95.0), 88, 38))
 
 	# Settled red stamp at top-right corner of receipt paper — bold 252x108 (asset pre-tilted) with punchy slam
 	if catalog:
@@ -267,7 +286,32 @@ func _build_ui() -> void:
 			_stamp_tween.tween_property(stamp, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	# --- Bottom CTA Buttons ---
-	var btn_y := rec_y + rec_h + 18.0
+	var btn_y := rec_y + rec_h + (12.0 if show_ad_bonus else 18.0)
+	_ad_bonus_btn = null
+	if show_ad_bonus:
+		var claimed := bool(bonus_ad.get("claimed", false))
+		var avail := bool(bonus_ad.get("available", false)) and not claimed
+		var rem_ad := int(bonus_ad.get("remaining", 0))
+		var reward_krw := int(bonus_ad.get("reward_krw", 10000))
+		_ad_bonus_btn = Button.new()
+		_ad_bonus_btn.name = "AdBonusBtn"
+		var has_ad_tex := catalog != null and Style.image_button(_ad_bonus_btn, catalog, "result.btn_result_ad_bonus")
+		if has_ad_tex:
+			_ad_bonus_btn.text = ""
+		else:
+			Style.button(_ad_bonus_btn, TEAL, true)
+		var ad_txt := "보너스 수령 완료 (+%s)" % Rules.won(reward_krw) if claimed else (
+				"광고 보고 게임 머니 +%s (%d/3)" % [Rules.won(reward_krw), rem_ad])
+		if has_ad_tex:
+			var ad_lbl := caption(_ad_bonus_btn, "AdLabel", Rect2(96, 0, 524, 58), ad_txt, 25 if _tall_phone else 23, Color("fffdf4") if avail else Color("dce5e2"))
+			ad_lbl.add_theme_color_override("font_outline_color", Color("123b35"))
+			ad_lbl.add_theme_constant_override("outline_size", 5)
+		else:
+			_ad_bonus_btn.text = ad_txt
+		_ad_bonus_btn.disabled = not avail
+		_ad_bonus_btn.pressed.connect(_on_ad_bonus_pressed)
+		put(self, _ad_bonus_btn, "AdBonusBtn", Rect2(40, btn_y, 640, 62))
+		btn_y += 72.0
 	var cur_hp := int(AppState.player.get("health_pct", end_hp)) if not AppState.player.is_empty() else end_hp
 	# Main CTA (1280x176 -> 640x88, 1:1) — updates live when returning from Pantry without re-settling
 	_primary_cta = Button.new()
@@ -278,7 +322,7 @@ func _build_ui() -> void:
 	_sync_primary_cta(cur_hp)
 
 	# Secondary 2 buttons (620x156 -> 310x78, 1:1)
-	var sub_y := btn_y + 100.0
+	var sub_y := btn_y + (96.0 if show_ad_bonus else 100.0)
 	var rank_btn := Button.new()
 	if catalog and Style.image_button(rank_btn, catalog, "result.btn_go_ranking"):
 		rank_btn.text = ""
@@ -322,6 +366,49 @@ func _sync_primary_cta(hp: int) -> void:
 		Style.button(_primary_cta, GOLD if _cta_can_work else TEAL, not _cta_can_work)
 		_primary_cta.text = "형님, 한 판 더!" if _cta_can_work else "탕비실 가기"
 		_primary_cta.add_theme_font_size_override("font_size", 30)
+
+
+func _on_ad_bonus_pressed() -> void:
+	if api == null or not api.has_method("claim_result_bonus"):
+		return
+	var bonus_ad: Dictionary = receipt.get("bonus_ad", {})
+	if not bool(bonus_ad.get("available", false)) or bool(bonus_ad.get("claimed", false)):
+		return
+	var reward_krw := int(bonus_ad.get("reward_krw", 10000))
+	var rem_ad := int(bonus_ad.get("remaining", 0))
+	AppState.play_sfx("S03")
+	offer("보너스 광고", "광고를 시청하고 게임 머니 %s을 받을까요?\n오늘 남은 횟수 %d회 / 3회" % [Rules.won(reward_krw), rem_ad],
+			{"광고 보기": _claim_ad_bonus, "닫기": Callable()})
+
+
+func _claim_ad_bonus() -> void:
+	if api == null or not api.has_method("claim_result_bonus"):
+		return
+	var sid := str(receipt.get("shift_id", ""))
+	var res: Dictionary = api.claim_result_bonus(sid, "bonus_%s_%d" % [sid, Time.get_ticks_msec()])
+	if res.has("error"):
+		AppState.play_sfx("S18")
+		offer("보너스 안내", "지금은 보너스를 받을 수 없어요.", {"닫기": Callable()})
+		return
+	AppState.play_sfx("S32")
+	if res.has("player"):
+		AppState.apply_player(res.player)
+		receipt["after_balance"] = int(res.player.get("balance_krw", receipt.get("after_balance", 0)))
+	if receipt.has("bonus_ad"):
+		receipt["bonus_ad"]["claimed"] = true
+		receipt["bonus_ad"]["available"] = false
+		receipt["bonus_ad"]["remaining"] = int(res.get("remaining", 0))
+	if is_instance_valid(_ad_bonus_btn):
+		_ad_bonus_btn.disabled = true
+		var ad_lbl: Label = _ad_bonus_btn.get_node_or_null("AdLabel")
+		var rw := int(receipt.get("bonus_ad", {}).get("reward_krw", 10000))
+		if ad_lbl:
+			ad_lbl.text = "보너스 수령 완료 (+%s)" % Rules.won(rw)
+			ad_lbl.add_theme_color_override("font_color", Color("dce5e2"))
+		else:
+			_ad_bonus_btn.text = "보너스 수령 완료 (+%s)" % Rules.won(rw)
+	if is_instance_valid(_balance_lbl):
+		_balance_lbl.text = "잔고  %s → %s" % [Rules.won(int(receipt.get("before_balance", 0))), Rules.won(int(receipt.get("after_balance", 0)))]
 
 
 func _build_gold_fx(layer: Control, top_y: float) -> void:

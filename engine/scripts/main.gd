@@ -50,6 +50,7 @@ func _ready() -> void:
 	lobby.pose_changed.connect(art.set_room_pose)
 	modal.confirmed.connect(_confirm)
 	modal.cancelled.connect(_back)
+	modal.account_action.connect(_on_account_action)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mock="):
 			api.scenario = arg.trim_prefix("--mock=")
@@ -236,6 +237,42 @@ func _confirm(value: String) -> void:
 			AppState.apply_player(preview.player)
 		else:
 			_lock("save_error","저장 실패","시연 체력을 저장하지 못했어요.","확인")
+	elif mode == "delete_confirm":
+		var del_res: Dictionary = api.delete_account("DELETE") if api.has_method("delete_account") else {"error": "unsupported"}
+		if del_res.has("error"):
+			_lock("save_error", "계정 삭제 실패", "계정을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.", "확인")
+			return
+		if del_res.has("player"):
+			AppState.apply_player(del_res.player)
+		lobby.hide()
+		title.show()
+		_boot()
+
+
+func _on_account_action(action: String) -> void:
+	if action == "google_link":
+		var res: Dictionary = api.link_google() if api.has_method("link_google") else {"error": "unsupported"}
+		if res.has("error"):
+			AppState.play_sfx("S18")
+			modal.set_settings_notice("Google 계정 연결에 실패했어요.", true)
+			return
+		AppState.play_sfx("S04")
+		AppState.apply_player(res.player)
+		modal.set_settings_notice("Google 계정이 연결되었어요.")
+	elif action == "google_restore":
+		var res: Dictionary = api.restore_google() if api.has_method("restore_google") else {"error": "unsupported"}
+		if res.has("error"):
+			AppState.play_sfx("S18")
+			var err_msg := "연결된 기존 계정이 없어요. 게스트로 계속할 수 있어요." if str(res.error) == "ACCOUNT_NOT_LINKED" else "계정을 불러오지 못했어요."
+			modal.set_settings_notice(err_msg, true)
+			return
+		AppState.play_sfx("S04")
+		AppState.apply_player(res.player)
+		modal.set_settings_notice("기존 Google 계정을 불러왔어요.")
+	elif action == "delete_account":
+		_unlock()
+		_lock("delete_confirm", "계정을 삭제할까요?",
+				"사원증·잔고·장비·근무 기록이 모두 영구 삭제되며\n삭제한 계정은 복구할 수 없어요.", "계정 삭제", "물류왕   /   계정 관리")
 
 
 func _route(id: String) -> void:
@@ -358,9 +395,13 @@ func _launch_gameplay() -> void:
 	var base_dur := int(sp.get("duration", 120))
 	var total_dur := base_dur + Gear.time_bonus(eq_ids)
 	var target := int(sp.get("target", 80))
+	var mode_key := "sort_only" if stage == 1 else ("outbound_only" if stage == 2 else "integrated")
+	var server_mode := "sorting_only" if stage == 1 else mode_key
+	var shift_plan_data: Dictionary = api.prepare_shift_plan(server_mode, total_dur * 1000) if api.has_method("prepare_shift_plan") else {}
 	var shift_cfg := {
 		"shift_id": "shift_%d" % Time.get_ticks_msec(),
-		"mode": "sort_only" if stage == 1 else ("outbound_only" if stage == 2 else "integrated"),
+		"mode": mode_key,
+		"level": int(player.get("level", 1)),
 		"target": target,
 		"sort_goal": target if stage == 1 else maxi(20, target / 2),
 		"duration": total_dur,
@@ -369,6 +410,11 @@ func _launch_gameplay() -> void:
 		"capacity_bonus": Gear.capacity_bonus(eq_ids),
 		"alcohol_risk": bool(player.get("alcohol_risk", false)),
 		"first_shift": stage == 1,
+		"seed": int(shift_plan_data.get("seed", 0)),
+		"sorting_boards": shift_plan_data.get("sorting_boards", []),
+		"outbound_plan": shift_plan_data.get("outbound_plan", []),
+		"belt_config": shift_plan_data.get("belt_config", {}),
+		"drop_timing": shift_plan_data.get("drop_timing", {}),
 	}
 	if stage == 2:
 		shift_cfg["from_brief"] = true

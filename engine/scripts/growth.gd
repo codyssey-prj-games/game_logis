@@ -6,10 +6,10 @@ const BRANCHES := [
 		"tone": Color("207455"), "wash": Color("d7eee0"),
 		"label_pos": Vector2(0.13, 0.08),
 		"nodes": [
-			{"pos": Vector2(0.37, 0.38), "title": "체력 1단계", "copy": "체력을 아껴 물품 운반하기"},
-			{"pos": Vector2(0.13, 0.38), "title": "체력 2단계", "copy": "체력을 아껴 물품 운반하기"},
-			{"pos": Vector2(0.13, 0.22), "title": "근지구력", "copy": "40개 운반 시 체력 7칸 이하"},
-			{"pos": Vector2(0.37, 0.10), "title": "체력 4단계", "copy": "체력을 아껴 물품 운반하기"},
+			{"pos": Vector2(0.37, 0.38), "title": "체력 1단계", "copy": "첫 40개 운반 시 체력 7%p 이하"},
+			{"pos": Vector2(0.13, 0.38), "title": "체력 2단계", "copy": "첫 40개 운반 시 체력 6%p 이하"},
+			{"pos": Vector2(0.13, 0.22), "title": "근지구력", "copy": "첫 40개 운반 시 체력 5%p 이하"},
+			{"pos": Vector2(0.37, 0.10), "title": "체력 4단계", "copy": "첫 40개 운반 시 체력 4%p 이하"},
 		],
 	},
 	{
@@ -17,10 +17,10 @@ const BRANCHES := [
 		"tone": Color("9b6300"), "line": Color("e7a80e"), "wash": Color("ffedb7"),
 		"label_pos": Vector2(0.87, 0.08),
 		"nodes": [
-			{"pos": Vector2(0.63, 0.38), "title": "수익 1단계", "copy": "한 판 급여 목표액 채우기"},
-			{"pos": Vector2(0.87, 0.38), "title": "수익 2단계", "copy": "한 판 급여 목표액 채우기"},
-			{"pos": Vector2(0.87, 0.22), "title": "수익 3단계", "copy": "한 판 급여 목표액 채우기"},
-			{"pos": Vector2(0.63, 0.10), "title": "수익 4단계", "copy": "한 판 급여 목표액 채우기"},
+			{"pos": Vector2(0.63, 0.38), "title": "수익 1단계", "copy": "통합 근무 한 판 급여 ₩100,000 이상"},
+			{"pos": Vector2(0.87, 0.38), "title": "수익 2단계", "copy": "통합 근무 한 판 급여 ₩120,000 이상"},
+			{"pos": Vector2(0.87, 0.22), "title": "수익 3단계", "copy": "통합 근무 한 판 급여 ₩140,000 이상"},
+			{"pos": Vector2(0.63, 0.10), "title": "수익 4단계", "copy": "통합 근무 한 판 급여 ₩160,000 이상"},
 		],
 	},
 	{
@@ -28,10 +28,10 @@ const BRANCHES := [
 		"tone": Color("2467ab"), "wash": Color("deedfc"),
 		"label_pos": Vector2(0.13, 0.92),
 		"nodes": [
-			{"pos": Vector2(0.37, 0.62), "title": "속도 1단계", "copy": "목표 시간 안에 물량 처리하기"},
-			{"pos": Vector2(0.13, 0.62), "title": "속도 2단계", "copy": "목표 시간 안에 물량 처리하기"},
-			{"pos": Vector2(0.13, 0.78), "title": "속도 3단계", "copy": "목표 시간 안에 물량 처리하기"},
-			{"pos": Vector2(0.37, 0.90), "title": "속도 4단계", "copy": "목표 시간 안에 물량 처리하기"},
+			{"pos": Vector2(0.37, 0.62), "title": "속도 1단계", "copy": "통합 근무 첫 40개 50초 이하"},
+			{"pos": Vector2(0.13, 0.62), "title": "속도 2단계", "copy": "통합 근무 첫 40개 40초 이하"},
+			{"pos": Vector2(0.13, 0.78), "title": "속도 3단계", "copy": "통합 근무 첫 40개 30초 이하"},
+			{"pos": Vector2(0.37, 0.90), "title": "속도 4단계", "copy": "통합 근무 첫 40개 20초 이하"},
 		],
 	},
 	{
@@ -39,26 +39,19 @@ const BRANCHES := [
 		"tone": Color("b24c1a"), "wash": Color("ffe5d1"),
 		"label_pos": Vector2(0.87, 0.92),
 		"nodes": [
-			{"pos": Vector2(0.63, 0.62), "title": "정확도 1단계", "copy": "오분류를 줄여 물품 운반하기"},
-			{"pos": Vector2(0.87, 0.62), "title": "정확도 2단계", "copy": "오분류를 줄여 물품 운반하기"},
-			{"pos": Vector2(0.87, 0.78), "title": "정확도 3단계", "copy": "오분류를 줄여 물품 운반하기"},
-			{"pos": Vector2(0.63, 0.90), "title": "정확도 4단계", "copy": "오분류를 줄여 물품 운반하기"},
+			{"pos": Vector2(0.63, 0.62), "title": "정확도 1단계", "copy": "목표 달성 통합 근무 오분류 5회 이하"},
+			{"pos": Vector2(0.87, 0.62), "title": "정확도 2단계", "copy": "목표 달성 통합 근무 오분류 3회 이하"},
+			{"pos": Vector2(0.87, 0.78), "title": "정확도 3단계", "copy": "목표 달성 통합 근무 오분류 1회 이하"},
+			{"pos": Vector2(0.63, 0.90), "title": "정확도 4단계", "copy": "목표 달성 통합 근무 오분류 0회"},
 		],
 	},
 ]
 
-const BRANCH_PROGRESS := {
-	1: {"stamina": 1, "income": 1, "speed": 0, "accuracy": 0, "delivered": 12, "goal_req": 25, "done_goals": 1, "req_goals": 2},
-	2: {"stamina": 1, "income": 2, "speed": 1, "accuracy": 1, "delivered": 54, "goal_req": 100, "done_goals": 1, "req_goals": 2},
-	3: {"stamina": 2, "income": 3, "speed": 2, "accuracy": 1, "delivered": 210, "goal_req": 250, "done_goals": 1, "req_goals": 2},
-	4: {"stamina": 3, "income": 3, "speed": 2, "accuracy": 2, "delivered": 420, "goal_req": 500, "done_goals": 2, "req_goals": 3},
-	5: {"stamina": 3, "income": 4, "speed": 3, "accuracy": 3, "delivered": 820, "goal_req": 1000, "done_goals": 2, "req_goals": 3},
-	6: {"stamina": 4, "income": 4, "speed": 4, "accuracy": 4, "delivered": 1200, "goal_req": 1000, "done_goals": 4, "req_goals": 4},
-}
-
 var selected_key := "stamina"
 var selected_step := 2
 var _progress: Dictionary = {}
+var _growth_payload: Dictionary = {}
+var _branch_map: Dictionary = {}
 var _tall_phone := false
 
 
@@ -282,7 +275,22 @@ func _draw_lines() -> void:
 func refresh(reset_selection := true) -> void:
 	var player := AppState.player
 	var lv := clampi(int(player.get("level", 1)), 1, 6)
-	_progress = BRANCH_PROGRESS.get(lv, BRANCH_PROGRESS[1])
+	_growth_payload = api.growth_data() if api and api.has_method("growth_data") else {}
+	_branch_map.clear()
+	_progress = {
+		"stamina": 0, "income": 0, "speed": 0, "accuracy": 0,
+		"delivered": int(player.get("total_delivered", 0)),
+		"goal_req": int(Data.PROMOTIONS[mini(5, lv)].target),
+	}
+	for b: Variant in _growth_payload.get("branches", []):
+		if b is Dictionary:
+			var bid := str(b.get("id", ""))
+			_branch_map[bid] = b
+			_progress[bid] = int(b.get("level", 0))
+	var promo: Dictionary = _growth_payload.get("promotion", {})
+	if not promo.is_empty():
+		_progress["delivered"] = int(promo.get("delivered", _progress.delivered))
+		_progress["goal_req"] = int(promo.get("target", _progress.goal_req))
 	$CurrentRank.text = "Lv.%d  %s" % [lv, str(player.get("rank", Data.RANKS[lv - 1]))]
 	# Stat chips (체력·수익·속도·정확도) — crisp code card so labels stay large & readable across all 3 resolutions
 	clear_list($StatBar)
@@ -355,7 +363,7 @@ func refresh(reset_selection := true) -> void:
 			btn.pressed.connect(_select_node.bind(key, step))
 			put($RouteMap/Nodes, btn, btn.name, Rect2(pt.x - node_r, pt.y - node_r, node_sz, node_sz))
 	$RouteMap/Lines.queue_redraw()
-	_sync_selection()
+	_sync_selection(false)
 	_sync_promotion(lv)
 
 
@@ -365,10 +373,10 @@ func _select_node(key: String, step: int) -> void:
 	AppState.play_sfx("S03")
 	selected_key = key
 	selected_step = step
-	_sync_selection()
+	_sync_selection(true)
 
 
-func _sync_selection() -> void:
+func _sync_selection(animate := true) -> void:
 	for branch: Dictionary in BRANCHES:
 		if branch.key != selected_key:
 			continue
@@ -377,7 +385,7 @@ func _sync_selection() -> void:
 		var pt := _map_pt(info.pos)
 		var ring_r: float = $RouteMap/SelectedRing.size.x * 0.5
 		var target_pos := Vector2(pt.x - ring_r, pt.y - ring_r)
-		if $RouteMap/SelectedRing.visible:
+		if animate and $RouteMap/SelectedRing.visible:
 			var rtw := $RouteMap/SelectedRing.create_tween()
 			rtw.tween_property($RouteMap/SelectedRing, "position", target_pos, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		else:
@@ -395,8 +403,28 @@ func _sync_selection() -> void:
 		pill_style.border_color = pill_fg
 		$GoalDetail/StatePill.add_theme_stylebox_override("panel", pill_style)
 		$GoalDetail/StatePill/GoalState.add_theme_color_override("font_color", pill_fg)
-		$GoalDetail/GoalCond.text = info.copy
+		var cond_text := str(info.copy)
+		var binfo: Dictionary = _branch_map.get(selected_key, {})
+		var best_val: Variant = binfo.get("best", null)
+		if best_val != null:
+			var best_str := ""
+			match selected_key:
+				"stamina":
+					best_str = "%.1f%%p" % float(best_val)
+				"income":
+					best_str = Rules.won(int(best_val))
+				"speed":
+					best_str = "%.1f초" % float(best_val)
+				"accuracy":
+					best_str = "%d회" % int(best_val)
+			if not best_str.is_empty():
+				cond_text += "  ·  최고 %s" % best_str
+		$GoalDetail/GoalCond.text = cond_text
 		return
+
+
+func _comma(value: int) -> String:
+	return Rules.won(value).trim_prefix("₩")
 
 
 func _sync_promotion(lv: int) -> void:
@@ -407,8 +435,13 @@ func _sync_promotion(lv: int) -> void:
 	if is_top:
 		$Promotion/TopRank.text = "최고 직급 달성  ·  Lv.6 %s" % Data.RANKS[5]
 	else:
-		var promo_target := int(Data.PROMOTIONS[lv].get("target", _progress.goal_req)) if lv < Data.PROMOTIONS.size() else int(_progress.goal_req)
-		$Promotion/NextRank.text = "다음 직급   Lv.%d %s" % [lv + 1, Data.RANKS[lv]]
-		$Promotion/Progress.text = "운반량 %d/%d개   ·   목표 달성 %d/%d종" % [
-				int(_progress.delivered), promo_target,
-				int(_progress.done_goals), int(_progress.req_goals)]
+		var promo: Dictionary = _growth_payload.get("promotion", {})
+		var promo_target := int(promo.get("target", Data.PROMOTIONS[lv].get("target", _progress.goal_req)))
+		var next_rank := str(promo.get("next_rank", Data.RANKS[lv]))
+		$Promotion/NextRank.text = "다음 직급   Lv.%d %s" % [lv + 1, next_rank]
+		var deliv_str := "누적 운반 %s / %s개" % [_comma(int(_progress.delivered)), _comma(promo_target)]
+		if lv == 5:
+			var tc: Dictionary = promo.get("top_challenge", Data.TOP_CHALLENGE)
+			var cleared := bool(promo.get("top_challenge_cleared", false))
+			deliv_str += "  ·  통합 %d개(오분류 ≤%d)%s" % [int(tc.get("delivered", 110)), int(tc.get("max_misses", 5)), " ✓" if cleared else ""]
+		$Promotion/Progress.text = deliv_str

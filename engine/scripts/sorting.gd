@@ -68,6 +68,16 @@ var _banner_tween: Tween
 var _restock_hold := false
 var _last_timer_sec := -1
 var _truck_top_y := 830.0
+var _level := 1
+var _seed := 0
+var _sorting_boards: Array = []
+var _board_number := 0
+var _drop_ready_ms := 0
+var _drop_return_ms := ShiftRules.DROP_RETURN_MS
+var _drop_per_item_ms := ShiftRules.DROP_PER_ITEM_MS
+var _first40_ms := 0
+var _first40_hp := 0.0
+var _events: Array = []
 
 # UI Nodes
 var _hud: Control
@@ -205,6 +215,18 @@ func _init_state() -> void:
 	_max_bundle_cap = clampi(6 + int(plan.get("capacity_bonus", 0)), 6, 12)
 	_alcohol_risk = bool(plan.get("alcohol_risk", false))
 	_first_shift = bool(plan.get("first_shift", false))
+	_level = clampi(int(plan.get("level", AppState.player.get("level", 1))), 1, 6)
+	_seed = int(plan.get("seed", int(Time.get_ticks_usec()) & 0x7FFFFFFF))
+	_sorting_boards = plan.get("sorting_boards", []).duplicate(true)
+	_board_number = 0
+	var dt: Dictionary = plan.get("drop_timing", {})
+	if not dt.is_empty():
+		_drop_return_ms = int(dt.get("return_ms", ShiftRules.DROP_RETURN_MS))
+		_drop_per_item_ms = int(dt.get("per_item_ms", ShiftRules.DROP_PER_ITEM_MS))
+	_drop_ready_ms = 0
+	_first40_ms = 0
+	_first40_hp = 0.0
+	_events.clear()
 
 
 func _build_layout() -> void:
@@ -466,43 +488,41 @@ func _spawn_wave(first_wave: bool) -> void:
 	var ox := _table_rect.position.x + (_table_rect.size.x - grid_w) * 0.5
 	var oy := _table_rect.position.y + (_table_rect.size.y - grid_h) * 0.5
 
-	# Build balanced 20 items (5 of each category)
-	var cats: Array[String] = []
-	if first_wave and _first_shift:
-		# Neat row-by-row for first shift onboarding (5-1)
-		for r: int in _rows:
-			for _c: int in _cols:
-				cats.append(CAT_KEYS[r % 4])
+	# DECISIONS.md #2: Display server-supplied sorting_boards (or deterministic server rule fallback) without local random golden rolls
+	var board: Array = []
+	if _board_number < _sorting_boards.size() and _sorting_boards[_board_number] is Array:
+		board = _sorting_boards[_board_number]
 	else:
-		# Clustered patterns (straight/corner/group) so multi-drag feels great
-		var pattern := _overtime_round % 3
-		for r: int in _rows:
-			for c: int in _cols:
-				if pattern == 0:
-					cats.append(CAT_KEYS[r % 4])
-				elif pattern == 1:
-					cats.append(CAT_KEYS[(r + (c / 2)) % 4])
-				else:
-					cats.append(CAT_KEYS[(c + r) % 4])
-		if not first_wave:
-			# Shuffle rows mildly
-			for i: int in range(cats.size() - 1, 0, -1):
-				if _rng.randf() < 0.25:
-					var j := _rng.randi_range(0, i)
-					var tmp := cats[i]
-					cats[i] = cats[j]
-					cats[j] = tmp
+		var srv_mode := "integrated" if _mode == "integrated" else "sorting_only"
+		board = ShiftRules.sorting_board_for(_seed, _level, srv_mode, _board_number)
+	_board_number += 1
 
 	for idx: int in (_cols * _rows):
 		var r := idx / _cols
 		var c := idx % _cols
 		var crect := Rect2(ox + c * cell + 3.0, oy + r * cell + 3.0, cell - 6.0, cell - 6.0)
 		_cell_rects.append(crect)
-		var ck: String = cats[idx]
+		_grid.append(null)
+
+	for item_raw: Variant in board:
+		if not (item_raw is Dictionary):
+			continue
+		var item_d: Dictionary = item_raw
+		var cx := clampi(int(item_d.get("x", 0)), 0, _cols - 1)
+		var cy := clampi(int(item_d.get("y", 0)), 0, _rows - 1)
+		var idx := cy * _cols + cx
+		var ck := ShiftRules.engine_category(str(item_d.get("category", "fruit")))
+		if not CAT_ITEMS.has(ck):
+			ck = "fruit"
 		var variants: Array = CAT_ITEMS[ck]
-		var tex_id: String = variants[_rng.randi_range(0, variants.size() - 1)]
-		var is_gold := (not first_wave or not _first_shift) and (_rng.randf() < 0.12)
-		_grid.append({"cat": ck, "tex": tex_id, "gold": is_gold})
+		var variant_idx := posmod(int(ShiftRules.server_random(_seed, 9000 + _board_number * 32 + idx)), variants.size())
+		var tex_id: String = variants[variant_idx]
+		_grid[idx] = {
+			"id": str(item_d.get("id", "s%d_%d" % [_board_number - 1, idx])),
+			"cat": ck,
+			"tex": tex_id,
+			"gold": bool(item_d.get("golden", false)),
+		}
 	_render_grid()
 	if first_wave and _first_shift:
 		_show_first_guide()
@@ -784,7 +804,27 @@ func _end_drag(pos: Vector2) -> void:
 			_set_guide("default", "트럭까지 이어서 놓으세요!")
 		_render_grid()
 		return
+	var elapsed_ms := int(round(_elapsed * 1000.0))
+	if elapsed_ms < _drop_ready_ms + _drop_per_item_ms * picked.size():
+		_render_grid()
+		return
+	_drop_ready_ms = elapsed_ms + _drop_return_ms
+	var item_ids: Array[String] = []
+	var path_pts: Array = []
+	for idx: int in picked:
+		var it: Variant = _grid[idx]
+		if it is Dictionary:
+			item_ids.append(str(it.get("id", "")))
+		path_pts.append([idx % _cols, idx / _cols])
 	var target_cat: String = CAT_KEYS[truck_idx]
+	_events.append({
+		"seq": _events.size() + 1,
+		"elapsed_ms": elapsed_ms,
+		"type": "sorting_drop",
+		"item_ids": item_ids,
+		"target": ShiftRules.server_category(target_cat),
+		"path": path_pts,
+	})
 	if target_cat == cat:
 		_apply_correct_drop(truck_idx, picked)
 	else:
@@ -813,6 +853,9 @@ func _apply_correct_drop(truck_idx: int, picked: Array[int]) -> void:
 	var next_hp := ShiftRules.apply_stamina_delta(_health_pct, cost)
 	_used_health += (_health_pct - next_hp)
 	_health_pct = next_hp
+	if _first40_ms == 0 and _delivered >= 40:
+		_first40_ms = int(round(_elapsed * 1000.0))
+		_first40_hp = _used_health
 
 	# Load into truck bed & check full (10)
 	for tex_id: String in sample_texs:
@@ -1118,6 +1161,12 @@ func _start_handoff_to_outbound() -> void:
 		"wrong_count": _wrong_count,
 		"max_bundle": _max_bundle,
 		"elapsed": _elapsed,
+		"first40_ms": _first40_ms,
+		"first40_hp": _first40_hp,
+		"seed": _seed,
+		"outbound_plan": plan.get("outbound_plan", []),
+		"belt_config": plan.get("belt_config", {}),
+		"events": _events.duplicate(true),
 	})
 
 
@@ -1163,6 +1212,10 @@ func _sync_sound_btn() -> void:
 func _open_pause() -> void:
 	if _paused or _finished or _in_handoff:
 		return
+	# DECISIONS.md #4: Deadline takes precedence if pause and time-up collide
+	if _time_left <= 0.0:
+		_finish_shift("time_up", false)
+		return
 	AppState.play_sfx("S03")
 	_paused = true
 	_dragging = false
@@ -1185,6 +1238,7 @@ func _open_pause() -> void:
 
 func _on_pause_resumed() -> void:
 	_paused = false
+	_drop_ready_ms = mini(_drop_ready_ms, int(round(_elapsed * 1000.0)))
 	_hud.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_INHERITED)
 	_hud.set_mouse_behavior_recursive(Control.MOUSE_BEHAVIOR_INHERITED)
 
@@ -1222,4 +1276,7 @@ func _finish_shift(reason: String, gave_up: bool) -> void:
 		"gave_up": gave_up,
 		"alcohol_consumed": _alcohol_risk,
 		"elapsed_sec": _elapsed,
+		"first40_ms": _first40_ms,
+		"first40_hp": _first40_hp,
+		"events": _events.duplicate(true),
 	})

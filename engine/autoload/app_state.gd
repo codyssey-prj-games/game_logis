@@ -32,6 +32,7 @@ const SFX_VOLUMES := {
 
 var settings := Store.new("user://settings.json")
 var player: Dictionary = {}
+var features: Dictionary = {"ads": true, "google_login": true, "integrated_work": true}
 var muted := false
 var vibration := true
 var bgm_player: AudioStreamPlayer

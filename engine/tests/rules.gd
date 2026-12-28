@@ -104,13 +104,14 @@ func _initialize() -> void:
 
 
 func _gear() -> void:
-	check(Data.GEAR.size() == 54 and Data.TYPES.size() == 5 and Data.GEAR_TRIAL.size() == 26,"catalog 54 items")
+	check(Data.GEAR.size() == 54 and Data.TYPES.size() == 5 and Data.GEAR_TRIAL.size() == 54,"catalog 54 items all priced")
 	var ordered_count := 0
 	for t: String in Data.GEAR_ORDER:
 		ordered_count += Data.GEAR_ORDER[t].size()
 	check(ordered_count == 54 and Data.GEAR_ORDER["T"].size() == 18,"gear order 54 items / 18 tools")
 	for tid: String in ["T12", "T14", "T15", "T16", "T18"]:
-		check(Data.GEAR.has(tid) and Data.gear_price(tid) == null,"extra tool " + tid)
+		check(Data.GEAR.has(tid) and Data.gear_price(tid) != null and Data.gear_amount(tid) != null,"decided tool " + tid)
+	check(Data.gear_unlock_level("H00") == 2 and Data.gear_unlock_level("H08") == 6 and Data.gear_unlock_level("T18") == 1, "gear unlock levels")
 	for level in range(1,7):
 		check(Gear.limit(level) == [2,2,3,3,4,4][level-1],"level limit")
 	check(not Gear.valid(["F01"],2),"mandatory gloves")
@@ -125,12 +126,12 @@ func _gear() -> void:
 	check(Gear.capacity_bonus(["G00", "T04", "T05"]) == 6,"capacity bonus cap 6")
 	check(Data.SHIFT.target == 80 and Data.SHIFT.duration == 120,"shift default 80/120")
 	check(Data.SHIFT.first_target == 20 and Data.SHIFT.first_duration == 30,"shift first 20/30")
-	check(Data.SHIFT.second_target == 20 and Data.SHIFT.second_duration == 30,"shift second 20/30")
+	check(Data.SHIFT.second_target == 15 and Data.SHIFT.second_duration == 30,"shift second 15/30")
 	var s1 := Data.shift_plan({"first_shift": true})
 	var s2 := Data.shift_plan({"first_shift": false, "completed_shifts": 1})
 	var s3 := Data.shift_plan({"first_shift": false, "completed_shifts": 2})
 	check(s1.stage == 1 and s1.mode == "분류왕" and s1.target == 20 and s1.duration == 30,"shift stage 1")
-	check(s2.stage == 2 and s2.mode == "물류왕" and s2.target == 20 and s2.duration == 30,"shift stage 2")
+	check(s2.stage == 2 and s2.mode == "물류왕" and s2.target == 15 and s2.duration == 30,"shift stage 2")
 	check(s3.stage == 3 and s3.mode == "통합 근무" and s3.target == 80 and s3.duration == 120,"shift stage 3")
 	check(Data.BOSSES.size() == 6 and Data.boss_for_level(1).name == "김반장" and Data.boss_for_level(4).name == "정과장" and Data.boss_for_level(6).name == "황회장","6 bosses")
 	check(Data.LINES.size() == 18,"brief lines")
@@ -148,25 +149,34 @@ func _transactions(store: RefCounted) -> void:
 			priced += 1
 	check(priced == 20,"all 20 trial snacks priced")
 	api.profile.health_pct = 95
-	api.profile.balance_krw = 1200
+	api.profile.balance_krw = 6000
 	api.scenario = "purchase_failure"
-	check(api.purchase("snack-4","a").has("error") and api.profile.balance_krw == 1200,"atomic failure")
+	check(api.purchase("snack-4","a").has("error") and api.profile.balance_krw == 6000,"atomic failure")
 	var receipt := api.purchase("snack-4","b")
 	check(receipt.player.health_pct == 100 and receipt.player.balance_krw == 0,"cap and exact price")
 	check(api.purchase("snack-4","b") == receipt,"idempotent")
 	check(api.purchase("snack-1","c").has("error"),"full free water blocked")
 	api.profile.health_pct = 30
 	check(api.purchase("snack-1","c2").has("error"),"water blocked at 30%")
-	api.profile.health_pct = 0
-	api.profile.balance_krw = 499
+	api.profile.health_pct = 12
+	api.profile.balance_krw = 2499
 	check(api.purchase("snack-2","d").has("error"),"insufficient")
-	check(api.purchase("snack-1","e").player.health_pct == 30,"free water fills 0->30")
-	api.profile.health_pct = 28
-	check(api.purchase("snack-1","e2").player.health_pct == 30,"free water fills 28->30")
-	api.profile.balance_krw = 2500
+	# Free water 3 steps (10 -> 4 -> 1.6) then water_limit, then emergency water when rests=5 & balance<2500
+	check(api.purchase("snack-1","w1").player.health_pct == 22,"free water step 1: 12->22")
+	check(api.purchase("snack-1","w2").player.health_pct == 26,"free water step 2: 22->26")
+	check(api.purchase("snack-1","w3").player.health_pct == 27,"free water step 3: 26->27.6 (floor 27)")
+	check(api.purchase("snack-1","w4").error == "water_limit","fourth water blocked while rest ads left")
+	api.profile.rests = 5
+	check(api.water_state().emergency_available,"emergency water available when hp<30, water=0, rests=5, low balance")
+	var em := api.purchase("snack-1","w_em")
+	check(em.has("player") and em.player.health_pct == 30 and bool(em.emergency),"emergency water restores to 30%")
+	api.profile.health_pct = 10
+	check(not api.water_state().emergency_available and api.purchase("snack-1","w_em2").error == "water_limit","emergency water once per day")
+	api.profile.balance_krw = 12500
 	var alc := api.purchase("snack-11","alc1")
-	check(alc.has("player") and alc.player.health_pct == 100 and alc.player.alcohol_risk,"alcohol purchase risk")
+	check(alc.has("player") and alc.player.health_pct == 55 and alc.player.alcohol_risk,"alcohol purchase +45% & risk")
 	api.profile.health_pct = 5
+	api.profile.rests = 0
 	api.profile.balance_krw = 19
 	check(api.rest(10,"cancel","f").has("error") and api.profile.rests == 0,"cancel ad")
 	for i in 5:
@@ -180,7 +190,8 @@ func _transactions(store: RefCounted) -> void:
 	check(api.select_photo("1B").has("error") and api.profile.photo_id == "1A", "photo save failure")
 	var picked := api.select_photo("1C")
 	check(picked.player.photo_id == "1C" and api.bootstrap().player.photo_id == "1C", "photo persist")
-	# Gear purchase rules (v1.5)
+	# Gear purchase & unlock_level rules (DECISIONS.md #6)
+	check(api.buy_gear("H00").error == "locked", "level-gated gear H00 blocked at Lv.1")
 	check(api.buy_gear("G02").error == "insufficient", "gear insufficient balance")
 	check(api.buy_gear("G00").error == "owned", "gear already owned")
 	api.profile.balance_krw = 25000
@@ -189,6 +200,12 @@ func _transactions(store: RefCounted) -> void:
 	var bought := api.buy_gear("G02")
 	check(bought.has("player") and bought.player.balance_krw == 2000 and bought.player.owned_ids.has("G02"), "gear buy success")
 	check(api.bootstrap().player.owned_ids.has("G02"), "gear buy persist")
+	# Google account link / restore / delete (DECISIONS.md #8)
+	var linked := api.link_google("test@gmail.com")
+	check(linked.has("player") and bool(linked.player.google_linked), "google link")
+	check(api.delete_account("WRONG").has("error"), "delete requires DELETE confirm")
+	var deleted := api.delete_account("DELETE")
+	check(bool(deleted.get("deleted", false)) and not bool(api.profile.registered), "account delete clears profile")
 	DirAccess.remove_absolute(store.path)
 
 
@@ -308,8 +325,29 @@ func _shift_rules() -> void:
 	ShiftRules.apply_column_gravity(g, 2, 3)
 	check(g[0] == null and g[2] == "A" and g[4] == "D", "col 0 drops A above D")
 	check(g[1] == null and g[3] == "B" and g[5] == "C", "col 1 drops B above C")
-	# Growth promotion target alignment (PROMOTIONS: Lv.2=25, Lv.3=100, Lv.4=250, Lv.5=500, Lv.6=1000)
-	check(int(Data.PROMOTIONS[1].target) == 25 and int(Data.PROMOTIONS[2].target) == 100, "PROMOTIONS Lv.2=25, Lv.3=100")
+	# Growth promotion target alignment (DECISIONS.md: 25, 100, 300, 900, 2500)
+	check(int(Data.PROMOTIONS[1].target) == 25 and int(Data.PROMOTIONS[2].target) == 100 and int(Data.PROMOTIONS[3].target) == 300 and int(Data.PROMOTIONS[4].target) == 900 and int(Data.PROMOTIONS[5].target) == 2500, "PROMOTIONS 25/100/300/900/2500")
+	# DECISIONS.md #1 & #2: Server-identical belt math, sorting_boards (1 golden/batch), outbound_plan (rush@10, 1 golden)
+	check(ShiftRules.boosted_gap_ms(1350) == 675 and ShiftRules.boosted_gap_ms(720) == 500, "boosted gap floor 500ms")
+	var b0 := {"clock_ms": 0, "remaining_ms": 1350, "boost": false}
+	check(ShiftRules.belt_due_ms(b0, 1350) == 1350, "belt_due normal")
+	var b1 := ShiftRules.belt_apply_boost(b0, 1350, 350, true)
+	check(int(b1.remaining_ms) == 1000 and ShiftRules.belt_due_ms(b1, 1350) == 850, "belt_apply_boost mid-gap")
+	var sb0 := ShiftRules.sorting_board_for(12345, 2, "integrated", 0)
+	var gold_s := 0
+	var fruit_s := 0
+	for it: Dictionary in sb0:
+		if bool(it.golden):
+			gold_s += 1
+		if str(it.category) == "fruit":
+			fruit_s += 1
+	check(sb0.size() == 20 and gold_s == 1 and fruit_s == 8, "integrated Lv.2 board: 20 items, 1 golden, 8 fruit")
+	var op := ShiftRules.outbound_plan_for(12345, 120000, "integrated")
+	var gold_o := 0
+	for bx: Dictionary in op:
+		if bool(bx.golden):
+			gold_o += 1
+	check(op.size() > 20 and gold_o == 1 and bool(op[10].rush) and bool(op[11].rush) and bool(op[12].rush) and not bool(op[13].rush) and int(op[13].gap_ms) == 1850, "outbound_plan rush@10 (3x720 + 1850) & 1 golden")
 	# Deferred settlement / recovery flow (SHIFT-13, PDF p.53)
 	var mock_path := "user://rules_mock_%d.json" % Time.get_ticks_usec()
 	var m := Mock.new()
@@ -325,6 +363,13 @@ func _shift_rules() -> void:
 	check(bool(r_res.settled) and not m.has_pending_settlement() and int(m.profile.balance_krw) == 45000, "resolve pending pays 40000 once")
 	var r_dup: Dictionary = m.settle_shift({"shift_id": "s_pend_1", "delivered": 20, "target": 20, "gave_up": false})
 	check(int(r_dup.after_balance) == 45000 and int(m.profile.balance_krw) == 45000, "idempotent settlement by shift_id")
+	# DECISIONS.md #9: ranking_status == held for <10s first 40 + result ad bonus +10,000 (3/day)
+	var held_res: Dictionary = m.settle_shift({"shift_id": "s_held_1", "mode": "integrated", "delivered": 80, "target": 80, "first40_ms": 8000, "gave_up": false, "end_health_pct": 60})
+	check(str(held_res.ranking_status) == "held" and not bool(held_res.new_record), "suspect <10s first40 sets ranking_status held")
+	var b_claim: Dictionary = m.claim_result_bonus("s_held_1", "b_key_1")
+	check(int(b_claim.reward_krw) == 10000 and int(b_claim.remaining) == 2, "result bonus pays 10000 and decrements remaining")
+	var gd: Dictionary = m.growth_data()
+	check(gd.branches.size() == 4 and int(gd.promotion.target) > 0, "growth_data returns 4 branches and server promotion")
 	# v2.11 Ranking-only delay keeps settled payout & suppresses new_record badge; combo5_count pays +1000
 	m.scenario = "ranking_pending"
 	var rk_res: Dictionary = m.settle_shift({"shift_id": "s_rank_delay", "mode": "outbound_only", "delivered": 25, "target": 20, "combo5_count": 2, "max_combo": 11, "gave_up": false, "end_health_pct": 60})

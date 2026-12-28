@@ -532,10 +532,16 @@ func refresh() -> void:
 		var tag_text := ""
 		var tag_color := INK
 		var tag_tex_id := "locker.effect_tag"
+		var unlock_lv := Data.gear_unlock_level(id)
+		var level_locked := (not is_owned) and (int(player.get("level", 1)) < unlock_lv)
 		if is_owned:
 			tag_text = Gear.effect_text(id)
 			tag_tex_id = "locker.effect_tag_equipped" if worn else "locker.effect_tag"
 			tag_color = TEAL if worn else Color("5a4638")
+		elif level_locked:
+			tag_text = "Lv.%d 해금" % unlock_lv
+			tag_tex_id = "locker.effect_tag"
+			tag_color = Color("6b6258")
 		else:
 			if price != null:
 				var affordable := balance >= int(price)
@@ -783,10 +789,14 @@ func _info(id: String) -> void:
 	_gear_thumb(card, id, Rect2((cw - icon_sz) * 0.5, icon_y, icon_sz, icon_sz), 20 if big else 18, false)
 	caption(card, "Title", Rect2(28, 336 if big else 296, cw - 56.0, 48 if big else 42), Data.GEAR[id], 35 if big else 27, INK)
 	var raw_eff := Gear.effect_text(id)
+	var unlock_lv := Data.gear_unlock_level(id)
+	var level_locked := (not is_owned) and (int(player.get("level", 1)) < unlock_lv)
 	var eff_line := "%s  ·  %s" % [Data.EFFECTS[id[0]], raw_eff] if raw_eff in ["기본 착장", "효과 협의 중"] else raw_eff
 	if not is_owned and price != null:
 		eff_line += "  ·  %s" % Rules.won(int(price))
-	caption(card, "Body", Rect2(28, 388 if big else 342, cw - 56.0, 44 if big else 40), eff_line, 26 if big else 21, TEAL)
+	if level_locked:
+		eff_line += " (Lv.%d 해금)" % unlock_lv
+	caption(card, "Body", Rect2(28, 388 if big else 342, cw - 56.0, 44 if big else 40), eff_line, 26 if big else 21, TEAL if not level_locked else Color("a32b1c"))
 	var show_act := is_owned or price != null
 	var btn_w := 266.0 if big else 224.0
 	var btn_h := 82.0 if big else 68.0
@@ -810,11 +820,15 @@ func _info(id: String) -> void:
 		act_btn.name = "Option1"
 		act_btn.add_theme_font_size_override("font_size", 28 if big else 24)
 		if not is_owned:
-			act_btn.text = "구매하기"
+			act_btn.text = "Lv.%d 필요" % unlock_lv if level_locked else "구매하기"
 			if catalog and Style.image_button(act_btn, catalog, "locker.purchase_confirm"):
 				act_btn.text = ""
+				var dis_tex: Texture2D = catalog.texture("locker.purchase_confirm_disabled")
+				if dis_tex:
+					act_btn.add_theme_stylebox_override("disabled", Style.surface(dis_tex))
 			else:
 				_locker_button_style(act_btn, GOLD, false)
+			act_btn.disabled = level_locked
 			act_btn.pressed.connect(func():
 				AppState.play_sfx("S04")
 				dismiss()
@@ -852,7 +866,9 @@ func _open_purchase(id: String) -> void:
 		return
 	var cost := int(price)
 	var balance := int(AppState.player.balance_krw)
-	var affordable := balance >= cost
+	var unlock_lv := Data.gear_unlock_level(id)
+	var level_locked := int(AppState.player.get("level", 1)) < unlock_lv
+	var affordable := (not level_locked) and (balance >= cost)
 	var big := _tall_phone
 	var cw := 664.0 if big else 580.0
 	var ch := 562.0 if big else 512.0
@@ -870,8 +886,9 @@ func _open_purchase(id: String) -> void:
 	var sum_h := 104.0 if big else 92.0
 	put(card, summary_box, "Summary", Rect2((cw - sum_w) * 0.5, 342 if big else 304, sum_w, sum_h))
 	caption(summary_box, "PriceRow", Rect2(18, 10, sum_w - 36.0, 40 if big else 34), "가격  %s" % Rules.won(cost), 27 if big else 22, INK)
-	var bal_line := "잔고  %s  →  %s" % [Rules.won(balance), Rules.won(balance - cost)] if affordable else (
-			"잔고가 %s 부족해요. (보유 %s)" % [Rules.won(cost - balance), Rules.won(balance)])
+	var bal_line := "Lv.%d 승급 후 구매할 수 있어요." % unlock_lv if level_locked else (
+			"잔고  %s  →  %s" % [Rules.won(balance), Rules.won(balance - cost)] if affordable else (
+			"잔고가 %s 부족해요. (보유 %s)" % [Rules.won(cost - balance), Rules.won(balance)]))
 	caption(summary_box, "BalRow", Rect2(18, 54 if big else 48, sum_w - 36.0, 40 if big else 34), bal_line, 24 if big else 19,
 			TEAL if affordable else Color("b63222"))
 	var btn_w := 266.0 if big else 224.0
