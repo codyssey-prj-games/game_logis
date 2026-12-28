@@ -93,12 +93,12 @@ func _build_ui() -> void:
 	else:
 		paint(ribbon, GOLD if goal_reached else Color("b83226"), 18)
 	put(self, ribbon, "Ribbon", Rect2(50, top_y, 620, 140))
-	if not goal_reached:
-		var shortfall := maxi(0, target - delivered)
-		var rtxt := "음주 근무 종료!" if reason == "alcohol_gameover" else ("목표 미달 (-%d개)" % shortfall if shortfall > 0 else "목표 미달")
-		var rlbl := caption(ribbon, "Label", Rect2(50, 4, 520, 102), rtxt, 48 if _tall_phone else 46, Color("fffdf0"))
-		rlbl.add_theme_color_override("font_outline_color", Color("2b1e17"))
-		rlbl.add_theme_constant_override("outline_size", 8)
+	var shortfall := maxi(0, target - delivered)
+	var rtxt := "목표 달성!" if goal_reached else (
+			"음주 근무 종료!" if reason == "alcohol_gameover" else ("목표 미달 (-%d개)" % shortfall if shortfall > 0 else "목표 미달"))
+	var rlbl := caption(ribbon, "Label", Rect2(50, 4, 520, 102), rtxt, 48 if _tall_phone else 46, Color("fffdf0"))
+	rlbl.add_theme_color_override("font_outline_color", Color("2b1e17"))
+	rlbl.add_theme_constant_override("outline_size", 8)
 
 	# --- Reason Pill (520x110 -> 280x59, 1:1) ---
 	var pill := Panel.new()
@@ -426,43 +426,14 @@ func _build_pending_ui() -> void:
 
 	_recheck_btn = Button.new()
 	_recheck_btn.name = "ReCheckBtn"
-	# Match sibling '로비로' (result.btn_go_lobby) exact cel-shaded 2-tone glossy style & thin dark-brown outline in engine
-	var empty_sb := StyleBoxEmpty.new()
-	for st: String in ["normal", "hover", "pressed", "disabled", "focus"]:
-		_recheck_btn.add_theme_stylebox_override(st, empty_sb)
-	_recheck_btn.draw.connect(func():
-		var w := float(_recheck_btn.size.x)
-		var h := float(_recheck_btn.size.y)
-		var is_down := _recheck_btn.button_pressed
-		var is_dis := _recheck_btn.disabled
-		var lip := 2.0 if is_down else 4.0
-		var body_h := h - lip
-		var top_col := Color("dfd2a6") if is_dis else (Color("f3c23a") if is_down else Color("ffe066"))
-		var bot_col := Color("cfc196") if is_dis else (Color("dfa91e") if is_down else Color("f6bf2e"))
-		var lip_col := Color("8c7d5e") if is_dis else Color("b88014")
-		var bdr_col := Color("2b1e17")
-		var r_lip := StyleBoxFlat.new()
-		r_lip.bg_color = lip_col
-		r_lip.border_color = bdr_col
-		r_lip.set_border_width_all(3)
-		r_lip.set_corner_radius_all(12)
-		_recheck_btn.draw_style_box(r_lip, Rect2(0, lip, w, body_h))
-		var r_body := StyleBoxFlat.new()
-		r_body.bg_color = bot_col
-		r_body.border_color = bdr_col
-		r_body.set_border_width_all(3)
-		r_body.set_corner_radius_all(12)
-		_recheck_btn.draw_style_box(r_body, Rect2(0, 0 if not is_down else 2.0, w, body_h))
-		var r_gloss := StyleBoxFlat.new()
-		r_gloss.bg_color = top_col
-		r_gloss.set_corner_radius_all(9)
-		_recheck_btn.draw_style_box(r_gloss, Rect2(3, (3.0 if not is_down else 5.0), w - 6.0, body_h * 0.48)))
-	_recheck_btn.button_down.connect(_recheck_btn.queue_redraw)
-	_recheck_btn.button_up.connect(_recheck_btn.queue_redraw)
-	_recheck_btn.text = ""
+	if catalog and Style.image_button(_recheck_btn, catalog, "result.btn_recheck"):
+		_recheck_btn.text = ""
+	else:
+		Style.button(_recheck_btn, GOLD)
+		_recheck_btn.text = "다시 확인"
+		_recheck_btn.add_theme_font_size_override("font_size", 25 if _tall_phone else 23)
 	_recheck_btn.pressed.connect(_on_recheck_pressed)
 	put(card, _recheck_btn, "ReCheckBtn", Rect2(bx0, by, bw, bh))
-	caption(_recheck_btn, "Label", Rect2(0, 0, bw, bh - 4.0), "다시 확인", 25 if _tall_phone else 23, Color("2b1e17"))
 
 	var lobby_btn := Button.new()
 	lobby_btn.name = "PendingLobbyBtn"

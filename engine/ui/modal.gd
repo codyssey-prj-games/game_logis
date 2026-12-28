@@ -445,8 +445,13 @@ func _layout() -> void:
 		if UiStyle.image_button($Close, catalog, "badge.close", true, Vector2(14, 12.5)):
 			$Close.text = ""
 	else:
-		UiStyle.place($Confirm, 130, 710 if $Input.visible else 699, 460, 97)
-		if UiStyle.image_button($Confirm, catalog, "title.confirm" if $Input.visible else "title.retry"):
+		var use_recheck := kind in ["update", "release"]
+		if use_recheck:
+			UiStyle.place($Confirm, 167, 699, 386, 97)
+		else:
+			UiStyle.place($Confirm, 130, 710 if $Input.visible else 699, 460, 97)
+		var slot := "title.confirm" if $Input.visible else ("result.btn_recheck" if use_recheck else "title.retry")
+		if UiStyle.image_button($Confirm, catalog, slot):
 			$Confirm.text = ""
 
 
