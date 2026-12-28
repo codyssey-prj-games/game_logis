@@ -155,7 +155,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [2b9b5b5](https://github.com/codyssey-prj-games/game_logis/commit/2b9b5b513ce8f5643a18fed81af46a5c037dde49) · 2026-12-28 15:56 KST · fix(docs): remove broken DESIGN_FEEDBACK.md links in dashboard and README
+**집계 기준** · main [f89e7ba](https://github.com/codyssey-prj-games/game_logis/commit/f89e7baa56134fc5f57487c6f9077c5bf885c7ef) · 2026-12-28 16:18 KST · design: add final Android app icon package (Concept A — 512px Play Store &amp; 1024px Adaptive set) in Store/app_icon/
 
 ### 분야별 진행
 
