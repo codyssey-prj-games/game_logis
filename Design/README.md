@@ -1,6 +1,6 @@
 # 물류왕 — Design 에셋 가이드
 
-기준: 2026-12-22 통합기획안 v2.10 (전 화면 `#1`~`#6` · 공용 일시정지 포함) 및 2026-12-22 사용자 확정 지시. 이 폴더는 엔진용 이미지 원본 납품 경로입니다. 설명·번호·파일명은 **이 README 하나로 관리**하며, 하위 폴더에는 이미지 파일만 저장합니다.
+기준: 2026-12-28 통합기획안 v2.11 + `DESIGN_FEEDBACK.md` + `DECISIONS.md` (전 화면 `#1`~`#6` · 공용 일시정지 포함) 및 2026-12-28 사용자 확정 지시. 이 폴더는 엔진용 이미지 원본 납품 경로입니다. 설명·번호·파일명은 **이 README 하나로 관리**하며, 하위 폴더에는 이미지 파일만 저장합니다.
 
 ## 폴더와 수량
 
@@ -17,8 +17,8 @@
 |`Outbound/bg/`, `Outbound/belt/`, `Outbound/boxes/`, `Outbound/trucks/`, `Outbound/fx/`, `Outbound/ui/`|60|**`#4~#4-6 물류왕 · 출고` 옵션 1 리뉴얼 + v2.10 안 2-B · 하이-탑뷰 배경**: **손그림 하이-탑뷰 창고 배경1(`1920×2560`, 수직 2주차선)** + 메인벨트·옵션1 곡선분기레일·분리스위치 9종 + **송장 세로 확장 0° 직교 상자 4종·테두리 없는 순수 도형 4종(`icon_box_shape_01~04`)·판정 2종 (10)** + **빈 탑뷰 오픈 트럭 2종**·낙하화살표·도크필·FX 13종 + 물량 폭주 경고 비네트 FX 1종 + HUD·피드백·코칭·폭주/출고잔업 리본·**가속 인디케이터(`ui_boost_indicator_x2`)·도크 원형 도형 4종(`icon_dock_shape_01~04`)** UI 26종|
 |`Sorting/bg/`, `Sorting/items/`, `Sorting/trucks/`, `Sorting/fx/`, `Sorting/ui/`|52|**`#5~#5-5 분류왕 · 적재` AFTER 리뉴얼 + 하이-탑뷰 배경**: **손그림 하이-탑뷰 창고 배경1(`1920×2560`, `#4` 동일 화풍 · 수직 평행 4주차선)** + **9-슬라이스 원목 작업대**·우드 셀·바닥 스텐실 4종 + 승인 A+B 병맛 탑뷰 물품 12종·황금프레임(13) + **빈 탑뷰 오픈 트럭 4종**·카테고리 배지 4종·카운트필·연기·`#5-5` 0° 김반장 전환트럭+회전바퀴(14) + 황금궤적·초록체크·별빛·가이드·도장 FX 10종 + HUD·진행바·리본·하단바 UI 10종|
 |`Pause/bg/`, `Pause/ui/`|11|**인게임 공용 `일시정지 & 근무 포기 확인` (`PDF v2.10 55~56쪽`)**: 철제 창고 셔터 작업장 가림막 배경1(`1920×2560`) + **2줄 현황 확대 일시정지 모달·최대 3줄 경고 확대 포기 모달**·4종 버튼 10종 *(재개 3·2·1은 `Briefing/ui/` 재사용)*|
-|`Result/bg/`, `Result/ui/`, `Result/fx/`|22|**`#6 근무 결과 · 일당 급여 명세서` (`PDF v2.10 57~58쪽`)**: 퇴근 데스크 배경1(`1920×2560`) + **스크롤 대응(고정 점선 제거) 급여봉투·영수증**·3종 리본·도장·배지·4종 버튼·정산 지연 복구 모달 18종 + **전용 금빛 축하 FX 3종(`sparkle_gold`, `glow_orb`, `confetti_gold`)**|
-|합계|**609**|전체 12개 장면 폴더(`#1`~`#6` + 공용 `Pause`) **100% 납품 완료** · 하위 `.md` 0개|
+|`Result/bg/`, `Result/ui/`, `Result/fx/`|28|**`#6 근무 결과 · 일당 급여 명세서` (`PDF v2.11 57~58쪽` + 12/28 최종 보완)**: 퇴근 데스크 배경1(`1920×2560`) + 스크롤 대응 급여봉투·영수증·**3종 빈 리본(`clear` 빈 골드 통일)**·**돌출 수정 사유 필**·도장·배지·4종 버튼·정산 지연 모달·**`다시 확인` 버튼 3종(`#0` 공용)**·**AdMob 결과 보너스 광고 버튼 3종** 24종 + 전용 금빛 축하 FX 3종|
+|합계|**615**|전체 12개 장면 폴더(`#1`~`#6` + 공용 `Pause`) **100% 납품 완료** · 대시보드 추가·수정 요청 4/4 완료 · 하위 `.md` 0개|
 
 ## 적용 규칙
 
@@ -186,9 +186,9 @@ S01–S20은 기획서의 20상품, S21–S50은 추가 제안입니다. 가격�
 - `ui/` (**10종** · RGBA): `ui_pause_modal_panel`(`1080×1260` · `일시정지` 클립보드 빈 프레임 · **v2.10 현황 박스 `87px→161px` 2줄 확대**), `btn_resume_{default,pressed}`(`720×168` · `이어하기`), `btn_giveup_{default,pressed}`(`720×152` · `근무 포기`), `ui_giveup_confirm_panel`(`1080×1180` · `근무를 포기할까요?` 빨간 경고 헤더 빈 프레임 · **v2.10 코랄 경고 칸 `213px→285px` 최대 3줄 확대**), `btn_keep_working_{default,pressed}`(`720×168` · `계속 근무`), `btn_confirm_giveup_{default,pressed}`(`620×152` · `포기하기`)
 - *(재사용 공용: 이어하기 재개 `3·2·1` 카운트다운은 `Briefing/ui/ui_countdown_badge_{3,2,1}.png` 그대로 사용)*
 
-### 12. `Result/` — `#6 근무 결과 · 일당 급여 명세서` (`PDF v2.10 57~58쪽` · 22 PNG · 2026-12-22 보완)
+### 12. `Result/` — `#6 근무 결과 · 일당 급여 명세서` (`PDF v2.11 57~58쪽` · 28 PNG · 2026-12-28 최종 보완)
 - `bg/` (**1종** · `1920×2560` RGB): `bg_result_desk_3x4.png` (C구역 퇴근 노을 창고 사무실 책상 배경)
-- `ui/` (**18종** · RGBA): `ui_result_envelope_receipt`(`1480×1560` · 크라프트 급여봉투 + 톱니 영수증 빈 프레임 · **v2.10 본문 스크롤 대응 고정 점선 2줄 제거**), `ui_result_ribbon_clear`(`1240×280` · `목표 달성!`), `ui_result_ribbon_{fail,danger}`(2종 · `1240×280` · 종료 사유 빈 리본), `ui_result_reason_pill`(`520×110` · 종료 사유 빈 필), `ui_result_stat_box`(`420×180` · 상단 3칸 요약 빈 박스), `ui_result_total_box`(`1240×176` · 오늘 입금액 빈 박스), `ui_stamp_settled`(`420×180` · `정산 완료!` 빨간 도장), `ui_badge_new_record`(`220×96` · `NEW!`), `btn_play_again_{default,pressed}`(`1280×176` · `형님, 한 판 더!`), `btn_go_pantry_{default,pressed}`(`1280×176` · `탕비실 가기` · 체력 30% 미만 CTA), `btn_go_ranking_{default,pressed}`(`620×156` · `랭킹`), `btn_go_lobby_{default,pressed}`(`620×156` · `로비로`), `ui_settle_pending_modal`(`1080×680` · `급여 입금 확인 중...` 지연 복구 모달 빈 프레임)
+- `ui/` (**24종** · RGBA): `ui_result_envelope_receipt`(`1480×1560` · 크라프트 급여봉투 + 톱니 영수증 빈 프레임 · 본문 스크롤 대응 고정 점선 2줄 제거), `ui_result_ribbon_{clear,fail,danger}`(3종 · `1240×280` · **전부 빈 리본 통일 — `clear` 구 `"목표 달성!"` 제거해 엔진 폰트 일괄 적용**), `ui_result_reason_pill`(`520×110` · **상단 흰 광택 테두리 돌출 0px 수정**), `ui_result_stat_box`(`420×180`), `ui_result_total_box`(`1240×176`), `ui_stamp_settled`(`420×180` · `정산 완료!`), `ui_badge_new_record`(`220×96` · `NEW!`), `btn_play_again_{default,pressed}`(`1280×176` · `형님, 한 판 더!`), `btn_go_pantry_{default,pressed}`(`1280×176` · `탕비실 가기`), `btn_go_ranking_{default,pressed}`(`620×156` · `랭킹`), `btn_go_lobby_{default,pressed}`(`620×156` · `로비로`), `ui_settle_pending_modal`(`1080×680` · `급여 입금 확인 중...`), **신규 `btn_recheck_{default,pressed,disabled}`(3종 · `620×156` · `"다시 확인"` 골드 버튼 · `btn_go_lobby` 동일 캔버스/여백/곡률 · `#6` 정산 대기 및 `#0` 업데이트/점검 공용)**, **신규 `btn_result_ad_bonus_{default,pressed,disabled}`(3종 · `1280×124` · 좌측 `▶ AD` 배지 + 중앙 빈 에메랄드 바 · `btn_rest_ad_bar` 동일 규격 · AdMob 보너스 ₩10,000 런타임 문구 출력용)**
 - `fx/` (**3종** · RGBA · B안 전용 금빛 이펙트): `fx_result_sparkle_gold`(`256×256` · 금빛 4각 반짝이 별), `fx_result_glow_orb`(`192×192` · 금빛 보케 빛알갱이), `fx_result_confetti_gold`(`192×192` · 곡선 메탈릭 금박 컨페티)
 
 ### 13. v2.10 반영 업데이트 요약 — 신규 5 PNG + 수정 4 PNG (총 9종 · 2026-12-22)
@@ -200,5 +200,11 @@ S01–S20은 기획서의 20상품, S21–S50은 추가 제안입니다. 가격�
 ### 14. 안 2-B 대형 순수 도형 박스 & `#4`·`#5` 손그림 하이-탑뷰 배경 통일 — 신규 4 PNG + 교체 6 PNG (총 10종 · 2026-12-23)
 - **`Outbound/boxes/` 교체 4종 + 신규 4종 (안 2-B)**: `box_parcel_{default,gold,hint_metro,hint_other}.png`(`512×512` · 바코드/하단음각 제거 및 흰 송장 세로 확장), `icon_box_shape_01~04.png`(`160×160` RGBA · 원형 테두리 없는 순수 `● ▲ ■ ★` 4종 — 박스 중앙 `(256, 326)` 크기 `186×186` 합성 권장, 트럭 지붕은 기존 `Outbound/ui/icon_dock_shape_01~04.png` 유지)
 - **`Outbound/bg/` & `Sorting/bg/` 교체 2종 (손그림 하이-탑뷰 통일)**: `Outbound/bg/bg_outbound_warehouse_v2_3x4.png`(`1920×2560` · 수직 평행 2주차 베이 `22.6% · 77.4%`), `Sorting/bg/bg_sorting_warehouse_v2_3x4.png`(`1920×2560` · 수직 평행 4주차 베이 `14.2% · 38.1% · 62.0% · 85.8%`)
+
+### 15. `DESIGN_FEEDBACK.md` 필수 3건 & `#6` AdMob 보너스 버튼 마감 — 신규 6 PNG + 교체 2 PNG (총 8종 · 2026-12-28)
+- **신규 3종 (`Result/ui/btn_recheck_{default,pressed,disabled}.png` · `620×156` RGBA)**: `"다시 확인"` 골드 버튼 (`btn_go_lobby_default/pressed`와 동일 캔버스·투명 여백·곡률·높이 일치 · `#6` 정산 대기 모달 및 `#0` 타이틀 업데이트/점검 모달 공용)
+- **교체 1종 (`Result/ui/ui_result_reason_pill.png` · `520×110` RGBA)**: 상단 흰 광택 하이라이트를 진갈색 둥근 테두리 안쪽 마스크로 클리핑해 모서리 돌출 `0px` 완전 제거
+- **교체 1종 (`Result/ui/ui_result_ribbon_clear.png` · `1240×280` RGBA)**: 구워져 있던 `"목표 달성!"` 문구를 제거한 빈 골드 리본 (`fail`/`danger`와 런타임 폰트 스타일 통일 · 외곽/꼬리 변경 `0px`)
+- **신규 3종 (`Result/ui/btn_result_ad_bonus_{default,pressed,disabled}.png` · `1280×124` RGBA)**: `#6` 결과 화면 AdMob 보너스 광고(`+₩10,000` · 일 3회) 전용 에메랄드 바 (`btn_rest_ad_bar` 동일 규격 · 좌측 `▶ AD` 배지 포함 · 중앙/우측 빈 프레임으로 `630/720/960` 동적 텍스트 대응)
 
 장면별 제작 세부사항은 실제 이미지와 최신 통합기획 PDF를 함께 확인합니다. 이 README는 에셋 존재/파일명/납품 상태를 설명하며 엔진 임포트 및 구현 완료를 의미하지 않습니다.
