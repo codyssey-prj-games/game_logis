@@ -155,7 +155,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [e373849](https://github.com/codyssey-prj-games/game_logis/commit/e3738493e5ddd2d930972e8e8199a0c27966d308) · 2026-12-27 01:48 KST · docs: 규칙·로직 결정의 원격 배포와 시험 결과 반영
+**집계 기준** · main [a861154](https://github.com/codyssey-prj-games/game_logis/commit/a861154b316e6e7a942f8940528d966dd6cc251b) · 2026-12-28 13:10 KST · design: complete all 4 final requests — btn_recheck (3), reason_pill fix, blank gold ribbon, AdMob bonus btn (3) — 615 PNG total
 
 ### 분야별 진행
 
@@ -166,9 +166,9 @@
 | 기획 | 화면 기획 | `██████████` 12/12 | - |
 | 기획 | 규칙·수치 결정 | `██████████` 5/5 | - |
 | 디자인 | 화면 이미지 | `██████████` 12/12 | - |
-| 디자인 | 추가·수정 요청 | `░░░░░░░░░░` 0/4 | 다시 확인 버튼, 종료 사유 테두리 수정, 목표 달성 리본 통일, 결과 화면 보너스 버튼 |
+| 디자인 | 추가·수정 요청 | `██████████` 4/4 | - |
 | 엔진 | 게임 화면(시험판) | `██████████` 12/12 | - |
-| 엔진 | 이미지 적용 | `██████████` 609/609 | - |
+| 엔진 | 이미지 적용 | `██████████` 609/615 | - |
 | 서버·DB | API | `██████████` 27/27 | - |
 | 서버·DB | DB | `██████████` 7/7 | - |
 | 서버·DB | 게임 규칙 판정 | `██████████` 16/16 | - |
@@ -210,8 +210,8 @@
 | 역할 | 최근 변경 | 주요 변경 파일 | 진척도 |
 |---|---|---|---|
 | 기획 | [a5e802e](https://github.com/codyssey-prj-games/game_logis/commit/a5e802e0744401341f2ba29b2f14b88f579b0590) · 2026-12-23 15:54 KST<br>Duebii · docs(plan): add PM balance and tuning request for v2.11 | 물류왕_PM_수치밸런스_작업요청.md | 기획 화면 규칙 기재 12/12 (100%) |
-| 디자인 | [fa82a8f](https://github.com/codyssey-prj-games/game_logis/commit/fa82a8fcb4e0db8cdb4f93ad3b88fee46ebdd1d2) · 2026-12-23 00:09 KST<br>jec5500-prog · design: Outbound Option 2-B boxes &amp; borderless shapes (+4/4) + hand-drawn high top-down BGs for #4 &amp; #5 (2) — 609 PNG total | Outbound/bg/bg_outbound_warehouse_v2_3x4.png, Outbound/boxes/box_parcel_default.png 외 9개 | 디자인 원본 화면군 12/12 (100%) |
-| 엔진 | [ddebea1](https://github.com/codyssey-prj-games/game_logis/commit/ddebea156eea0a52b8a2bfae88114f960059328e) · 2026-12-24 20:23 KST<br>smong2 · feat(api): Plan v2.11 시험 규칙, 버전별 판정, 무료 물 하루 3회 | AGENTS.md | 엔진 에셋 이관 609/609 (100%) · 엔진 화면 씬 12/12 (100%) · 메인게임 핵심 씬 4/4 (100%) |
+| 디자인 | [a861154](https://github.com/codyssey-prj-games/game_logis/commit/a861154b316e6e7a942f8940528d966dd6cc251b) · 2026-12-28 13:10 KST<br>jec5500-prog · design: complete all 4 final requests — btn_recheck (3), reason_pill fix, blank gold ribbon, AdMob bonus btn (3) — 615 PNG total | README.md, Result/ui/btn_recheck_default.png 외 7개 | 디자인 원본 화면군 12/12 (100%) |
+| 엔진 | [ddebea1](https://github.com/codyssey-prj-games/game_logis/commit/ddebea156eea0a52b8a2bfae88114f960059328e) · 2026-12-24 20:23 KST<br>smong2 · feat(api): Plan v2.11 시험 규칙, 버전별 판정, 무료 물 하루 3회 | AGENTS.md | 엔진 에셋 이관 609/615 (99%) · 엔진 화면 씬 12/12 (100%) · 메인게임 핵심 씬 4/4 (100%) |
 | API/DB | [e373849](https://github.com/codyssey-prj-games/game_logis/commit/e3738493e5ddd2d930972e8e8199a0c27966d308) · 2026-12-27 01:48 KST<br>smong2 · docs: 규칙·로직 결정의 원격 배포와 시험 결과 반영 | README.md, docs/ENGINE_API_ROLES.md 외 1개 | API 계약 경로 감지 27/27 (100%) |
 
 ### 자동 집계 지표
@@ -219,8 +219,8 @@
 | 지표 | 진행 그래프 | 수치 | 측정 기준 |
 |---|---|---:|---|
 | 기획 화면 규칙 기재 | `████████████████████` | **100%** (12/12) | Plan HTML의 지정 화면/공용 규칙 ID 존재 여부 |
-| 디자인 원본 화면군 | `████████████████████` | **100%** (12/12) | 원본 PNG 609개 · 12개 지정 폴더에 파일 존재 여부 |
-| 엔진 에셋 이관 | `████████████████████` | **100%** (609/609) | Design PNG와 engine WebP의 동일 상대 경로·파일명 · 0개 남음 |
+| 디자인 원본 화면군 | `████████████████████` | **100%** (12/12) | 원본 PNG 615개 · 12개 지정 폴더에 파일 존재 여부 |
+| 엔진 에셋 이관 | `████████████████████` | **99%** (609/615) | Design PNG와 engine WebP의 동일 상대 경로·파일명 · 6개 남음 |
 | 엔진 화면 씬 | `████████████████████` | **100%** (12/12) | 지정 화면 파일(.tscn 또는 일시정지 스크립트) 존재 · 서버 연결 전 시험판 |
 | 메인게임 핵심 씬 | `████████████████████` | **100%** (4/4) | 분류·출고·정지·정산 씬 파일 존재 |
 | API 계약 경로 감지 | `████████████████████` | **100%** (27/27) | 문서 GET/POST 대비 Worker 라우팅 코드 · D1 CREATE TABLE 선언 25개 |
@@ -240,7 +240,7 @@
 | #4 출고 | ✅ 기재 | `████████` 60/60 | [✅ 존재](engine/scenes/outbound.tscn) |
 | #5 분류 | ✅ 기재 | `████████` 52/52 | [✅ 존재](engine/scenes/sorting.tscn) |
 | 공용 일시정지 | ✅ 기재 | `████████` 11/11 | [✅ 존재](engine/scripts/pause_overlay.gd) |
-| #6 근무 결과 | ✅ 기재 | `████████` 22/22 | [✅ 존재](engine/scenes/result.tscn) |
+| #6 근무 결과 | ✅ 기재 | `██████░░` 22/28 | [✅ 존재](engine/scenes/result.tscn) |
 
 > 자동 집계는 Git에 포함된 파일·화면 ID·라우팅 코드의 정적 증거를 사용한다. 디자인 납품 승인, 씬 실행/연결, 실제 서버 배포·테스트, 게임 로직의 정합성 및 출시 완성도는 별도 검증한다. 화면이나 API 구조가 변경되면 측정 기준을 함께 갱신한다.
 
