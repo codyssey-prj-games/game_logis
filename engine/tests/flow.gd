@@ -161,7 +161,8 @@ func _ready() -> void:
 	var max_backjump := 0.0
 	var stall_frames := {}
 	var boost_released_on_miss := false
-	var resume_at_top := false
+	var resume_normal_speed := true
+	var resume_check_frame := -1
 	var dt := 1.0 / 60.0
 	for f in range(3100):
 		if ob._finished:
@@ -179,10 +180,7 @@ func _ready() -> void:
 		if f == 900:
 			ob._open_pause()
 			ob._on_pause_resumed()
-			prev_y.clear()
-			stall_frames.clear()
-			if not ob._boxes.is_empty() and float(ob._boxes[0].y) <= ob._belt_top_y:
-				resume_at_top = true
+			resume_check_frame = f + 2
 		if f == 1200:
 			ob._set_boost(true)
 		if f == 2400:
@@ -190,6 +188,7 @@ func _ready() -> void:
 		ob._process(dt)
 		if ob._finished:
 			break
+		var normal_dy: float = ((float(ob._fork_y) - 2.0) - (float(ob._belt_top_y) - 42.0)) / (float(ob.BELT_TRAVEL_MS) / 1000.0) * dt
 		for b: Dictionary in ob._boxes:
 			if b.state != "belt":
 				continue
@@ -197,6 +196,8 @@ func _ready() -> void:
 			var cur_y := float(b.y)
 			if prev_y.has(bid):
 				var dy := cur_y - float(prev_y[bid])
+				if f == resume_check_frame and dy > normal_dy * 1.15:
+					resume_normal_speed = false
 				if dy < -0.5:
 					max_backjump = maxf(max_backjump, -dy)
 				if dy <= 0.01:
@@ -209,7 +210,7 @@ func _ready() -> void:
 	check(max_stall == 0, "outbound zero belt stall frames (got %d)" % max_stall)
 	check(max_backjump < 1.0, "outbound zero belt backjump (got %.2f)" % max_backjump)
 	check(boost_released_on_miss, "outbound misroute releases boost")
-	check(resume_at_top, "outbound resume restarts parcel from belt top")
+	check(resume_normal_speed, "outbound resume keeps normal belt speed")
 	ob.queue_free()
 	for suffix in ["_player.json", "_settings.json"]:
 		var file: String = test_path + suffix

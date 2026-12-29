@@ -466,6 +466,6 @@ func _audio_assets() -> void:
 	for bid: String in ["B01", "B02", "B03"]:
 		var bgm_res: Resource = ResourceLoader.load("res://assets/audio/bgm/%s.ogg" % bid)
 		check(bgm_res is AudioStreamOggVorbis and (bgm_res as AudioStreamOggVorbis).loop, "%s ogg loop" % bid)
-	for sid: String in ["S03", "S04", "S05", "S06", "S07", "S13", "S14", "S15", "S16", "S17", "S18", "S21", "S22", "S23", "S24", "S26", "S28", "S29", "S32"]:
+	for sid: String in ["S03", "S04", "S05", "S06", "S07", "S13", "S14", "S15", "S16", "S17", "S18", "S20", "S21", "S22", "S23", "S24", "S26", "S28", "S29", "S32"]:
 		var sfx_res: Resource = ResourceLoader.load("res://assets/audio/sfx/%s.wav" % sid)
 		check(sfx_res is AudioStreamWAV, "%s wav loaded" % sid)

@@ -323,7 +323,7 @@ func _build_ui() -> void:
 	# Main CTA (1280x176 -> 640x88, 1:1) — updates live when returning from Pantry without re-settling
 	_primary_cta = Button.new()
 	_primary_cta.pressed.connect(func():
-		AppState.play_sfx("S04")
+		AppState.play_sfx("S07" if _cta_can_work else "S05")
 		requested.emit("brief" if _cta_can_work else "pantry"))
 	put(self, _primary_cta, "PrimaryCta", Rect2(40, btn_y, 640, 88))
 	_sync_primary_cta(cur_hp)
@@ -348,7 +348,7 @@ func _build_ui() -> void:
 		Style.button(lobby_btn, PAPER)
 		lobby_btn.text = "로비로"
 	lobby_btn.pressed.connect(func():
-		AppState.play_sfx("S05")
+		AppState.play_sfx("S05", 1.0, true)
 		closed.emit())
 	put(self, lobby_btn, "LobbyBtn", Rect2(370, sub_y, 310, 78))
 
@@ -547,7 +547,7 @@ func _build_pending_ui() -> void:
 		lobby_btn.text = "로비로"
 		lobby_btn.add_theme_font_size_override("font_size", 25 if _tall_phone else 23)
 	lobby_btn.pressed.connect(func():
-		AppState.play_sfx("S05")
+		AppState.play_sfx("S05", 1.0, true)
 		closed.emit())
 	put(card, lobby_btn, "PendingLobbyBtn", Rect2(bx0 + bw + gap, by, bw, bh))
 
@@ -573,7 +573,7 @@ func _on_recheck_pressed() -> void:
 		if res.has("player") and res.player is Dictionary and not res.player.is_empty():
 			AppState.apply_player(res.player)
 		if bool(res.get("gave_up", false)):
-			AppState.play_sfx("S03")
+			AppState.play_sfx("S05", 1.0, true)
 			closed.emit()
 			return
 		receipt = res.duplicate(true)

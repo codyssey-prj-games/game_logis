@@ -7,6 +7,7 @@ const GOLD := Color("ffd448")
 const TEAL := Color("166a6e")
 const RED := Color("b83226")
 
+signal shutter_opening
 signal resumed
 signal gave_up
 
@@ -160,10 +161,7 @@ func _build_ui() -> void:
 		Style.button(keep_btn, TEAL, true)
 		keep_btn.text = "계속 근무"
 		keep_btn.add_theme_font_size_override("font_size", 28)
-	keep_btn.pressed.connect(func():
-		AppState.play_sfx("S03")
-		# Plan v2.11 SHIFT-11: '계속 근무' resumes immediately via 3-2-1 without re-opening pause card
-		_start_resume_countdown())
+	keep_btn.pressed.connect(_start_resume_countdown)
 	_confirm_card.add_child(keep_btn)
 
 	# Confirm give up: 620x152 (1:1) — guarded with 0.6s input lock against accidental double-tap
@@ -180,7 +178,7 @@ func _build_ui() -> void:
 		_confirm_giveup_btn.text = "포기하기"
 		_confirm_giveup_btn.add_theme_font_size_override("font_size", 26)
 	_confirm_giveup_btn.pressed.connect(func():
-		AppState.play_sfx("S05")
+		AppState.play_sfx("S05", 1.0, true)
 		_state = "hidden"
 		visible = false
 		gave_up.emit())
@@ -236,6 +234,7 @@ func open_pause(info: Dictionary) -> void:
 	_pause_card.show()
 	_confirm_card.hide()
 	_cd_wrap.hide()
+	shutter_opening.emit()
 	if _shutter_tween and _shutter_tween.is_valid():
 		_shutter_tween.kill()
 	_shutter.position.y = 0.0
@@ -292,6 +291,7 @@ func _start_resume_countdown() -> void:
 		if not is_inside_tree() or tok != _countdown_token:
 			return
 	_cd_wrap.hide()
+	shutter_opening.emit()
 	if _shutter_tween and _shutter_tween.is_valid():
 		_shutter_tween.kill()
 	_shutter_tween = create_tween()

@@ -52,7 +52,7 @@ func build() -> void:
 		AppState.play_sfx("S04")
 		select(weekly))
 	$Challenge.pressed.connect(func():
-		AppState.play_sfx("S04")
+		AppState.play_sfx("S07")
 		if not Rules.can_work_player(AppState.player):
 			_open_low_hp_modal()
 			return

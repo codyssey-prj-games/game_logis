@@ -72,7 +72,6 @@ var _min_gap_ms := ShiftRules.OUTBOUND_MIN_GAP_MS
 var _belt_cfg: Dictionary = {}
 var _plan_seed := 0
 var _plan_mode := "outbound_only"
-var _resume_rem_span_ms := -1.0
 var _belt_state := {"clock_ms": 0, "remaining_ms": ShiftRules.OUTBOUND_FIRST_JUNCTION_MS, "boost": false}
 var _first40_ms := 0
 var _first40_hp := 0.0
@@ -286,7 +285,6 @@ func _on_viewport_resized() -> void:
 func begin_after_handoff() -> void:
 	_starting_cd = false
 	_spawn_elapsed = 0.0
-	_resume_rem_span_ms = -1.0
 	var p0 := _get_plan_box(_plan_judge_idx)
 	_belt_state = {
 		"clock_ms": _elapsed_ms,
@@ -379,7 +377,6 @@ func _init_state() -> void:
 	_min_gap_ms = int(bc.get("min_gap_ms", ShiftRules.OUTBOUND_MIN_GAP_MS))
 	_plan_seed = int(plan.get("seed", int(Time.get_ticks_usec()) & 0x7FFFFFFF))
 	_plan_mode = str(plan.get("mode", "outbound_only"))
-	_resume_rem_span_ms = -1.0
 	var raw_plan: Array = plan.get("outbound_plan", [])
 	if not raw_plan.is_empty():
 		_outbound_plan = raw_plan.duplicate(true)
@@ -743,7 +740,9 @@ func _build_layout() -> void:
 	_event_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_event_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	put(_event_banner, _event_bg, "Bg", Rect2(0, 0, 540, 100))
-	_event_lbl = caption(_event_banner, "Text", Rect2(20, 2, 500, 76), "", 30, Color("fff8e3"))
+	_event_lbl = caption(_event_banner, "Text", Rect2(56, 8, 428, 72), "", 30, INK)
+	_event_lbl.add_theme_color_override("font_outline_color", Color("fff7d6"))
+	_event_lbl.add_theme_constant_override("outline_size", 4)
 
 	# --- FX Layer + Start Countdown ---
 	_fx_layer = Control.new()
@@ -767,6 +766,7 @@ func _build_layout() -> void:
 	_pause_overlay.z_index = 50
 	add_child(_pause_overlay)
 	_pause_overlay.setup(catalog, _tall_phone)
+	_pause_overlay.shutter_opening.connect(func(): AppState.play_sfx("S14"))
 	_pause_overlay.resumed.connect(_on_pause_resumed)
 	_pause_overlay.gave_up.connect(_on_pause_gave_up)
 
@@ -1125,12 +1125,7 @@ func _sync_belt_boxes() -> void:
 	var travel_px := maxf(120.0, fork_edge - spawn_y)
 	var v_virtual := travel_px / BELT_TRAVEL_MS
 	var cur_rem := _current_remaining_virtual_ms(gap0)
-	var y0 := 0.0
-	if _resume_rem_span_ms > 0.0:
-		var prog0 := clampf(1.0 - cur_rem / maxf(1.0, _resume_rem_span_ms), 0.0, 1.0)
-		y0 = lerpf(spawn_y, fork_edge, prog0)
-	else:
-		y0 = fork_edge - cur_rem * v_virtual
+	var y0 := fork_edge - cur_rem * v_virtual
 	if y0 >= spawn_y - 24.0:
 		_ensure_belt_box(_plan_judge_idx, p0, y0)
 	var cum_gap_ms := 0.0
@@ -1209,7 +1204,6 @@ func _flush_due_plan_boxes(up_to_ms: int) -> void:
 		var box_id := str(pbox.get("id", "b%d" % judged_idx))
 		_plan_judge_idx += 1
 		_plan_spawn_idx = maxi(_plan_spawn_idx, _plan_judge_idx)
-		_resume_rem_span_ms = -1.0
 		var next_gap := int(_get_plan_box(_plan_judge_idx).get("gap_ms", ShiftRules.OUTBOUND_NORMAL_GAP_MS))
 		_belt_state = {"clock_ms": due_ms, "remaining_ms": next_gap, "boost": _boost_active}
 		# Match existing visual box on belt or spawn one right at fork
@@ -1271,7 +1265,7 @@ func _resolve_box_at_fork(b: Dictionary, exact_ms := -1) -> void:
 			_first40_ms = _last_event_ms
 			_first40_hp_u = _used_health_u
 			_first40_hp = _used_health
-		AppState.play_sfx("S04")
+		AppState.play_sfx("S20")
 		if hit_combo5 or bool(b.gold):
 			AppState.play_sfx("S24")
 		var ok_msg := ("+1개 · %d연속!\n+₩1,000" % _combo) if hit_combo5 else ("+1개\n%d연속" % _combo)
@@ -1320,13 +1314,6 @@ uniform float outline_px = 6.0;
 uniform vec2 shadow_offset_px = vec2(18.0, 24.0);
 uniform float shadow_blur_px = 12.0;
 
-float sample_alpha(sampler2D tex, vec2 uv) {
-	if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
-		return 0.0;
-	}
-	return texture(tex, uv).a;
-}
-
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
 	if (c.a >= 0.98) {
@@ -1336,17 +1323,20 @@ void fragment() {
 		float a_out = 0.0;
 		for (int i = 0; i < 12; i++) {
 			float ang = float(i) * 0.52359877;
-			a_out = max(a_out, sample_alpha(TEXTURE, UV + vec2(cos(ang), sin(ang)) * opx));
+			vec2 p = UV + vec2(cos(ang), sin(ang)) * opx;
+			float sa = (p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0) ? texture(TEXTURE, p).a : 0.0;
+			a_out = max(a_out, sa);
 		}
 		float edge = smoothstep(0.20, 0.60, a_out);
 		vec4 out_col = vec4(outline_color.rgb, edge * outline_color.a);
 
 		vec2 suv = UV - TEXTURE_PIXEL_SIZE * shadow_offset_px;
 		vec2 bpx = TEXTURE_PIXEL_SIZE * shadow_blur_px;
-		float sh = sample_alpha(TEXTURE, suv);
+		float sh = (suv.x >= 0.0 && suv.x <= 1.0 && suv.y >= 0.0 && suv.y <= 1.0) ? texture(TEXTURE, suv).a : 0.0;
 		for (int j = 0; j < 8; j++) {
 			float ang = float(j) * 0.78539816;
-			sh += sample_alpha(TEXTURE, suv + vec2(cos(ang), sin(ang)) * bpx);
+			vec2 sp = suv + vec2(cos(ang), sin(ang)) * bpx;
+			sh += (sp.x >= 0.0 && sp.x <= 1.0 && sp.y >= 0.0 && sp.y <= 1.0) ? texture(TEXTURE, sp).a : 0.0;
 		}
 		sh = clamp(sh / 9.0, 0.0, 1.0);
 		vec4 sh_col = vec4(shadow_color.rgb, sh * shadow_color.a);
@@ -1412,6 +1402,7 @@ func _box_arrived_at_truck(b: Dictionary) -> void:
 func _depart_truck(tidx: int) -> void:
 	_truck_counts[tidx] = 0
 	_truck_departing[tidx] = true
+	AppState.play_sfx("S22")
 	var tnode: Control = _truck_nodes[tidx]
 	var bed: Control = _truck_beds[tidx]
 	# Snapshot only already-loaded boxes so boxes arriving during departure stay on the next truck (Plan #4-3)
@@ -1465,23 +1456,36 @@ func _depart_truck(tidx: int) -> void:
 	tw.tween_property(tnode, "position:y", _truck_base_y, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func(): _truck_departing[tidx] = false)
 
-	var tw2 := _fx_layer.create_tween()
-	tw2.set_parallel(true)
-	tw2.tween_property(spark, "scale", Vector2(1.25, 1.25), 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw2.tween_property(spark, "modulate:a", 0.0, 0.40).set_delay(0.20)
-	tw2.tween_property(bub, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw2.tween_property(bub, "position:y", bub.position.y - 24.0, 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw2.tween_property(bub, "modulate:a", 0.0, 0.35).set_delay(0.50)
-	tw2.tween_property(puff, "scale", Vector2(1.35, 1.35), 0.50).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw2.tween_property(puff, "position:y", puff.position.y - 28.0, 0.55)
-	tw2.tween_property(puff, "modulate:a", 0.0, 0.45).set_delay(0.18)
+	var tw_spark := spark.create_tween()
+	tw_spark.set_parallel(true)
+	tw_spark.tween_property(spark, "scale", Vector2(1.25, 1.25), 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw_spark.tween_property(spark, "modulate:a", 0.0, 0.40).set_delay(0.20)
+	tw_spark.set_parallel(false)
+	tw_spark.tween_callback(spark.queue_free)
+
+	var tw_bub := bub.create_tween()
+	tw_bub.set_parallel(true)
+	tw_bub.tween_property(bub, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw_bub.tween_property(bub, "position:y", bub.position.y - 24.0, 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw_bub.tween_property(bub, "modulate:a", 0.0, 0.35).set_delay(0.50)
+	tw_bub.set_parallel(false)
+	tw_bub.tween_callback(bub.queue_free)
+
+	var tw_puff := puff.create_tween()
+	tw_puff.set_parallel(true)
+	tw_puff.tween_property(puff, "scale", Vector2(1.35, 1.35), 0.50).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw_puff.tween_property(puff, "position:y", puff.position.y - 28.0, 0.55)
+	tw_puff.tween_property(puff, "modulate:a", 0.0, 0.45).set_delay(0.18)
+	tw_puff.set_parallel(false)
+	tw_puff.tween_callback(puff.queue_free)
+
 	if dsl:
-		tw2.tween_property(dsl, "position:y", dsl.position.y + 80.0, 0.35)
-		tw2.tween_property(dsl, "modulate:a", 0.0, 0.35)
-	tw2.set_parallel(false)
-	tw2.tween_callback(func():
-		for n in [spark, bub, puff, dsl]:
-			if n and is_instance_valid(n): n.queue_free())
+		var tw_dsl := dsl.create_tween()
+		tw_dsl.set_parallel(true)
+		tw_dsl.tween_property(dsl, "position:y", dsl.position.y + 80.0, 0.35)
+		tw_dsl.tween_property(dsl, "modulate:a", 0.0, 0.35)
+		tw_dsl.set_parallel(false)
+		tw_dsl.tween_callback(dsl.queue_free)
 
 
 func _start_rush() -> void:
@@ -1542,6 +1546,10 @@ func _show_feedback(ok: bool, msg: String, emphasize := false) -> void:
 
 func _show_event_banner(tex_id: String, msg: String) -> void:
 	_event_bg.texture = catalog.texture(tex_id) if catalog else null
+	var is_overtime := tex_id.ends_with("overtime")
+	_event_lbl.add_theme_color_override("font_color", INK if is_overtime else Color("fff8e3"))
+	_event_lbl.add_theme_color_override("font_outline_color", Color("fff7d6") if is_overtime else Color("3a120d"))
+	_event_lbl.add_theme_constant_override("outline_size", 4 if is_overtime else 6)
 	_event_lbl.text = msg
 	_event_banner.modulate.a = 1.0
 	_event_banner.show()
@@ -1614,7 +1622,6 @@ func _open_pause() -> void:
 	_boost_pointer_id = -99
 	# Server ends boost automatically when pause event is recorded (no separate boost_end needed)
 	_set_boost(false, false, false)
-	_clear_belt_boxes()
 	_pause_elapsed_ms = clampi(maxi(_elapsed_ms, _last_event_ms), 0, maxi(0, _total_time_ms - 1))
 	_record_event({"elapsed_ms": _pause_elapsed_ms, "type": "pause"})
 	_flush_checkpoints()
@@ -1633,10 +1640,6 @@ func _open_pause() -> void:
 
 func _on_pause_resumed() -> void:
 	_paused = false
-	_clear_belt_boxes()
-	var p0 := _get_plan_box(_plan_judge_idx)
-	var gap0 := int(p0.get("gap_ms", ShiftRules.OUTBOUND_NORMAL_GAP_MS))
-	_resume_rem_span_ms = maxf(1.0, _current_remaining_virtual_ms(gap0))
 	AppState.start_loop_sfx("S15", 1.0)
 	_record_event({"elapsed_ms": _pause_elapsed_ms, "type": "resume"})
 	_sync_belt_boxes()
@@ -1664,7 +1667,8 @@ func _finish_shift(reason: String, gave_up: bool) -> void:
 			return
 	_finished = true
 	AppState.stop_loop_sfx()
-	AppState.play_sfx("S26")
+	if not gave_up:
+		AppState.play_sfx("S26")
 	_boost_pointer_id = -99
 	_set_boost(false, false)
 	shift_finished.emit({

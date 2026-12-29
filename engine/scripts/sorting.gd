@@ -512,6 +512,7 @@ func _build_layout() -> void:
 	_pause_overlay = PauseOverlayScript.new()
 	add_child(_pause_overlay)
 	_pause_overlay.setup(catalog, _tall_phone)
+	_pause_overlay.shutter_opening.connect(func(): AppState.play_sfx("S14"))
 	_pause_overlay.resumed.connect(_on_pause_resumed)
 	_pause_overlay.gave_up.connect(_on_pause_gave_up)
 
@@ -600,13 +601,6 @@ uniform float outline_px = 8.0;
 uniform vec2 shadow_offset_px = vec2(20.0, 28.0);
 uniform float shadow_blur_px = 14.0;
 
-float sample_alpha(sampler2D tex, vec2 uv) {
-	if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
-		return 0.0;
-	}
-	return texture(tex, uv).a;
-}
-
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
 	if (c.a >= 0.98) {
@@ -616,17 +610,20 @@ void fragment() {
 		float a_out = 0.0;
 		for (int i = 0; i < 12; i++) {
 			float ang = float(i) * 0.52359877;
-			a_out = max(a_out, sample_alpha(TEXTURE, UV + vec2(cos(ang), sin(ang)) * opx));
+			vec2 p = UV + vec2(cos(ang), sin(ang)) * opx;
+			float sa = (p.x >= 0.0 && p.x <= 1.0 && p.y >= 0.0 && p.y <= 1.0) ? texture(TEXTURE, p).a : 0.0;
+			a_out = max(a_out, sa);
 		}
 		float edge = smoothstep(0.20, 0.60, a_out);
 		vec4 out_col = vec4(outline_color.rgb, edge * outline_color.a);
 
 		vec2 suv = UV - TEXTURE_PIXEL_SIZE * shadow_offset_px;
 		vec2 bpx = TEXTURE_PIXEL_SIZE * shadow_blur_px;
-		float sh = sample_alpha(TEXTURE, suv);
+		float sh = (suv.x >= 0.0 && suv.x <= 1.0 && suv.y >= 0.0 && suv.y <= 1.0) ? texture(TEXTURE, suv).a : 0.0;
 		for (int j = 0; j < 8; j++) {
 			float ang = float(j) * 0.78539816;
-			sh += sample_alpha(TEXTURE, suv + vec2(cos(ang), sin(ang)) * bpx);
+			vec2 sp = suv + vec2(cos(ang), sin(ang)) * bpx;
+			sh += (sp.x >= 0.0 && sp.x <= 1.0 && sp.y >= 0.0 && sp.y <= 1.0) ? texture(TEXTURE, sp).a : 0.0;
 		}
 		sh = clamp(sh / 9.0, 0.0, 1.0);
 		vec4 sh_col = vec4(shadow_color.rgb, sh * shadow_color.a);
@@ -966,6 +963,8 @@ func _apply_correct_drop(truck_idx: int, picked: Array[int]) -> void:
 		stw.tween_property(_stencil, "modulate:a", 0.35, 0.35)
 		_show_event_banner("sorting.ui_event_banner_overtime", "잔업 1차 시작! (+₩1,500/개)")
 	if _count_remaining_items() == 0:
+		if not entered_overtime:
+			AppState.play_sfx("S24")
 		# ENGINE_API_ROLES.md: PERFECT stamp triggers when clearing a 20-item board in <= 4 drops
 		if _wave_drops <= 4:
 			_spawn_overtime_perfect_stamp()
@@ -1082,18 +1081,21 @@ func _depart_truck(truck_idx: int) -> void:
 	tw.tween_interval(0.06)
 	tw.tween_property(tnode, "position:y", base_y, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func(): _truck_departing[truck_idx] = false)
-	var tw2 := _fx_layer.create_tween()
-	tw2.set_parallel(true)
-	tw2.tween_property(puff, "scale", Vector2(1.35, 1.35), 0.50).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw2.tween_property(puff, "position:y", puff.position.y - 24.0, 0.55)
-	tw2.tween_property(puff, "modulate:a", 0.0, 0.45).set_delay(0.12)
-	tw2.tween_property(bdg, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw2.tween_property(bdg, "position:y", bdg.position.y - 18.0, 0.75)
-	tw2.tween_property(bdg, "modulate:a", 0.0, 0.35).set_delay(0.50)
-	tw2.set_parallel(false)
-	tw2.tween_callback(func():
-		if is_instance_valid(puff): puff.queue_free()
-		if is_instance_valid(bdg): bdg.queue_free())
+	var tw_puff := puff.create_tween()
+	tw_puff.set_parallel(true)
+	tw_puff.tween_property(puff, "scale", Vector2(1.35, 1.35), 0.50).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw_puff.tween_property(puff, "position:y", puff.position.y - 24.0, 0.55)
+	tw_puff.tween_property(puff, "modulate:a", 0.0, 0.45).set_delay(0.12)
+	tw_puff.set_parallel(false)
+	tw_puff.tween_callback(puff.queue_free)
+
+	var tw_bdg := bdg.create_tween()
+	tw_bdg.set_parallel(true)
+	tw_bdg.tween_property(bdg, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw_bdg.tween_property(bdg, "position:y", bdg.position.y - 18.0, 0.75)
+	tw_bdg.tween_property(bdg, "modulate:a", 0.0, 0.35).set_delay(0.50)
+	tw_bdg.set_parallel(false)
+	tw_bdg.tween_callback(bdg.queue_free)
 
 
 func _trigger_restock_pause(first_wave: bool) -> void:
@@ -1130,8 +1132,7 @@ func _spawn_overtime_perfect_stamp() -> void:
 	tw.tween_property(pf, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(0.70)
 	tw.tween_property(pf, "modulate:a", 0.0, 0.25)
-	tw.tween_callback(func():
-		if is_instance_valid(pf): pf.queue_free())
+	tw.tween_callback(pf.queue_free)
 
 
 func _spawn_drop_fx(center: Vector2, normal_check: bool) -> void:
@@ -1154,8 +1155,7 @@ func _spawn_drop_fx(center: Vector2, normal_check: bool) -> void:
 	tw.tween_property(fx, "position:y", center.y - 96.0, 0.48).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(fx, "modulate:a", 0.0, 0.30).set_delay(0.18)
 	tw.set_parallel(false)
-	tw.tween_callback(func():
-		if is_instance_valid(fx): fx.queue_free())
+	tw.tween_callback(fx.queue_free)
 
 
 func _set_guide(kind: String, msg: String) -> void:
@@ -1350,7 +1350,8 @@ func _finish_shift(reason: String, gave_up: bool) -> void:
 	if _finished:
 		return
 	_finished = true
-	AppState.play_sfx("S26")
+	if not gave_up:
+		AppState.play_sfx("S26")
 	_dragging = false
 	_trail_line.clear_points()
 	_bubble.hide()
