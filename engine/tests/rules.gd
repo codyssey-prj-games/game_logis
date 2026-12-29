@@ -10,6 +10,8 @@ const Gear := preload("res://scripts/equipment.gd")
 const Ranking := preload("res://scripts/rankings.gd")
 const HangulIme := preload("res://ui/hangul_ime.gd")
 const ShiftRules := preload("res://scripts/shift_rules.gd")
+const ApiDto := preload("res://scripts/api_dto.gd")
+const ShiftJournal := preload("res://scripts/shift_journal.gd")
 var total := 0
 var errors := 0
 
@@ -98,6 +100,7 @@ func _initialize() -> void:
 	_ranking()
 	_hangul_ime()
 	_shift_rules()
+	_api_and_precision()
 	_audio_assets()
 	print("RULES: %d/%d passed" % [total-errors,total])
 	quit(1 if errors else 0)
@@ -379,6 +382,84 @@ func _shift_rules() -> void:
 	DirAccess.remove_absolute(mock_path)
 	check(HangulIme.infer_commit("난", "나", true) == "", "backspace 난->나 does not commit")
 	check(HangulIme.infer_commit("하", "핳", false) == "" and HangulIme.infer_commit("핳", "하", false) == "하", "repeated 하하")
+
+
+func _api_and_precision() -> void:
+	# Exact health_u floor display & workability threshold (300000 = 30.0000%)
+	check(Rules.hp_display_pct(299999) == 29 and Rules.hp_display_pct(300000) == 30, "hp_u floor display 299999->29, 300000->30")
+	check(Rules.hp_display_pct(746500) == 74 and Rules.hp_display_pct(1000000) == 100, "hp_u floor display 746500->74")
+	check(not Rules.can_work_u(299999) and Rules.can_work_u(300000), "can_work_u threshold 300000")
+	check(not Rules.can_work_player({"health_u": 299999, "health_pct": 29}) and Rules.can_work_player({"health_u": 300000, "health_pct": 30}), "can_work_player uses health_u")
+	# Server exact integer stamina_u math
+	check(ShiftRules.carry_stamina_cost_u(4, 10) == 3600, "carry_stamina_cost_u 4 items 10% disc == 3600")
+	check(ShiftRules.outbound_stamina_cost_u(24) == 2660, "outbound_stamina_cost_u 24% disc == 2660")
+	check(ShiftRules.mistake_stamina_cost_u(0) == 5000, "mistake_stamina_cost_u 0% disc == 5000")
+	check(ShiftRules.apply_stamina_delta_u(750000, 3500) == 746500, "apply_stamina_delta_u exact")
+	# UUID v4 & 43-char base64url guest credential (CSPRNG)
+	var u1 := ApiDto.uuid_v4()
+	var u2 := ApiDto.uuid_v4()
+	var uuid_re := RegEx.new()
+	uuid_re.compile("^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
+	check(uuid_re.search(u1) != null and u1 != u2, "uuid_v4 format & uniqueness")
+	var cred := ApiDto.guest_credential()
+	var cred_re := RegEx.new()
+	cred_re.compile("^[A-Za-z0-9_-]{43}$")
+	check(cred.length() == 43 and cred_re.search(cred) != null, "guest_credential 43-char base64url")
+	# Features ads dictionary vs flat bool
+	check(not ApiDto.ad_rest_enabled({"ads": {"rest": false, "shift_bonus": true}}), "ad_rest_enabled false from dict")
+	check(ApiDto.ad_bonus_enabled({"ads": {"rest": false, "shift_bonus": true}}), "ad_bonus_enabled true from dict")
+	check(ApiDto.ad_rest_enabled({"ads": true}) and not ApiDto.ad_bonus_enabled({"ads": false}), "ad flags flat bool compat")
+	# Player DTO normalization & MockApi health_u preservation
+	var norm_p := ApiDto.normalize_player({"id": "p_1", "revision": 5, "name": "테스터", "level": 2, "health_u": 746500, "balance_krw": 5000, "alcohol_pending": true, "cumulative_delivered": 42})
+	check(int(norm_p.health_u) == 746500 and int(norm_p.health_pct) == 74 and bool(norm_p.alcohol_risk) and int(norm_p.total_delivered) == 42, "normalize_player exact health_u & aliases")
+	var rk_norm := ApiDto.normalize_rankings({
+		"top3": [{"player_id": "p_a", "name": "에이스", "level": 3, "rank": 1, "metric_value": 12300, "unit": "ms", "is_me": true}],
+		"rows": [{"player_id": "p_a", "name": "에이스", "level": 3, "rank": 1, "metric_value": 12300, "unit": "ms", "is_me": true}, {"player_id": "p_b", "name": "비", "level": 2, "rank": 4, "metric_value": 18500, "unit": "ms", "is_me": false}],
+		"my_rank": {"player_id": "p_a", "name": "에이스", "level": 3, "rank": 1, "metric_value": 12300, "unit": "ms", "is_me": true},
+		"next_cursor": "20",
+	}, "speed")
+	check(rk_norm.rows.size() == 2 and bool(rk_norm.rows[0].is_me) and str(rk_norm.rows[0].record) == "12.3초" and str(rk_norm.next_cursor) == "20", "normalize_rankings dedup & unit format")
+	var res_norm := ApiDto.normalize_result({
+		"status": "settled", "ranking_status": "ready",
+		"player": {"id": "p_1", "revision": 6, "health_u": 712500, "balance_krw": 32000},
+		"result": {
+			"shift_id": "sid_1", "end_reason": "time_limit", "delivered": 20, "base_count": 20, "overtime_count": 0,
+			"goal_reached": true, "misses": 0, "max_bundle": 5, "max_combo": 8, "hp_used_u": 37500, "hp_after_u": 712500,
+			"new_best_categories": ["delivery"],
+			"wages": {"base_krw": 20000, "goal_krw": 5000, "overtime_krw": 0, "bundle_krw": 1000, "streak_krw": 1000, "golden_krw": 3000, "penalty_krw": 0, "total_krw": 30000, "balance_before_krw": 2000, "balance_after_krw": 32000},
+		},
+	}, "integrated")
+	check(bool(res_norm.settled) and str(res_norm.reason) == "time_up" and int(res_norm.end_health_u) == 712500 and int(res_norm.end_health_pct) == 71 and int(res_norm.wage.total) == 30000 and bool(res_norm.new_record), "normalize_result maps all fields")
+	# MockApi preserves exact health_u across settle_shift (no integer rounding drift)
+	var m_path := "user://rules_hpu_%d.json" % Time.get_ticks_usec()
+	var m := Mock.new()
+	m.store = Store.new(m_path)
+	m.bootstrap()
+	var sr := m.settle_shift({"shift_id": "s_hpu_1", "delivered": 10, "target": 20, "end_health_u": 746500, "gave_up": false})
+	check(int(sr.player.health_u) == 746500 and int(sr.player.health_pct) == 74, "MockApi preserves exact end_health_u")
+	DirAccess.remove_absolute(m_path)
+	# ShiftJournal isolation, outbox, shift event ack, terminal request, delete cleanup
+	var env_tag := "test_%d" % Time.get_ticks_usec()
+	var j := ShiftJournal.new(env_tag)
+	var auth1 := j.get_or_create_credential()
+	var auth2 := j.get_or_create_credential()
+	check(str(auth1.credential) == str(auth2.credential) and str(auth1.credential).length() == 43, "ShiftJournal persists credential")
+	j.save_session("tok_abc", "2099-01-01T00:00:00Z", "p_test_1")
+	check(str(j.read_auth().access_token) == "tok_abc" and j._account_id == "p_test_1", "ShiftJournal saves session & account")
+	check(j.save_pending_op("buy_G01", u1, "/v1/gear/purchases", {"item_id": "G01"}), "ShiftJournal saves pending op")
+	check(str(j.read_pending_op("buy_G01").key) == u1, "ShiftJournal reads pending op")
+	j.clear_pending_op("buy_G01")
+	check(j.read_pending_op("buy_G01").is_empty(), "ShiftJournal clears pending op")
+	j.begin_shift("sh_1", "sh_1", "integrated", {}, {})
+	j.append_shift_event("sh_1", {"seq": 1, "type": "sorting_drop", "elapsed_ms": 500})
+	j.append_shift_event("sh_1", {"seq": 2, "type": "sorting_drop", "elapsed_ms": 1100})
+	j.mark_events_acked("sh_1", 1)
+	var sj := j.read_shift()
+	check(int(sj.accepted_seq) == 1 and sj.events.size() == 1 and int(sj.events[0].seq) == 2, "ShiftJournal prunes acked events")
+	j.save_terminal_request("sh_1", "finish", u2, {"end_reason": "time_limit"})
+	check(str(j.read_shift().terminal_request.key) == u2, "ShiftJournal persists terminal request")
+	j.clear_all_for_delete()
+	check(j.read_auth().is_empty() and j.read_shift().is_empty(), "ShiftJournal clear_all_for_delete wipes all files")
 
 
 func _audio_assets() -> void:

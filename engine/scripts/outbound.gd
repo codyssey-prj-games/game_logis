@@ -71,6 +71,19 @@ var _min_gap_ms := ShiftRules.OUTBOUND_MIN_GAP_MS
 var _belt_state := {"clock_ms": 0, "remaining_ms": ShiftRules.OUTBOUND_FIRST_JUNCTION_MS, "boost": false}
 var _first40_ms := 0
 var _first40_hp := 0.0
+var _first40_hp_u := 0
+var _health_u := 750000
+var _used_health_u := 0
+var _total_time_ms := 30000
+var _elapsed_ms := 0
+var _last_event_ms := 0
+var _pause_elapsed_ms := 0
+var _seq := 0
+var _plan_judge_idx := 0
+var _unflushed_events := 0
+var _last_flush_ticks := 0
+var _stamina_outbound_u := 3500
+var _stamina_mistake_u := 5000
 var _events: Array = []
 
 # Trucks (0 = metro/left, 1 = other/right)
@@ -262,7 +275,7 @@ func begin_after_handoff() -> void:
 	_starting_cd = false
 	_spawn_elapsed = 0.0
 	_belt_state = {
-		"clock_ms": int(round(_elapsed * 1000.0)),
+		"clock_ms": _elapsed_ms,
 		"remaining_ms": int(_outbound_plan[0].get("gap_ms", ShiftRules.OUTBOUND_FIRST_JUNCTION_MS)) if not _outbound_plan.is_empty() else ShiftRules.OUTBOUND_FIRST_JUNCTION_MS,
 		"boost": false,
 	}
@@ -309,10 +322,24 @@ func _draw_bg() -> void:
 
 func _init_state() -> void:
 	_shift_id = str(plan.get("shift_id", "shift_%d" % Time.get_ticks_msec()))
-	_target = maxi(1, int(plan.get("target", 20)))
-	_time_left = maxf(5.0, float(plan.get("duration", 30.0)))
-	_health_pct = clampf(float(plan.get("health_pct", AppState.player.get("health_pct", 75))), 0.0, 100.0)
-	_used_health = float(plan.get("used_health", 0.0))
+	_target = maxi(1, int(plan.get("target", 15)))
+	_elapsed = float(plan.get("elapsed", 0.0))
+	_elapsed_ms = int(plan.get("elapsed_ms", int(round(_elapsed * 1000.0))))
+	_total_time_ms = int(plan.get("total_time_ms", _elapsed_ms + int(round(maxf(5.0, float(plan.get("duration", 30.0))) * 1000.0))))
+	_time_left = maxf(0.0, float(_total_time_ms - _elapsed_ms) / 1000.0)
+	if plan.has("health_u"):
+		_health_u = clampi(int(plan.health_u), 0, Rules.MAX_HP_U)
+	elif AppState.player.has("health_u") and not plan.has("health_pct"):
+		_health_u = clampi(int(AppState.player.health_u), 0, Rules.MAX_HP_U)
+	else:
+		_health_u = clampi(int(round(float(plan.get("health_pct", AppState.player.get("health_pct", 75))) * 10000.0)), 0, Rules.MAX_HP_U)
+	_health_pct = float(_health_u) / 10000.0
+	_used_health_u = int(plan.get("used_health_u", int(round(float(plan.get("used_health", 0.0)) * 10000.0))))
+	_used_health = float(_used_health_u) / 10000.0
+	var scost: Dictionary = plan.get("stamina_cost", {})
+	if not scost.is_empty():
+		_stamina_outbound_u = int(scost.get("outbound_u", 3500))
+		_stamina_mistake_u = int(scost.get("mistake_u", 5000))
 	_stamina_reduction = int(plan.get("stamina_reduction", 0))
 	_alcohol_risk = bool(plan.get("alcohol_risk", false))
 	_first_shift = bool(plan.get("first_shift", false))
@@ -324,10 +351,15 @@ func _init_state() -> void:
 	_gold_count = int(plan.get("gold_count", 0))
 	_wrong_count = int(plan.get("wrong_count", 0))
 	_max_bundle = int(plan.get("max_bundle", 0))
-	_elapsed = float(plan.get("elapsed", 0.0))
 	_first40_ms = int(plan.get("first40_ms", 0))
 	_first40_hp = float(plan.get("first40_hp", 0.0))
+	_first40_hp_u = int(plan.get("first40_hp_u", int(round(_first40_hp * 10000.0))))
 	_events = plan.get("events", []).duplicate(true)
+	_seq = int(plan.get("seq", _events.size()))
+	_last_event_ms = _elapsed_ms
+	_pause_elapsed_ms = 0
+	_unflushed_events = 0
+	_last_flush_ticks = Time.get_ticks_msec()
 	var bc: Dictionary = plan.get("belt_config", {})
 	_min_gap_ms = int(bc.get("min_gap_ms", ShiftRules.OUTBOUND_MIN_GAP_MS))
 	var raw_plan: Array = plan.get("outbound_plan", [])
@@ -335,11 +367,11 @@ func _init_state() -> void:
 		_outbound_plan = raw_plan.duplicate(true)
 	else:
 		var seed_val := int(plan.get("seed", int(Time.get_ticks_usec()) & 0x7FFFFFFF))
-		var total_ms := int(round((_elapsed + _time_left) * 1000.0))
-		_outbound_plan = ShiftRules.outbound_plan_for(seed_val, maxi(30000, total_ms), str(plan.get("mode", "outbound_only")))
+		_outbound_plan = ShiftRules.outbound_plan_for(seed_val, maxi(30000, _total_time_ms), str(plan.get("mode", "outbound_only")))
 	_plan_spawn_idx = 0
+	_plan_judge_idx = 0
 	var first_gap := int(_outbound_plan[0].get("gap_ms", ShiftRules.OUTBOUND_FIRST_JUNCTION_MS)) if not _outbound_plan.is_empty() else ShiftRules.OUTBOUND_FIRST_JUNCTION_MS
-	_belt_state = {"clock_ms": int(round(_elapsed * 1000.0)), "remaining_ms": first_gap, "boost": false}
+	_belt_state = {"clock_ms": _elapsed_ms, "remaining_ms": first_gap, "boost": false}
 	_spawn_base_interval = float(ShiftRules.OUTBOUND_NORMAL_GAP_MS) / 1000.0
 	if not _outbound_plan.is_empty():
 		_switch_left = str(_outbound_plan[0].get("route", "dock_01")) == "dock_01"
@@ -772,12 +804,12 @@ func _handle_pointer(pointer_id: int, pressed: bool, pos: Vector2) -> void:
 		if pos.y >= _truck_base_y:
 			return
 		# Immediate 0ms direction switch on press-down (works even while another finger holds x2 boost)
+		_flush_due_plan_boxes(_elapsed_ms)
+		if _finished:
+			return
 		_switch_left = not _switch_left
-		_events.append({
-			"seq": _events.size() + 1,
-			"elapsed_ms": int(round(_elapsed * 1000.0)),
-			"type": "switch_toggle",
-		})
+		var ev_ms := clampi(maxi(_elapsed_ms, _last_event_ms), 0, maxi(0, _total_time_ms - 1))
+		_record_event({"elapsed_ms": ev_ms, "type": "switch_toggle"})
 		AppState.play_sfx("S03")
 		_sync_switch_visuals(false)
 	else:
@@ -829,22 +861,43 @@ func _play_boost_idle_anim() -> void:
 		_boost_sheen_tween.tween_interval(1.65)
 
 
-func _set_boost(active: bool) -> void:
+func _record_event(ev: Dictionary) -> void:
+	_seq += 1
+	var rec := ev.duplicate(true)
+	rec["seq"] = _seq
+	_last_event_ms = maxi(_last_event_ms, int(rec.get("elapsed_ms", 0)))
+	_events.append(rec)
+	_unflushed_events += 1
+	if api and api.has_method("record_shift_event"):
+		api.record_shift_event(_shift_id, rec)
+
+
+func _flush_checkpoints() -> void:
+	_unflushed_events = 0
+	_last_flush_ticks = Time.get_ticks_msec()
+	if api and api.has_method("flush_shift_checkpoints"):
+		api.flush_shift_checkpoints(_shift_id, {
+			"phase": "outbound", "health_u": _health_u, "delivered": _delivered, "misses": _wrong_count,
+		})
+
+
+func _set_boost(active: bool, record_event := true) -> void:
 	if _boost_active == active:
 		return
+	if record_event and not _starting_cd and not _finished:
+		_flush_due_plan_boxes(_elapsed_ms)
+		if _finished:
+			return
 	_boost_active = active
 	_boost_pulse = 0.0
 	if not _starting_cd and not _finished:
-		var elapsed_ms := int(round(_elapsed * 1000.0))
+		var ev_ms := clampi(maxi(_elapsed_ms, _last_event_ms), 0, maxi(0, _total_time_ms - 1))
 		var cur_gap := ShiftRules.OUTBOUND_NORMAL_GAP_MS
-		if _plan_spawn_idx < _outbound_plan.size():
-			cur_gap = int(_outbound_plan[_plan_spawn_idx].get("gap_ms", ShiftRules.OUTBOUND_NORMAL_GAP_MS))
-		_belt_state = ShiftRules.belt_apply_boost(_belt_state, cur_gap, elapsed_ms, active, _min_gap_ms)
-		_events.append({
-			"seq": _events.size() + 1,
-			"elapsed_ms": elapsed_ms,
-			"type": "boost_start" if active else "boost_end",
-		})
+		if _plan_judge_idx < _outbound_plan.size():
+			cur_gap = int(_outbound_plan[_plan_judge_idx].get("gap_ms", ShiftRules.OUTBOUND_NORMAL_GAP_MS))
+		_belt_state = ShiftRules.belt_apply_boost(_belt_state, cur_gap, ev_ms, active, _min_gap_ms)
+		if record_event:
+			_record_event({"elapsed_ms": ev_ms, "type": "boost_start" if active else "boost_end"})
 	if _boost_badge == null:
 		return
 	if _boost_tween and _boost_tween.is_valid():
@@ -930,11 +983,9 @@ func _process(delta: float) -> void:
 		return
 
 	_elapsed += delta
-	_time_left = maxf(0.0, _time_left - delta)
+	_elapsed_ms = mini(_total_time_ms, int(round(_elapsed * 1000.0)))
+	_time_left = maxf(0.0, float(_total_time_ms - _elapsed_ms) / 1000.0)
 	_refresh_timer_only()
-	if _time_left <= 0.0:
-		_finish_shift("time_up", false)
-		return
 
 	if _boost_active and _boost_mat:
 		_boost_pulse += delta
@@ -945,7 +996,19 @@ func _process(delta: float) -> void:
 		_rush_pulse += delta * 6.0
 		_rush_vignette.modulate.a = 0.45 + 0.35 * sin(_rush_pulse)
 
-	# Spawn parcels driven strictly by server outbound_plan + server boost formula (floor >= 500ms)
+	# Judge boxes strictly on server belt_due_ms clock so server replay matches 100%
+	_flush_due_plan_boxes(_elapsed_ms)
+	if _finished:
+		return
+
+	if _unflushed_events > 0 and (Time.get_ticks_msec() - _last_flush_ticks >= 10000 or _unflushed_events >= 20):
+		_flush_checkpoints()
+
+	if _elapsed_ms >= _total_time_ms:
+		_finish_shift("time_up", false)
+		return
+
+	# Spawn visual parcels ahead of fork driven by outbound_plan
 	_spawn_elapsed += delta
 	var next_gap_ms := int(_outbound_plan[_plan_spawn_idx].get("gap_ms", ShiftRules.OUTBOUND_NORMAL_GAP_MS)) if _plan_spawn_idx < _outbound_plan.size() else ShiftRules.OUTBOUND_NORMAL_GAP_MS
 	var wait_ms := ShiftRules.boosted_gap_ms(next_gap_ms, _min_gap_ms) if _boost_active else next_gap_ms
@@ -954,15 +1017,13 @@ func _process(delta: float) -> void:
 		_spawn_elapsed = 0.0
 		_spawn_next_box(_belt_top_y - 42.0)
 
-	# Advance parcels on belt
+	# Advance parcels on belt (visual glide; judgement occurs via _flush_due_plan_boxes or direct QA fork hit)
 	for i: int in range(_boxes.size() - 1, -1, -1):
 		var b: Dictionary = _boxes[i]
 		var node: Control = b.node
 		if b.state == "belt":
-			b.y = float(b.y) + _belt_speed * speed_mult * delta
+			b.y = minf(_fork_y - 2.0, float(b.y) + _belt_speed * speed_mult * delta)
 			node.position.y = float(b.y) - BOX_HALF
-			if float(b.y) >= _fork_y:
-				_resolve_box_at_fork(b)
 		elif b.state == "chute":
 			b.t = float(b.t) + delta * 3.1 * speed_mult
 			var u := clampf(float(b.t), 0.0, 1.0)
@@ -1046,14 +1107,40 @@ func _spawn_box(addr: String, is_metro: bool, is_gold: bool, start_y: float, box
 	})
 
 
-func _resolve_box_at_fork(b: Dictionary) -> void:
+func _flush_due_plan_boxes(up_to_ms: int) -> void:
+	while not _finished and _plan_judge_idx < _outbound_plan.size():
+		var pbox: Dictionary = _outbound_plan[_plan_judge_idx]
+		var gap_ms := int(pbox.get("gap_ms", ShiftRules.OUTBOUND_NORMAL_GAP_MS))
+		var due_ms := ShiftRules.belt_due_ms(_belt_state, gap_ms, _min_gap_ms)
+		if due_ms >= _total_time_ms or due_ms > up_to_ms:
+			break
+		var box_id := str(pbox.get("id", "b%d" % _plan_judge_idx))
+		_plan_judge_idx += 1
+		var next_gap := int(_outbound_plan[_plan_judge_idx].get("gap_ms", ShiftRules.OUTBOUND_NORMAL_GAP_MS)) if _plan_judge_idx < _outbound_plan.size() else ShiftRules.OUTBOUND_NORMAL_GAP_MS
+		_belt_state = {"clock_ms": due_ms, "remaining_ms": next_gap, "boost": _boost_active}
+		# Match existing visual box on belt or spawn one right at fork
+		var matched: Dictionary = {}
+		for b: Dictionary in _boxes:
+			if b.state == "belt" and str(b.get("id", "")) == box_id:
+				matched = b
+				break
+		if matched.is_empty():
+			var route := str(pbox.get("route", "dock_01"))
+			var is_dock1 := (route == "dock_01")
+			var shape_id := (1 + (_plan_judge_idx % 2)) if is_dock1 else (3 + (_plan_judge_idx % 2))
+			_spawn_box(route, is_dock1, bool(pbox.get("golden", false)), _fork_y, box_id, shape_id)
+			matched = _boxes.back()
+		_resolve_box_at_fork(matched, due_ms)
+
+
+func _resolve_box_at_fork(b: Dictionary, exact_ms := -1) -> void:
 	b.state = "chute"
 	b.routed_left = _switch_left
 	var ok: bool = (_switch_left == bool(b.is_metro))
 	b.ok = ok
-	_events.append({
-		"seq": _events.size() + 1,
-		"elapsed_ms": int(round(_elapsed * 1000.0)),
+	var ev_ms := exact_ms if exact_ms >= 0 else clampi(maxi(_elapsed_ms, _last_event_ms), 0, maxi(0, _total_time_ms - 1))
+	_record_event({
+		"elapsed_ms": ev_ms,
 		"type": "outbound_judgement",
 		"box_id": str(b.get("id", "")),
 		"switch_route": "dock_01" if _switch_left else "dock_02",
@@ -1080,12 +1167,15 @@ func _resolve_box_at_fork(b: Dictionary) -> void:
 		var hit_combo5 := (_combo > 0 and _combo % 5 == 0)
 		if hit_combo5:
 			_combo5_count += 1
-		var cost := ShiftRules.outbound_stamina_cost(_stamina_reduction)
-		var next_hp := ShiftRules.apply_stamina_delta(_health_pct, cost)
-		_used_health += (_health_pct - next_hp)
-		_health_pct = next_hp
+		var cost_u := ShiftRules.outbound_stamina_cost_u(_stamina_reduction, _stamina_outbound_u)
+		var next_hp_u := ShiftRules.apply_stamina_delta_u(_health_u, cost_u)
+		_used_health_u += (_health_u - next_hp_u)
+		_health_u = next_hp_u
+		_health_pct = float(_health_u) / 10000.0
+		_used_health = float(_used_health_u) / 10000.0
 		if _first40_ms == 0 and prev_delivered < 40 and _delivered >= 40:
-			_first40_ms = int(round(_elapsed * 1000.0))
+			_first40_ms = _last_event_ms
+			_first40_hp_u = _used_health_u
 			_first40_hp = _used_health
 		AppState.play_sfx("S04")
 		var ok_msg := ("+1개 · %d연속!\n+₩1,000" % _combo) if hit_combo5 else ("+1개\n%d연속" % _combo)
@@ -1097,10 +1187,12 @@ func _resolve_box_at_fork(b: Dictionary) -> void:
 		_wrong_count += 1
 		_combo = 0
 		# Plan v2.11 #4: Boost releases on finger up / pause / end (no forced cancel on misroute)
-		var cost := ShiftRules.mistake_stamina_cost(_stamina_reduction)
-		var next_hp := ShiftRules.apply_stamina_delta(_health_pct, cost)
-		_used_health += (_health_pct - next_hp)
-		_health_pct = next_hp
+		var cost_u := ShiftRules.mistake_stamina_cost_u(_stamina_reduction, _stamina_mistake_u)
+		var next_hp_u := ShiftRules.apply_stamina_delta_u(_health_u, cost_u)
+		_used_health_u += (_health_u - next_hp_u)
+		_health_u = next_hp_u
+		_health_pct = float(_health_u) / 10000.0
+		_used_health = float(_used_health_u) / 10000.0
 		AppState.play_sfx("S18")
 		_show_feedback(false, "오분류!\n연속 종료")
 		if not _first_wrong_coached and not _rush_active:
@@ -1114,7 +1206,7 @@ func _resolve_box_at_fork(b: Dictionary) -> void:
 	if not ok and _alcohol_risk:
 		_finish_shift("alcohol_gameover", false)
 		return
-	if _health_pct <= 0.0:
+	if _health_u <= 0:
 		_finish_shift("stamina_zero", false)
 
 
@@ -1368,9 +1460,9 @@ func _refresh_hud() -> void:
 		_goal_lbl.text = "%d / %d" % [_outbound_done, _outbound_goal]
 	else:
 		_goal_lbl.text = "%d / %d" % [_delivered, _target]
-	var hp_i := clampi(int(round(_health_pct)), 0, 100)
+	var hp_i := Rules.hp_display_pct(_health_u)
 	_hp_lbl.text = "%d%%" % hp_i
-	_hp_fill.size.x = 464.0 * clampf(_health_pct / 100.0, 0.0, 1.0)
+	_hp_fill.size.x = 464.0 * clampf(float(_health_u) / float(Rules.MAX_HP_U), 0.0, 1.0)
 	var hp_tex_id := "outbound.ui_ingame_hp_fill_critical" if hp_i <= 10 else (
 			"outbound.ui_ingame_hp_fill_normal" if hp_i >= 30 else "outbound.ui_ingame_hp_fill_warning")
 	_hp_fill.texture = catalog.texture(hp_tex_id) if catalog else null
@@ -1410,13 +1502,20 @@ func _open_pause() -> void:
 	if _paused or _finished or _starting_cd:
 		return
 	# DECISIONS.md #4: Deadline takes precedence if pause and time-up collide
-	if _time_left <= 0.0:
+	if _elapsed_ms >= _total_time_ms or _time_left <= 0.0:
 		_finish_shift("time_up", false)
+		return
+	_flush_due_plan_boxes(_elapsed_ms)
+	if _finished:
 		return
 	AppState.play_sfx("S03")
 	_paused = true
 	_boost_pointer_id = -99
-	_set_boost(false)
+	# Server ends boost automatically when pause event is recorded (no separate boost_end needed)
+	_set_boost(false, false)
+	_pause_elapsed_ms = clampi(maxi(_elapsed_ms, _last_event_ms), 0, maxi(0, _total_time_ms - 1))
+	_record_event({"elapsed_ms": _pause_elapsed_ms, "type": "pause"})
+	_flush_checkpoints()
 	_hud.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_DISABLED)
 	_hud.set_mouse_behavior_recursive(Control.MOUSE_BEHAVIOR_DISABLED)
 	_pause_overlay.open_pause({
@@ -1424,7 +1523,7 @@ func _open_pause() -> void:
 		"delivered": _outbound_done if _from_handoff else _delivered,
 		"target": _outbound_goal if _from_handoff else _target,
 		"time_left": _time_left,
-		"health_pct": _health_pct,
+		"health_pct": float(Rules.hp_display_pct(_health_u)),
 		"overtime": _overtime,
 		"alcohol": _alcohol_risk,
 	})
@@ -1432,6 +1531,7 @@ func _open_pause() -> void:
 
 func _on_pause_resumed() -> void:
 	_paused = false
+	_record_event({"elapsed_ms": _pause_elapsed_ms, "type": "resume"})
 	_hud.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_INHERITED)
 	_hud.set_mouse_behavior_recursive(Control.MOUSE_BEHAVIOR_INHERITED)
 
@@ -1450,9 +1550,13 @@ func back() -> void:
 func _finish_shift(reason: String, gave_up: bool) -> void:
 	if _finished:
 		return
+	if reason == "time_up":
+		_flush_due_plan_boxes(_total_time_ms - 1)
+		if _finished:
+			return
 	_finished = true
 	_boost_pointer_id = -99
-	_set_boost(false)
+	_set_boost(false, false)
 	shift_finished.emit({
 		"shift_id": _shift_id,
 		"mode": str(plan.get("mode", "outbound_only")),
@@ -1465,12 +1569,17 @@ func _finish_shift(reason: String, gave_up: bool) -> void:
 		"max_bundle": _max_bundle,
 		"max_combo": _max_combo,
 		"end_health_pct": _health_pct,
+		"end_health_u": _health_u,
 		"used_health": _used_health,
+		"used_health_u": _used_health_u,
 		"reason": reason,
 		"gave_up": gave_up,
 		"alcohol_consumed": _alcohol_risk,
 		"elapsed_sec": _elapsed,
+		"elapsed_ms": _total_time_ms if reason == "time_up" else _elapsed_ms,
+		"total_time_ms": _total_time_ms,
 		"first40_ms": _first40_ms,
 		"first40_hp": _first40_hp,
+		"first40_hp_u": _first40_hp_u,
 		"events": _events.duplicate(true),
 	})

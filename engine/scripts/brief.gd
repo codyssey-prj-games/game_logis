@@ -1,6 +1,7 @@
 extends "res://ui/page.gd"
 
 const Gear := preload("res://scripts/equipment.gd")
+const Dto := preload("res://scripts/api_dto.gd")
 var started := false
 var failed := false
 var textured_start := false
@@ -8,6 +9,13 @@ var boss_info := {}
 var shift_plan := {}
 var _cached_line := ""
 var _cd_tween: Tween
+var _offer_id := ""
+var _can_start := true
+var _blocked_reason := ""
+var _prepared_shift_id := ""
+var _prepare_token := ""
+var started_shift := {}
+var _brief_req := 0
 
 
 func build() -> void:
@@ -37,7 +45,81 @@ func build() -> void:
 		_prepare())
 	$FailBox/BackLobby.pressed.connect(func():
 		AppState.play_sfx("S05")
+		_cancel_prepared_if_any()
 		closed.emit())
+	if api and api.is_remote():
+		_load_remote_briefing()
+
+
+func _cancel_prepared_if_any() -> void:
+	if api and api.is_remote() and not _prepared_shift_id.is_empty() and not started:
+		var sid := _prepared_shift_id
+		_prepared_shift_id = ""
+		_prepare_token = ""
+		api.shift_cancel_async(sid)
+
+
+func back() -> void:
+	if busy:
+		return
+	_cancel_prepared_if_any()
+	super.back()
+
+
+func _load_remote_briefing() -> void:
+	_brief_req += 1
+	var token := _brief_req
+	_offer_id = ""
+	$Start.disabled = true
+	$FailBox.hide()
+	$Note.text = "브리핑 확인 중..."
+	$Note.show()
+	var data: Dictionary = await api.fetch_briefing_async()
+	if not is_inside_tree() or token != _brief_req:
+		return
+	if data.has("error"):
+		$Start.hide()
+		$FailBox/FailMsg.text = str(data.get("message", Dto.error_message(str(data.error))))
+		$FailBox.show()
+		$Note.hide()
+		failed = true
+		return
+	if data.has("player") and data.player is Dictionary:
+		AppState.apply_player(data.player)
+	var off: Dictionary = data.get("offer", {}) if data.get("offer") is Dictionary else {}
+	_offer_id = str(off.get("offer_id", ""))
+	var goal := int(off.get("goal", shift_plan.get("target", 80)))
+	var total_s := int(round(float(off.get("total_time_ms", 120000)) / 1000.0))
+	var extra_s := int(round(float(off.get("extra_time_ms", 0)) / 1000.0))
+	var srv_mode := str(off.get("mode", "integrated"))
+	var mode_label := "분류 전용 · 첫 근무" if srv_mode == "sorting_only" else ("출고 전용 · 2회차" if srv_mode == "outbound_only" else "통합 · 분류→출고")
+	$Target.text = "물건 %d개" % goal
+	$ShiftMode.text = mode_label
+	$Duration.text = "%d초" % total_s
+	if extra_s > 0:
+		$TimeBonus.text = "장비 보너스 +%d초" % extra_s
+		$TimeBonus.show()
+	else:
+		$TimeBonus.hide()
+	var boss_d: Dictionary = data.get("boss", {}) if data.get("boss") is Dictionary else {}
+	if not boss_d.is_empty():
+		boss_info["name"] = str(boss_d.get("name", boss_info.get("name", "")))
+		boss_info["portrait"] = str(boss_d.get("asset_id", boss_info.get("portrait", "brief.boss_lv1")))
+		$Name.text = str(boss_info.name)
+		var line := str(boss_d.get("line", ""))
+		if not line.is_empty():
+			_cached_line = line
+	_can_start = bool(data.get("can_start", true))
+	_blocked_reason = "" if data.get("blocked_reason") == null else str(data.get("blocked_reason"))
+	_apply_responsive_layout()
+	$Start.show()
+	if not _can_start:
+		$Start.disabled = true
+		$Note.text = Dto.error_message(_blocked_reason)
+		$Note.show()
+	else:
+		$Start.disabled = false
+		$Note.hide()
 
 
 func _on_viewport_resized() -> void:
@@ -230,7 +312,7 @@ func _prepare() -> void:
 		AppState.play_sfx("S05")
 		closed.emit()
 		return
-	if not Rules.can_work(AppState.player.health_pct):
+	if not Rules.can_work_player(AppState.player):
 		AppState.play_sfx("S18")
 		offer("체력 충전 필요!", "탕비실에서 체력을 회복해 주세요.", {"로비로 돌아가기": closed.emit})
 		return
@@ -244,6 +326,74 @@ func _prepare() -> void:
 	$Start.disabled = true
 	$Note.text = "작업장 준비 중..."
 	$Note.show()
+	if api and api.is_remote():
+		if _offer_id.is_empty():
+			await _load_remote_briefing()
+			if not is_inside_tree():
+				return
+			if _offer_id.is_empty() or not _can_start:
+				busy = false
+				$Close.disabled = false
+				return
+		var prep: Dictionary = await api.shift_prepare_async(_offer_id)
+		if not is_inside_tree():
+			return
+		if prep.has("error"):
+			busy = false
+			failed = true
+			$Close.disabled = false
+			$Start.disabled = false
+			$Start.hide()
+			$FailBox/FailMsg.text = str(prep.get("message", Dto.error_message(str(prep.error))))
+			$FailBox.show()
+			$Note.hide()
+			AppState.play_sfx("S18")
+			if str(prep.error) == "OFFER_EXPIRED":
+				_offer_id = ""
+			return
+		_prepared_shift_id = str(prep.get("shift_id", ""))
+		_prepare_token = str(prep.get("prepare_token", _prepared_shift_id))
+		$Note.hide()
+		$Countdown.show()
+		for seconds: int in [3, 2, 1]:
+			_show_countdown_badge("brief.cd%d" % seconds, false)
+			AppState.play_sfx("S13")
+			await get_tree().create_timer(0.95).timeout
+			if not is_inside_tree():
+				_cancel_prepared_if_any()
+				return
+		var st_res: Dictionary = await api.shift_start_async(_prepared_shift_id, _prepare_token)
+		if not is_inside_tree():
+			return
+		if st_res.has("error"):
+			$Countdown.hide()
+			_cancel_prepared_if_any()
+			busy = false
+			failed = true
+			$Close.disabled = false
+			$Start.disabled = false
+			$Start.hide()
+			$FailBox/FailMsg.text = str(st_res.get("message", Dto.error_message(str(st_res.error))))
+			$FailBox.show()
+			AppState.play_sfx("S18")
+			return
+		if st_res.has("player") and st_res.player is Dictionary:
+			AppState.apply_player(st_res.player)
+		started_shift = {
+			"shift_id": _prepared_shift_id,
+			"config": prep.get("config", {}),
+			"shift": st_res.get("shift", prep.get("shift", {})),
+			"checkpoint": st_res.get("checkpoint", {}),
+			"started_at": str(st_res.get("started_at", "")),
+		}
+		_prepared_shift_id = ""
+		_prepare_token = ""
+		AppState.play_sfx("S14")
+		$Countdown.hide()
+		started = true
+		busy = false
+		requested.emit("play")
+		return
 	await get_tree().create_timer(0.4).timeout
 	if not is_inside_tree():
 		return

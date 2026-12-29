@@ -1,5 +1,6 @@
 extends "res://ui/page.gd"
 
+const Dto := preload("res://scripts/api_dto.gd")
 const CATEGORIES := [
 	{"id": "delivery", "slug": "logis", "label": "물류왕", "caption": "한 판 최고 운반량 · 단위: 개"},
 	{"id": "speed", "slug": "speed", "label": "분류왕", "caption": "첫 40개 최단 근무 시간 · 짧은 순"},
@@ -12,6 +13,9 @@ var category := "delivery"
 var weekly := true
 var request_no := 0
 var rows := []
+var my_rank: Dictionary = {}
+var next_cursor := ""
+var _loading_more := false
 var _period_by_cat := {}
 var _scroll_by_key := {}
 var _cached_rows := {}
@@ -49,7 +53,7 @@ func build() -> void:
 		select(weekly))
 	$Challenge.pressed.connect(func():
 		AppState.play_sfx("S04")
-		if not Rules.can_work(int(AppState.player.get("health_pct", 100))):
+		if not Rules.can_work_player(AppState.player):
 			_open_low_hp_modal()
 			return
 		_save_scroll()
@@ -482,7 +486,7 @@ func _style_period_button(btn: Button, slug: String, active: bool) -> void:
 
 
 func _sync_challenge_btn() -> void:
-	var low_hp := not Rules.can_work(int(AppState.player.get("health_pct", 100)))
+	var low_hp := not Rules.can_work_player(AppState.player)
 	var slot_id := "ranking.challenge_low_hp" if low_hp else "ranking.challenge"
 	if catalog and Style.image_button($Challenge, catalog, slot_id):
 		$Challenge.text = ""
@@ -528,6 +532,33 @@ func select(period: bool) -> void:
 	$Caption.show()
 	$Caption.text = "순위를 확인하고 있어요…"
 	_refresh_tab_styles()
+	if api and api.is_remote():
+		var res: Dictionary = await api.fetch_rankings_async(target_cat, target_weekly, "")
+		if not is_inside_tree() or token != request_no:
+			return
+		if res.has("error"):
+			AppState.play_sfx("S18")
+			$CaptionPill.hide()
+			$Caption.hide()
+			$ErrorBanner/ErrorText.text = str(res.get("message", Dto.error_message(str(res.error))))
+			$ErrorBanner.show()
+			var cache_key := "%s:%s" % [target_cat, "week" if target_weekly else "all"]
+			rows = _cached_rows.get(cache_key, []) if _cached_rows.has(cache_key) else []
+			my_rank = {}
+			next_cursor = ""
+			_render()
+			return
+		weekly = target_weekly
+		_period_by_cat[target_cat] = weekly
+		_refresh_tab_styles()
+		rows = res.get("rows", [])
+		my_rank = res.get("my_rank", {}) if res.get("my_rank") is Dictionary else {}
+		next_cursor = str(res.get("next_cursor", ""))
+		_cached_rows[_state_key()] = rows
+		$Caption.text = _category_caption()
+		_render()
+		$List.scroll_vertical = int(_scroll_by_key.get(_state_key(), 0))
+		return
 	await get_tree().create_timer(0.15 if target_weekly else 0.08).timeout
 	if not is_inside_tree() or token != request_no:
 		return
@@ -540,6 +571,8 @@ func select(period: bool) -> void:
 		var cache_key := "%s:%s" % [target_cat, "week" if target_weekly else "all"]
 		# Never display stale rows from a different category when switching tabs fails
 		rows = _cached_rows.get(cache_key, []) if _cached_rows.has(cache_key) else []
+		my_rank = {}
+		next_cursor = ""
 		_render()
 		return
 	weekly = target_weekly
@@ -549,11 +582,45 @@ func select(period: bool) -> void:
 		rows = api.ranking(weekly)
 	else:
 		rows = api.ranking_category(target_cat, weekly)
+	my_rank = {}
+	next_cursor = ""
 	_cached_rows[_state_key()] = rows
 	$Caption.text = _category_caption()
 	_render()
 	var saved_scroll := int(_scroll_by_key.get(_state_key(), 0))
 	$List.scroll_vertical = saved_scroll
+
+
+func _load_more() -> void:
+	if _loading_more or next_cursor.is_empty() or not (api and api.is_remote()):
+		return
+	_loading_more = true
+	var token := request_no
+	var res: Dictionary = await api.fetch_rankings_async(category, weekly, next_cursor)
+	_loading_more = false
+	if not is_inside_tree() or token != request_no or res.has("error"):
+		return
+	var seen := {}
+	for existing: Variant in rows:
+		if existing is Dictionary:
+			seen[str(existing.get("player_id", existing.get("id", "")))] = true
+	for r: Variant in res.get("rows", []):
+		if r is Dictionary:
+			var rid := str(r.get("player_id", r.get("id", "")))
+			if not seen.has(rid):
+				seen[rid] = true
+				rows.append(r)
+	next_cursor = str(res.get("next_cursor", ""))
+	_cached_rows[_state_key()] = rows
+	var prev_scroll: int = int($List.scroll_vertical)
+	_render()
+	$List.scroll_vertical = prev_scroll
+
+
+func _is_me(entry: Dictionary) -> bool:
+	if entry.has("is_me"):
+		return bool(entry.is_me)
+	return (api == null or not api.is_remote()) and int(entry.get("id", -1)) == 4
 
 
 func _format_record(entry: Dictionary) -> String:
@@ -571,29 +638,36 @@ func _render() -> void:
 	var extra_count := maxi(0, rows.size() - 3)
 	var row_h: float = 86.0 if _tall_phone else 66.0
 	var row_step: float = 96.0 if _tall_phone else 74.0
-	list.custom_minimum_size = Vector2(626, maxi(420, int(extra_count * row_step + 12)))
+	var more_h: float = 78.0 if (not next_cursor.is_empty() and api and api.is_remote()) else 0.0
+	list.custom_minimum_size = Vector2(626, maxi(420, int(extra_count * row_step + more_h + 12)))
 	$List.add_child(list)
 	$List.scroll_vertical = 0
 	for index: int in 3:
 		if index < rows.size():
 			var top_entry: Dictionary = rows[index]
-			var top_mine: bool = int(top_entry.id) == 4
+			var top_mine: bool = _is_me(top_entry)
 			var top_nick: String = str(top_entry.name) + (" (나)" if top_mine else "")
+			var top_rank := int(top_entry.get("rank", index + 1))
 			if top_mine:
-				$Self.text = "%d위  ·  %s  ·  %s" % [index + 1, top_nick, _format_record(top_entry)]
+				$Self.text = "%d위  ·  %s  ·  %s" % [top_rank, top_nick, _format_record(top_entry)]
 			_podium(index, top_nick, top_entry, top_mine)
 		else:
 			_podium(index, "", {}, false)
+	if not my_rank.is_empty():
+		var my_rk := int(my_rank.get("rank", 0))
+		if my_rk > 0:
+			$Self.text = "%d위  ·  %s (나)  ·  %s" % [my_rk, str(my_rank.get("name", "")), _format_record(my_rank)]
 	if rows.is_empty():
 		caption(list, "Empty", Rect2(0, 140, 626, 80), "아직 등록된 기록이 없어요.", 24, Color("fff4d6"))
 		return
 	for index: int in range(3, rows.size()):
 		var entry: Dictionary = rows[index]
-		var mine: bool = int(entry.id) == 4
+		var mine: bool = _is_me(entry)
 		var nickname: String = str(entry.name) + (" (나)" if mine else "")
 		var rec := _format_record(entry)
-		if mine:
-			$Self.text = "%d위  ·  %s  ·  %s" % [index + 1, nickname, rec]
+		var rk := int(entry.get("rank", index + 1))
+		if mine and my_rank.is_empty():
+			$Self.text = "%d위  ·  %s  ·  %s" % [rk, nickname, rec]
 		var y := (index - 3) * row_step + 4
 		var stripe := Panel.new()
 		var row_tex: Texture2D = catalog.texture("ranking.row_me" if mine else "ranking.row_default") if catalog else null
@@ -605,8 +679,8 @@ func _render() -> void:
 				stripe.add_theme_stylebox_override("panel", Style.surface(row_tex))
 		else:
 			stripe.add_theme_stylebox_override("panel", Style.panel(Color("5c4a26") if mine else Color("273c4d"), 14, 2))
-		put(list, stripe, "Rank%d" % (index + 1), Rect2(3, y, 620, row_h))
-		caption(stripe, "Position", Rect2(14, 0, 82, row_h), "%d위" % (index + 1), 29 if _tall_phone else 25,
+		put(list, stripe, "Rank%d" % rk, Rect2(3, y, 620, row_h))
+		caption(stripe, "Position", Rect2(14, 0, 82, row_h), "%d위" % rk, 29 if _tall_phone else 25,
 				GOLD if mine else Color("9cd6e8"))
 		var name_lbl := caption(stripe, "Name", Rect2(100, 0, 242, row_h), nickname, 29 if _tall_phone else 25, Color("fff8e3"))
 		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -615,6 +689,11 @@ func _render() -> void:
 		var val_lbl := caption(stripe, "Count", Rect2(446, 0, 158, row_h), rec, 30 if _tall_phone else 26,
 				GOLD if mine else Color("fff4d6"))
 		val_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	if not next_cursor.is_empty() and api and api.is_remote():
+		var more_btn := action(list, "LoadMore", Rect2(163, extra_count * row_step + 10.0, 300, 56),
+				"순위 더 보기", _load_more, Color("1d3247"), 22, "S03")
+		for st: String in ["font_color", "font_hover_color", "font_pressed_color"]:
+			more_btn.add_theme_color_override(st, GOLD)
 
 
 func _podium(index: int, nickname: String, entry: Dictionary, mine: bool) -> void:

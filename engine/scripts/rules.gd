@@ -10,8 +10,29 @@ static func valid_name(value: String) -> bool:
 	return true
 
 
+const MAX_HP_U := 1000000
+const MIN_WORK_HP_U := 300000
+
+
+static func hp_display_pct(health_u: int) -> int:
+	return clampi(int(floor(float(health_u) / 10000.0)), 0, 100)
+
+
 static func can_work(health: int) -> bool:
 	return health >= 30
+
+
+static func can_work_u(health_u: int) -> bool:
+	return health_u >= MIN_WORK_HP_U
+
+
+static func can_work_player(player: Dictionary) -> bool:
+	if player.has("health_u") and player.health_u != null:
+		var hp_u := int(player.health_u)
+		if player.has("health_pct") and player.health_pct != null and hp_display_pct(hp_u) != int(player.health_pct):
+			return can_work(int(player.health_pct))
+		return can_work_u(hp_u)
+	return can_work(int(player.get("health_pct", 0)))
 
 
 static func battery_color(health: int) -> Color:

@@ -2,6 +2,8 @@ extends Control
 
 const Gate := preload("res://scripts/loading_gate.gd")
 const MockApi := preload("res://scripts/mock_api.gd")
+const HttpApi := preload("res://scripts/http_api.gd")
+const Dto := preload("res://scripts/api_dto.gd")
 const Rules := preload("res://scripts/rules.gd")
 const Catalog := preload("res://scripts/asset_catalog.gd")
 const Data := preload("res://data/mock_catalog.gd")
@@ -28,7 +30,7 @@ const ERRORS := {
 @onready var modal := $Stage/Modal
 @onready var art := $Stage/Art
 var gate: Gate
-var api := MockApi.new()
+var api: Object = MockApi.new()
 var catalog := Catalog.new()
 var cut := randi_range(1, 6)
 var paused_at := -1
@@ -37,6 +39,9 @@ var suspended: Control
 var _seen_handoff_line := false
 var _handoff_active := false
 var _handoff_tween: Tween
+var _settling := false
+var _boot_error_msg := ""
+var _startup_recovery: Dictionary = {}
 
 
 func _ready() -> void:
@@ -51,21 +56,42 @@ func _ready() -> void:
 	modal.confirmed.connect(_confirm)
 	modal.cancelled.connect(_back)
 	modal.account_action.connect(_on_account_action)
+	var api_mode := OS.get_environment("LOGIS_API_MODE").to_lower()
+	var api_url := OS.get_environment("LOGIS_API_URL")
+	var invite_key := OS.get_environment("LOGIS_TRIAL_INVITE")
 	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--mock="):
-			api.scenario = arg.trim_prefix("--mock=")
-		if arg.begins_with("--health="):
-			api.health = clampi(arg.trim_prefix("--health=").to_int(),0,100)
-		if arg.begins_with("--level="):
-			api.level = clampi(arg.trim_prefix("--level=").to_int(),1,6)
-		if arg.begins_with("--balance="):
-			api.balance = maxi(0, arg.trim_prefix("--balance=").to_int())
-		if arg == "--first-shift":
-			api.first_shift = true
-		if arg == "--second-shift":
-			api.completed_shifts = 1
-		if arg.begins_with("--completed-shifts="):
-			api.completed_shifts = maxi(0, arg.trim_prefix("--completed-shifts=").to_int())
+		if arg.begins_with("--api="):
+			api_mode = arg.trim_prefix("--api=").to_lower()
+		elif arg.begins_with("--api-url="):
+			api_url = arg.trim_prefix("--api-url=")
+		elif arg.begins_with("--invite="):
+			invite_key = arg.trim_prefix("--invite=")
+	if api_mode in ["local", "remote"] or (not OS.is_debug_build() and api_mode != "mock"):
+		var http := HttpApi.new()
+		http.name = "HttpApi"
+		add_child(http)
+		var env_name := "remote" if (api_mode == "remote" or (not OS.is_debug_build() and api_mode.is_empty())) else "local"
+		var plat := "android" if OS.get_name() == "Android" else ("ios" if OS.get_name() == "iOS" else "android")
+		var ver_str := str(ProjectSettings.get_setting("application/config/version", "1"))
+		var build_num := maxi(1, int(ProjectSettings.get_setting("application/config/build", ver_str.to_int())))
+		http.configure(env_name, api_url, invite_key, plat, build_num)
+		api = http
+	else:
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--mock="):
+				api.scenario = arg.trim_prefix("--mock=")
+			if arg.begins_with("--health="):
+				api.health = clampi(arg.trim_prefix("--health=").to_int(),0,100)
+			if arg.begins_with("--level="):
+				api.level = clampi(arg.trim_prefix("--level=").to_int(),1,6)
+			if arg.begins_with("--balance="):
+				api.balance = maxi(0, arg.trim_prefix("--balance=").to_int())
+			if arg == "--first-shift":
+				api.first_shift = true
+			if arg == "--second-shift":
+				api.completed_shifts = 1
+			if arg.begins_with("--completed-shifts="):
+				api.completed_shifts = maxi(0, arg.trim_prefix("--completed-shifts=").to_int())
 	_boot()
 
 
@@ -92,6 +118,8 @@ func _fit() -> void:
 
 
 func _boot() -> void:
+	_boot_error_msg = ""
+	_startup_recovery = {}
 	gate = Gate.new(Time.get_ticks_msec())
 	var attempt := gate
 	catalog.prepare()
@@ -104,26 +132,43 @@ func _boot() -> void:
 	await get_tree().process_frame
 	if gate != attempt:
 		return
-	if not OS.is_debug_build():
+	if not OS.is_debug_build() and not api.is_remote():
 		_lock("release", "연결 준비 중", "테스트 계정은 개발 환경에서만 사용할 수 있어요.", "다시 확인")
 		return
 	if not catalog.missing.is_empty():
 		print("Fallback slots: ", ", ".join(catalog.missing))
 	lobby.catalog = catalog
 	gate.report(Time.get_ticks_msec(), 1, 1, 0)
-	if api.scenario in ["slow", "timeout"]:
+	if not api.is_remote() and api.scenario in ["slow", "timeout"]:
 		await get_tree().create_timer(6.2 if api.scenario == "slow" else 16.0).timeout
 	else:
 		await get_tree().process_frame
 	if gate != attempt or gate.state != Gate.State.LOADING:
 		return
-	var result := api.bootstrap()
+	var result: Dictionary = await api.bootstrap_async()
+	if not is_inside_tree() or gate != attempt or gate.state != Gate.State.LOADING:
+		return
 	if result.has("error"):
-		gate.state = Gate.State.UPDATE if result.error == "update" else Gate.State.FAILED
+		var err_code := str(result.error)
+		_boot_error_msg = str(result.get("message", ""))
+		gate.state = Gate.State.UPDATE if err_code in ["update", "UPDATE_REQUIRED"] else Gate.State.FAILED
 	else:
 		gate.report(Time.get_ticks_msec(), 1, 1, 1)
 		if gate.state == Gate.State.READY:
-			AppState.apply_player(result.player)
+			AppState.apply_player(result.player, true)
+			if api.is_remote() and bool(AppState.player.get("registered", false)):
+				var lob: Dictionary = await api.fetch_lobby_async()
+				if not is_inside_tree() or gate != attempt:
+					return
+				if not lob.has("error") and lob.has("player"):
+					AppState.apply_player(lob.player)
+				var act_shift: Variant = lob.get("active_shift", result.get("active_shift", null))
+				var unclaimed: Array = lob.get("unclaimed_ad_rewards", []) if lob.get("unclaimed_ad_rewards") is Array else []
+				_startup_recovery = await api.recover_startup_async(act_shift, unclaimed)
+				if not is_inside_tree() or gate != attempt:
+					return
+				if _startup_recovery.has("player") and _startup_recovery.player is Dictionary and not _startup_recovery.player.is_empty():
+					AppState.apply_player(_startup_recovery.player)
 	_tick()
 
 
@@ -147,16 +192,55 @@ func _tick(tapped := false) -> void:
 		lobby.show()
 		if AppState.player.registered:
 			lobby.enter()
+			_consume_startup_recovery()
 		else:
-			_lock("name", "내 이름은 뭐였지..?", "한글·영문·숫자 2~8자\n공백과 특수문자는 제외해 주세요.", "확인", "C구역   /   신입 등록 · MOCK")
+			var reg_tag := "C구역   /   신입 등록" if api.is_remote() else "C구역   /   신입 등록 · MOCK"
+			_lock("name", "내 이름은 뭐였지..?", "한글·영문·숫자 2~8자\n공백과 특수문자는 제외해 주세요.", "확인", reg_tag)
 		return
 	if gate.state == Gate.State.FAILED:
-		_lock("retry", "작업장 연결 실패", "네트워크 연결을 확인해 주세요.", "다시 시도")
+		var fail_body := _boot_error_msg if not _boot_error_msg.is_empty() else "네트워크 연결을 확인해 주세요."
+		_lock("retry", "작업장 연결 실패", fail_body, "다시 시도")
 	elif gate.state == Gate.State.UPDATE:
-		_lock("update", "업데이트가 필요해요", "최신 버전으로 업데이트해 주세요.", "다시 확인")
+		var upd_body := _boot_error_msg if not _boot_error_msg.is_empty() else "최신 버전으로 업데이트해 주세요."
+		_lock("update", "업데이트가 필요해요", upd_body, "다시 확인")
 
 
-func _lock(mode: String, heading: String, body: String, action: String, tag := "물류왕   /   MOCK") -> void:
+func _consume_startup_recovery() -> void:
+	if _startup_recovery.is_empty():
+		return
+	var rec_data := _startup_recovery
+	_startup_recovery = {}
+	if rec_data.has("recovered_receipt") and rec_data.recovered_receipt is Dictionary:
+		_open_result_page(rec_data.recovered_receipt)
+	elif rec_data.has("pending_receipt") and rec_data.pending_receipt is Dictionary:
+		_open_result_page(rec_data.pending_receipt)
+
+
+func _open_result_page(res: Dictionary) -> void:
+	if page:
+		_dispose_page(page)
+		page = null
+	lobby.suspend_poses()
+	lobby.process_mode = Node.PROCESS_MODE_DISABLED
+	lobby.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_DISABLED)
+	lobby.set_mouse_behavior_recursive(Control.MOUSE_BEHAVIOR_DISABLED)
+	var rc := PAGES["result"].instantiate()
+	rc.api = api
+	rc.catalog = catalog
+	rc.configure(res)
+	rc.closed.connect(_return_to_parent)
+	rc.requested.connect(_route)
+	page = rc
+	$Stage.add_child(page)
+	$Stage.move_child(modal, -1)
+
+
+func _default_modal_tag() -> String:
+	return "물류왕" if api.is_remote() else "물류왕   /   MOCK"
+
+
+func _lock(mode: String, heading: String, body: String, action: String, tag := "") -> void:
+	var final_tag := tag if not tag.is_empty() else _default_modal_tag()
 	if page:
 		page.freeze_input(true)
 	if lobby.visible:
@@ -165,7 +249,7 @@ func _lock(mode: String, heading: String, body: String, action: String, tag := "
 		screen.process_mode = Node.PROCESS_MODE_DISABLED
 		screen.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_DISABLED)
 		screen.set_mouse_behavior_recursive(Control.MOUSE_BEHAVIOR_DISABLED)
-	modal.open(mode, heading, body, action, tag)
+	modal.open(mode, heading, body, action, final_tag)
 
 
 func _unlock() -> void:
@@ -192,78 +276,90 @@ func _dispose_page(node: Control) -> void:
 
 func _confirm(value: String) -> void:
 	var mode: String = modal.kind
-	if mode in ["name","rename"]:
-		var result := api.register(value)
+	if mode in ["name", "rename"]:
+		var result: Dictionary = await api.register_async(value, mode == "rename")
+		if not is_inside_tree():
+			return
 		if result.has("error"):
-			modal.reject(ERRORS[result.error])
+			var err_key := str(result.error)
+			var err_msg: String = str(ERRORS.get(err_key, result.get("message", Dto.error_message(err_key))))
+			modal.reject(err_msg)
 			return
 		AppState.apply_player(result.player)
 		_unlock()
 		if mode == "name":
 			lobby.modulate.a = 1.0
 			lobby.enter()
+			if api.is_remote():
+				_refresh_lobby_remote()
 		return
 	_unlock()
 	if mode in ["retry", "update", "release"]:
-		if api.scenario in ["offline", "expired", "timeout"]:
+		if not api.is_remote() and api.scenario in ["offline", "expired", "timeout"]:
 			api.scenario = ""
 		_boot()
 	elif mode == "recover":
 		_route("pantry")
 	elif mode == "pending_settle":
-		var res := api.resolve_pending_settlement()
-		if res.has("player"):
-			AppState.apply_player(res.player)
-		if res.has("settled"):
-			if page:
-				_dispose_page(page)
-				page = null
-			lobby.suspend_poses()
-			lobby.process_mode = Node.PROCESS_MODE_DISABLED
-			lobby.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_DISABLED)
-			lobby.set_mouse_behavior_recursive(Control.MOUSE_BEHAVIOR_DISABLED)
-			var rc := PAGES["result"].instantiate()
-			rc.api = api
-			rc.catalog = catalog
-			rc.configure(res)
-			rc.closed.connect(_return_to_parent)
-			rc.requested.connect(_route)
-			page = rc
-			$Stage.add_child(page)
-			$Stage.move_child(modal, -1)
-	elif mode == "settings":
-		var preview := api.preview_threshold()
-		if preview.has("player"):
-			AppState.apply_player(preview.player)
-		else:
-			_lock("save_error","저장 실패","시연 체력을 저장하지 못했어요.","확인")
-	elif mode == "delete_confirm":
-		var del_res: Dictionary = api.delete_account("DELETE") if api.has_method("delete_account") else {"error": "unsupported"}
-		if del_res.has("error"):
-			_lock("save_error", "계정 삭제 실패", "계정을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.", "확인")
+		var res: Dictionary = await api.resolve_pending_settlement_async()
+		if not is_inside_tree():
 			return
-		if del_res.has("player"):
-			AppState.apply_player(del_res.player)
+		if res.has("player") and res.player is Dictionary and not res.player.is_empty():
+			AppState.apply_player(res.player)
+		if res.has("settled") and not bool(res.get("gave_up", false)):
+			_open_result_page(res)
+	elif mode == "settings":
+		if not api.is_remote() and api.has_method("preview_threshold"):
+			var preview: Dictionary = api.preview_threshold()
+			if preview.has("player"):
+				AppState.apply_player(preview.player)
+			else:
+				_lock("save_error", "저장 실패", "시연 체력을 저장하지 못했어요.", "확인")
+	elif mode == "delete_confirm":
+		var del_res: Dictionary = await api.delete_account_async("DELETE")
+		if not is_inside_tree():
+			return
+		if del_res.has("error"):
+			var err_msg: String = str(del_res.get("message", "계정을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요."))
+			_lock("save_error", "계정 삭제 실패", err_msg, "확인")
+			return
+		AppState.reset_player()
+		if del_res.has("player") and del_res.player is Dictionary and not del_res.player.is_empty():
+			AppState.apply_player(del_res.player, true)
 		lobby.hide()
 		title.show()
 		_boot()
 
 
+func _refresh_lobby_remote() -> void:
+	if not api.is_remote():
+		return
+	var lob: Dictionary = await api.fetch_lobby_async()
+	if not is_inside_tree():
+		return
+	if not lob.has("error") and lob.has("player") and lob.player is Dictionary:
+		AppState.apply_player(lob.player)
+
+
 func _on_account_action(action: String) -> void:
 	if action == "google_link":
-		var res: Dictionary = api.link_google() if api.has_method("link_google") else {"error": "unsupported"}
+		var res: Dictionary = await api.link_google_async("" if api.is_remote() else "worker@gmail.com")
+		if not is_inside_tree():
+			return
 		if res.has("error"):
 			AppState.play_sfx("S18")
-			modal.set_settings_notice("Google 계정 연결에 실패했어요.", true)
+			modal.set_settings_notice(str(res.get("message", "Google 계정 연결에 실패했어요.")), true)
 			return
 		AppState.play_sfx("S04")
 		AppState.apply_player(res.player)
 		modal.set_settings_notice("Google 계정이 연결되었어요.")
 	elif action == "google_restore":
-		var res: Dictionary = api.restore_google() if api.has_method("restore_google") else {"error": "unsupported"}
+		var res: Dictionary = await api.restore_google_async("" if api.is_remote() else "worker@gmail.com")
+		if not is_inside_tree():
+			return
 		if res.has("error"):
 			AppState.play_sfx("S18")
-			var err_msg := "연결된 기존 계정이 없어요. 게스트로 계속할 수 있어요." if str(res.error) == "ACCOUNT_NOT_LINKED" else "계정을 불러오지 못했어요."
+			var err_msg := "연결된 기존 계정이 없어요. 게스트로 계속할 수 있어요." if str(res.error) == "ACCOUNT_NOT_LINKED" else str(res.get("message", "계정을 불러오지 못했어요."))
 			modal.set_settings_notice(err_msg, true)
 			return
 		AppState.play_sfx("S04")
@@ -284,10 +380,11 @@ func _route(id: String) -> void:
 			modal.set_nickname(AppState.player.name)
 			return
 		if id == "play" and page.name == "Brief":
-			_launch_gameplay()
+			var started_payload: Dictionary = page.get("started_shift") if page.get("started_shift") is Dictionary else {}
+			_launch_gameplay(started_payload)
 			return
 		if page.name == "Result" and id in ["brief", "pantry", "ranking"]:
-			if id == "brief" and not Rules.can_work(AppState.player.health_pct):
+			if id == "brief" and not Rules.can_work_player(AppState.player):
 				_lock("recover", "체력 충전 필요!", "체력이 30% 이상이어야 출격할 수 있어요.\n탕비실에서 체력을 회복해 주세요.", "탕비실로 가기")
 				return
 			if id == "pantry":
@@ -308,12 +405,13 @@ func _route(id: String) -> void:
 			return
 	if id == "settings":
 		var hp := 29 if AppState.player.health_pct >= 30 else 30
-		_lock("settings", "설정", "", "[개발용] 체력 %d%%로 변경" % hp)
+		var dev_action := "" if api.is_remote() else ("[개발용] 체력 %d%%로 변경" % hp)
+		_lock("settings", "설정", "", dev_action)
 		return
 	if api.has_pending_settlement() and id in ["brief", "locker", "pantry"]:
 		_lock("pending_settle", "급여 입금 확인 중", "이전 근무의 정산이 완료되기 전까지\n새 근무와 구매·체력 회복이 잠시 제한됩니다.", "정산 다시 확인")
 		return
-	if id == "brief" and not Rules.can_work(AppState.player.health_pct):
+	if id == "brief" and not Rules.can_work_player(AppState.player):
 		_lock("recover", "체력 충전 필요!", "체력이 30% 이상이어야 출격할 수 있어요.\n탕비실에서 체력을 회복해 주세요.", "탕비실로 가기")
 		return
 	if page:
@@ -358,7 +456,11 @@ func _return_to_parent() -> void:
 		catalog.release("pause.")
 	elif page.name == "Result":
 		var celebrate_id := ""
-		if bool(page.receipt.get("settled", false)) and bool(page.receipt.get("wage", {}).get("goal_reached", false)):
+		var promo: Dictionary = page.receipt.get("promotion", {}) if page.receipt.get("promotion") is Dictionary else {}
+		if bool(page.receipt.get("settled", false)) and (
+				bool(page.receipt.get("wage", {}).get("goal_reached", false))
+				or bool(page.receipt.get("new_record", false))
+				or bool(promo.get("promoted", false))):
 			celebrate_id = str(page.receipt.get("shift_id", ""))
 		catalog.release("result.")
 		if not celebrate_id.is_empty():
@@ -372,6 +474,8 @@ func _return_to_parent() -> void:
 			page.on_resume_from_child()
 	else:
 		_unlock()
+		if api.is_remote():
+			_refresh_lobby_remote()
 
 
 func _swap_page(id: String) -> void:
@@ -387,8 +491,55 @@ func _swap_page(id: String) -> void:
 	$Stage.move_child(modal, -1)
 
 
-func _launch_gameplay() -> void:
+func _launch_gameplay(started_shift: Dictionary = {}) -> void:
 	var player := AppState.player
+	if not started_shift.is_empty():
+		var s_dto: Dictionary = started_shift.get("shift", {})
+		var cfg: Dictionary = started_shift.get("config", {})
+		var lim: Dictionary = s_dto.get("limits", {})
+		var cp: Dictionary = started_shift.get("checkpoint", s_dto.get("checkpoint", {}))
+		var srv_mode := str(s_dto.get("mode", cfg.get("mode", "integrated")))
+		var mode_key := "sort_only" if srv_mode == "sorting_only" else ("outbound_only" if srv_mode == "outbound_only" else "integrated")
+		var target := int(lim.get("goal", cfg.get("goal", 80)))
+		var pt: Dictionary = s_dto.get("phase_targets", cfg.get("phase_targets", {}))
+		var sort_goal := int(pt.get("sorting", target if mode_key == "sort_only" else maxi(20, target / 2)))
+		var total_time_ms := int(lim.get("total_time_ms", cfg.get("total_time_ms", 120000)))
+		var hp_u := int(s_dto.get("initial_hp_u", cp.get("health_u", player.get("health_u", 750000))))
+		var hp_disc := int(lim.get("hp_discount_pct", cfg.get("hp_discount_pct", 0)))
+		var b_lim := int(lim.get("bundle_limit", cfg.get("bundle_limit", 6)))
+		var boards: Array = []
+		if s_dto.get("sorting_boards") is Array and not s_dto.sorting_boards.is_empty():
+			boards = s_dto.sorting_boards
+		elif cp.get("board") is Array and not cp.board.is_empty():
+			boards = [cp.board]
+		var shift_cfg := {
+			"shift_id": str(started_shift.get("shift_id", s_dto.get("shift_id", ""))),
+			"mode": mode_key,
+			"level": int(player.get("level", 1)),
+			"target": target,
+			"sort_goal": sort_goal,
+			"duration": int(round(float(total_time_ms) / 1000.0)),
+			"total_time_ms": total_time_ms,
+			"health_u": hp_u,
+			"health_pct": Rules.hp_display_pct(hp_u),
+			"stamina_reduction": hp_disc,
+			"capacity_bonus": maxi(0, b_lim - 6),
+			"alcohol_risk": bool(s_dto.get("alcohol_active", cp.get("alcohol_active", false))),
+			"first_shift": mode_key == "sort_only",
+			"seed": int(s_dto.get("seed", cfg.get("seed", 0))),
+			"sorting_boards": boards,
+			"outbound_plan": s_dto.get("outbound_plan", []) if s_dto.get("outbound_plan") is Array else [],
+			"belt_config": s_dto.get("belt", {}) if s_dto.get("belt") is Dictionary else {},
+			"drop_timing": s_dto.get("drop_timing", {}) if s_dto.get("drop_timing") is Dictionary else {},
+			"stamina_cost": s_dto.get("stamina_cost", {}) if s_dto.get("stamina_cost") is Dictionary else {},
+			"accepted_seq": int(s_dto.get("accepted_seq", 0)),
+		}
+		if mode_key == "outbound_only":
+			shift_cfg["from_brief"] = true
+			_open_outbound(shift_cfg)
+		else:
+			_open_sorting(shift_cfg)
+		return
 	var sp := Data.shift_plan(player)
 	var eq_ids: Array = player.get("equipped_ids", ["G00"])
 	var stage := int(sp.get("stage", 3))
@@ -398,6 +549,7 @@ func _launch_gameplay() -> void:
 	var mode_key := "sort_only" if stage == 1 else ("outbound_only" if stage == 2 else "integrated")
 	var server_mode := "sorting_only" if stage == 1 else mode_key
 	var shift_plan_data: Dictionary = api.prepare_shift_plan(server_mode, total_dur * 1000) if api.has_method("prepare_shift_plan") else {}
+	var init_hp_u := int(player.get("health_u", int(player.get("health_pct", 75)) * 10000))
 	var shift_cfg := {
 		"shift_id": "shift_%d" % Time.get_ticks_msec(),
 		"mode": mode_key,
@@ -405,7 +557,9 @@ func _launch_gameplay() -> void:
 		"target": target,
 		"sort_goal": target if stage == 1 else maxi(20, target / 2),
 		"duration": total_dur,
-		"health_pct": int(player.get("health_pct", 75)),
+		"total_time_ms": total_dur * 1000,
+		"health_u": init_hp_u,
+		"health_pct": Rules.hp_display_pct(init_hp_u),
 		"stamina_reduction": Gear.stamina_bonus(eq_ids),
 		"capacity_bonus": Gear.capacity_bonus(eq_ids),
 		"alcohol_risk": bool(player.get("alcohol_risk", false)),
@@ -679,23 +833,20 @@ func _handoff_to_outbound(cfg: Dictionary) -> void:
 
 
 func _on_shift_finished(summary: Dictionary) -> void:
-	var res := api.settle_shift(summary)
-	if res.has("player"):
+	if _settling:
+		return
+	_settling = true
+	var res: Dictionary = await api.settle_shift_async(summary)
+	_settling = false
+	if not is_inside_tree():
+		return
+	if res.has("player") and res.player is Dictionary and not res.player.is_empty():
 		AppState.apply_player(res.player)
 	if bool(summary.get("gave_up", false)):
-		_return_to_parent()
-		return
-	if page:
-		_dispose_page(page)
-	var rc := PAGES["result"].instantiate()
-	rc.api = api
-	rc.catalog = catalog
-	rc.configure(res)
-	rc.closed.connect(_return_to_parent)
-	rc.requested.connect(_route)
-	page = rc
-	$Stage.add_child(page)
-	$Stage.move_child(modal, -1)
+		if bool(res.get("settled", true)):
+			_return_to_parent()
+			return
+	_open_result_page(res)
 
 
 func _sound() -> void:

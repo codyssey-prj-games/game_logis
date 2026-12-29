@@ -53,6 +53,7 @@ var _progress: Dictionary = {}
 var _growth_payload: Dictionary = {}
 var _branch_map: Dictionary = {}
 var _tall_phone := false
+var _growth_req := 0
 
 
 func build() -> void:
@@ -63,6 +64,20 @@ func build() -> void:
 	get_viewport().size_changed.connect(_on_viewport_resized)
 	_apply_responsive_layout()
 	_apply_chrome()
+	refresh(true)
+	if api and api.is_remote():
+		_load_remote_growth()
+
+
+func _load_remote_growth() -> void:
+	_growth_req += 1
+	var token := _growth_req
+	var data: Dictionary = await api.fetch_growth_async()
+	if not is_inside_tree() or token != _growth_req or data.has("error"):
+		return
+	_growth_payload = data
+	if data.has("player") and data.player is Dictionary and not data.player.is_empty():
+		AppState.apply_player(data.player)
 	refresh(true)
 
 
@@ -275,7 +290,8 @@ func _draw_lines() -> void:
 func refresh(reset_selection := true) -> void:
 	var player := AppState.player
 	var lv := clampi(int(player.get("level", 1)), 1, 6)
-	_growth_payload = api.growth_data() if api and api.has_method("growth_data") else {}
+	if not (api and api.is_remote()):
+		_growth_payload = api.growth_data() if api and api.has_method("growth_data") else {}
 	_branch_map.clear()
 	_progress = {
 		"stamina": 0, "income": 0, "speed": 0, "accuracy": 0,

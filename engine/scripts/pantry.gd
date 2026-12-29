@@ -1,5 +1,6 @@
 extends "res://ui/page.gd"
 
+const Dto := preload("res://scripts/api_dto.gd")
 const FILTERS := [
 	{"id": "all", "label": "전체"},
 	{"id": "basic", "label": "기본"},
@@ -30,6 +31,8 @@ var _card_h := 300.0
 var _row_stride := 312.0
 var _tall_phone := false
 var _wide_tablet := false
+var _remote_pantry: Dictionary = {}
+var _pantry_req := 0
 
 
 func build() -> void:
@@ -45,11 +48,51 @@ func build() -> void:
 	stock.size_flags_horizontal = SIZE_EXPAND_FILL
 	$Stock.add_child(stock)
 	_build_filter_bar()
-	api.refresh_rest_day()
-	AppState.apply_player(api.profile)
-	_apply_responsive_layout()
+	if api and api.is_remote():
+		_apply_responsive_layout()
+		_rebuild_cards()
+		refresh()
+		_load_remote_pantry()
+	else:
+		api.refresh_rest_day()
+		AppState.apply_player(api.profile)
+		_apply_responsive_layout()
+		_rebuild_cards()
+		refresh()
+
+
+func _load_remote_pantry() -> void:
+	_pantry_req += 1
+	var token := _pantry_req
+	var data: Dictionary = await api.fetch_pantry_async()
+	if not is_inside_tree() or token != _pantry_req:
+		return
+	if data.has("error"):
+		_show_status(str(data.get("message", "탕비실 정보를 불러오지 못했어요.")))
+		return
+	_remote_pantry = data
+	if data.has("player") and data.player is Dictionary and not data.player.is_empty():
+		AppState.apply_player(data.player)
 	_rebuild_cards()
 	refresh()
+
+
+func _product_catalog() -> Dictionary:
+	if _remote_pantry.has("products") and _remote_pantry.products is Dictionary and not _remote_pantry.products.is_empty():
+		return _remote_pantry.products
+	return Data.PRODUCTS
+
+
+func _product_icon(id: String, product: Dictionary) -> Texture2D:
+	if not catalog:
+		return null
+	var icon_id := str(product.get("icon", ""))
+	if not icon_id.is_empty():
+		var tex: Texture2D = catalog.texture(icon_id)
+		if tex:
+			return tex
+	var fallback_id := str(Data.PRODUCTS.get(id, {}).get("icon", ""))
+	return catalog.texture(fallback_id) if not fallback_id.is_empty() else null
 
 
 func _on_viewport_resized() -> void:
@@ -298,9 +341,10 @@ func _rebuild_cards() -> void:
 	var cols := 3 if _wide_tablet else 2
 	var col_gap := 10.0 if cols == 3 else 12.0
 	var card_w := floorf((scroll_inner_w - col_gap * float(cols - 1)) / float(cols))
+	var products_dict := _product_catalog()
 	var visible_ids: Array[String] = []
-	for pid: String in Data.PRODUCTS:
-		if _matches_filter(Data.PRODUCTS[pid]):
+	for pid: String in products_dict:
+		if _matches_filter(products_dict[pid]):
 			visible_ids.append(pid)
 	var rows := ceili(float(visible_ids.size()) / float(cols))
 	stock.custom_minimum_size = Vector2(scroll_inner_w, rows * _row_stride + 14.0)
@@ -320,7 +364,7 @@ func _rebuild_cards() -> void:
 	var price_w := card_w - 30.0
 	var i := 0
 	for id: String in visible_ids:
-		var product: Dictionary = Data.PRODUCTS[id]
+		var product: Dictionary = products_dict[id]
 		var col := i % cols
 		var row := i / cols
 		var card := Button.new()
@@ -332,8 +376,7 @@ func _rebuild_cards() -> void:
 		card.button_up.connect(card.queue_redraw)
 		put(stock, card, id, Rect2(4.0 + col * (card_w + col_gap), 4.0 + row * _row_stride, card_w, _card_h))
 		product_cards[id] = card
-		var icon_id: String = product.get("icon", "")
-		var icon_tex: Texture2D = catalog.texture(icon_id) if catalog and not icon_id.is_empty() else null
+		var icon_tex: Texture2D = _product_icon(id, product)
 		if icon_tex:
 			var icon := TextureRect.new()
 			icon.texture = icon_tex
@@ -599,6 +642,8 @@ func _draw_price_box(price_box: Panel) -> void:
 func refresh() -> void:
 	var player := AppState.player
 	var hp: int = int(player.health_pct)
+	var hp_u: int = int(player.get("health_u", hp * 10000))
+	var under_water_cap := hp_u < Rules.MIN_WORK_HP_U
 	var balance: int = int(player.balance_krw)
 	var rests: int = int(player.rests)
 	var alcohol_active: bool = bool(player.get("alcohol_risk", false))
@@ -609,22 +654,29 @@ func refresh() -> void:
 	else:
 		Style.meter($Battery, Rules.battery_color(hp))
 	$Balance.text = Rules.won(balance)
-	$Rest.disabled = hp >= 100 or rests >= 5
-	if hp >= 100:
+	var ad_rest_on := Dto.ad_rest_enabled(AppState.features)
+	var r_info: Dictionary = _remote_pantry.get("rest", {}) if _remote_pantry.get("rest") is Dictionary else {}
+	var rest_rem := int(r_info.get("remaining", maxi(0, 5 - rests)))
+	var rest_avail := bool(r_info.get("available", hp_u < Rules.MAX_HP_U and rest_rem > 0)) if not r_info.is_empty() else (hp_u < Rules.MAX_HP_U and rest_rem > 0)
+	$Rest.disabled = (not ad_rest_on) or (not rest_avail) or hp_u >= Rules.MAX_HP_U or rest_rem <= 0
+	if not ad_rest_on:
+		$Rest.text = "휴식 (AD) · 준비 중"
+	elif hp_u >= Rules.MAX_HP_U:
 		$Rest.text = "휴식 (AD) · 체력 가득"
-	elif rests >= 5:
+	elif rest_rem <= 0:
 		$Rest.text = "오늘 휴식 완료 (5/5)"
 	else:
-		$Rest.text = "휴식 (AD) · 체력 회복 (남은 %d/5)" % (5 - rests)
+		$Rest.text = "휴식 (AD) · 체력 회복 (남은 %d/5)" % rest_rem
 	_fit_rest_font()
 	$AlcoholBanner.hide()
 	if _alc_header_chip:
 		_alc_header_chip.visible = alcohol_active
 	$Stock.position.y = _glass_y
 	$Stock.size.y = _glass_h
+	var products_dict := _product_catalog()
 	for id: String in product_cards:
 		var card: Button = product_cards[id]
-		var product: Dictionary = Data.PRODUCTS[id]
+		var product: Dictionary = products_dict.get(id, Data.PRODUCTS.get(id, {}))
 		var is_water: bool = bool(product.get("water", false))
 		var is_alcohol: bool = product.group == "술"
 		var rec_lbl: Label = card.get_node("Recovery")
@@ -636,13 +688,13 @@ func refresh() -> void:
 		var price_text := ""
 		var price_color := Color("6e6257")
 		if is_water:
-			var wstate: Dictionary = api.water_state() if api and api.has_method("water_state") else {"remaining": 3, "max_count": 3, "next_gain_pct": 10.0, "emergency_available": false}
+			var wstate: Dictionary = _remote_pantry.get("water", api.water_state() if api and api.has_method("water_state") else {"remaining": 3, "max_count": 3, "next_gain_pct": 10.0, "emergency_available": false})
 			var rem: int = int(wstate.get("remaining", 3))
 			var em_ok: bool = bool(wstate.get("emergency_available", false))
 			var step_pct: float = float(wstate.get("next_gain_pct", 10.0))
 			var wbadge: Control = card.get_node_or_null("WaterBadge")
 			var wlbl: Label = wbadge.get_node_or_null("BadgeText") if wbadge else null
-			if hp < 30 and rem > 0:
+			if under_water_cap and rem > 0:
 				disabled = false
 				var step_str := ("%d" % int(round(step_pct))) if is_equal_approx(step_pct, round(step_pct)) else ("%.1f" % step_pct)
 				rec_lbl.text = "체력 +%s%% (30%%까지)" % step_str
@@ -653,7 +705,7 @@ func refresh() -> void:
 					wbadge.modulate = Color.WHITE
 				if wlbl:
 					wlbl.text = "남은 %d/3" % rem
-			elif hp < 30 and em_ok:
+			elif under_water_cap and em_ok:
 				disabled = false
 				rec_lbl.text = "비상 급수 · 30%까지"
 				price_tex_id = "pantry.buy_price_default"
@@ -663,7 +715,7 @@ func refresh() -> void:
 					wbadge.modulate = Color.WHITE
 				if wlbl:
 					wlbl.text = "비상 급수"
-			elif hp < 30:
+			elif under_water_cap:
 				rec_lbl.text = "오늘 무료 물 소진 (0/3)"
 				price_text = "오늘 소진"
 				if wbadge:
@@ -677,7 +729,7 @@ func refresh() -> void:
 					wbadge.modulate = Color(1, 1, 1, 0.72)
 				if wlbl:
 					wlbl.text = ("남은 %d/3" % rem) if rem > 0 else "소진 (0/3)"
-		elif hp >= 100:
+		elif hp_u >= Rules.MAX_HP_U:
 			rec_lbl.text = "체력 가득"
 			price_text = "체력 100%"
 		elif product.price == null:
@@ -739,8 +791,9 @@ func _show_recovery_toast(msg: String, is_alcohol := false, product_id := "") ->
 	$Toast.pivot_offset_ratio = Vector2(0.5, 0.5)
 	var icon_node: TextureRect = $Toast.get_node_or_null("ToastIcon")
 	var prod_tex: Texture2D = null
-	if not product_id.is_empty() and catalog and Data.PRODUCTS.has(product_id):
-		prod_tex = catalog.texture(str(Data.PRODUCTS[product_id].get("icon", "")))
+	var products_dict := _product_catalog()
+	if not product_id.is_empty() and products_dict.has(product_id):
+		prod_tex = _product_icon(product_id, products_dict[product_id])
 	var txt_left := 16.0
 	if prod_tex:
 		if icon_node == null:
@@ -791,7 +844,8 @@ func _show_status(msg: String) -> void:
 func _on_product_pressed(id: String) -> void:
 	if busy or popup or product_cards[id].disabled:
 		return
-	if Data.PRODUCTS[id].group == "술":
+	var prod: Dictionary = _product_catalog().get(id, Data.PRODUCTS.get(id, {}))
+	if str(prod.get("group", "")) == "술":
 		AppState.play_sfx("S03")
 		_open_alcohol_warning(id)
 		return
@@ -822,7 +876,7 @@ func _open_popup_shell(card_size: Vector2, panel_tex_id := "") -> Panel:
 
 
 func _open_alcohol_warning(id: String) -> void:
-	var product: Dictionary = Data.PRODUCTS[id]
+	var product: Dictionary = _product_catalog().get(id, Data.PRODUCTS.get(id, {}))
 	var cost: int = int(product.price)
 	var hp: int = int(AppState.player.health_pct)
 	var balance: int = int(AppState.player.balance_krw)
@@ -832,7 +886,7 @@ func _open_alcohol_warning(id: String) -> void:
 	var cw := 672.0 if big else 560.0
 	var ch := 572.0 if big else 480.0
 	var card := _open_popup_shell(Vector2(cw, ch), "pantry.alcohol_panel")
-	var icon_tex: Texture2D = catalog.texture(product.get("icon", "")) if catalog else null
+	var icon_tex: Texture2D = _product_icon(id, product)
 	if icon_tex:
 		var icon := TextureRect.new()
 		icon.texture = icon_tex
@@ -919,28 +973,38 @@ func _execute_purchase(id: String) -> void:
 	freeze_input(true)
 	_show_status("구매 확인 중…")
 	var key := _key()
-	var response: Dictionary = api.purchase(id, key)
-	await get_tree().create_timer(0.5).timeout
+	var response: Dictionary = await api.purchase_snack_async(id, key)
 	if not is_inside_tree():
 		return
+	if not api.is_remote():
+		await get_tree().create_timer(0.5).timeout
+		if not is_inside_tree():
+			return
 	if response.has("pending"):
 		_show_status("같은 거래의 결과를 확인하고 있어요.")
 		await get_tree().create_timer(0.65).timeout
 		if not is_inside_tree():
 			return
-		response = api.transaction(key)
-	if response.has("error"):
+		var op_key := str(response.get("key", key))
+		response = await api.query_operation_async(op_key)
+		if not is_inside_tree():
+			return
+	if response.has("error") or response.has("pending"):
 		busy = false
 		freeze_input(false)
 		AppState.play_sfx("S18")
-		if str(response.error) == "water_limit":
+		var err_code := str(response.get("error", "TIMEOUT"))
+		if err_code in ["water_limit", "WATER_LIMIT"]:
 			_show_status("오늘 무료 물 횟수를 모두 사용했어요.")
 			refresh()
 			return
+		var err_msg := str(response.get("message", Dto.error_message(err_code))) if api.is_remote() else "간식을 구매하지 못했어요."
 		_show_status("구매 실패 · 잔고와 체력이 유지됩니다.")
-		offer("구매 실패", "간식을 구매하지 못했어요.", {"다시 시도": _execute_purchase.bind(id), "취소": Callable()})
+		offer("구매 실패", err_msg, {"다시 시도": _execute_purchase.bind(id), "취소": Callable()})
+		if api.is_remote() and err_code == "REVISION_CONFLICT":
+			_load_remote_pantry()
 		return
-	var before: int = int(response.before)
+	var before: int = int(response.get("before", AppState.player.health_pct))
 	var after: int = int(response.player.health_pct)
 	var gain: int = after - before
 	var is_alcohol: bool = bool(response.get("alcohol", false))
@@ -948,7 +1012,7 @@ func _execute_purchase(id: String) -> void:
 	refresh()
 	_show_status("")
 	_play_drop(id)
-	var prod: Dictionary = Data.PRODUCTS.get(id, {})
+	var prod: Dictionary = _product_catalog().get(id, Data.PRODUCTS.get(id, {}))
 	var pname: String = str(prod.get("name", "간식"))
 	var spent: int = int(response.get("spent", prod.get("price", 0)))
 	var after_bal: int = int(response.player.get("balance_krw", 0))
@@ -964,13 +1028,15 @@ func _execute_purchase(id: String) -> void:
 	AppState.play_sfx("S29")
 	busy = false
 	freeze_input(false)
+	if api.is_remote():
+		_load_remote_pantry()
 
 
 func _play_drop(id: String) -> void:
 	drop_token += 1
 	var token := drop_token
-	var product: Dictionary = Data.PRODUCTS.get(id, {})
-	var tex: Texture2D = catalog.texture(product.get("icon", "")) if catalog else null
+	var product: Dictionary = _product_catalog().get(id, Data.PRODUCTS.get(id, {}))
+	var tex: Texture2D = _product_icon(id, product)
 	if not tex:
 		return
 	$Drop.texture = tex
@@ -1055,6 +1121,9 @@ func _rest_options() -> void:
 
 
 func _simulate(amount: int) -> void:
+	if api and api.is_remote():
+		_finish_rest(amount, "success")
+		return
 	offer("모의 광고", "테스트할 결과를 선택해 주세요.",
 			{"시청 완료": _finish_rest.bind(amount, "success"), "광고 실패": _finish_rest.bind(amount, "failure"),
 			"중단": _finish_rest.bind(amount, "cancel")})
@@ -1064,24 +1133,32 @@ func _finish_rest(amount: int, outcome: String) -> void:
 	busy = true
 	freeze_input(true)
 	_show_status("휴식 결과 확인 중…")
-	await get_tree().create_timer(0.5).timeout
+	if not api.is_remote():
+		await get_tree().create_timer(0.5).timeout
+		if not is_inside_tree():
+			return
+	var response: Dictionary = await api.rest_async(amount, outcome, _key())
 	if not is_inside_tree():
 		return
-	var response: Dictionary = api.rest(amount, outcome, _key())
 	busy = false
 	freeze_input(false)
 	if response.has("error"):
 		AppState.play_sfx("S18")
-		_show_status("광고 중단 · 회복 없음" if outcome == "cancel" else "휴식 실패 · 회복 없음")
+		if api.is_remote():
+			_show_status(str(response.get("message", Dto.error_message(str(response.error)))))
+		else:
+			_show_status("광고 중단 · 회복 없음" if outcome == "cancel" else "휴식 실패 · 회복 없음")
 		return
-	var before: int = int(response.before)
+	var before: int = int(response.get("before", AppState.player.health_pct))
 	var after: int = int(response.player.health_pct)
 	AppState.apply_player(response.player)
 	AppState.play_sfx("S29")
 	refresh()
 	_show_recovery_toast("⚡ 휴식 완료 · 체력 %d%% → %d%% (+%d%%)" % [before, after, after - before], false)
+	if api.is_remote():
+		_load_remote_pantry()
 
 
 func _key() -> String:
 	serial += 1
-	return "%d-%d" % [get_instance_id(), serial]
+	return Dto.uuid_v4()

@@ -186,7 +186,7 @@ func open(mode: String, title: String, body: String, action: String, tag := "물
 	$Heading.text = title
 	$Input.visible = mode in ["name","rename"]
 	$Cancel.visible = mode in ["rename","recover","delete_confirm"]
-	$Confirm.visible = mode != "settings" or OS.is_debug_build()
+	$Confirm.visible = mode != "settings" or (OS.is_debug_build() and not action.is_empty())
 	$Confirm.add_theme_font_size_override("font_size", 22 if mode == "settings" else (26 if $Cancel.visible else 34))
 	$Message.visible = mode != "settings"
 	$Message.text = body
@@ -409,8 +409,10 @@ func _layout() -> void:
 			$Card.add_theme_stylebox_override("panel", UiStyle.panel(UiStyle.CREAM, 32, 8, 12))
 		var show_vib := OS.has_feature("mobile") or OS.is_debug_build()
 		var show_google := bool(AppState.features.get("google_login", true))
+		var show_dev_btn: bool = bool($Confirm.visible)
 		var card_w := 676.0 if tall else 604.0
-		var card_h := (764.0 if tall else 690.0) if show_google else (696.0 if tall else 626.0)
+		var base_h := (764.0 if tall else 690.0) if show_google else (696.0 if tall else 626.0)
+		var card_h := base_h if show_dev_btn else (base_h - (84.0 if tall else 74.0))
 		var card_x := (720.0 - card_w) * 0.5
 		var card_y := 640.0 - card_h * 0.5
 		UiStyle.place($Card, card_x, card_y, card_w, card_h)

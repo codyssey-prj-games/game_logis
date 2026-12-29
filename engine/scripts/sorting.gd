@@ -77,6 +77,21 @@ var _drop_return_ms := ShiftRules.DROP_RETURN_MS
 var _drop_per_item_ms := ShiftRules.DROP_PER_ITEM_MS
 var _first40_ms := 0
 var _first40_hp := 0.0
+var _first40_hp_u := 0
+var _health_u := 750000
+var _start_health_u := 750000
+var _used_health_u := 0
+var _total_time_ms := 30000
+var _elapsed_ms := 0
+var _last_event_ms := 0
+var _pause_elapsed_ms := 0
+var _seq := 0
+var _wave_drops := 0
+var _unflushed_events := 0
+var _last_flush_ticks := 0
+var _stamina_base_u := 2000
+var _stamina_item_u := 500
+var _stamina_mistake_u := 5000
 var _events: Array = []
 
 # UI Nodes
@@ -208,9 +223,24 @@ func _init_state() -> void:
 	_mode = str(plan.get("mode", "sort_only"))
 	_target = maxi(1, int(plan.get("target", 20)))
 	_sort_goal = maxi(1, int(plan.get("sort_goal", _target)))
-	_time_left = maxf(5.0, float(plan.get("duration", 30.0)))
-	_start_health = clampf(float(plan.get("health_pct", AppState.player.get("health_pct", 75))), 0.0, 100.0)
+	_total_time_ms = int(plan.get("total_time_ms", int(round(maxf(5.0, float(plan.get("duration", 30.0))) * 1000.0))))
+	_time_left = float(_total_time_ms) / 1000.0
+	if plan.has("health_u"):
+		_start_health_u = clampi(int(plan.health_u), 0, Rules.MAX_HP_U)
+	elif AppState.player.has("health_u") and not plan.has("health_pct"):
+		_start_health_u = clampi(int(AppState.player.health_u), 0, Rules.MAX_HP_U)
+	else:
+		_start_health_u = clampi(int(round(float(plan.get("health_pct", AppState.player.get("health_pct", 75))) * 10000.0)), 0, Rules.MAX_HP_U)
+	_health_u = _start_health_u
+	_start_health = float(_start_health_u) / 10000.0
 	_health_pct = _start_health
+	_used_health_u = 0
+	_used_health = 0.0
+	var scost: Dictionary = plan.get("stamina_cost", {})
+	if not scost.is_empty():
+		_stamina_base_u = int(scost.get("sorting_base_u", 2000))
+		_stamina_item_u = int(scost.get("sorting_item_u", 500))
+		_stamina_mistake_u = int(scost.get("mistake_u", 5000))
 	_stamina_reduction = int(plan.get("stamina_reduction", 0))
 	_max_bundle_cap = clampi(6 + int(plan.get("capacity_bonus", 0)), 6, 12)
 	_alcohol_risk = bool(plan.get("alcohol_risk", false))
@@ -226,6 +256,14 @@ func _init_state() -> void:
 	_drop_ready_ms = 0
 	_first40_ms = 0
 	_first40_hp = 0.0
+	_first40_hp_u = 0
+	_elapsed_ms = 0
+	_last_event_ms = 0
+	_pause_elapsed_ms = 0
+	_seq = int(plan.get("accepted_seq", 0))
+	_wave_drops = 0
+	_unflushed_events = 0
+	_last_flush_ticks = Time.get_ticks_msec()
 	_events.clear()
 
 
@@ -480,6 +518,7 @@ func _build_layout() -> void:
 func _spawn_wave(first_wave: bool) -> void:
 	_grid.clear()
 	_cell_rects.clear()
+	_wave_drops = 0
 	var inner_w := _table_rect.size.x - 104.0
 	var inner_h := _table_rect.size.y - 104.0
 	var cell := floorf(minf(inner_w / float(_cols), inner_h / float(_rows)))
@@ -659,14 +698,17 @@ func _process(delta: float) -> void:
 	if _paused or _finished or _in_handoff or _restock_hold:
 		return
 	_elapsed += delta
-	_time_left = maxf(0.0, _time_left - delta)
+	_elapsed_ms = mini(_total_time_ms, int(round(_elapsed * 1000.0)))
+	_time_left = maxf(0.0, float(_total_time_ms - _elapsed_ms) / 1000.0)
 	_refresh_timer_only()
 	if _guide_wrap.visible and _guide_hand and _cell_rects.size() >= 3:
 		var p0: Vector2 = _cell_rects[0].get_center()
 		var p2: Vector2 = _cell_rects[2].get_center()
 		var u := fmod(_elapsed * 0.7, 1.0)
 		_guide_hand.position = p0.lerp(p2, u) + Vector2(-10, 8)
-	if _time_left <= 0.0:
+	if _unflushed_events > 0 and (Time.get_ticks_msec() - _last_flush_ticks >= 10000 or _unflushed_events >= 20):
+		_flush_checkpoints()
+	if _elapsed_ms >= _total_time_ms:
 		_finish_shift("time_up", false)
 
 
@@ -804,7 +846,7 @@ func _end_drag(pos: Vector2) -> void:
 			_set_guide("default", "트럭까지 이어서 놓으세요!")
 		_render_grid()
 		return
-	var elapsed_ms := int(round(_elapsed * 1000.0))
+	var elapsed_ms := clampi(maxi(_elapsed_ms, _last_event_ms), 0, maxi(0, _total_time_ms - 1))
 	if elapsed_ms < _drop_ready_ms + _drop_per_item_ms * picked.size():
 		_render_grid()
 		return
@@ -817,8 +859,7 @@ func _end_drag(pos: Vector2) -> void:
 			item_ids.append(str(it.get("id", "")))
 		path_pts.append([idx % _cols, idx / _cols])
 	var target_cat: String = CAT_KEYS[truck_idx]
-	_events.append({
-		"seq": _events.size() + 1,
+	_record_event({
 		"elapsed_ms": elapsed_ms,
 		"type": "sorting_drop",
 		"item_ids": item_ids,
@@ -830,6 +871,26 @@ func _end_drag(pos: Vector2) -> void:
 	else:
 		_apply_wrong_drop(truck_idx)
 	_render_grid()
+
+
+func _record_event(ev: Dictionary) -> void:
+	_seq += 1
+	var rec := ev.duplicate(true)
+	rec["seq"] = _seq
+	_last_event_ms = maxi(_last_event_ms, int(rec.get("elapsed_ms", 0)))
+	_events.append(rec)
+	_unflushed_events += 1
+	if api and api.has_method("record_shift_event"):
+		api.record_shift_event(_shift_id, rec)
+
+
+func _flush_checkpoints() -> void:
+	_unflushed_events = 0
+	_last_flush_ticks = Time.get_ticks_msec()
+	if api and api.has_method("flush_shift_checkpoints"):
+		api.flush_shift_checkpoints(_shift_id, {
+			"phase": "sorting", "health_u": _health_u, "delivered": _delivered, "misses": _wrong_count,
+		})
 
 
 func _apply_correct_drop(truck_idx: int, picked: Array[int]) -> void:
@@ -844,17 +905,21 @@ func _apply_correct_drop(truck_idx: int, picked: Array[int]) -> void:
 		_grid[idx] = null
 	ShiftRules.apply_column_gravity(_grid, _cols, _rows)
 	_delivered += cnt
+	_wave_drops += 1
 	_gold_count += gold_in_bundle
 	if cnt >= 4:
 		_bundle4_count += 1
 	_max_bundle = maxi(_max_bundle, cnt)
 
-	var cost := ShiftRules.carry_stamina_cost(cnt, _stamina_reduction)
-	var next_hp := ShiftRules.apply_stamina_delta(_health_pct, cost)
-	_used_health += (_health_pct - next_hp)
-	_health_pct = next_hp
+	var cost_u := ShiftRules.carry_stamina_cost_u(cnt, _stamina_reduction, _stamina_base_u, _stamina_item_u)
+	var next_hp_u := ShiftRules.apply_stamina_delta_u(_health_u, cost_u)
+	_used_health_u += (_health_u - next_hp_u)
+	_health_u = next_hp_u
+	_health_pct = float(_health_u) / 10000.0
+	_used_health = float(_used_health_u) / 10000.0
 	if _first40_ms == 0 and _delivered >= 40:
-		_first40_ms = int(round(_elapsed * 1000.0))
+		_first40_ms = _last_event_ms
+		_first40_hp_u = _used_health_u
 		_first40_hp = _used_health
 
 	# Load into truck bed & check full (10)
@@ -874,12 +939,15 @@ func _apply_correct_drop(truck_idx: int, picked: Array[int]) -> void:
 		_set_guide("default", "%s +%d 적재 완료! (누적 %d개)" % [CAT_LABELS[CAT_KEYS[truck_idx]], cnt, _delivered])
 
 	_refresh_hud()
-	if _health_pct <= 0.0:
+	if _health_u <= 0:
 		_finish_shift("stamina_zero", false)
 		return
 
 	# Check mode transition / overtime / restock
 	if _mode == "integrated" and _delivered >= _sort_goal:
+		if _wave_drops <= 4:
+			_spawn_overtime_perfect_stamp()
+		_flush_checkpoints()
 		_start_handoff_to_outbound()
 		return
 	var entered_overtime := false
@@ -893,13 +961,14 @@ func _apply_correct_drop(truck_idx: int, picked: Array[int]) -> void:
 		stw.tween_property(_stencil, "modulate:a", 0.35, 0.35)
 		_show_event_banner("sorting.ui_event_banner_overtime", "잔업 1차 시작! (+₩1,500/개)")
 	if _count_remaining_items() == 0:
+		# ENGINE_API_ROLES.md: PERFECT stamp triggers when clearing a 20-item board in <= 4 drops
+		if _wave_drops <= 4:
+			_spawn_overtime_perfect_stamp()
+		_drop_ready_ms = _last_event_ms
 		if entered_overtime:
-			# Already entered overtime round 1 on this wave clear — spawn round 1 without skipping to round 2
 			_trigger_restock_pause(false)
 		elif _overtime:
 			_overtime_round += 1
-			if _overtime_round > 4:
-				_spawn_overtime_perfect_stamp()
 			_show_event_banner("sorting.ui_event_banner_overtime", "잔업 %d차 · 새 더미 입고!" % _overtime_round)
 			_trigger_restock_pause(false)
 		else:
@@ -909,10 +978,12 @@ func _apply_correct_drop(truck_idx: int, picked: Array[int]) -> void:
 
 func _apply_wrong_drop(truck_idx: int) -> void:
 	_wrong_count += 1
-	var cost := ShiftRules.mistake_stamina_cost(_stamina_reduction)
-	var next_hp := ShiftRules.apply_stamina_delta(_health_pct, cost)
-	_used_health += (_health_pct - next_hp)
-	_health_pct = next_hp
+	var cost_u := ShiftRules.mistake_stamina_cost_u(_stamina_reduction, _stamina_mistake_u)
+	var next_hp_u := ShiftRules.apply_stamina_delta_u(_health_u, cost_u)
+	_used_health_u += (_health_u - next_hp_u)
+	_health_u = next_hp_u
+	_health_pct = float(_health_u) / 10000.0
+	_used_health = float(_used_health_u) / 10000.0
 	AppState.play_sfx("S18")
 	_set_guide("error", "오분류! %s 트럭이 아니에요 (-₩2,000)" % CAT_LABELS[CAT_KEYS[truck_idx]])
 	if truck_idx >= 0 and truck_idx < _truck_nodes.size():
@@ -1149,10 +1220,16 @@ func _start_handoff_to_outbound() -> void:
 		"from_handoff": true,
 		"target": _target,
 		"duration": _time_left,
+		"total_time_ms": _total_time_ms,
+		"elapsed_ms": _last_event_ms,
 		"health_pct": _health_pct,
+		"health_u": _health_u,
 		"start_health": _start_health,
+		"start_health_u": _start_health_u,
 		"used_health": _used_health,
+		"used_health_u": _used_health_u,
 		"stamina_reduction": _stamina_reduction,
+		"stamina_cost": plan.get("stamina_cost", {}),
 		"alcohol_risk": _alcohol_risk,
 		"first_shift": _first_shift,
 		"delivered": _delivered,
@@ -1160,9 +1237,11 @@ func _start_handoff_to_outbound() -> void:
 		"gold_count": _gold_count,
 		"wrong_count": _wrong_count,
 		"max_bundle": _max_bundle,
-		"elapsed": _elapsed,
+		"elapsed": float(_last_event_ms) / 1000.0,
 		"first40_ms": _first40_ms,
 		"first40_hp": _first40_hp,
+		"first40_hp_u": _first40_hp_u,
+		"seq": _seq,
 		"seed": _seed,
 		"outbound_plan": plan.get("outbound_plan", []),
 		"belt_config": plan.get("belt_config", {}),
@@ -1175,9 +1254,9 @@ func _refresh_hud() -> void:
 	var ratio := clampf(float(_delivered) / maxf(1.0, float(_sort_goal)), 0.0, 1.0)
 	_prog_fill.size.x = 408.0 * ratio
 	_prog_fill.texture = catalog.texture("sorting.ui_sort_progress_fill_overtime" if _overtime else "sorting.ui_sort_progress_fill_normal") if catalog else null
-	var hp_i := clampi(int(round(_health_pct)), 0, 100)
+	var hp_i := Rules.hp_display_pct(_health_u)
 	_hp_lbl.text = "%d%%" % hp_i
-	_hp_fill.size.x = 322.0 * clampf(_health_pct / 100.0, 0.0, 1.0)
+	_hp_fill.size.x = 322.0 * clampf(float(_health_u) / float(Rules.MAX_HP_U), 0.0, 1.0)
 	var hp_tex_id := "outbound.ui_ingame_hp_fill_critical" if hp_i <= 10 else (
 			"outbound.ui_ingame_hp_fill_normal" if hp_i >= 30 else "outbound.ui_ingame_hp_fill_warning")
 	_hp_fill.texture = catalog.texture(hp_tex_id) if catalog else null
@@ -1213,11 +1292,14 @@ func _open_pause() -> void:
 	if _paused or _finished or _in_handoff:
 		return
 	# DECISIONS.md #4: Deadline takes precedence if pause and time-up collide
-	if _time_left <= 0.0:
+	if _elapsed_ms >= _total_time_ms or _time_left <= 0.0:
 		_finish_shift("time_up", false)
 		return
 	AppState.play_sfx("S03")
 	_paused = true
+	_pause_elapsed_ms = clampi(maxi(_elapsed_ms, _last_event_ms), 0, maxi(0, _total_time_ms - 1))
+	_record_event({"elapsed_ms": _pause_elapsed_ms, "type": "pause"})
+	_flush_checkpoints()
 	_dragging = false
 	_drag_indices.clear()
 	_trail_line.clear_points()
@@ -1230,7 +1312,7 @@ func _open_pause() -> void:
 		"delivered": _delivered,
 		"target": _sort_goal,
 		"time_left": _time_left,
-		"health_pct": _health_pct,
+		"health_pct": float(Rules.hp_display_pct(_health_u)),
 		"overtime": _overtime,
 		"alcohol": _alcohol_risk,
 	})
@@ -1238,7 +1320,8 @@ func _open_pause() -> void:
 
 func _on_pause_resumed() -> void:
 	_paused = false
-	_drop_ready_ms = mini(_drop_ready_ms, int(round(_elapsed * 1000.0)))
+	_record_event({"elapsed_ms": _pause_elapsed_ms, "type": "resume"})
+	_drop_ready_ms = mini(_drop_ready_ms, _pause_elapsed_ms)
 	_hud.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_INHERITED)
 	_hud.set_mouse_behavior_recursive(Control.MOUSE_BEHAVIOR_INHERITED)
 
@@ -1271,12 +1354,17 @@ func _finish_shift(reason: String, gave_up: bool) -> void:
 		"wrong_count": _wrong_count,
 		"max_bundle": _max_bundle,
 		"end_health_pct": _health_pct,
+		"end_health_u": _health_u,
 		"used_health": _used_health,
+		"used_health_u": _used_health_u,
 		"reason": reason,
 		"gave_up": gave_up,
 		"alcohol_consumed": _alcohol_risk,
 		"elapsed_sec": _elapsed,
+		"elapsed_ms": _total_time_ms if reason == "time_up" else _elapsed_ms,
+		"total_time_ms": _total_time_ms,
 		"first40_ms": _first40_ms,
 		"first40_hp": _first40_hp,
+		"first40_hp_u": _first40_hp_u,
 		"events": _events.duplicate(true),
 	})

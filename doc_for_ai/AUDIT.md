@@ -138,3 +138,13 @@
   - `DECISIONS.md` 엔진 요청 9건 반영(`mock_catalog.gd`, `shift_rules.gd`, `mock_api.gd`, `app_state.gd`, `main.gd`, `sorting.gd`, `outbound.gd`, `growth.gd`, `badge.gd`, `locker.gd`, `pantry.gd`, `result.gd`, `modal.gd`): 가속 이벤트·서버 동일 벨트 계산식, `sorting_boards`/`outbound_plan` 직접 재생, 2회차 목표 15개, `1번 도크`/`2번 도크` 명칭, 정지·마감 충돌 시 마감 우선, 물류대통 4갈래 실기록 및 승급 목표(`25·100·300·900·2,500`)·Lv.6 도전, 장비 54종 확정 가격·효과·해금 직급, 간식 20종 5배 가격·v2.11 회복량, 무료 물 3회+비상 급수, Google 계정 연결·불러오기·계정 삭제, 결과 `ranking_status == "held"` 표시 및 광고 보너스(`+₩10,000`, 3/일) 버튼.
 - 검증: `rules.gd` **191/191**, `parse.tscn` **54/54**, `graphics.tscn` 3개 해상도(`630×1400`, `720×1280`, `960×1280`) 전부 **175/175** 통과 및 주요 화면 육안 검수 완료([TEST_REPORT.md](../engine/docs/TEST_REPORT.md)).
 - 남은 항목: 실제 HTTP API 클라이언트(`http_api.gd`) 연결·원격 시험 E2E, Android 내보내기/AdMob·Google SDK 연결(엔진·개발).
+
+## 2026-12-29 · 엔진 PERFECT·`health_u` 정밀도 수정 및 실제 HTTP API 연동 구현
+
+- 근거: [엔진·API 역할 설명서](../api/docs/ENGINE_API_ROLES.md), [엔진 API 연동 가이드](../api/docs/ENGINE_INTEGRATION.md), [API 계약](../api/docs/API_CONTRACT.md), [저장·복구](../api/docs/SAVE_AND_RECOVERY.md).
+- 변경:
+  - **정밀도·규칙 일치**: `sorting.gd` `PERFECT` 스탬프 조건을 20개 판 4회 이하 드롭(`_wave_drops <= 4`)으로 수정. `rules.gd`·`shift_rules.gd`·`sorting.gd`·`outbound.gd`·`mock_api.gd`·`app_state.gd` 전반에 정수 `health_u`(`0..1,000,000`), 내림 표시(`floor`), `300000` 출격 문턱 및 정수 체력 차감 적용.
+  - **HTTP API 클라이언트 & 저널**: `engine/scripts/api_dto.gd`, `engine/scripts/shift_journal.gd`, `engine/scripts/http_api.gd` 신규 구현(`--api=mock|local|remote`, `--api-url=...`, `--invite=...` 런타임 전환; 초대키 미저장; CSPRNG UUID v4 `Idempotency-Key` 및 43자 base64url 게스트 자격증명; `401` 재인증·`429/503` 동일 키 재시도·`/v1/operations/{key}` 복구·48건 체크포인트 배치·`SEQ_CONFLICT` 리베이스·`FINISH_REQUIRED` 폴백·냉기동 복구).
+  - **전 화면 비동기 통합**: `main.gd`, `page.gd`, `modal.gd`, `lobby.gd`, `badge.gd`, `locker.gd`, `brief.gd`, `pantry.gd`, `ranking.gd`, `growth.gd`, `result.gd`를 공통 `*_async` API로 통합(Mock 개발 모드 유지, 원격 모드 개발 토글 숨김, `revision` 역행 차단).
+- 검증: `rules.gd` **216/216**, `parse.tscn` **59/59**, `flow.tscn` **69/69**, `http_api_test.tscn` **34/34**(로컬 모의 서버 전 엔드포인트/오류/복구 + 원격 `logis-api-trial.smong2.workers.dev` TLS `/health`·`/v1/bootstrap` 프로브), `graphics.tscn` 3개 해상도(`630×1400`, `720×1280`, `960×1280`) 전부 **175/175** 통과([TEST_REPORT.md](../engine/docs/TEST_REPORT.md)).
+- 남은 항목: 원격 시험 서버 초대키 기반 실계정 전체 근무 E2E 확인(확인 후 `progress.json` 갱신), 사운드 SFX 연결, Android 내보내기(`export_presets.cfg`/아이콘/APK·AAB)·AdMob/Google SDK 연결.

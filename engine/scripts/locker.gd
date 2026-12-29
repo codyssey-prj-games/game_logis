@@ -1,6 +1,7 @@
 extends "res://ui/page.gd"
 
 const Gear := preload("res://scripts/equipment.gd")
+const Dto := preload("res://scripts/api_dto.gd")
 const TAB_KEYS := {"H": "hat", "F": "face", "G": "glove", "S": "shoe", "T": "tool"}
 const EFFECT_META := [
 	{"key": "time", "title": "시간 연장", "desc": "모자·얼굴 장비 합산 (최대 +12초)"},
@@ -17,6 +18,8 @@ var _content_x := 68.0
 var _content_w := 584.0
 var _scroll_bottom := 1184.0
 var _tall_phone := false
+var _remote_locker: Dictionary = {}
+var _locker_req := 0
 
 
 func build() -> void:
@@ -37,6 +40,35 @@ func build() -> void:
 		if _toast_retry_cb.is_valid():
 			_toast_retry_cb.call())
 	refresh()
+	if api and api.is_remote():
+		_load_remote_locker()
+
+
+func _load_remote_locker() -> void:
+	_locker_req += 1
+	var token := _locker_req
+	var data: Dictionary = await api.fetch_locker_async()
+	if not is_inside_tree() or token != _locker_req:
+		return
+	if data.has("error"):
+		_show_toast(str(data.get("message", "라커 정보를 불러오지 못했어요.")), _load_remote_locker)
+		return
+	_remote_locker = data
+	if data.has("player") and data.player is Dictionary and not data.player.is_empty():
+		AppState.apply_player(data.player)
+	refresh()
+
+
+func _item_price(id: String) -> Variant:
+	if _remote_locker.has("items") and _remote_locker.items is Dictionary and _remote_locker.items.has(id):
+		return _remote_locker.items[id].get("price", null)
+	return Data.gear_price(id)
+
+
+func _item_blocked_reason(id: String) -> String:
+	if _remote_locker.has("items") and _remote_locker.items is Dictionary and _remote_locker.items.has(id):
+		return str(_remote_locker.items[id].get("blocked_reason", ""))
+	return ""
 
 
 func _on_viewport_resized() -> void:
@@ -316,12 +348,19 @@ func refresh() -> void:
 	var player := AppState.player
 	var ids: Array = player.equipped_ids
 	var owned: Array = player.owned_ids
-	var limit := Gear.limit(player.level)
+	var limit := int(_remote_locker.get("slot_limit", Gear.limit(player.level)))
 	$BalancePill/BalanceValue.text = Rules.won(int(player.balance_krw))
 	$Level.text = "Lv.%d" % player.level
 	var next := "최대 한도" if limit == 4 else "다음 확장 Lv.%d" % (limit * 2 - 1)
 	$Slots.text = "남은 칸 %d / %d  ·  %s" % [limit - ids.size(), limit, next]
 	var totals := Gear.summary_totals(ids)
+	if _remote_locker.has("effects") and _remote_locker.effects is Dictionary and not _remote_locker.effects.is_empty():
+		var eff: Dictionary = _remote_locker.effects
+		totals = {
+			"time": int(round(float(eff.get("extra_time_ms", 0)) / 1000.0)),
+			"stamina": int(eff.get("hp_discount_pct", 0)),
+			"capacity": int(eff.get("extra_capacity", 0)),
+		}
 	clear_list($Summary)
 	var sum_h := float($Summary.size.y)
 	var cell_w := (_content_w - 4.0) / 3.0
@@ -450,7 +489,7 @@ func refresh() -> void:
 		var is_owned := owned.has(id)
 		var worn := ids.has(id)
 		var can_replace := worn and category != "G"
-		var price: Variant = Data.gear_price(id)
+		var price: Variant = _item_price(id)
 		var card := Button.new()
 		card.name = id
 		card.text = ""
@@ -533,7 +572,8 @@ func refresh() -> void:
 		var tag_color := INK
 		var tag_tex_id := "locker.effect_tag"
 		var unlock_lv := Data.gear_unlock_level(id)
-		var level_locked := (not is_owned) and (int(player.get("level", 1)) < unlock_lv)
+		var srv_blocked := _item_blocked_reason(id)
+		var level_locked := (not is_owned) and ((int(player.get("level", 1)) < unlock_lv) or srv_blocked == "LOCKED_ITEM")
 		if is_owned:
 			tag_text = Gear.effect_text(id)
 			tag_tex_id = "locker.effect_tag_equipped" if worn else "locker.effect_tag"
@@ -760,7 +800,7 @@ func _info(id: String) -> void:
 	var player := AppState.player
 	var is_owned: bool = player.owned_ids.has(id)
 	var worn: bool = player.equipped_ids.has(id)
-	var price: Variant = Data.gear_price(id)
+	var price: Variant = _item_price(id)
 	var big := _tall_phone
 	var cw := 664.0 if big else 560.0
 	var ch := 564.0 if big else 500.0
@@ -860,14 +900,14 @@ func _info(id: String) -> void:
 
 
 func _open_purchase(id: String) -> void:
-	var price: Variant = Data.gear_price(id)
+	var price: Variant = _item_price(id)
 	if price == null:
 		_info(id)
 		return
 	var cost := int(price)
 	var balance := int(AppState.player.balance_krw)
 	var unlock_lv := Data.gear_unlock_level(id)
-	var level_locked := int(AppState.player.get("level", 1)) < unlock_lv
+	var level_locked := int(AppState.player.get("level", 1)) < unlock_lv or _item_blocked_reason(id) == "LOCKED_ITEM"
 	var affordable := (not level_locked) and (balance >= cost)
 	var big := _tall_phone
 	var cw := 664.0 if big else 580.0
@@ -928,23 +968,30 @@ func _confirm_purchase(id: String) -> void:
 	if busy:
 		return
 	busy = true
-	var res: Dictionary = api.buy_gear(id)
+	var res: Dictionary = await api.buy_gear_async(id)
+	if not is_inside_tree():
+		return
 	busy = false
 	dismiss()
 	if res.has("error"):
 		AppState.play_sfx("S18")
 		_set_save_status("구매 실패", true)
-		if res.error == "save":
+		var err_code := str(res.error)
+		if err_code in ["save", "NETWORK_ERROR", "TIMEOUT", "TEMPORARY_UNAVAILABLE"] or bool(res.get("pending", false)):
 			offer("구매 저장 실패", "장비 구매를 완료하지 못했어요.\n잔고는 차감되지 않았습니다.",
 					{"다시 시도": _confirm_purchase.bind(id), "취소": Callable()})
 		else:
-			_show_toast("구매할 수 없는 장비예요.")
+			_show_toast(str(res.get("message", Dto.error_message(err_code))) if api and api.is_remote() else "구매할 수 없는 장비예요.")
+			if api and api.is_remote() and err_code == "REVISION_CONFLICT":
+				_load_remote_locker()
 		return
 	AppState.play_sfx("S04")
 	AppState.apply_player(res.player)
 	_set_save_status("구매 완료 ✓")
 	_show_toast("%s 구매 완료! 탭하여 착용하세요." % Data.GEAR[id])
 	refresh()
+	if api and api.is_remote():
+		_load_remote_locker()
 
 
 func _open_level_guide() -> void:
@@ -1043,29 +1090,45 @@ func _equip(id: String) -> void:
 		AppState.play_sfx("S18")
 		_show_toast("장갑은 항상 착용해요.")
 		return
-	busy = true
-	var response: Dictionary = api.equip(target, replacement)
-	busy = false
-	match response.get("error", ""):
-		"limit":
+	if not AppState.player.owned_ids.has(target):
+		AppState.play_sfx("S18")
+		_show_toast("다른 장비를 선택해 주세요.")
+		return
+	var calc := Gear.change(AppState.player.equipped_ids, AppState.player.level, target, replacement)
+	if calc.has("error"):
+		if str(calc.error) == "limit":
 			AppState.play_sfx("S03")
 			pending = target
 			previous = category
 			refresh()
-		"save":
-			AppState.play_sfx("S18")
-			_set_save_status("저장 실패", true)
-			offer("장비 저장 실패", "이전 착용 상태를 유지합니다.\n다시 시도해 주세요.",
-					{"다시 시도": _equip.bind(id), "취소": _cancel})
-		"":
-			AppState.play_sfx("S06")
-			AppState.apply_player(response.player)
-			pending = ""
-			_set_save_status("저장됨 ✓")
-			_select(target[0])
-		_:
-			AppState.play_sfx("S18")
-			_show_toast("다른 장비를 선택해 주세요.")
+			return
+		AppState.play_sfx("S18")
+		_show_toast("다른 장비를 선택해 주세요.")
+		return
+	busy = true
+	var response: Dictionary = await api.equip_async(calc.ids)
+	if not is_inside_tree():
+		return
+	busy = false
+	var err_code := str(response.get("error", ""))
+	if err_code.is_empty():
+		AppState.play_sfx("S06")
+		AppState.apply_player(response.player)
+		pending = ""
+		_set_save_status("저장됨 ✓")
+		_select(target[0])
+		if api and api.is_remote():
+			_load_remote_locker()
+	elif err_code in ["save", "NETWORK_ERROR", "TIMEOUT", "TEMPORARY_UNAVAILABLE"]:
+		AppState.play_sfx("S18")
+		_set_save_status("저장 실패", true)
+		offer("장비 저장 실패", "이전 착용 상태를 유지합니다.\n다시 시도해 주세요.",
+				{"다시 시도": _equip.bind(id), "취소": _cancel})
+	else:
+		AppState.play_sfx("S18")
+		_show_toast(str(response.get("message", Dto.error_message(err_code))) if api and api.is_remote() else "다른 장비를 선택해 주세요.")
+		if api and api.is_remote() and err_code == "REVISION_CONFLICT":
+			_load_remote_locker()
 
 
 func _cancel() -> void:

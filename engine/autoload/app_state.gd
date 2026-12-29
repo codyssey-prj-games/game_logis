@@ -217,6 +217,22 @@ func _on_bgm_finished() -> void:
 		bgm_player.play()
 
 
-func apply_player(snapshot: Dictionary) -> void:
-	player = snapshot.duplicate(true)
+func apply_player(snapshot: Dictionary, force := false) -> void:
+	if snapshot.is_empty():
+		return
+	const Dto := preload("res://scripts/api_dto.gd")
+	var normalized := Dto.normalize_player(snapshot, player)
+	if not force and not player.is_empty() and player.has("id") and normalized.has("id"):
+		if str(player.id) == str(normalized.id) and player.has("revision") and normalized.has("revision"):
+			if int(normalized.revision) < int(player.revision):
+				return
+	player = normalized
 	player_changed.emit()
+
+
+func reset_player(snapshot: Dictionary = {}) -> void:
+	if snapshot.is_empty():
+		player = {}
+		player_changed.emit()
+		return
+	apply_player(snapshot, true)

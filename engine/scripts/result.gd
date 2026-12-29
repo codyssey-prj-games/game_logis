@@ -1,5 +1,7 @@
 extends "res://ui/page.gd"
 
+const Dto := preload("res://scripts/api_dto.gd")
+
 var receipt := {}
 var _tall_phone := false
 var _fx_time := 0.0
@@ -7,6 +9,7 @@ var _fx_items: Array = []
 var _pending_status: Label
 var _recheck_btn: Button
 var _pending_busy := false
+var _bonus_busy := false
 var _animate_stamp := true
 var _primary_cta: Button
 var _ad_bonus_btn: Button
@@ -77,7 +80,7 @@ func _build_ui() -> void:
 	var max_combo := int(receipt.get("max_combo", 0))
 	var gave_up := bool(receipt.get("gave_up", false))
 	var bonus_ad: Dictionary = receipt.get("bonus_ad", {})
-	var show_ad_bonus := (not gave_up) and bool(AppState.features.get("ads", true)) and (bool(bonus_ad.get("available", false)) or bool(bonus_ad.get("claimed", false)))
+	var show_ad_bonus := (not gave_up) and Dto.ad_bonus_enabled(AppState.features) and (bool(bonus_ad.get("available", false)) or bool(bonus_ad.get("claimed", false)))
 
 	var safe := safe_canvas()
 	var top_y: float
@@ -358,7 +361,7 @@ func on_resume_from_child() -> void:
 func _sync_primary_cta(hp: int) -> void:
 	if not is_instance_valid(_primary_cta):
 		return
-	_cta_can_work = Rules.can_work(hp)
+	_cta_can_work = Rules.can_work_player(AppState.player) if not AppState.player.is_empty() else Rules.can_work(hp)
 	var main_slot := "result.btn_play_again" if _cta_can_work else "result.btn_go_pantry"
 	if catalog and Style.image_button(_primary_cta, catalog, main_slot):
 		_primary_cta.text = ""
@@ -369,7 +372,7 @@ func _sync_primary_cta(hp: int) -> void:
 
 
 func _on_ad_bonus_pressed() -> void:
-	if api == null or not api.has_method("claim_result_bonus"):
+	if _bonus_busy or api == null or not api.has_method("claim_result_bonus_async"):
 		return
 	var bonus_ad: Dictionary = receipt.get("bonus_ad", {})
 	if not bool(bonus_ad.get("available", false)) or bool(bonus_ad.get("claimed", false)):
@@ -382,13 +385,22 @@ func _on_ad_bonus_pressed() -> void:
 
 
 func _claim_ad_bonus() -> void:
-	if api == null or not api.has_method("claim_result_bonus"):
+	if _bonus_busy or api == null or not api.has_method("claim_result_bonus_async"):
 		return
+	_bonus_busy = true
+	if is_instance_valid(_ad_bonus_btn):
+		_ad_bonus_btn.disabled = true
 	var sid := str(receipt.get("shift_id", ""))
-	var res: Dictionary = api.claim_result_bonus(sid, "bonus_%s_%d" % [sid, Time.get_ticks_msec()])
+	var res: Dictionary = await api.claim_result_bonus_async(sid, Dto.uuid_v4())
+	if not is_inside_tree():
+		return
+	_bonus_busy = false
 	if res.has("error"):
 		AppState.play_sfx("S18")
-		offer("보너스 안내", "지금은 보너스를 받을 수 없어요.", {"닫기": Callable()})
+		if is_instance_valid(_ad_bonus_btn):
+			_ad_bonus_btn.disabled = false
+		var msg := str(res.get("message", Dto.error_message(str(res.error)))) if api.is_remote() else "지금은 보너스를 받을 수 없어요."
+		offer("보너스 안내", msg, {"닫기": Callable()})
 		return
 	AppState.play_sfx("S32")
 	if res.has("player"):
@@ -545,14 +557,21 @@ func _on_recheck_pressed() -> void:
 	if is_instance_valid(_pending_status):
 		_pending_status.text = "입금 상태를 다시 확인하고 있어요…"
 	AppState.play_sfx("S03")
-	await get_tree().create_timer(0.35).timeout
+	if not api.is_remote():
+		await get_tree().create_timer(0.35).timeout
+		if not is_inside_tree():
+			return
+	var res: Dictionary = await api.resolve_pending_settlement_async()
 	if not is_inside_tree():
 		return
-	var res: Dictionary = api.resolve_pending_settlement()
 	_pending_busy = false
 	if bool(res.get("settled", false)):
-		if res.has("player"):
+		if res.has("player") and res.player is Dictionary and not res.player.is_empty():
 			AppState.apply_player(res.player)
+		if bool(res.get("gave_up", false)):
+			AppState.play_sfx("S05")
+			closed.emit()
+			return
 		receipt = res.duplicate(true)
 		_animate_stamp = true
 		AppState.play_sfx("S04")

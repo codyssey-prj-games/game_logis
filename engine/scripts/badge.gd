@@ -1,11 +1,13 @@
 extends "res://ui/page.gd"
 
+const Dto := preload("res://scripts/api_dto.gd")
 var picker_pending := ""
 var picker_preview: Control
 var picker_caption: Label
 var picker_error: Label
 var picker_apply: Button
 var picker_thumbs := {}
+var _badge_data: Dictionary = {}
 
 
 func build() -> void:
@@ -47,6 +49,18 @@ func build() -> void:
 	AppState.player_changed.connect(refresh)
 	get_viewport().size_changed.connect(_on_viewport_resized)
 	_apply_responsive_layout()
+	refresh()
+	if api and api.is_remote():
+		_load_remote_badge()
+
+
+func _load_remote_badge() -> void:
+	var data: Dictionary = await api.fetch_badge_async()
+	if not is_inside_tree() or data.has("error"):
+		return
+	_badge_data = data
+	if data.has("player") and data.player is Dictionary:
+		AppState.apply_player(data.player)
 	refresh()
 
 
@@ -363,12 +377,21 @@ func _refresh_picker() -> void:
 
 
 func _apply_photo() -> void:
-	if not Rules.valid_photo(picker_pending, AppState.player.level):
+	if busy or not Rules.valid_photo(picker_pending, AppState.player.level):
 		return
-	var response: Dictionary = api.select_photo(picker_pending)
+	busy = true
+	if is_instance_valid(picker_apply):
+		picker_apply.disabled = true
+	var response: Dictionary = await api.select_photo_async(picker_pending)
+	if not is_inside_tree():
+		return
+	busy = false
 	if response.has("error"):
 		AppState.play_sfx("S18")
-		picker_error.text = "사진을 저장하지 못했어요. 다시 적용해 주세요."
+		if is_instance_valid(picker_apply):
+			picker_apply.disabled = false
+		if is_instance_valid(picker_error):
+			picker_error.text = str(response.get("message", "사진을 저장하지 못했어요. 다시 적용해 주세요.")) if api and api.is_remote() else "사진을 저장하지 못했어요. 다시 적용해 주세요."
 		return
 	AppState.play_sfx("S04")
 	AppState.apply_player(response.player)
@@ -378,6 +401,8 @@ func _apply_photo() -> void:
 func refresh() -> void:
 	var player := AppState.player
 	var big := _is_tall_phone()
+	var emp_no := str(player.get("employee_no", ""))
+	$Employee.text = emp_no if not emp_no.is_empty() else "사번 미정"
 	$Edit.text = player.name
 	var name_len: int = player.name.length()
 	$Edit.add_theme_font_size_override("font_size", (33 if name_len > 6 else (38 if name_len > 5 else 47)) if big else (31 if name_len > 6 else (36 if name_len > 5 else 45)))
@@ -396,10 +421,14 @@ func _promotion() -> void:
 		body_text = "%s · 최고 직급\n누적 실적 계속 기록\n랭킹에서 기록을 이어가세요" % Data.RANKS[5]
 	else:
 		var next_info: Dictionary = Data.PROMOTIONS[level]
+		var srv_promo: Dictionary = _badge_data.get("promotion", {}) if _badge_data.get("promotion") is Dictionary else {}
 		var cond := "누적 %s개" % _comma(next_info.target)
+		if srv_promo.has("remaining_delivered"):
+			cond = "앞으로 %s개 (누적 %s개)" % [_comma(int(srv_promo.remaining_delivered)), _comma(next_info.target)]
 		if next_info.has("extra"):
 			cond = "누적 %s개 + 통합 110개(오분류 ≤5)" % _comma(next_info.target)
-		body_text = "%s → %s\n승급 · %s\n해금 · %s" % [Data.RANKS[level - 1], Data.RANKS[level], cond, next_info.unlock]
+		var unlock_txt := str(srv_promo.get("unlock_text", next_info.unlock)) if not str(srv_promo.get("unlock_text", "")).is_empty() else str(next_info.unlock)
+		body_text = "%s → %s\n승급 · %s\n해금 · %s" % [Data.RANKS[level - 1], Data.RANKS[level], cond, unlock_txt]
 	offer("직급 안내", body_text, {"닫기": Callable()})
 	var big := _is_tall_phone()
 	var card_w := 602.0 if big else 564.0

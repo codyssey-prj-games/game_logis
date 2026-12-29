@@ -12,7 +12,7 @@ const INK := Style.INK
 const PAPER := Style.CREAM
 const GOLD := Style.GOLD
 const TEAL := Style.TEAL
-var api: RefCounted
+var api: Object
 var catalog: RefCounted
 var busy := false
 var popup: ColorRect

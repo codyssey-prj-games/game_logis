@@ -201,7 +201,7 @@ func trigger_celebration(result_id: String, now := -1) -> bool:
 	if result_id.is_empty() or celebrated_ids.has(result_id):
 		return false
 	celebrated_ids[result_id] = true
-	if AppState.player.is_empty() or not Rules.can_work(AppState.player.health_pct):
+	if AppState.player.is_empty() or not Rules.can_work_player(AppState.player):
 		return false
 	var t := Time.get_ticks_msec() if now < 0 else now
 	celebrate_until = t + CELEBRATE_MS
@@ -248,7 +248,7 @@ func evaluate_pose(now: int) -> String:
 	if AppState.player.is_empty():
 		return active_pose
 	var health: int = AppState.player.health_pct
-	if not Rules.can_work(health):
+	if not Rules.can_work_player(AppState.player):
 		celebrate_until = 0
 		idle_pose_until = 0
 	elif not pose_suspended:
@@ -277,11 +277,12 @@ func refresh() -> void:
 	$Health.text = "%d%%" % health
 	$Battery.value = health
 	UiStyle.gauge($Battery, catalog, "lobby", health)
-	if UiStyle.image_button($Depart, catalog, "lobby.start" if Rules.can_work(health) else "lobby.charge",
-			true, Vector2.ZERO, UiStyle.INK if Rules.can_work(health) else Color.WHITE):
+	var can_work := Rules.can_work_player(p)
+	if UiStyle.image_button($Depart, catalog, "lobby.start" if can_work else "lobby.charge",
+			true, Vector2.ZERO, UiStyle.INK if can_work else Color.WHITE):
 		$Depart.text = ""
 	else:
-		$Depart.text = "형님 출격  ›" if Rules.can_work(health) else "체력 충전 필요!"
+		$Depart.text = "형님 출격  ›" if can_work else "체력 충전 필요!"
 	if blink:
 		blink.kill()
 	$Health.modulate = Color.WHITE

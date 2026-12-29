@@ -1,19 +1,31 @@
-# 물류왕 검증 보고서 (2026-12-28 · `trial-api-2026-12-27` 결정 9건 & 결과 UI 애셋 반영)
+# 물류왕 검증 보고서 (2026-12-29 · PERFECT·`health_u` 정밀도 수정 & `http_api.gd` 실제 API 연동 구현)
 
 - 기준 환경: Windows · Godot `4.7.2.stable.official.ed1daf0bf` · Compatibility (OpenGL 3.3 · RTX 3090)
-- 기준 원본: `Design/README.md` (`v2.11` · 615 PNG 전량 WebP 변환 / `asset_catalog.json` 616슬롯) · `doc_for_ai/DECISIONS.md` (`trial-api-2026-12-27`)
+- 기준 원본: `Design/README.md` (`v2.11` · 615 PNG 전량 WebP 변환 / `asset_catalog.json` 616슬롯) · `doc_for_ai/DECISIONS.md` (`trial-api-2026-12-27`) · `api/docs/{ENGINE_API_ROLES,ENGINE_INTEGRATION,API_CONTRACT,SAVE_AND_RECOVERY}.md`
 - 테스트 격리: 자동 검사는 별도 QA `user://` 디렉터리(`engine/.godot/qa_run`)를 사용하며, 캡처는 Git 제외 경로(`engine/.godot/qa/phase4g/`)에만 저장합니다.
 
 ## 1. 최신 검증 결과 요약
 
 | 검사 항목 | 결과 | 검증 내용 |
 |---|---:|---|
-| 도메인·인게임 규칙 (`rules.gd`) | **Pass 191/191** | 로딩·닉네임·한글 IME·장비 54종 확정 가격/효과/해금 레벨·탕비실 20종 v2.11+5배 가격·무료 물 3회(`10→4→1.6%p`)+비상 급수·랭킹·체력 소모·일당 급여·서버 동일 벨트 가속(`min 500ms`)·`sorting_boards`(직급별 배치+황금)·`outbound_plan`(10개마다 폭주+황금)·승급 목표(`25/100/300/900/2500`)+Lv.6 도전·물류대통 4갈래·정산 지연/복구·`ranking_status=held`·결과 광고 보너스(`+₩10,000`, 3/일)·Google 연결/삭제 |
-| 씬·스크립트 파싱 (`parse.tscn`) | **Pass 54/54** | 전 씬·스크립트 로드 및 문법 무결성 검증 |
-| 그래픽 630×1400 (`graphics.tscn`) | **Pass 175/175** | 9:20 세로 긴 폰 비율 · 전 화면 캡처(결과 보너스 버튼·설정 계정 관리·물류대통 실기록·탕비실 무료 물 3회 포함) E2E 검수 |
-| 그래픽 720×1280 (`graphics.tscn`) | **Pass 175/175** | 9:16 기준 해상도 · 전 화면 캡처 및 육안 검수 |
-| 그래픽 960×1280 (`graphics.tscn`) | **Pass 175/175** | 3:4 태블릿 비율 · 전 화면 캡처 및 육안 검수 |
-| Android 실기기 · 서버 HTTP 연동 | Not Run | 실기기 터치/노치/성능, APK/AAB 빌드, Cloudflare Workers 시험 API 실연동 (`api/docs/ENGINE_INTEGRATION.md` 다음 단계) |
+| 도메인·인게임 규칙 (`rules.gd`) | **Pass 216/216** | 로딩·닉네임·한글 IME·장비 54종·탕비실 20종·무료 물 3회+비상 급수·랭킹·일당 급여·서버 동일 벨트/배치/폭주·승급·물류대통·정산 지연·광고 보너스·Google 계정 + **`health_u` 내림 표시/출격 문턱(`300000`)·정수 체력 소모·`ApiDto`(UUID v4/43자 guest credential/DTO 정규화)·`ShiftJournal` 격리/원자 저장** |
+| 씬·스크립트 파싱 (`parse.tscn`) | **Pass 59/59** | 전 씬·스크립트(`api_dto.gd`, `shift_journal.gd`, `http_api.gd`, `http_api_test.gd/.tscn` 포함) 로드 및 문법 무결성 검증 |
+| 핵심 흐름 (`flow.tscn`) | **Pass 69/69** | 타이틀·등록·로비·포즈·체력 문턱·오프라인/업데이트/타임아웃 재시도 E2E |
+| HTTP API 통합 (`http_api_test.tscn`) | **Pass 34/34** | 로컬 HTTP 모의 서버 대상 `/health`·`/v1/bootstrap`·자동 게스트 인증(초대키 미저장)·전 12개 화면 API·`401` 자동 재인증·`503` 동일 `Idempotency-Key` 재시도·`422` 아웃박스 정리·`/v1/operations/{key}` 복구·`revision` 역행 차단·근무 `prepare→start→48+4 배치 checkpoint→SEQ_CONFLICT 리베이스→finish`·`FINISH_REQUIRED` 폴백·냉기동 복구·계정 삭제 + **실제 원격 Worker(`https://logis-api-trial.smong2.workers.dev`) TLS `/health`·`/v1/bootstrap` 프로브 통과** |
+| 그래픽 630×1400 (`graphics.tscn`) | **Pass 175/175** | 9:20 세로 긴 폰 비율 · 전 화면 캡처 및 E2E 회귀 검증 |
+| 그래픽 720×1280 (`graphics.tscn`) | **Pass 175/175** | 9:16 기준 해상도 · 전 화면 캡처 및 E2E 회귀 검증 |
+| 그래픽 960×1280 (`graphics.tscn`) | **Pass 175/175** | 3:4 태블릿 비율 · 전 화면 캡처 및 E2E 회귀 검증 |
+| 원격 초대키 실플레이 · Android 실기기 | Pending | 시험 초대키(`-- --api=remote --invite=<KEY>`) 실계정 전체 근무 E2E, Android 실기기 터치/노치/APK·AAB 빌드 및 AdMob/Google SDK 연결 |
+
+### 주요 반영 사항 (2026-12-29)
+- **① `PERFECT` 조건 · `health_u` 정밀도 수정 (`rules.gd`, `shift_rules.gd`, `sorting.gd`, `outbound.gd`, `mock_api.gd`, `app_state.gd`)**:
+  - `sorting.gd`: 잔업 보드 완료 시 `PERFECT` 스탬프 발동 조건을 서버·기획(`ENGINE_API_ROLES.md`) 기준인 **20개 판을 4회 이하 드롭으로 비웠을 때(`_wave_drops <= 4`)**로 수정.
+  - `rules.gd`·`shift_rules.gd`·인게임 2종: 체력을 서버와 동일한 정수 `health_u`(`0..1,000,000`, `1 = 0.0001%p`)로 관리하고 화면 표시는 내림(`floor(health_u / 10000)`), 출격 가능 판정은 `health_u >= 300000` 기준으로 통일. `MockApi.settle_shift()` 정수 반올림 손실 제거.
+- **② `http_api.gd` 실제 HTTP API 연동 구현 (`api_dto.gd`, `shift_journal.gd`, `http_api.gd`, `page.gd`, `modal.gd`, `main.gd`, 전 12개 화면)**:
+  - `api_dto.gd`: CSPRNG UUID v4(`Idempotency-Key`)·43자 base64url 게스트 비밀값 생성, `features.ads`(`{rest, shift_bonus}` 객체) 호환 판정, 플레이어·결과·랭킹·물류대통·탕비실·락커룸 DTO 정규화 및 서버 오류 코드 한국어 매핑.
+  - `shift_journal.gd`: `LocalStore` 원자 쓰기 기반 환경(`local`/`remote`)·계정별 분리 저장(`auth`, `ops`, `shift`, `cache`), 초대키 미저장 원칙 준수.
+  - `http_api.gd`: 요청별 `HTTPRequest`(12초 타임아웃), `401 AUTH_REQUIRED` 동일 credential 자동 재인증, `429/503`/네트워크 오류 지수 백오프(동일 `Idempotency-Key` 유지), 아웃박스 + `GET /v1/operations/{key}` 복구, 체크포인트 48건 배치 + `SEQ_CONFLICT` 리베이스, `FINISH_REQUIRED` abandon→finish 폴백, `AD_PENDING` 1·2·4초 폴링, 냉기동 복구(`recover_startup_async`).
+  - `main.gd` 및 전 화면: `MockApi`와 `HttpApi`를 동일한 `*_async` 인터페이스로 통합(`-- --api=mock|local|remote`, `--api-url=...`, `--invite=...` 런타임 전환), 원격 모드 설정 창 개발용 체력 토글 숨김, `AppState.apply_player()` 구버전 `revision` 역행 차단, 브리핑 `prepare → 3·2·1 → start ACK` 후 입장 및 취소 시 `/cancel`, 인게임 이벤트 즉시 저널 기록·주기/정지/전환 체크포인트 전송.
 
 ### 주요 반영 사항 (2026-12-28)
 - **Design 최종 보완 애셋 8종 반영 (`60475fe`, `asset_catalog.json`, `result.gd`, `modal.gd`)**: `btn_recheck_{default,pressed,disabled}`(정산 대기·업데이트/점검 모달), `btn_result_ad_bonus_{default,pressed,disabled}`(결과 보너스 광고), `ui_result_reason_pill`(돌출 수정), `ui_result_ribbon_clear`(빈 골드 리본 통일 + `"목표 달성!"` 라벨). 완료된 `DESIGN_FEEDBACK.md` 정리 삭제.
@@ -46,8 +58,15 @@
 $qa = (Resolve-Path 'engine\.godot').Path + '\qa_run'
 $env:APPDATA = $qa; $env:LOCALAPPDATA = $qa
 
-# 도메인·인게임 규칙 검증 (Headless)
+# 도메인·인게임 규칙 및 HTTP 통합 검증 (Headless)
 godot --headless --path engine --script res://tests/rules.gd
+godot --headless --path engine res://tests/parse.tscn
+godot --headless --path engine res://tests/flow.tscn
+godot --headless --path engine res://tests/http_api_test.tscn -- --api-url=http://127.0.0.1:18787 --probe-remote
+
+# 실제 서버 모드 실행 예시 (초대키는 저장·로그 금지)
+godot --path engine -- --api=local
+godot --path engine -- --api=remote --invite=<TRIAL_INVITE>
 
 # 3개 해상도 렌더링 및 시각 QA 캡처 (.godot/qa/phase4g/)
 foreach ($res in @('630x1400','720x1280','960x1280')) {

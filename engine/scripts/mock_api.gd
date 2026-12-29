@@ -48,6 +48,11 @@ func bootstrap() -> Dictionary:
 			profile.equipped_ids = equipped
 	if health < 0:
 		profile.health_pct = _number(local,"health_pct",75,100)
+		var saved_hp_u: Variant = local.get("health_u", null)
+		if (saved_hp_u is int or saved_hp_u is float) and Rules.hp_display_pct(int(saved_hp_u)) == int(profile.health_pct):
+			profile.health_u = clampi(int(saved_hp_u), 0, Rules.MAX_HP_U)
+		else:
+			profile.health_u = int(profile.health_pct) * 10000
 	if balance < 0:
 		profile.balance_krw = _number(local,"balance_krw",1200,99999999)
 	if local.get("rest_day") == profile.rest_day:
@@ -76,6 +81,7 @@ func bootstrap() -> Dictionary:
 func preview_threshold() -> Dictionary:
 	var next := profile.duplicate(true)
 	next.health_pct = 29 if next.health_pct >= 30 else 30
+	next.health_u = int(next.health_pct) * 10000
 	return _commit(next)
 
 
@@ -148,7 +154,7 @@ func _snapshot(nickname: String) -> Dictionary:
 func _commit(next: Dictionary) -> Dictionary:
 	var saved := {"name":next.name, "equipped_ids":next.equipped_ids,
 			"owned_ids":next.get("owned_ids", ["G00"]),
-			"health_pct":next.health_pct, "balance_krw":next.balance_krw,
+			"health_pct":next.health_pct, "health_u":int(next.get("health_u", int(next.health_pct) * 10000)), "balance_krw":next.balance_krw,
 			"rests":next.rests, "rest_day":next.rest_day,
 			"water_used":int(next.get("water_used", 0)), "water_day":str(next.get("water_day", next.rest_day)),
 			"emergency_water_used":bool(next.get("emergency_water_used", false)),
@@ -301,6 +307,7 @@ func rest(amount: int, outcome: String, key: String) -> Dictionary:
 	var before: int = profile.health_pct
 	var next := profile.duplicate(true)
 	next.health_pct = mini(100, before + amount)
+	next.health_u = int(next.health_pct) * 10000
 	next.rests += 1
 	var saved := _commit(next)
 	if saved.has("error"):
@@ -428,8 +435,12 @@ func settle_shift(summary: Dictionary) -> Dictionary:
 	var delivered := int(summary.get("delivered", 0))
 	var wrong_cnt := int(summary.get("wrong_count", 0))
 	var next := profile.duplicate(true)
-	next.health_pct = clampi(int(round(float(summary.get("end_health_pct", profile.get("health_pct", 75))))), 0, 100)
-	next.health_u = int(next.health_pct) * 10000
+	if summary.has("end_health_u"):
+		next.health_u = clampi(int(summary.end_health_u), 0, Rules.MAX_HP_U)
+		next.health_pct = Rules.hp_display_pct(int(next.health_u))
+	else:
+		next.health_u = clampi(int(round(float(summary.get("end_health_pct", profile.get("health_pct", 75))) * 10000.0)), 0, Rules.MAX_HP_U)
+		next.health_pct = Rules.hp_display_pct(int(next.health_u))
 	if bool(summary.get("alcohol_consumed", false)):
 		next.alcohol_risk = false
 	var new_record := false
@@ -644,6 +655,112 @@ func delete_account(confirm: String) -> Dictionary:
 	pending_settlement.clear()
 	profile = _snapshot("")
 	return {"deleted": true, "player": profile.duplicate(true)}
+
+
+# --- Common Async Interface (1:1 parity with HttpApi so all pages call one unified API) ---
+
+func is_remote() -> bool:
+	return false
+
+
+func bootstrap_async() -> Dictionary:
+	return bootstrap()
+
+
+func register_async(nickname: String, _is_rename := false) -> Dictionary:
+	return register(nickname)
+
+
+func select_photo_async(photo_id: String) -> Dictionary:
+	return select_photo(photo_id)
+
+
+func fetch_lobby_async() -> Dictionary:
+	return {"player": profile.duplicate(true), "active_shift": null, "unclaimed_ad_rewards": []}
+
+
+func fetch_badge_async() -> Dictionary:
+	return {"player": profile.duplicate(true)}
+
+
+func fetch_locker_async() -> Dictionary:
+	return {"player": profile.duplicate(true)}
+
+
+func buy_gear_async(item_id: String) -> Dictionary:
+	return buy_gear(item_id)
+
+
+func equip_async(equipped_ids: Array) -> Dictionary:
+	if not Gear.valid(equipped_ids, int(profile.get("level", 1))):
+		return {"error": "invalid"}
+	if scenario == "gear_failure":
+		scenario = ""
+		return {"error": "save"}
+	var next := profile.duplicate(true)
+	next.equipped_ids = equipped_ids.duplicate()
+	return _commit(next)
+
+
+func fetch_briefing_async() -> Dictionary:
+	return {"player": profile.duplicate(true)}
+
+
+func fetch_pantry_async() -> Dictionary:
+	refresh_rest_day()
+	return {"player": profile.duplicate(true), "water": water_state()}
+
+
+func purchase_snack_async(product_id: String, key: String) -> Dictionary:
+	return purchase(product_id, key)
+
+
+func query_operation_async(key: String) -> Dictionary:
+	return transaction(key)
+
+
+func rest_async(amount_pct: int, outcome: String, key: String) -> Dictionary:
+	return rest(amount_pct, outcome, key)
+
+
+func fetch_rankings_async(category: String, weekly: bool, _cursor := "") -> Dictionary:
+	return {"rows": ranking_category(category, weekly), "next_cursor": "", "my_rank": {}}
+
+
+func fetch_growth_async() -> Dictionary:
+	return growth_data()
+
+
+func settle_shift_async(summary: Dictionary) -> Dictionary:
+	return settle_shift(summary)
+
+
+func resolve_pending_settlement_async() -> Dictionary:
+	return resolve_pending_settlement()
+
+
+func claim_result_bonus_async(shift_id: String, key: String) -> Dictionary:
+	return claim_result_bonus(shift_id, key)
+
+
+func link_google_async(email := "worker@gmail.com") -> Dictionary:
+	return link_google(email)
+
+
+func restore_google_async(email := "worker@gmail.com") -> Dictionary:
+	return restore_google(email)
+
+
+func delete_account_async(confirm: String) -> Dictionary:
+	return delete_account(confirm)
+
+
+func record_shift_event(_shift_id: String, _ev: Dictionary) -> void:
+	pass
+
+
+func flush_shift_checkpoints(_shift_id: String, _client_cp := {}) -> void:
+	pass
 
 
 func has_pending_settlement() -> bool:

@@ -223,22 +223,35 @@ static func apply_column_gravity(grid: Array, cols: int, rows: int) -> void:
 				write_r -= 1
 
 
-static func carry_stamina_cost(count: int, reduction_pct: int) -> float:
+static func carry_stamina_cost_u(count: int, reduction_pct: int, base_u := 2000, item_u := 500) -> int:
 	if count <= 0:
-		return 0.0
-	var base := 0.20 + 0.05 * float(count)
-	var factor := 1.0 - clampf(float(reduction_pct), 0.0, 90.0) / 100.0
-	return base * factor
+		return 0
+	var raw := base_u + item_u * count
+	return int((raw * (100 - clampi(reduction_pct, 0, 90))) / 100)
+
+
+static func outbound_stamina_cost_u(reduction_pct: int, outbound_u := 3500) -> int:
+	return int((outbound_u * (100 - clampi(reduction_pct, 0, 90))) / 100)
+
+
+static func mistake_stamina_cost_u(reduction_pct: int, mistake_u := 5000) -> int:
+	return int((mistake_u * (100 - clampi(reduction_pct, 0, 90))) / 100)
+
+
+static func apply_stamina_delta_u(current_u: int, cost_u: int) -> int:
+	return clampi(current_u - maxi(0, cost_u), 0, 1000000)
+
+
+static func carry_stamina_cost(count: int, reduction_pct: int) -> float:
+	return float(carry_stamina_cost_u(count, reduction_pct)) / 10000.0
 
 
 static func outbound_stamina_cost(reduction_pct: int) -> float:
-	var factor := 1.0 - clampf(float(reduction_pct), 0.0, 90.0) / 100.0
-	return 0.35 * factor
+	return float(outbound_stamina_cost_u(reduction_pct)) / 10000.0
 
 
 static func mistake_stamina_cost(reduction_pct: int) -> float:
-	var factor := 1.0 - clampf(float(reduction_pct), 0.0, 90.0) / 100.0
-	return 0.50 * factor
+	return float(mistake_stamina_cost_u(reduction_pct)) / 10000.0
 
 
 static func apply_stamina_delta(current: float, cost: float) -> float:
