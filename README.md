@@ -155,7 +155,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [d17b969](https://github.com/codyssey-prj-games/game_logis/commit/d17b969761121024593605acf75a27a67db23456) · 2026-12-29 14:36 KST · feat(engine): polish S20/S22/S24/S14 audio, fix FX lambdas and overtime banner readability
+**집계 기준** · main [2a1083c](https://github.com/codyssey-prj-games/game_logis/commit/2a1083c82943cd6c283bec2bfe1392443574198c) · 2026-12-29 14:47 KST · docs: update AUDIT and TEST_REPORT with audio wiring and outbound fixes
 
 ### 분야별 진행
 
@@ -211,7 +211,7 @@
 |---|---|---|---|
 | 기획 | [a5e802e](https://github.com/codyssey-prj-games/game_logis/commit/a5e802e0744401341f2ba29b2f14b88f579b0590) · 2026-12-23 15:54 KST<br>Duebii · docs(plan): add PM balance and tuning request for v2.11 | 물류왕_PM_수치밸런스_작업요청.md | 기획 화면 규칙 기재 12/12 (100%) |
 | 디자인 | [a861154](https://github.com/codyssey-prj-games/game_logis/commit/a861154b316e6e7a942f8940528d966dd6cc251b) · 2026-12-28 13:10 KST<br>jec5500-prog · design: complete all 4 final requests — btn_recheck (3), reason_pill fix, blank gold ribbon, AdMob bonus btn (3) — 615 PNG total | README.md, Result/ui/btn_recheck_default.png 외 7개 | 디자인 원본 화면군 12/12 (100%) |
-| 엔진 | [d17b969](https://github.com/codyssey-prj-games/game_logis/commit/d17b969761121024593605acf75a27a67db23456) · 2026-12-29 14:36 KST<br>Camila · feat(engine): polish S20/S22/S24/S14 audio, fix FX lambdas and overtime banner readability | assets/audio/sfx/S20.wav, assets/audio/sfx/S20.wav.import 외 9개 | 엔진 에셋 이관 615/615 (100%) · 엔진 화면 씬 12/12 (100%) · 메인게임 핵심 씬 4/4 (100%) |
+| 엔진 | [2a1083c](https://github.com/codyssey-prj-games/game_logis/commit/2a1083c82943cd6c283bec2bfe1392443574198c) · 2026-12-29 14:47 KST<br>Camila · docs: update AUDIT and TEST_REPORT with audio wiring and outbound fixes | docs/TEST_REPORT.md | 엔진 에셋 이관 615/615 (100%) · 엔진 화면 씬 12/12 (100%) · 메인게임 핵심 씬 4/4 (100%) |
 | API/DB | [e373849](https://github.com/codyssey-prj-games/game_logis/commit/e3738493e5ddd2d930972e8e8199a0c27966d308) · 2026-12-27 01:48 KST<br>smong2 · docs: 규칙·로직 결정의 원격 배포와 시험 결과 반영 | README.md, docs/ENGINE_API_ROLES.md 외 1개 | API 계약 경로 감지 27/27 (100%) |
 
 ### 자동 집계 지표
