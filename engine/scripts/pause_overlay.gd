@@ -161,7 +161,7 @@ func _build_ui() -> void:
 		keep_btn.text = "계속 근무"
 		keep_btn.add_theme_font_size_override("font_size", 28)
 	keep_btn.pressed.connect(func():
-		AppState.play_sfx("S05")
+		AppState.play_sfx("S03")
 		# Plan v2.11 SHIFT-11: '계속 근무' resumes immediately via 3-2-1 without re-opening pause card
 		_start_resume_countdown())
 	_confirm_card.add_child(keep_btn)
@@ -180,7 +180,7 @@ func _build_ui() -> void:
 		_confirm_giveup_btn.text = "포기하기"
 		_confirm_giveup_btn.add_theme_font_size_override("font_size", 26)
 	_confirm_giveup_btn.pressed.connect(func():
-		AppState.play_sfx("S04")
+		AppState.play_sfx("S05")
 		_state = "hidden"
 		visible = false
 		gave_up.emit())
@@ -245,7 +245,7 @@ func open_pause(info: Dictionary) -> void:
 
 
 func _show_confirm() -> void:
-	AppState.play_sfx("S03")
+	AppState.play_sfx("S05")
 	var bullets: Array[String] = []
 	if _overtime:
 		bullets.append("• 잔업 중 포기 시: 기본 급여도 받지 못해요.")

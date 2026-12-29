@@ -386,7 +386,7 @@ func refresh(reset_selection := true) -> void:
 func _select_node(key: String, step: int) -> void:
 	if selected_key == key and selected_step == step:
 		return
-	AppState.play_sfx("S03")
+	AppState.play_sfx("S05")
 	selected_key = key
 	selected_step = step
 	_sync_selection(true)

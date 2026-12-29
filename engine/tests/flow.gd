@@ -148,6 +148,69 @@ func _ready() -> void:
 	for i in 4:
 		await get_tree().process_frame
 	check(app.gate.state == Gate.State.READY, "resume")
+	# Outbound 50s 60fps belt continuity + misroute boost-release + pause-resume top-entry verification
+	var ob: Control = load("res://scenes/outbound.tscn").instantiate()
+	ob.configure({
+		"shift_id": "flow_ob_sim", "mode": "outbound_only", "target": 40,
+		"duration": 50.0, "total_time_ms": 50000, "health_pct": 100.0, "health_u": 1000000,
+		"from_brief": true, "seed": 12345,
+	})
+	add_child(ob)
+	var prev_y := {}
+	var max_stall := 0
+	var max_backjump := 0.0
+	var stall_frames := {}
+	var boost_released_on_miss := false
+	var resume_at_top := false
+	var dt := 1.0 / 60.0
+	for f in range(3100):
+		if ob._finished:
+			break
+		if f == 180:
+			ob._set_boost(true)
+		if f == 360:
+			ob._set_boost(false)
+		if f == 450:
+			var next_p: Dictionary = ob._get_plan_box(ob._plan_judge_idx)
+			ob._switch_left = (str(next_p.get("route", "dock_01")) != "dock_01")
+			ob._set_boost(true)
+		if f > 450 and f < 600 and ob._wrong_count > 0 and not ob._boost_active:
+			boost_released_on_miss = true
+		if f == 900:
+			ob._open_pause()
+			ob._on_pause_resumed()
+			prev_y.clear()
+			stall_frames.clear()
+			if not ob._boxes.is_empty() and float(ob._boxes[0].y) <= ob._belt_top_y:
+				resume_at_top = true
+		if f == 1200:
+			ob._set_boost(true)
+		if f == 2400:
+			ob._set_boost(false)
+		ob._process(dt)
+		if ob._finished:
+			break
+		for b: Dictionary in ob._boxes:
+			if b.state != "belt":
+				continue
+			var bid := str(b.id)
+			var cur_y := float(b.y)
+			if prev_y.has(bid):
+				var dy := cur_y - float(prev_y[bid])
+				if dy < -0.5:
+					max_backjump = maxf(max_backjump, -dy)
+				if dy <= 0.01:
+					stall_frames[bid] = int(stall_frames.get(bid, 0)) + 1
+					max_stall = maxi(max_stall, int(stall_frames[bid]))
+				else:
+					stall_frames[bid] = 0
+			prev_y[bid] = cur_y
+	check(ob._plan_judge_idx >= 35, "outbound 50s judged boxes (%d)" % ob._plan_judge_idx)
+	check(max_stall == 0, "outbound zero belt stall frames (got %d)" % max_stall)
+	check(max_backjump < 1.0, "outbound zero belt backjump (got %.2f)" % max_backjump)
+	check(boost_released_on_miss, "outbound misroute releases boost")
+	check(resume_at_top, "outbound resume restarts parcel from belt top")
+	ob.queue_free()
 	for suffix in ["_player.json", "_settings.json"]:
 		var file: String = test_path + suffix
 		if FileAccess.file_exists(file):

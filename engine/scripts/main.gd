@@ -217,6 +217,8 @@ func _consume_startup_recovery() -> void:
 
 
 func _open_result_page(res: Dictionary) -> void:
+	AppState.stop_loop_sfx()
+	AppState.play_bgm("B01")
 	if page:
 		_dispose_page(page)
 		page = null
@@ -451,9 +453,12 @@ func _return_to_parent() -> void:
 	elif page.name == "Sorting":
 		catalog.release("sorting.")
 		catalog.release("pause.")
+		AppState.play_bgm("B01")
 	elif page.name == "Outbound":
 		catalog.release("outbound.")
 		catalog.release("pause.")
+		AppState.stop_loop_sfx()
+		AppState.play_bgm("B01")
 	elif page.name == "Result":
 		var celebrate_id := ""
 		var promo: Dictionary = page.receipt.get("promotion", {}) if page.receipt.get("promotion") is Dictionary else {}
@@ -856,7 +861,7 @@ func _sound() -> void:
 		AppState.play_sfx("S18")
 		_lock("sound_error", "설정 저장 실패", "소리 설정을 저장하지 못했어요.", "확인")
 	elif not AppState.muted:
-		AppState.play_sfx("S06")
+		AppState.play_sfx("S17")
 
 
 func _notification(what: int) -> void:

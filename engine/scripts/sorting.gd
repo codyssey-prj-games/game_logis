@@ -138,6 +138,7 @@ func build() -> void:
 	_build_layout()
 	_spawn_wave(true)
 	_refresh_hud()
+	AppState.play_bgm("B02")
 
 
 func _on_viewport_resized() -> void:
@@ -768,7 +769,7 @@ func _begin_drag(pos: Vector2) -> void:
 	_drag_pos = pos
 	_last_drag_pos = pos
 	_guide_wrap.hide()
-	AppState.play_sfx("S03")
+	AppState.play_sfx("S16", 1.0)
 	_sync_drag_visuals()
 
 
@@ -783,7 +784,7 @@ func _try_collect_cell(idx: int) -> bool:
 	if not ShiftRules.can_collect_cell(_drag_indices, idx, _cols):
 		return false
 	_drag_indices.append(idx)
-	AppState.play_sfx("S03")
+	AppState.play_sfx("S16", 1.0 + float(_drag_indices.size() - 1) * 0.06)
 	return true
 
 
@@ -929,8 +930,12 @@ func _apply_correct_drop(truck_idx: int, picked: Array[int]) -> void:
 		if _truck_counts[truck_idx] >= 10:
 			_depart_truck(truck_idx)
 
+	var finishing_integrated := (_mode == "integrated" and _delivered >= _sort_goal)
 	AppState.play_sfx("S21")
-	_spawn_drop_fx(_truck_rects[truck_idx].get_center(), cnt < 4 and gold_in_bundle == 0)
+	if cnt >= 4 or gold_in_bundle > 0:
+		AppState.play_sfx("S24")
+	if not finishing_integrated:
+		_spawn_drop_fx(_truck_rects[truck_idx].get_center(), cnt < 4 and gold_in_bundle == 0)
 	if cnt >= 4:
 		_set_guide("bonus", "묶음 보너스! %d개 한 번에 적재 (+₩1,000)" % cnt)
 	elif gold_in_bundle > 0:
@@ -944,14 +949,14 @@ func _apply_correct_drop(truck_idx: int, picked: Array[int]) -> void:
 		return
 
 	# Check mode transition / overtime / restock
-	if _mode == "integrated" and _delivered >= _sort_goal:
-		if _wave_drops <= 4:
-			_spawn_overtime_perfect_stamp()
+	if finishing_integrated:
+		AppState.play_sfx("S24")
 		_flush_checkpoints()
 		_start_handoff_to_outbound()
 		return
 	var entered_overtime := false
 	if _mode == "sort_only" and not _overtime and _delivered >= _sort_goal:
+		AppState.play_sfx("S24")
 		_overtime = true
 		_overtime_round = 1
 		entered_overtime = true
@@ -1039,6 +1044,7 @@ func _add_item_to_truck_bed(truck_idx: int, tex_id: String, slot_no: int) -> voi
 
 
 func _depart_truck(truck_idx: int) -> void:
+	AppState.play_sfx("S22")
 	_truck_counts[truck_idx] = 0
 	_truck_departing[truck_idx] = true
 	var tnode: Control = _truck_nodes[truck_idx]
@@ -1180,6 +1186,8 @@ func _start_handoff_to_outbound() -> void:
 	_dragging = false
 	_trail_line.clear_points()
 	_bubble.hide()
+	for child: Node in _fx_layer.get_children():
+		child.queue_free()
 	# PDF p.27 + godot-animation: Heavy rubber stamp '쾅!' slam down over wood table -> brief impact hold -> truck wipe
 	var stamp := TextureRect.new()
 	stamp.texture = catalog.texture("sorting.fx_sorting_complete_stamp") if catalog else null
@@ -1214,6 +1222,7 @@ func _start_handoff_to_outbound() -> void:
 	await tw.finished
 	if not is_inside_tree():
 		return
+	AppState.play_sfx("S23")
 	handoff_outbound.emit({
 		"shift_id": _shift_id,
 		"mode": "integrated",
@@ -1295,7 +1304,7 @@ func _open_pause() -> void:
 	if _elapsed_ms >= _total_time_ms or _time_left <= 0.0:
 		_finish_shift("time_up", false)
 		return
-	AppState.play_sfx("S03")
+	AppState.play_sfx("S05")
 	_paused = true
 	_pause_elapsed_ms = clampi(maxi(_elapsed_ms, _last_event_ms), 0, maxi(0, _total_time_ms - 1))
 	_record_event({"elapsed_ms": _pause_elapsed_ms, "type": "pause"})
@@ -1341,6 +1350,7 @@ func _finish_shift(reason: String, gave_up: bool) -> void:
 	if _finished:
 		return
 	_finished = true
+	AppState.play_sfx("S26")
 	_dragging = false
 	_trail_line.clear_points()
 	_bubble.hide()

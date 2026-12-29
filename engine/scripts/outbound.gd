@@ -5,6 +5,7 @@ const PauseOverlayScript := preload("res://scripts/pause_overlay.gd")
 const BAY_X_FRAC := [0.226, 0.774]
 const BOX_SZ := 196.0
 const BOX_HALF := 98.0
+const BELT_TRAVEL_MS := 1700.0
 const SHAPE_COACH := {1: "파랑 동그라미", 2: "청록 세모", 3: "주황 네모", 4: "노랑 별"}
 
 signal shift_finished(summary: Dictionary)
@@ -68,6 +69,10 @@ var _boxes: Array = [] # Array[Dictionary]
 var _outbound_plan: Array = []
 var _plan_spawn_idx := 0
 var _min_gap_ms := ShiftRules.OUTBOUND_MIN_GAP_MS
+var _belt_cfg: Dictionary = {}
+var _plan_seed := 0
+var _plan_mode := "outbound_only"
+var _resume_rem_span_ms := -1.0
 var _belt_state := {"clock_ms": 0, "remaining_ms": ShiftRules.OUTBOUND_FIRST_JUNCTION_MS, "boost": false}
 var _first40_ms := 0
 var _first40_hp := 0.0
@@ -156,22 +161,29 @@ func build() -> void:
 	_build_layout()
 	_sync_switch_visuals(true)
 	_refresh_hud()
+	AppState.play_bgm("B03")
 	if _from_handoff:
 		# PDF p.27: Integrated handoff skips second countdown; belt already runs, first parcel enters right after wipe completes
 		_starting_cd = true
 		_cd_wrap.hide()
 		_guide_banner.hide()
 		_next_scripted_other = false
+		AppState.start_loop_sfx("S15", 1.0)
 	elif _from_brief:
 		# Plan v2.11 BRIEF-02-3: Stage 2 enters directly after Brief 3-2-1 without duplicate countdown
 		_starting_cd = false
 		_cd_wrap.hide()
-		_spawn_next_box(_belt_top_y - 24.0)
+		_sync_belt_boxes()
 		_spawn_elapsed = 0.0
 		_schedule_guide_fade()
+		AppState.start_loop_sfx("S15", 1.0)
 	else:
-		_spawn_next_box(_belt_top_y + 150.0)
+		_sync_belt_boxes()
 		_run_start_countdown()
+
+
+func _exit_tree() -> void:
+	AppState.stop_loop_sfx()
 
 
 func _on_viewport_resized() -> void:
@@ -274,13 +286,15 @@ func _on_viewport_resized() -> void:
 func begin_after_handoff() -> void:
 	_starting_cd = false
 	_spawn_elapsed = 0.0
+	_resume_rem_span_ms = -1.0
+	var p0 := _get_plan_box(_plan_judge_idx)
 	_belt_state = {
 		"clock_ms": _elapsed_ms,
-		"remaining_ms": int(_outbound_plan[0].get("gap_ms", ShiftRules.OUTBOUND_FIRST_JUNCTION_MS)) if not _outbound_plan.is_empty() else ShiftRules.OUTBOUND_FIRST_JUNCTION_MS,
+		"remaining_ms": int(p0.get("gap_ms", ShiftRules.OUTBOUND_FIRST_JUNCTION_MS)),
 		"boost": false,
 	}
-	if _boxes.is_empty():
-		_spawn_next_box(_belt_top_y - 24.0)
+	AppState.start_loop_sfx("S15", 1.35 if _boost_active else 1.0)
+	_sync_belt_boxes()
 
 
 func _draw_bg() -> void:
@@ -361,20 +375,23 @@ func _init_state() -> void:
 	_unflushed_events = 0
 	_last_flush_ticks = Time.get_ticks_msec()
 	var bc: Dictionary = plan.get("belt_config", {})
+	_belt_cfg = bc.duplicate(true)
 	_min_gap_ms = int(bc.get("min_gap_ms", ShiftRules.OUTBOUND_MIN_GAP_MS))
+	_plan_seed = int(plan.get("seed", int(Time.get_ticks_usec()) & 0x7FFFFFFF))
+	_plan_mode = str(plan.get("mode", "outbound_only"))
+	_resume_rem_span_ms = -1.0
 	var raw_plan: Array = plan.get("outbound_plan", [])
 	if not raw_plan.is_empty():
 		_outbound_plan = raw_plan.duplicate(true)
 	else:
-		var seed_val := int(plan.get("seed", int(Time.get_ticks_usec()) & 0x7FFFFFFF))
-		_outbound_plan = ShiftRules.outbound_plan_for(seed_val, maxi(30000, _total_time_ms), str(plan.get("mode", "outbound_only")))
+		_outbound_plan = ShiftRules.outbound_plan_for(_plan_seed, maxi(30000, _total_time_ms), _plan_mode)
 	_plan_spawn_idx = 0
 	_plan_judge_idx = 0
-	var first_gap := int(_outbound_plan[0].get("gap_ms", ShiftRules.OUTBOUND_FIRST_JUNCTION_MS)) if not _outbound_plan.is_empty() else ShiftRules.OUTBOUND_FIRST_JUNCTION_MS
+	var first_box := _get_plan_box(0)
+	var first_gap := int(first_box.get("gap_ms", ShiftRules.OUTBOUND_FIRST_JUNCTION_MS))
 	_belt_state = {"clock_ms": _elapsed_ms, "remaining_ms": first_gap, "boost": false}
 	_spawn_base_interval = float(ShiftRules.OUTBOUND_NORMAL_GAP_MS) / 1000.0
-	if not _outbound_plan.is_empty():
-		_switch_left = str(_outbound_plan[0].get("route", "dock_01")) == "dock_01"
+	_switch_left = str(first_box.get("route", "dock_01")) == "dock_01"
 
 
 func _build_layout() -> void:
@@ -773,6 +790,7 @@ func _run_start_countdown() -> void:
 	_spawn_elapsed = 0.0
 	_spawn_base_interval = 1.05
 	_schedule_guide_fade()
+	AppState.start_loop_sfx("S15", 1.0)
 
 
 func _schedule_guide_fade() -> void:
@@ -810,7 +828,7 @@ func _handle_pointer(pointer_id: int, pressed: bool, pos: Vector2) -> void:
 		_switch_left = not _switch_left
 		var ev_ms := clampi(maxi(_elapsed_ms, _last_event_ms), 0, maxi(0, _total_time_ms - 1))
 		_record_event({"elapsed_ms": ev_ms, "type": "switch_toggle"})
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S17")
 		_sync_switch_visuals(false)
 	else:
 		if pointer_id == _boost_pointer_id:
@@ -881,20 +899,19 @@ func _flush_checkpoints() -> void:
 		})
 
 
-func _set_boost(active: bool, record_event := true) -> void:
+func _set_boost(active: bool, record_event := true, flush_first := true, exact_ms := -1) -> void:
 	if _boost_active == active:
 		return
-	if record_event and not _starting_cd and not _finished:
+	if flush_first and record_event and not _starting_cd and not _finished:
 		_flush_due_plan_boxes(_elapsed_ms)
 		if _finished:
 			return
 	_boost_active = active
 	_boost_pulse = 0.0
+	AppState.set_loop_sfx_pitch(1.35 if active else 1.0)
 	if not _starting_cd and not _finished:
-		var ev_ms := clampi(maxi(_elapsed_ms, _last_event_ms), 0, maxi(0, _total_time_ms - 1))
-		var cur_gap := ShiftRules.OUTBOUND_NORMAL_GAP_MS
-		if _plan_judge_idx < _outbound_plan.size():
-			cur_gap = int(_outbound_plan[_plan_judge_idx].get("gap_ms", ShiftRules.OUTBOUND_NORMAL_GAP_MS))
+		var ev_ms := exact_ms if exact_ms >= 0 else clampi(maxi(_elapsed_ms, _last_event_ms), 0, maxi(0, _total_time_ms - 1))
+		var cur_gap := int(_get_plan_box(_plan_judge_idx).get("gap_ms", ShiftRules.OUTBOUND_NORMAL_GAP_MS))
 		_belt_state = ShiftRules.belt_apply_boost(_belt_state, cur_gap, ev_ms, active, _min_gap_ms)
 		if record_event:
 			_record_event({"elapsed_ms": ev_ms, "type": "boost_start" if active else "boost_end"})
@@ -971,7 +988,9 @@ func _process(delta: float) -> void:
 	# Scroll roller tile & pulse drop arrow even during handoff reveal / countdown so conveyor is alive from frame 0
 	var bh := _roller_clip.size.y
 	if bh > 1.0:
-		_roller_offset = fmod(_roller_offset + _belt_speed * speed_mult * delta, bh)
+		var travel_px := maxf(120.0, (_fork_y - 2.0) - (_belt_top_y - 42.0))
+		var roller_px_s := (travel_px / (BELT_TRAVEL_MS / 1000.0)) * speed_mult
+		_roller_offset = fmod(_roller_offset + roller_px_s * delta, bh)
 		_roller_a.position.y = _roller_offset
 		_roller_b.position.y = _roller_offset - bh
 	_drop_arrow_pulse += delta * 5.0
@@ -1008,22 +1027,17 @@ func _process(delta: float) -> void:
 		_finish_shift("time_up", false)
 		return
 
-	# Spawn visual parcels ahead of fork driven by outbound_plan
-	_spawn_elapsed += delta
-	var next_gap_ms := int(_outbound_plan[_plan_spawn_idx].get("gap_ms", ShiftRules.OUTBOUND_NORMAL_GAP_MS)) if _plan_spawn_idx < _outbound_plan.size() else ShiftRules.OUTBOUND_NORMAL_GAP_MS
-	var wait_ms := ShiftRules.boosted_gap_ms(next_gap_ms, _min_gap_ms) if _boost_active else next_gap_ms
-	var wait_sec := float(wait_ms) / 1000.0
-	if _spawn_elapsed >= wait_sec:
-		_spawn_elapsed = 0.0
-		_spawn_next_box(_belt_top_y - 42.0)
+	# Sync belt parcels 1:1 with server belt_state so no parcel ever stalls mid-belt or misses fork judgement
+	_sync_belt_boxes()
 
-	# Advance parcels on belt (visual glide; judgement occurs via _flush_due_plan_boxes or direct QA fork hit)
+	# Advance parcels in chute (and any manual QA belt box with plan_idx < 0)
 	for i: int in range(_boxes.size() - 1, -1, -1):
 		var b: Dictionary = _boxes[i]
 		var node: Control = b.node
 		if b.state == "belt":
-			b.y = minf(_fork_y - 2.0, float(b.y) + _belt_speed * speed_mult * delta)
-			node.position.y = float(b.y) - BOX_HALF
+			if int(b.get("plan_idx", -1)) < 0:
+				b.y = minf(_fork_y - 2.0, float(b.y) + _belt_speed * speed_mult * delta)
+				node.position.y = float(b.y) - BOX_HALF
 		elif b.state == "chute":
 			b.t = float(b.t) + delta * 3.1 * speed_mult
 			var u := clampf(float(b.t), 0.0, 1.0)
@@ -1050,26 +1064,102 @@ func _process(delta: float) -> void:
 				_boxes.remove_at(i)
 
 
+func _get_plan_box(idx: int) -> Dictionary:
+	while _outbound_plan.size() <= idx:
+		_outbound_plan.append(ShiftRules.outbound_plan_box(_plan_seed, _outbound_plan.size(), _plan_mode, _belt_cfg))
+	return _outbound_plan[idx]
+
+
+func _current_remaining_virtual_ms(gap_ms: int) -> float:
+	var now_ms := minf(float(_total_time_ms), _elapsed * 1000.0)
+	var spent_ms := maxf(0.0, now_ms - float(int(_belt_state.get("clock_ms", 0))))
+	var eff_gap := float(ShiftRules.boosted_gap_ms(gap_ms, _min_gap_ms)) if _boost_active else float(gap_ms)
+	var consumed := (spent_ms * float(gap_ms) / maxf(1.0, eff_gap)) if _boost_active else spent_ms
+	return maxf(0.0, float(_belt_state.get("remaining_ms", gap_ms)) - consumed)
+
+
+func _clear_belt_boxes() -> void:
+	for i: int in range(_boxes.size() - 1, -1, -1):
+		var b: Dictionary = _boxes[i]
+		if b.state == "belt":
+			if is_instance_valid(b.node):
+				b.node.queue_free()
+			_boxes.remove_at(i)
+
+
+func _ensure_belt_box(plan_idx: int, pbox: Dictionary, target_y: float) -> void:
+	var box_id := str(pbox.get("id", "b%d" % plan_idx))
+	var clamped_y := minf(_fork_y - 2.0, target_y)
+	for b: Dictionary in _boxes:
+		if b.state == "belt" and (int(b.get("plan_idx", -1)) == plan_idx or str(b.get("id", "")) == box_id):
+			b.plan_idx = plan_idx
+			b.y = clamped_y
+			b.node.position.y = clamped_y - BOX_HALF
+			return
+	var route := str(pbox.get("route", "dock_01"))
+	var is_dock1 := (route == "dock_01")
+	var is_gold := bool(pbox.get("golden", false))
+	var shape_id := (1 + ((plan_idx + 1) % 2)) if is_dock1 else (3 + ((plan_idx + 1) % 2))
+	_spawn_box(route, is_dock1, is_gold, clamped_y, box_id, shape_id, plan_idx)
+	_plan_spawn_idx = maxi(_plan_spawn_idx, plan_idx + 1)
+
+
+func _sync_belt_boxes() -> void:
+	# Purge any stale plan box already passed by _plan_judge_idx so no ghost box can ever stall on belt
+	for i: int in range(_boxes.size() - 1, -1, -1):
+		var b: Dictionary = _boxes[i]
+		var pidx := int(b.get("plan_idx", -1))
+		if b.state == "belt" and pidx >= 0 and pidx < _plan_judge_idx:
+			if is_instance_valid(b.node):
+				b.node.queue_free()
+			_boxes.remove_at(i)
+	var p0 := _get_plan_box(_plan_judge_idx)
+	var gap0 := int(p0.get("gap_ms", ShiftRules.OUTBOUND_NORMAL_GAP_MS))
+	var is_rush := bool(p0.get("rush", false))
+	if is_rush and not _rush_active:
+		_start_rush()
+	elif not is_rush and _rush_active:
+		_end_rush()
+	var spawn_y := _belt_top_y - 42.0
+	var fork_edge := _fork_y - 2.0
+	var travel_px := maxf(120.0, fork_edge - spawn_y)
+	var v_virtual := travel_px / BELT_TRAVEL_MS
+	var cur_rem := _current_remaining_virtual_ms(gap0)
+	var y0 := 0.0
+	if _resume_rem_span_ms > 0.0:
+		var prog0 := clampf(1.0 - cur_rem / maxf(1.0, _resume_rem_span_ms), 0.0, 1.0)
+		y0 = lerpf(spawn_y, fork_edge, prog0)
+	else:
+		y0 = fork_edge - cur_rem * v_virtual
+	if y0 >= spawn_y - 24.0:
+		_ensure_belt_box(_plan_judge_idx, p0, y0)
+	var cum_gap_ms := 0.0
+	for ahead: int in range(1, 5):
+		var pk := _get_plan_box(_plan_judge_idx + ahead)
+		cum_gap_ms += float(int(pk.get("gap_ms", ShiftRules.OUTBOUND_NORMAL_GAP_MS)))
+		var yk := y0 - cum_gap_ms * v_virtual
+		if yk < spawn_y - 24.0:
+			break
+		_ensure_belt_box(_plan_judge_idx + ahead, pk, yk)
+
+
 func _spawn_next_box(start_y := -9999.0) -> void:
 	var sy := (_belt_top_y - 42.0) if start_y < -5000.0 else start_y
-	if _plan_spawn_idx < _outbound_plan.size():
-		var pbox: Dictionary = _outbound_plan[_plan_spawn_idx]
-		_plan_spawn_idx += 1
-		var route := str(pbox.get("route", "dock_01"))
-		var is_dock1 := (route == "dock_01")
-		var is_gold := bool(pbox.get("golden", false))
-		var is_rush := bool(pbox.get("rush", false))
-		var box_id := str(pbox.get("id", "b%d" % (_plan_spawn_idx - 1)))
-		if is_rush and not _rush_active:
-			_start_rush()
-		elif not is_rush and _rush_active:
-			_end_rush()
-		var shape_id := (1 + (_plan_spawn_idx % 2)) if is_dock1 else (3 + (_plan_spawn_idx % 2))
-		_spawn_box(route, is_dock1, is_gold, sy, box_id, shape_id)
-		return
-	var is_dock1_fb := (_plan_spawn_idx % 2 == 0)
+	_plan_spawn_idx = maxi(_plan_spawn_idx, _plan_judge_idx)
+	var pbox := _get_plan_box(_plan_spawn_idx)
+	var pidx := _plan_spawn_idx
 	_plan_spawn_idx += 1
-	_spawn_box("dock_01" if is_dock1_fb else "dock_02", is_dock1_fb, false, sy, "b%d" % (_plan_spawn_idx - 1))
+	var route := str(pbox.get("route", "dock_01"))
+	var is_dock1 := (route == "dock_01")
+	var is_gold := bool(pbox.get("golden", false))
+	var is_rush := bool(pbox.get("rush", false))
+	var box_id := str(pbox.get("id", "b%d" % pidx))
+	if is_rush and not _rush_active:
+		_start_rush()
+	elif not is_rush and _rush_active:
+		_end_rush()
+	var shape_id := (1 + ((pidx + 1) % 2)) if is_dock1 else (3 + ((pidx + 1) % 2))
+	_spawn_box(route, is_dock1, is_gold, sy, box_id, shape_id, pidx)
 
 
 func _shape_for_address(addr: String, is_metro: bool) -> int:
@@ -1080,7 +1170,7 @@ func _shape_for_address(addr: String, is_metro: bool) -> int:
 	return 3 + posmod(maxi(0, idx2), 2)
 
 
-func _spawn_box(addr: String, is_metro: bool, is_gold: bool, start_y: float, box_id := "", shape_override := 0) -> void:
+func _spawn_box(addr: String, is_metro: bool, is_gold: bool, start_y: float, box_id := "", shape_override := 0, plan_idx := -1) -> void:
 	# Option 2-B box with huge pure shape centered inside expanded white waybill (no region text)
 	var bsz := BOX_SZ
 	var shape_id := shape_override if shape_override > 0 else _shape_for_address(addr, is_metro)
@@ -1102,33 +1192,37 @@ func _spawn_box(addr: String, is_metro: bool, is_gold: bool, start_y: float, box
 	put(wrap, shape, "Shape", Rect2(BOX_HALF - 31.0, bsz * 0.635 - 31.0, 62, 62))
 	_boxes.append({
 		"id": box_id if not box_id.is_empty() else ("b%d" % _boxes.size()),
+		"plan_idx": plan_idx,
 		"node": wrap, "addr": addr, "is_metro": is_metro, "gold": is_gold,
 		"shape_id": shape_id, "y": start_y, "state": "belt", "routed_left": true, "ok": false, "t": 0.0,
 	})
 
 
 func _flush_due_plan_boxes(up_to_ms: int) -> void:
-	while not _finished and _plan_judge_idx < _outbound_plan.size():
-		var pbox: Dictionary = _outbound_plan[_plan_judge_idx]
+	while not _finished:
+		var pbox := _get_plan_box(_plan_judge_idx)
 		var gap_ms := int(pbox.get("gap_ms", ShiftRules.OUTBOUND_NORMAL_GAP_MS))
 		var due_ms := ShiftRules.belt_due_ms(_belt_state, gap_ms, _min_gap_ms)
 		if due_ms >= _total_time_ms or due_ms > up_to_ms:
 			break
-		var box_id := str(pbox.get("id", "b%d" % _plan_judge_idx))
+		var judged_idx := _plan_judge_idx
+		var box_id := str(pbox.get("id", "b%d" % judged_idx))
 		_plan_judge_idx += 1
-		var next_gap := int(_outbound_plan[_plan_judge_idx].get("gap_ms", ShiftRules.OUTBOUND_NORMAL_GAP_MS)) if _plan_judge_idx < _outbound_plan.size() else ShiftRules.OUTBOUND_NORMAL_GAP_MS
+		_plan_spawn_idx = maxi(_plan_spawn_idx, _plan_judge_idx)
+		_resume_rem_span_ms = -1.0
+		var next_gap := int(_get_plan_box(_plan_judge_idx).get("gap_ms", ShiftRules.OUTBOUND_NORMAL_GAP_MS))
 		_belt_state = {"clock_ms": due_ms, "remaining_ms": next_gap, "boost": _boost_active}
 		# Match existing visual box on belt or spawn one right at fork
 		var matched: Dictionary = {}
 		for b: Dictionary in _boxes:
-			if b.state == "belt" and str(b.get("id", "")) == box_id:
+			if b.state == "belt" and (int(b.get("plan_idx", -1)) == judged_idx or str(b.get("id", "")) == box_id):
 				matched = b
 				break
 		if matched.is_empty():
 			var route := str(pbox.get("route", "dock_01"))
 			var is_dock1 := (route == "dock_01")
-			var shape_id := (1 + (_plan_judge_idx % 2)) if is_dock1 else (3 + (_plan_judge_idx % 2))
-			_spawn_box(route, is_dock1, bool(pbox.get("golden", false)), _fork_y, box_id, shape_id)
+			var shape_id := (1 + ((judged_idx + 1) % 2)) if is_dock1 else (3 + ((judged_idx + 1) % 2))
+			_spawn_box(route, is_dock1, bool(pbox.get("golden", false)), _fork_y, box_id, shape_id, judged_idx)
 			matched = _boxes.back()
 		_resolve_box_at_fork(matched, due_ms)
 
@@ -1178,21 +1272,27 @@ func _resolve_box_at_fork(b: Dictionary, exact_ms := -1) -> void:
 			_first40_hp_u = _used_health_u
 			_first40_hp = _used_health
 		AppState.play_sfx("S04")
+		if hit_combo5 or bool(b.gold):
+			AppState.play_sfx("S24")
 		var ok_msg := ("+1개 · %d연속!\n+₩1,000" % _combo) if hit_combo5 else ("+1개\n%d연속" % _combo)
 		_show_feedback(true, ok_msg, hit_combo5)
 		if not _overtime and _delivered >= _target:
 			_overtime = true
+			AppState.play_sfx("S24")
 			_show_event_banner("outbound.ui_event_banner_outbound_overtime", "출고 잔업! (+₩1,500/개)")
 	else:
 		_wrong_count += 1
 		_combo = 0
-		# Plan v2.11 #4: Boost releases on finger up / pause / end (no forced cancel on misroute)
 		var cost_u := ShiftRules.mistake_stamina_cost_u(_stamina_reduction, _stamina_mistake_u)
 		var next_hp_u := ShiftRules.apply_stamina_delta_u(_health_u, cost_u)
 		_used_health_u += (_health_u - next_hp_u)
 		_health_u = next_hp_u
 		_health_pct = float(_health_u) / 10000.0
 		_used_health = float(_used_health_u) / 10000.0
+		# Release x2 boost on misroute so speed drops back to normal (and record boost_end for exact server replay)
+		if _boost_active and not _alcohol_risk and _health_u > 0 and ev_ms < _total_time_ms:
+			_boost_pointer_id = -99
+			_set_boost(false, true, false, ev_ms)
 		AppState.play_sfx("S18")
 		_show_feedback(false, "오분류!\n연속 종료")
 		if not _first_wrong_coached and not _rush_active:
@@ -1508,11 +1608,13 @@ func _open_pause() -> void:
 	_flush_due_plan_boxes(_elapsed_ms)
 	if _finished:
 		return
-	AppState.play_sfx("S03")
+	AppState.play_sfx("S05")
+	AppState.stop_loop_sfx()
 	_paused = true
 	_boost_pointer_id = -99
 	# Server ends boost automatically when pause event is recorded (no separate boost_end needed)
-	_set_boost(false, false)
+	_set_boost(false, false, false)
+	_clear_belt_boxes()
 	_pause_elapsed_ms = clampi(maxi(_elapsed_ms, _last_event_ms), 0, maxi(0, _total_time_ms - 1))
 	_record_event({"elapsed_ms": _pause_elapsed_ms, "type": "pause"})
 	_flush_checkpoints()
@@ -1531,7 +1633,13 @@ func _open_pause() -> void:
 
 func _on_pause_resumed() -> void:
 	_paused = false
+	_clear_belt_boxes()
+	var p0 := _get_plan_box(_plan_judge_idx)
+	var gap0 := int(p0.get("gap_ms", ShiftRules.OUTBOUND_NORMAL_GAP_MS))
+	_resume_rem_span_ms = maxf(1.0, _current_remaining_virtual_ms(gap0))
+	AppState.start_loop_sfx("S15", 1.0)
 	_record_event({"elapsed_ms": _pause_elapsed_ms, "type": "resume"})
+	_sync_belt_boxes()
 	_hud.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_INHERITED)
 	_hud.set_mouse_behavior_recursive(Control.MOUSE_BEHAVIOR_INHERITED)
 
@@ -1555,6 +1663,8 @@ func _finish_shift(reason: String, gave_up: bool) -> void:
 		if _finished:
 			return
 	_finished = true
+	AppState.stop_loop_sfx()
+	AppState.play_sfx("S26")
 	_boost_pointer_id = -99
 	_set_boost(false, false)
 	shift_finished.emit({

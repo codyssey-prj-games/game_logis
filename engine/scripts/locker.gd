@@ -32,7 +32,7 @@ func build() -> void:
 	_apply_responsive_layout()
 	$Level.pressed.connect(_open_level_guide)
 	$ReplaceBanner/ReplaceCancel.pressed.connect(func():
-		AppState.play_sfx("S05")
+		AppState.play_sfx("S03")
 		_cancel())
 	$Toast/ToastRetry.pressed.connect(func():
 		AppState.play_sfx("S04")
@@ -379,7 +379,7 @@ func refresh() -> void:
 		cell.add_theme_stylebox_override("hover", hover_sb)
 		cell.add_theme_stylebox_override("pressed", hover_sb)
 		cell.pressed.connect(func():
-			AppState.play_sfx("S03")
+			AppState.play_sfx("S05")
 			_open_effect_guide(idx))
 		put($Summary, cell, "Effect%d" % idx, Rect2(2.0 + idx * cell_w, 2.0, cell_w, sum_h - 4.0))
 		if _tall_phone:
@@ -552,7 +552,7 @@ func refresh() -> void:
 			Style.button(info_btn, INK, true)
 			info_btn.add_theme_font_size_override("font_size", 22)
 		info_btn.pressed.connect(func():
-			AppState.play_sfx("S03")
+			AppState.play_sfx("S05")
 			_info(id))
 		var info_sz := 48.0 if wide else 44.0
 		put(card, info_btn, "Info", Rect2(card_w - info_sz - 18.0, 22.0, info_sz, info_sz))
@@ -852,7 +852,7 @@ func _info(id: String) -> void:
 	else:
 		_locker_button_style(close_btn, GOLD, false)
 	close_btn.pressed.connect(func():
-		AppState.play_sfx("S05")
+		AppState.play_sfx("S03")
 		dismiss())
 	put(card, close_btn, "Option0", close_rect)
 	if show_act:
@@ -893,7 +893,7 @@ func _info(id: String) -> void:
 			else:
 				_locker_button_style(act_btn, TEAL, true)
 			act_btn.pressed.connect(func():
-				AppState.play_sfx("S03")
+				AppState.play_sfx("S05")
 				dismiss()
 				_equip(id))
 		put(card, act_btn, "Option1", Rect2(btn_x0 + btn_w + btn_gap, btn_y, btn_w, btn_h))
@@ -945,7 +945,7 @@ func _open_purchase(id: String) -> void:
 		Style.button(cancel_btn, PAPER)
 	cancel_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	cancel_btn.pressed.connect(func():
-		AppState.play_sfx("S05")
+		AppState.play_sfx("S03")
 		dismiss())
 	put(card, cancel_btn, "Option0", Rect2(btn_x0, btn_y, btn_w, btn_h))
 	var buy_btn := Button.new()
@@ -985,10 +985,32 @@ func _confirm_purchase(id: String) -> void:
 			if api and api.is_remote() and err_code == "REVISION_CONFLICT":
 				_load_remote_locker()
 		return
-	AppState.play_sfx("S04")
+	AppState.play_sfx("S32")
+	AppState.play_sfx("S04", 1.0, true)
 	AppState.apply_player(res.player)
-	_set_save_status("구매 완료 ✓")
-	_show_toast("%s 구매 완료! 탭하여 착용하세요." % Data.GEAR[id])
+	var calc := Gear.change(AppState.player.equipped_ids, AppState.player.level, id, "")
+	if not calc.has("error"):
+		busy = true
+		var eq_res: Dictionary = await api.equip_async(calc.ids)
+		if not is_inside_tree():
+			return
+		busy = false
+		if str(eq_res.get("error", "")).is_empty() and eq_res.has("player"):
+			AppState.apply_player(eq_res.player)
+			pending = ""
+			_set_save_status("구매 · 착용 완료 ✓")
+			_show_toast("%s 구매 및 착용 완료!" % Data.GEAR[id])
+		else:
+			_set_save_status("구매 완료 ✓")
+			_show_toast("%s 구매 완료! 탭하여 착용하세요." % Data.GEAR[id])
+	elif str(calc.error) == "limit":
+		pending = id
+		previous = category
+		_set_save_status("교체할 장비 선택")
+		_show_toast("%s 구매 완료! 교체할 장비를 선택하세요." % Data.GEAR[id])
+	else:
+		_set_save_status("구매 완료 ✓")
+		_show_toast("%s 구매 완료! 탭하여 착용하세요." % Data.GEAR[id])
 	refresh()
 	if api and api.is_remote():
 		_load_remote_locker()
@@ -997,7 +1019,7 @@ func _confirm_purchase(id: String) -> void:
 func _open_level_guide() -> void:
 	if busy or popup:
 		return
-	AppState.play_sfx("S03")
+	AppState.play_sfx("S05")
 	var lv: int = int(AppState.player.level)
 	var card := _open_popup_shell(Vector2(560, 420), "")
 	caption(card, "Title", Rect2(28, 30, 504, 48), "레벨별 장착 한도 안내", 30, INK)
@@ -1020,7 +1042,7 @@ func _open_level_guide() -> void:
 		Style.button(close_btn, GOLD)
 	close_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	close_btn.pressed.connect(func():
-		AppState.play_sfx("S05")
+		AppState.play_sfx("S03")
 		dismiss())
 	put(card, close_btn, "Option0", Rect2(168, 324, 224, 68))
 
@@ -1028,7 +1050,7 @@ func _open_level_guide() -> void:
 func _open_effect_guide(idx: int) -> void:
 	if busy or popup:
 		return
-	AppState.play_sfx("S03")
+	AppState.play_sfx("S05")
 	var meta: Dictionary = EFFECT_META[idx]
 	var key: String = meta.key
 	var ids: Array = AppState.player.equipped_ids
@@ -1052,7 +1074,7 @@ func _open_effect_guide(idx: int) -> void:
 		Style.button(close_btn, GOLD)
 	close_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	close_btn.pressed.connect(func():
-		AppState.play_sfx("S05")
+		AppState.play_sfx("S03")
 		dismiss())
 	put(card, close_btn, "Option0", Rect2(168, 324, 224, 68))
 
@@ -1061,7 +1083,7 @@ func _select_tab(key: String) -> void:
 	# 무음 규칙: 이미 선택된 탭 재터치는 무음.
 	if category == key:
 		return
-	AppState.play_sfx("S03")
+	AppState.play_sfx("S05")
 	_select(key)
 
 
@@ -1075,7 +1097,7 @@ func _on_card_pressed(id: String) -> void:
 	if busy or popup:
 		return
 	if pending.is_empty() and not AppState.player.owned_ids.has(id):
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S05")
 		_open_purchase(id)
 		return
 	_equip(id)
@@ -1097,7 +1119,7 @@ func _equip(id: String) -> void:
 	var calc := Gear.change(AppState.player.equipped_ids, AppState.player.level, target, replacement)
 	if calc.has("error"):
 		if str(calc.error) == "limit":
-			AppState.play_sfx("S03")
+			AppState.play_sfx("S05")
 			pending = target
 			previous = category
 			refresh()
@@ -1112,7 +1134,7 @@ func _equip(id: String) -> void:
 	busy = false
 	var err_code := str(response.get("error", ""))
 	if err_code.is_empty():
-		AppState.play_sfx("S06")
+		AppState.play_sfx("S17")
 		AppState.apply_player(response.player)
 		pending = ""
 		_set_save_status("저장됨 ✓")

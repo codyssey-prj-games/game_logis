@@ -35,18 +35,18 @@ func build() -> void:
 	_build_fx()
 	_build_category_tabs()
 	$Growth.pressed.connect(func():
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S05")
 		_save_scroll()
 		requested.emit("growth"))
 	$Week.pressed.connect(func():
 		if category == "collection" or weekly:
 			return
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S05")
 		select(true))
 	$All.pressed.connect(func():
 		if category == "collection" or not weekly:
 			return
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S05")
 		select(false))
 	$ErrorBanner/Retry.pressed.connect(func():
 		AppState.play_sfx("S04")
@@ -513,7 +513,7 @@ func _category_caption() -> String:
 func _select_category(next_cat: String) -> void:
 	if category == next_cat:
 		return
-	AppState.play_sfx("S03")
+	AppState.play_sfx("S05")
 	_save_scroll()
 	_period_by_cat[category] = weekly
 	category = next_cat
@@ -691,7 +691,7 @@ func _render() -> void:
 		val_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	if not next_cursor.is_empty() and api and api.is_remote():
 		var more_btn := action(list, "LoadMore", Rect2(163, extra_count * row_step + 10.0, 300, 56),
-				"순위 더 보기", _load_more, Color("1d3247"), 22, "S03")
+				"순위 더 보기", _load_more, Color("1d3247"), 22, "S05")
 		for st: String in ["font_color", "font_hover_color", "font_pressed_color"]:
 			more_btn.add_theme_color_override(st, GOLD)
 
@@ -806,7 +806,7 @@ func _open_low_hp_modal() -> void:
 		Style.button(close_btn, PAPER)
 		close_btn.text = "닫기"
 	close_btn.pressed.connect(func():
-		AppState.play_sfx("S05")
+		AppState.play_sfx("S03")
 		_close_low_hp_modal())
 	put(card, close_btn, "Close", Rect2(bx0, by, bw, bh))
 	var pantry_btn := Button.new()

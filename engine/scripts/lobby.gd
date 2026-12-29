@@ -41,8 +41,8 @@ func _ready() -> void:
 		if not $Sound.get_theme_stylebox("normal") is StyleBoxTexture:
 			Icons.sound($Sound, AppState.muted))
 	$Sound.pressed.connect(sound_requested.emit)
-	for pair: Array in [[$Badge, "badge", "S03"], [$Ranking, "ranking", "S03"], [$Settings, "settings", "S03"],
-			[$Locker, "locker", "S03"], [$Pantry, "pantry", "S03"], [$Depart, "brief", "S04"]]:
+	for pair: Array in [[$Badge, "badge", "S07"], [$Ranking, "ranking", "S05"], [$Settings, "settings", "S05"],
+			[$Locker, "locker", "S05"], [$Pantry, "pantry", "S05"], [$Depart, "brief", "S07"]]:
 		var btn: Button = pair[0]
 		var route_id: String = pair[1]
 		var sfx_id: String = pair[2]

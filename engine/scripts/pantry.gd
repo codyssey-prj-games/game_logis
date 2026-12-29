@@ -41,7 +41,7 @@ func build() -> void:
 	_apply_chrome()
 	_build_hud_overlay()
 	$Rest.pressed.connect(func():
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S05")
 		_rest_options())
 	stock = Control.new()
 	stock.name = "Products"
@@ -134,7 +134,7 @@ func _build_filter_bar() -> void:
 		btn.pressed.connect(func():
 			if _filter == fid:
 				return
-			AppState.play_sfx("S03")
+			AppState.play_sfx("S05")
 			_filter = fid
 			$Stock.scroll_vertical = 0
 			_sync_filter_bar()
@@ -844,9 +844,9 @@ func _show_status(msg: String) -> void:
 func _on_product_pressed(id: String) -> void:
 	if busy or popup or product_cards[id].disabled:
 		return
+	AppState.play_sfx("S05")
 	var prod: Dictionary = _product_catalog().get(id, Data.PRODUCTS.get(id, {}))
 	if str(prod.get("group", "")) == "술":
-		AppState.play_sfx("S03")
 		_open_alcohol_warning(id)
 		return
 	_execute_purchase(id)
@@ -949,7 +949,7 @@ func _open_alcohol_warning(id: String) -> void:
 	else:
 		Style.button(cancel_btn, PAPER)
 	cancel_btn.pressed.connect(func():
-		AppState.play_sfx("S05")
+		AppState.play_sfx("S03")
 		dismiss())
 	put(card, cancel_btn, "Option0", Rect2(btn_x0, btn_y, btn_w, btn_h))
 	var buy_btn := Button.new()
@@ -961,6 +961,7 @@ func _open_alcohol_warning(id: String) -> void:
 		Style.button(buy_btn, Color("d84937"), true)
 	buy_btn.disabled = not can_buy
 	buy_btn.pressed.connect(func():
+		AppState.play_sfx("S05")
 		dismiss()
 		_execute_purchase(id))
 	put(card, buy_btn, "Option1", Rect2(btn_x0 + btn_w + btn_gap, btn_y, btn_w, btn_h))
@@ -1025,7 +1026,6 @@ func _execute_purchase(id: String) -> void:
 		toast_msg = "⚡ %s 보충 · 체력 %d%% → %d%% (+%d%%)" % [pname, before, after, gain]
 	_show_recovery_toast(toast_msg, is_alcohol, id)
 	AppState.play_sfx("S28")
-	AppState.play_sfx("S29")
 	busy = false
 	freeze_input(false)
 	if api.is_remote():
@@ -1089,7 +1089,7 @@ func _rest_options() -> void:
 	else:
 		Style.button(short_btn, GOLD)
 	short_btn.pressed.connect(func():
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S05")
 		dismiss()
 		_simulate(10))
 	put(card, short_btn, "Option0", Rect2(opt_x, 172.0 if big else 148.0, opt_w, opt_h))
@@ -1101,7 +1101,7 @@ func _rest_options() -> void:
 	else:
 		Style.button(long_btn, TEAL, true)
 	long_btn.pressed.connect(func():
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S05")
 		dismiss()
 		_simulate(30))
 	put(card, long_btn, "Option1", Rect2(opt_x, 282.0 if big else 240.0, opt_w, opt_h))
@@ -1115,7 +1115,7 @@ func _rest_options() -> void:
 	else:
 		Style.button(close_btn, PAPER)
 	close_btn.pressed.connect(func():
-		AppState.play_sfx("S05")
+		AppState.play_sfx("S03")
 		dismiss())
 	put(card, close_btn, "Option2", Rect2((cw - close_w) * 0.5, 406.0 if big else 342.0, close_w, close_h))
 
@@ -1143,7 +1143,6 @@ func _finish_rest(amount: int, outcome: String) -> void:
 	busy = false
 	freeze_input(false)
 	if response.has("error"):
-		AppState.play_sfx("S18")
 		if api.is_remote():
 			_show_status(str(response.get("message", Dto.error_message(str(response.error)))))
 		else:
@@ -1152,7 +1151,7 @@ func _finish_rest(amount: int, outcome: String) -> void:
 	var before: int = int(response.get("before", AppState.player.health_pct))
 	var after: int = int(response.player.health_pct)
 	AppState.apply_player(response.player)
-	AppState.play_sfx("S29")
+	AppState.play_sfx("S04")
 	refresh()
 	_show_recovery_toast("⚡ 휴식 완료 · 체력 %d%% → %d%% (+%d%%)" % [before, after, after - before], false)
 	if api.is_remote():

@@ -125,28 +125,35 @@ static func sorting_board_for(seed_val: int, level: int, mode: String, batch: in
 	return out
 
 
+static func outbound_plan_box(seed_val: int, i: int, mode: String, belt_cfg := {}) -> Dictionary:
+	var golden_index := (5 + int(server_random(seed_val, 8400) % 30)) if mode == "integrated" else -1
+	var rush_every := int(belt_cfg.get("rush_every", OUTBOUND_RUSH_EVERY))
+	var rush_gaps: Array = belt_cfg.get("rush_gaps_ms", OUTBOUND_RUSH_GAPS_MS)
+	var turn := i % maxi(1, rush_every)
+	var rushing := i >= rush_every and turn < rush_gaps.size()
+	var gap_ms: int = OUTBOUND_FIRST_JUNCTION_MS if i == 0 else (
+			int(rush_gaps[turn]) if rushing else OUTBOUND_NORMAL_GAP_MS)
+	var route: String = DOCK_ROUTES[int(server_random(seed_val, i) % 2)]
+	return {
+		"id": "b%d" % i,
+		"route": route,
+		"gap_ms": gap_ms,
+		"golden": (i == golden_index),
+		"rush": rushing and turn < rush_gaps.size() - 1,
+	}
+
+
 static func outbound_plan_for(seed_val: int, total_time_ms: int, mode: String) -> Array:
 	var plan: Array = []
-	var golden_index := (5 + int(server_random(seed_val, 8400) % 30)) if mode == "integrated" else -1
 	var offset := 0
 	var i := 0
 	while true:
-		var turn := i % OUTBOUND_RUSH_EVERY
-		var rushing := i >= OUTBOUND_RUSH_EVERY and turn < OUTBOUND_RUSH_GAPS_MS.size()
-		var gap_ms: int = OUTBOUND_FIRST_JUNCTION_MS if i == 0 else (
-				int(OUTBOUND_RUSH_GAPS_MS[turn]) if rushing else OUTBOUND_NORMAL_GAP_MS)
-		offset += gap_ms
+		var box := outbound_plan_box(seed_val, i, mode)
+		offset += int(box.gap_ms)
 		if offset >= total_time_ms * 2:
 			break
-		var route: String = DOCK_ROUTES[int(server_random(seed_val, i) % 2)]
-		plan.append({
-			"id": "b%d" % i,
-			"route": route,
-			"gap_ms": gap_ms,
-			"offset_ms": offset,
-			"golden": (i == golden_index),
-			"rush": rushing and turn < OUTBOUND_RUSH_GAPS_MS.size() - 1,
-		})
+		box["offset_ms"] = offset
+		plan.append(box)
 		i += 1
 	return plan
 

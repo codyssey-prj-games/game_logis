@@ -227,9 +227,13 @@ func _build_ui() -> void:
 	var tv := caption(tot, "Amount", Rect2(236, 0, 270, 82), Rules.won(total_pay), 38 if not _tall_phone else 40, Color("a85b0a"))
 	tv.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	if _animate_stamp and total_pay > 0:
+		AppState.play_sfx("S32")
 		tv.text = Rules.won(0)
 		var ctw := tv.create_tween()
 		ctw.tween_method(func(v: float): tv.text = Rules.won(int(round(v))), 0.0, float(total_pay), 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var promo_d: Dictionary = receipt.get("promotion", {}) if receipt.get("promotion") is Dictionary else {}
+	if _animate_stamp and (goal_reached or new_record or bool(promo_d.get("promoted", false))):
+		AppState.play_sfx("S29")
 
 	# Balance delta text + inline NEW! or '랭킹 확인 중' (held) / '랭킹 갱신 중' (pending) pill
 	var show_right_tag := ranking_held or ranking_pending or (new_record and catalog != null)
@@ -333,7 +337,7 @@ func _build_ui() -> void:
 		Style.button(rank_btn, PAPER)
 		rank_btn.text = "랭킹"
 	rank_btn.pressed.connect(func():
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S05")
 		requested.emit("ranking"))
 	put(self, rank_btn, "RankingBtn", Rect2(40, sub_y, 310, 78))
 
@@ -379,7 +383,7 @@ func _on_ad_bonus_pressed() -> void:
 		return
 	var reward_krw := int(bonus_ad.get("reward_krw", 10000))
 	var rem_ad := int(bonus_ad.get("remaining", 0))
-	AppState.play_sfx("S03")
+	AppState.play_sfx("S05")
 	offer("보너스 광고", "광고를 시청하고 게임 머니 %s을 받을까요?\n오늘 남은 횟수 %d회 / 3회" % [Rules.won(reward_krw), rem_ad],
 			{"광고 보기": _claim_ad_bonus, "닫기": Callable()})
 
@@ -556,7 +560,7 @@ func _on_recheck_pressed() -> void:
 		_recheck_btn.disabled = true
 	if is_instance_valid(_pending_status):
 		_pending_status.text = "입금 상태를 다시 확인하고 있어요…"
-	AppState.play_sfx("S03")
+	AppState.play_sfx("S05")
 	if not api.is_remote():
 		await get_tree().create_timer(0.35).timeout
 		if not is_inside_tree():
@@ -569,7 +573,7 @@ func _on_recheck_pressed() -> void:
 		if res.has("player") and res.player is Dictionary and not res.player.is_empty():
 			AppState.apply_player(res.player)
 		if bool(res.get("gave_up", false)):
-			AppState.play_sfx("S05")
+			AppState.play_sfx("S03")
 			closed.emit()
 			return
 		receipt = res.duplicate(true)

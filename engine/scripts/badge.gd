@@ -24,7 +24,7 @@ func build() -> void:
 	$Qr.draw.connect(_qr)
 	$Edit/Pencil.draw.connect(func(): Style.picture($Edit/Pencil, catalog.texture("badge.pencil")))
 	$PickPhoto.pressed.connect(func():
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S05")
 		_open_photo_picker())
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		var edit := StyleBoxEmpty.new()
@@ -39,12 +39,12 @@ func build() -> void:
 	if Style.image_button($Help, catalog, "badge.help", true, Vector2(12, 20)):
 		$Help.text = ""
 	$Help.pressed.connect(func():
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S05")
 		_promotion())
 	# 무음 규칙: 사원증 이름 수정 연필 아이콘은 클릭음 없음 (키보드/모달이 피드백).
 	$Edit.pressed.connect(func(): requested.emit("rename"))
 	$Enlarge.pressed.connect(func():
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S05")
 		_zoom())
 	AppState.player_changed.connect(refresh)
 	get_viewport().size_changed.connect(_on_viewport_resized)
@@ -242,7 +242,7 @@ func _open_photo_picker() -> void:
 		caption(card, "Title", Rect2(20, 16, card_w - 40.0, 48), "증명사진 고르기", 34 if big else 28)
 
 	var close_sz := 104.0 if big else 96.0
-	var close_btn := action(card, "Option0", Rect2(card_w - close_sz + 16.0 if big else 548.0, 2.0, close_sz, close_sz), "×", dismiss, INK, 36, "S05")
+	var close_btn := action(card, "Option0", Rect2(card_w - close_sz + 16.0 if big else 548.0, 2.0, close_sz, close_sz), "×", dismiss, INK, 36, "S03")
 	_close_button(close_btn)
 
 	var prev_sz := 156.0 if big else 112.0
@@ -325,7 +325,7 @@ func _open_photo_picker() -> void:
 	var btn_gap := 36.0 if big else 50.0
 	var btn_x0 := (card_w - (btn_w * 2.0 + btn_gap)) * 0.5
 	var btn_y := 832.0 if big else 650.0
-	var cancel_btn := action(card, "Cancel", Rect2(btn_x0, btn_y, btn_w, btn_h), "취소", dismiss, PAPER, 30 if big else 26, "S05")
+	var cancel_btn := action(card, "Cancel", Rect2(btn_x0, btn_y, btn_w, btn_h), "취소", dismiss, PAPER, 30 if big else 26, "S03")
 	if Style.image_button(cancel_btn, catalog, "badge.cancel"):
 		cancel_btn.text = ""
 	picker_apply = action(card, "Apply", Rect2(btn_x0 + btn_w + btn_gap, btn_y, btn_w, btn_h), "적용", _apply_photo, GOLD, 30 if big else 26, "")
@@ -348,7 +348,7 @@ func _pick_photo(photo_id: String) -> void:
 	# 무음 규칙: 이미 선택된 슬롯 재터치는 무음.
 	if picker_pending == photo_id:
 		return
-	AppState.play_sfx("S03")
+	AppState.play_sfx("S05")
 	picker_pending = photo_id
 	picker_error.text = ""
 	_refresh_picker()

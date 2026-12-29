@@ -44,7 +44,7 @@ func build() -> void:
 		AppState.play_sfx("S04")
 		_prepare())
 	$FailBox/BackLobby.pressed.connect(func():
-		AppState.play_sfx("S05")
+		AppState.play_sfx("S03")
 		_cancel_prepared_if_any()
 		closed.emit())
 	if api and api.is_remote():
@@ -309,7 +309,7 @@ func _prepare() -> void:
 	if busy:
 		return
 	if started:
-		AppState.play_sfx("S05")
+		AppState.play_sfx("S03")
 		closed.emit()
 		return
 	if not Rules.can_work_player(AppState.player):

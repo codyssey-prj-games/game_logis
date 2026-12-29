@@ -37,10 +37,10 @@ func _ready() -> void:
 	UiStyle.button($Confirm)
 	UiStyle.button($Cancel,UiStyle.CREAM)
 	$Cancel.pressed.connect(func():
-		AppState.play_sfx("S05")
+		AppState.play_sfx("S03")
 		cancelled.emit())
 	$Close.pressed.connect(func():
-		AppState.play_sfx("S05")
+		AppState.play_sfx("S03")
 		cancelled.emit())
 	$Dim.gui_input.connect(_on_dim_input)
 	$Alert.draw.connect(func(): UiStyle.picture($Alert, catalog.texture("title.alert")))
@@ -86,7 +86,7 @@ func _build_settings() -> void:
 			$Message.text = "소리 설정을 저장하지 못했어요."
 			$Message.visible = true
 		elif not AppState.muted:
-			AppState.play_sfx("S06"))
+			AppState.play_sfx("S17"))
 	sound_row.add_child(sound_toggle)
 	vibration_row = _make_setting_row("VibrationRow", "진동")
 	vibration_toggle = Button.new()
@@ -98,7 +98,7 @@ func _build_settings() -> void:
 			$Message.text = "진동 설정을 저장하지 못했어요."
 			$Message.visible = true
 		else:
-			AppState.play_sfx("S06"))
+			AppState.play_sfx("S17"))
 	vibration_row.add_child(vibration_toggle)
 	version_row = _make_setting_row("VersionRow", "앱 버전")
 	version_label = Label.new()
@@ -117,21 +117,21 @@ func _build_settings() -> void:
 	google_link_btn.name = "GoogleLink"
 	google_link_btn.text = "Google 연결"
 	google_link_btn.pressed.connect(func():
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S05")
 		account_action.emit("google_link"))
 	account_row.add_child(google_link_btn)
 	google_restore_btn = Button.new()
 	google_restore_btn.name = "GoogleRestore"
 	google_restore_btn.text = "계정 불러오기"
 	google_restore_btn.pressed.connect(func():
-		AppState.play_sfx("S03")
+		AppState.play_sfx("S05")
 		account_action.emit("google_restore"))
 	account_row.add_child(google_restore_btn)
 	delete_account_btn = Button.new()
 	delete_account_btn.name = "DeleteAccount"
 	delete_account_btn.text = "계정 삭제"
 	delete_account_btn.pressed.connect(func():
-		AppState.play_sfx("S05")
+		AppState.play_sfx("S03")
 		account_action.emit("delete_account"))
 	account_row.add_child(delete_account_btn)
 
@@ -149,7 +149,7 @@ func _sync_settings() -> void:
 		return
 	_style_toggle(sound_toggle, not AppState.muted)
 	_style_toggle(vibration_toggle, AppState.vibration)
-	version_label.text = "v%s" % ProjectSettings.get_setting("application/config/version")
+	version_label.text = "v%s  ·  BGM: ACE Music (https://acemusic.ai)" % ProjectSettings.get_setting("application/config/version")
 	if google_link_btn:
 		var g_enabled := bool(AppState.features.get("google_login", true))
 		var linked := bool(AppState.player.get("google_linked", false))
@@ -199,6 +199,8 @@ func open(mode: String, title: String, body: String, action: String, tag := "물
 	$Card.modulate.a = 1.0
 	$Card.scale = Vector2.ONE
 	show()
+	if mode != "settings":
+		AppState.play_sfx("S07")
 	if $Input.visible:
 		_reset_ime_guard()
 		call_deferred("_begin_edit")
@@ -447,8 +449,8 @@ func _layout() -> void:
 		UiStyle.place(vibration_toggle, tog_x, tog_y, tog_w, tog_h)
 		var ver_y := row_step * 2.0 if show_vib else row_step
 		UiStyle.place(version_row, 0, ver_y, row_w, row_h)
-		version_label.add_theme_font_size_override("font_size", 25 if tall else 22)
-		UiStyle.place(version_label, row_w - 280.0, 0, 256.0, row_h)
+		version_label.add_theme_font_size_override("font_size", 19 if tall else 17)
+		UiStyle.place(version_label, row_w - 410.0, 0, 386.0, row_h)
 		var acc_y := ver_y + row_step + 4.0
 		var acc_btn_h := 64.0 if tall else 58.0
 		var acc_gap := 14.0
