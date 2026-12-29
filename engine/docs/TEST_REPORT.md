@@ -1,4 +1,4 @@
-# 물류왕 검증 보고서 (2026-12-29 · PERFECT·`health_u` 정밀도 수정 & `http_api.gd` 실제 API 연동 구현)
+# 물류왕 검증 보고서 (2026-12-29 · 사운드 23종 일괄 연결 · 물류왕 컨베이어/FX 안정화 & `http_api.gd` API 연동)
 
 - 기준 환경: Windows · Godot `4.7.2.stable.official.ed1daf0bf` · Compatibility (OpenGL 3.3 · RTX 3090)
 - 기준 원본: `Design/README.md` (`v2.11` · 615 PNG 전량 WebP 변환 / `asset_catalog.json` 616슬롯) · `doc_for_ai/DECISIONS.md` (`trial-api-2026-12-27`) · `api/docs/{ENGINE_API_ROLES,ENGINE_INTEGRATION,API_CONTRACT,SAVE_AND_RECOVERY}.md`
@@ -8,9 +8,9 @@
 
 | 검사 항목 | 결과 | 검증 내용 |
 |---|---:|---|
-| 도메인·인게임 규칙 (`rules.gd`) | **Pass 216/216** | 로딩·닉네임·한글 IME·장비 54종·탕비실 20종·무료 물 3회+비상 급수·랭킹·일당 급여·서버 동일 벨트/배치/폭주·승급·물류대통·정산 지연·광고 보너스·Google 계정 + **`health_u` 내림 표시/출격 문턱(`300000`)·정수 체력 소모·`ApiDto`(UUID v4/43자 guest credential/DTO 정규화)·`ShiftJournal` 격리/원자 저장** |
-| 씬·스크립트 파싱 (`parse.tscn`) | **Pass 59/59** | 전 씬·스크립트(`api_dto.gd`, `shift_journal.gd`, `http_api.gd`, `http_api_test.gd/.tscn` 포함) 로드 및 문법 무결성 검증 |
-| 핵심 흐름 (`flow.tscn`) | **Pass 69/69** | 타이틀·등록·로비·포즈·체력 문턱·오프라인/업데이트/타임아웃 재시도 E2E |
+| 도메인·인게임 규칙 (`rules.gd`) | **Pass 238/238** | 로딩·닉네임·한글 IME·장비 54종·탕비실 20종·무료 물 3회+비상 급수·랭킹·일당 급여·서버 동일 벨트/배치/폭주·승급·물류대통·정산 지연·광고 보너스·Google 계정 + **`health_u` 정밀도·`ApiDto`·`ShiftJournal` + BGM 3종(`B01~B03` 루프)·SFX 20종(`S03~S32`) 임포트/로드 검증** |
+| 씬·스크립트 파싱 (`parse.tscn`) | **Pass 59/59** | 전 씬·스크립트 로드 및 문법 무결성 검증 |
+| 핵심 흐름 (`flow.tscn`) | **Pass 74/74** | 타이틀·등록·로비·포즈·체력 문턱·오프라인/업데이트/타임아웃 재시도 + **물류왕 50초 60fps 연속 흐름(멈춤 0프레임·역행 0px·오분류 가속 해제·일시정지 재개 정상 속도)** E2E |
 | HTTP API 통합 (`http_api_test.tscn`) | **Pass 34/34** | 로컬 HTTP 모의 서버 대상 `/health`·`/v1/bootstrap`·자동 게스트 인증(초대키 미저장)·전 12개 화면 API·`401` 자동 재인증·`503` 동일 `Idempotency-Key` 재시도·`422` 아웃박스 정리·`/v1/operations/{key}` 복구·`revision` 역행 차단·근무 `prepare→start→48+4 배치 checkpoint→SEQ_CONFLICT 리베이스→finish`·`FINISH_REQUIRED` 폴백·냉기동 복구·계정 삭제 + **실제 원격 Worker(`https://logis-api-trial.smong2.workers.dev`) TLS `/health`·`/v1/bootstrap` 프로브 통과** |
 | 그래픽 630×1400 (`graphics.tscn`) | **Pass 175/175** | 9:20 세로 긴 폰 비율 · 전 화면 캡처 및 E2E 회귀 검증 |
 | 그래픽 720×1280 (`graphics.tscn`) | **Pass 175/175** | 9:16 기준 해상도 · 전 화면 캡처 및 E2E 회귀 검증 |
@@ -18,6 +18,11 @@
 | 원격 초대키 실플레이 · Android 실기기 | Pending | 시험 초대키(`-- --api=remote --invite=<KEY>`) 실계정 전체 근무 E2E, Android 실기기 터치/노치/APK·AAB 빌드 및 AdMob/Google SDK 연결 |
 
 ### 주요 반영 사항 (2026-12-29)
+- **③ 사운드(BGM 3종 · SFX 20종) 일괄 연결 및 인게임 안정화 (`c16bf78`, `d17b969`)**:
+  - `app_state.gd`: `SFX_POOL_SIZE = 8`, Master 버스 `AudioEffectLimiter(-1.0dB)`, `BGM_VOLUMES`(`B01~B03`)·`SFX_VOLUMES`(`S03~S32` 20종), `play_sfx(..., force)` 쿨다운 우회 및 `S15` 컨베이어 심리스 루프(`start/set_pitch/stop_loop_sfx`) 구현.
+  - 전 화면 사운드 매핑: `B01/B02/B03` BGM 전환, `S15` 컨베이어 루프(`×2` 피치 `1.35`), `S16` 이어 쓸기 피치 스텝(`+0.06`), `S17` 스위치/장비 착탈/설정 토글, `S20` 물류왕 상자 적재, `S21` 분류왕 적재, `S22` 분류왕·물류왕 10/10 만차 교대, `S23` 전환 트럭 주행, `S24` 보너스·목표·분류 20개 클리어, `S26` 근무 종료 벨(직접 포기 제외), `S28` 자판기 배출, `S29` 승급·신기록·완료 팡파르, `S32+S04` 락커 장비 구매 동시 재생(+ 구매 즉시 자동 착용/교체 진입), `S14` 일시정지 해제 셔터 열림, `S07` 사원증·브리핑 진입, `S05`/`S03` 클릭·닫기 통일, 설정 크레딧 `ACE Music (https://acemusic.ai)` 추가.
+  - `shift_rules.gd`·`outbound.gd`·`sorting.gd`: `outbound_plan_box()` 동적 확장 및 `_sync_belt_boxes()` 서버 `remaining_ms` 1:1 등속 매핑(`BELT_TRAVEL_MS = 1700ms`, 중간 정지·재개 급가속 제거), 오분류 시 가속 자동 해제(`boost_end` 기록), 분류→출고 전환 도장 단독 출력, FX 트윈 노드 소유권 분리(`Lambda capture freed` 에러 제거), 트럭 적재 아웃라인 셰이더 `TEXTURE` 인라인(`custom_samplers` 경고 제거), 물류왕 잔업 노란 배너 텍스트 대비 보강(`#2b1e17` + `#fff7d6` 외곽선).
+  - [DESIGN_FEEDBACK.md](DESIGN_FEEDBACK.md): `#7 랭킹` 상단 1·2행 탭 버튼 `active`/`default` 크기·형태 불일치 디자인 수정 요청서 작성.
 - **① `PERFECT` 조건 · `health_u` 정밀도 수정 (`rules.gd`, `shift_rules.gd`, `sorting.gd`, `outbound.gd`, `mock_api.gd`, `app_state.gd`)**:
   - `sorting.gd`: 잔업 보드 완료 시 `PERFECT` 스탬프 발동 조건을 서버·기획(`ENGINE_API_ROLES.md`) 기준인 **20개 판을 4회 이하 드롭으로 비웠을 때(`_wave_drops <= 4`)**로 수정.
   - `rules.gd`·`shift_rules.gd`·인게임 2종: 체력을 서버와 동일한 정수 `health_u`(`0..1,000,000`, `1 = 0.0001%p`)로 관리하고 화면 표시는 내림(`floor(health_u / 10000)`), 출격 가능 판정은 `health_u >= 300000` 기준으로 통일. `MockApi.settle_shift()` 정수 반올림 손실 제거.

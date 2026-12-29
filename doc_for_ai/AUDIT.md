@@ -148,3 +148,17 @@
   - **전 화면 비동기 통합**: `main.gd`, `page.gd`, `modal.gd`, `lobby.gd`, `badge.gd`, `locker.gd`, `brief.gd`, `pantry.gd`, `ranking.gd`, `growth.gd`, `result.gd`를 공통 `*_async` API로 통합(Mock 개발 모드 유지, 원격 모드 개발 토글 숨김, `revision` 역행 차단).
 - 검증: `rules.gd` **216/216**, `parse.tscn` **59/59**, `flow.tscn` **69/69**, `http_api_test.tscn` **34/34**(로컬 모의 서버 전 엔드포인트/오류/복구 + 원격 `logis-api-trial.smong2.workers.dev` TLS `/health`·`/v1/bootstrap` 프로브), `graphics.tscn` 3개 해상도(`630×1400`, `720×1280`, `960×1280`) 전부 **175/175** 통과([TEST_REPORT.md](../engine/docs/TEST_REPORT.md)).
 - 남은 항목: 원격 시험 서버 초대키 기반 실계정 전체 근무 E2E 확인(확인 후 `progress.json` 갱신), 사운드 SFX 연결, Android 내보내기(`export_presets.cfg`/아이콘/APK·AAB)·AdMob/Google SDK 연결.
+
+## 2026-12-29 · 엔진 사운드(BGM 3종 · SFX 20종) 일괄 연결, 물류왕 컨베이어·FX 안정화 및 랭킹 탭 디자인 피드백
+
+- 근거: `engine/assets/audio/LICENSES.md`(BGM `B01~B03`, SFX `S03~S32`), `api/src/game.ts`(벨트 `remaining_ms`·`boost_end` 리플레이 규칙), 에디터 실플레이 피드백.
+- 변경 (`c16bf78`, `d17b969`):
+  - **사운드 풀·믹싱·BGM/SFX 전 화면 연결** (`app_state.gd`, `main.gd`, `lobby.gd`, `badge.gd`, `brief.gd`, `locker.gd`, `pantry.gd`, `ranking.gd`, `growth.gd`, `sorting.gd`, `outbound.gd`, `pause_overlay.gd`, `result.gd`, `modal.gd`, `page.gd`, `engine/assets/audio/`):
+    - `SFX_POOL_SIZE = 8`, Master 버스 `AudioEffectLimiter(-1.0dB)`, `B01/B02/B03` 루프 전환, `S15` 컨베이어 심리스 루프(가속 피치 `1.35`, 전환 `begin_after_handoff` 유지), `S16` 이어 쓸기 피치 스텝(`+0.06`), `S17` 분기 스위치·착탈/설정 토글, `S20` 물류왕 상자 적재, `S21` 분류왕 적재, `S22` 분류왕·물류왕 10/10 만차 교대, `S23` 전환 트럭 주행, `S24` 보너스·목표·분류 20개 클리어, `S26` 근무 종료 벨(직접 포기 제외), `S28` 자판기 배출, `S29` 승급·신기록·완료 팡파르, `S32` 정산·장비 구매(`+S04` 동시 재생 및 구매 즉시 자동 착용/교체 진입), `S14` 일시정지 해제 셔터 열림, `S07` 사원증·브리핑 팝업 진입, `S05`/`S03` 클릭·닫기 통일, 설정 크레딧 `ACE Music (https://acemusic.ai)` 표기.
+  - **물류왕 컨베이어 연속성·오분류 감속·FX 안정화** (`shift_rules.gd`, `outbound.gd`, `sorting.gd`, `flow.gd`):
+    - `ShiftRules.outbound_plan_box()` 추가 및 `_sync_belt_boxes()`로 벨트 위 모든 상자를 서버 `belt_state.remaining_ms`와 1:1 등속(`BELT_TRAVEL_MS = 1700ms`) 매핑하여 중간 정지·유령 상자·일시정지 해제 시 속도 급가속 오류 제거. 오분류 시 가속 자동 해제(`boost_end` 이벤트 기록).
+    - 분류→출고 전환 시 도장 단독 출력, FX 트윈 노드 소유권 분리(`Lambda capture freed` 에러 제거), 트럭 적재 아웃라인 셰이더 `TEXTURE` 인라인 처리(`custom_samplers` 경고 제거), 물류왕 잔업 노란 배너 텍스트 대비 보강(`#2b1e17` + `#fff7d6` 외곽선).
+  - **디자인 피드백 기록** (`engine/docs/DESIGN_FEEDBACK.md`): `#7 랭킹` 상단 1·2행 탭 버튼의 `active`/`default` 세로 높이·여백·형태 불일치 수정 요청서 작성.
+- 검증: `rules.gd` **238/238**(BGM 3종 루프 + SFX 20종 WAV 로드 포함), `parse.tscn` **59/59**, `flow.tscn` **74/74**(50초 60fps 물류왕 연속 흐름·멈춤 `0프레임`·역행 `0px`·오분류 감속·재개 정상 속도 검증 포함), `graphics.tscn` `720×1280` **175/175** 통과, 런타임·셰이더 에러 0건([TEST_REPORT.md](../engine/docs/TEST_REPORT.md)).
+- 영향 역할: 디자인(`#7 랭킹` 상단 탭 애셋 통일), API(참고: 일시정지 `resume` 시 상자를 정상 속도로 맨 위부터 재출발시키려면 `api/src/game.ts` `resume`의 `remaining_ms` 리셋 협의 필요).
+- 남은 항목: 원격 시험 서버 초대키 기반 실계정 전체 근무 E2E 확인(확인 후 `progress.json` 갱신), 랭킹 탭 디자인 수정분 반영, Android 내보내기(`export_presets.cfg`/아이콘/APK·AAB)·AdMob/Google SDK 연결.
