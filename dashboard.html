@@ -83,13 +83,13 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>물류왕 프로젝트 현황</h1><span>기획 v2.11 · 디자인 v2.10 · 내용 확인 2026-12-27 · <a href="https://logis-api-trial.smong2.workers.dev/health">API 서버 상태</a></span></div></header>
+<header><div class="wrap"><h1>물류왕 프로젝트 현황</h1><span>기획 v2.11 · 디자인 v2.11(615 PNG) · 엔진(HTTP·사운드 23종 완료) · 내용 확인 2026-12-31 · <a href="https://logis-api-trial.smong2.workers.dev/health">API 서버 상태</a></span></div></header>
 <nav class="tabs" aria-label="대시보드 메뉴"><div class="wrap"><a href="#progress" data-t="now">현황</a><a href="#schedule" data-t="schedule">일정</a><a href="#decisions" data-t="rules">규칙 결정</a><a href="#ads" data-t="ads">광고</a><a href="#age" data-t="age">이용 연령</a><a href="#screens" data-t="detail">화면별 상세</a><a href="#gameplay" data-t="game">게임성</a></div></nav>
 <main class="wrap">
 <!-- PROJECT_STATUS:START -->
 <section id="progress" data-tab="now">
-<p class="headline">게임 화면은 서버 없이 도는 시험판까지 만들었습니다. 엔진은 12월 31일까지 마무리하고, 서버 셋팅과 앱 포팅을 거쳐 1월 8일에 완료할 예정입니다.</p>
-<p class="plan-line" style="margin-bottom:12px"><b>결정 완료</b> 게임 규칙·난이도, 서버 저장, 성장·보상·랭킹 결정을 마쳤습니다. <a href="#decisions">규칙·로직 결정표 보기</a></p>
+<p class="headline">엔진 전 12개 화면, 615종 이미지, 사운드 23종(BGM 3·SFX 20), 결정 23건 및 HTTP API 클라이언트(http_api.gd) 구현을 마쳤습니다. 이제 원격 실계정 E2E 확인, Android 포팅, AdMob·Google 로그인 실연결을 거쳐 1월 8일 완료할 예정입니다.</p>
+<p class="plan-line" style="margin-bottom:12px"><b>결정 완료</b> 게임 규칙·난이도, 서버 저장, 성장·보상·랭킹 결정을 마치고 서버·엔진(로컬/HTTP 클라이언트)에 반영했습니다. <a href="#decisions">규칙·로직 결정표 보기</a></p>
 <div class="areas">
 <article class="area"><h3>기획</h3>
 <div class="bar-row"><span>화면 기획</span><b>12/12</b><div class="meter" role="progressbar" aria-valuenow="12" aria-valuemin="0" aria-valuemax="12" aria-label="화면 기획"><i style="width:100.0%"></i></div></div>
@@ -182,22 +182,21 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 </tbody></table></div><p class="small-note">자동 집계는 Git에 포함된 파일·화면 ID·라우팅 코드의 정적 증거를 사용한다. 디자인 납품 승인, 씬 실행/연결, 실제 서버 배포·테스트, 게임 로직의 정합성 및 출시 완성도는 별도 검증한다. 화면이나 API 구조가 변경되면 측정 기준을 함께 갱신한다.</p></section>
 <!-- PROJECT_STATUS:END -->
 <section id="issues" data-tab="now">
-<div class="section-head"><h2>해결할 이슈 10개</h2><span class="muted">급함 2 · 중요 7 · 보통 1 · 누르면 설명이 펼쳐집니다</span></div>
+<div class="section-head"><h2>해결할 이슈 8개</h2><span class="muted">급함 1 · 중요 6 · 보통 1 · 누르면 설명이 펼쳐집니다</span></div>
 <div class="filters" role="group" aria-label="담당별로 보기" style="margin-bottom:12px"><button type="button" data-f="" aria-pressed="true">전체</button><button type="button" data-f="기획">기획</button><button type="button" data-f="디자인">디자인</button><button type="button" data-f="엔진">엔진</button><button type="button" data-f="API">API</button><button type="button" data-f="개발">개발</button></div>
 <div class="cats">
-<article class="cat"><h3>게임 규칙 적용 <span class="muted n">5</span></h3>
-<details class="iss" data-who="엔진"><summary><span class="pill red">급함</span><span class="t">가속과 폭주를 서버 계산에 맞춰야 함</span><span class="who">엔진</span></summary><p>서버는 새 규칙으로 판정합니다. 게임은 아직 성공 8개마다 폭주를 시작합니다.</p><p><b>할 일</b> 가속 시작·종료를 기록하고, 상자는 서버가 준 목록대로 움직입니다. <a href="api/docs/ENGINE_INTEGRATION.md">연동 가이드</a> <span class="muted">L03</span></p></details>
-<details class="iss" data-who="기획·디자인·엔진"><summary><span class="pill red">급함</span><span class="t">출고 노선에 지역명이 남아 있음</span><span class="who">기획·디자인·엔진</span></summary><p>“수도권·그 외 국내” 표기는 지역 구분으로 오해받을 수 있습니다.</p><p><b>할 일</b> 1번 도크·2번 도크와 도형으로 바꿉니다. <span class="muted">L03·L20</span></p></details>
-<details class="iss" data-who="엔진"><summary><span class="pill yellow">중요</span><span class="t">게임 시험판의 규칙이 서버와 다름</span><span class="who">엔진</span></summary><p>황금 물건, 물건 배치, 무료 물, 목표와 승급 기준, 새 계정의 시작 상태가 다릅니다. 물류대통은 예시 숫자를 보여줍니다.</p><p><b>할 일</b> 서버에 연결할 때 서버 값을 그대로 쓰고, 정지와 마감이 겹치면 마감을 먼저 처리합니다. <span class="muted">L04·L05·L08·L10</span></p></details>
-<details class="iss" data-who="기획"><summary><span class="pill yellow">중요</span><span class="t">결정한 규칙이 기획서에 없음</span><span class="who">기획</span></summary><p>기획서 v2.11에는 이전 시험값이 있습니다.</p><p><b>할 일</b> <a href="#decisions">규칙 결정</a>의 내용을 다음 기획서에 넣습니다. <span class="muted">L04·L08·L13</span></p></details>
-<details class="iss" data-who="개발·엔진"><summary><span class="pill yellow">중요</span><span class="t">결정한 숫자를 실제 플레이로 확인하지 못함</span><span class="who">개발·엔진</span></summary><p>난이도와 가격은 모의 계산으로 정했습니다.</p><p><b>할 일</b> 앱이 서버에 연결되면 직접 플레이해 보고 조정합니다. <span class="muted">L21</span></p></details>
+<article class="cat"><h3>연동과 디자인 마감 <span class="muted n">4</span></h3>
+<details class="iss" data-who="개발·엔진"><summary><span class="pill red">급함</span><span class="t">원격 시험 서버 초대키 기반 실계정 E2E 미확인</span><span class="who">개발·엔진</span></summary><p><code>http_api.gd</code>와 저널 구현 및 로컬 모의 서버 34/34, 원격 TLS 프로브는 통과했으나 초대키 기반 전체 근무 E2E 확인이 남았습니다.</p><p><b>할 일</b> <code>--api=remote --invite=&lt;KEY&gt;</code>로 전 화면·정산·복구를 확인하고 <code>progress.json</code>을 갱신합니다. <a href="api/docs/ENGINE_INTEGRATION.md">연동 가이드</a></p></details>
+<details class="iss" data-who="디자인"><summary><span class="pill yellow">중요</span><span class="t">#7 랭킹 상단 탭 버튼 크기·모양 불일치</span><span class="who">디자인</span></summary><p>1·2행 탭의 <code>active</code>/<code>default</code> 버튼 높이와 여백·테두리 형태가 서로 다릅니다.</p><p><b>할 일</b> 외곽 크기·라운드·테두리를 통일하거나 빈 프레임 2종을 전달합니다. <a href="engine/docs/DESIGN_FEEDBACK.md">수정 요청서</a></p></details>
+<details class="iss" data-who="기획"><summary><span class="pill yellow">중요</span><span class="t">결정한 규칙이 기획서에 없음</span><span class="who">기획</span></summary><p>기획서 v2.11에는 이전 시험값과 결과 보너스 버튼 미반영이 남아 있습니다.</p><p><b>할 일</b> <a href="#decisions">규칙 결정</a> 23건과 결과 보너스 버튼을 다음 기획서에 넣습니다. <span class="muted">L04·L08·L13·L14</span></p></details>
+<details class="iss" data-who="개발·엔진"><summary><span class="pill yellow">중요</span><span class="t">결정한 숫자를 실제 플레이로 확인하지 못함</span><span class="who">개발·엔진</span></summary><p>난이도와 가격은 모의 계산으로 정했습니다.</p><p><b>할 일</b> 원격 실계정 연결 후 직접 플레이해 보고 조정합니다. <span class="muted">L21</span></p></details>
 </article>
 <article class="cat"><h3>서버 연결과 저장 <span class="muted n">1</span></h3>
-<details class="iss" data-who="개발·엔진"><summary><span class="pill yellow">중요</span><span class="t">Google 계정 연결을 켜지 않음</span><span class="who">개발·엔진</span></summary><p>서버 기능은 만들었습니다. Google 로그인 설정값이 없어 잠겨 있고 앱에 버튼도 없습니다.</p><p><b>할 일</b> 앱 포팅 때 Google Cloud에서 로그인용 ID를 만들고, 앱에 연결·불러오기·삭제 버튼을 넣습니다. <span class="muted">L18</span></p></details>
+<details class="iss" data-who="개발·엔진"><summary><span class="pill yellow">중요</span><span class="t">Google 계정 연결을 켜지 않음</span><span class="who">개발·엔진</span></summary><p>서버 기능과 앱 UI 버튼은 구현했습니다. Google 로그인 설정값이 없어 잠겨 있습니다.</p><p><b>할 일</b> 앱 포팅 때 Google Cloud에서 로그인용 ID를 만들고 연결을 켭니다. <span class="muted">L18</span></p></details>
 </article>
 <article class="cat"><h3>광고와 출시 <span class="muted n">3</span></h3>
-<details class="iss" data-who="기획·디자인·엔진"><summary><span class="pill yellow">중요</span><span class="t">결과 화면에 보너스 버튼이 없음</span><span class="who">기획·디자인·엔진</span></summary><p>서버는 준비됐지만 기획서 57쪽, 디자인, 게임 화면에 버튼이 없습니다.</p><p><b>할 일</b> 기획서에 위치와 문구를 넣고 버튼을 만듭니다. <span class="muted">L14</span></p></details>
-<details class="iss" data-who="엔진"><summary><span class="pill yellow">중요</span><span class="t">앱에 실제 광고가 연결되지 않음</span><span class="who">엔진</span></summary><p>지금은 모의 광고 창만 나옵니다.</p><p><b>할 일</b> AdMob SDK를 연결하고 시험용 광고로 확인합니다. <span class="muted">L14</span></p></details>
+<details class="iss" data-who="개발·엔진"><summary><span class="pill yellow">중요</span><span class="t">Android 포팅·앱 빌드 미진행</span><span class="who">개발·엔진</span></summary><p><code>Store/app_icon/</code> 최종 A안 아이콘은 납품되었으나 <code>export_presets.cfg</code>와 APK/AAB 빌드가 없습니다.</p><p><b>할 일</b> Android 내보내기 설정·아이콘/패키지명 적용 후 시험용 APK 및 출시용 AAB를 빌드합니다.</p></details>
+<details class="iss" data-who="엔진"><summary><span class="pill yellow">중요</span><span class="t">앱에 실제 광고가 연결되지 않음</span><span class="who">엔진</span></summary><p>결과 화면 보너스 버튼과 서버 검증은 준비됐지만 지금은 모의 광고 창만 나옵니다.</p><p><b>할 일</b> AdMob SDK를 연결하고 시험용 광고로 확인합니다. <span class="muted">L14</span></p></details>
 <details class="iss" data-who="개발"><summary><span class="pill yellow">중요</span><span class="t">스토어 연령 신고와 등급 설문이 남음</span><span class="who">개발</span></summary><p>이용 등급은 설문이나 심사 결과가 나와야 확정됩니다.</p><p><b>할 일</b> 이용 연령 탭의 순서대로 진행합니다. <span class="muted">L18</span></p></details>
 </article>
 </div>
@@ -243,45 +242,48 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 </ul>
 <h3>엔진·디자인</h3>
 <ul class="plain">
-<li>디자인 이미지 609개를 게임에 모두 적용</li>
-<li>12개 화면을 서버 없이 도는 시험판으로 연결</li>
+<li>디자인 이미지 615개를 게임에 모두 적용(<code>a861154</code>, <code>60475fe</code>)</li>
+<li>Android 앱 아이콘 A안 패키지 납품(<code>f89e7ba</code>, <code>Store/app_icon/</code>)</li>
+<li>12개 화면 구현 + <code>DECISIONS.md</code> 9대 규칙·UI 반영(<code>9347b87</code>)</li>
+<li>HTTP API 클라이언트(<code>http_api.gd</code>)·저널·정수 <code>health_u</code> 구현(<code>1310527</code>, 로컬 34/34)</li>
+<li>사운드 23종(BGM 3·SFX 20) 일괄 연결 및 물류왕 컨베이어·FX 안정화(<code>c16bf78</code>, <code>d17b969</code>)</li>
 </ul>
 </details>
 </section>
 <section id="decisions" data-tab="rules">
-<div class="section-head"><h2>규칙·로직 결정</h2><span class="muted">2026-12-27 · 개발·총괄 결정</span></div>
-<p class="headline">결정 23개를 모두 정했습니다. API 서버에 배포했고, 게임 앱 적용은 남았습니다.</p>
+<div class="section-head"><h2>규칙·로직 결정</h2><span class="muted">2026-12-27 결정 · 2026-12-29 엔진 코드 반영</span></div>
+<p class="headline">결정 23개를 모두 정했습니다. API 서버 배포와 엔진 코드 반영을 마쳤고, 원격 실계정 E2E·기획서 반영·Google/AdMob 실연결이 남았습니다.</p>
 <h3 class="sub-head">게임 규칙과 난이도 <span class="muted">8</span></h3>
 <div class="table-wrap"><table class="rules"><thead><tr><th>항목</th><th>이전</th><th>결정</th><th>적용</th></tr></thead><tbody>
-<tr><th scope="row">두 번째 근무 목표</th><td>20개</td><td>15개. 상자가 22개 나오므로 7개까지 놓쳐도 됩니다</td><td><span class="state doing">서버 완료 · 엔진 적용 남음</span></td></tr>
-<tr><th scope="row">통합 근무</th><td>120초·80개</td><td>그대로 유지</td><td><span class="state done">✓ 서버 완료</span></td></tr>
-<tr><th scope="row">2배 가속</th><td>서버가 거부</td><td>누르는 동안 2배. 상자 간격은 0.5초보다 짧아지지 않습니다</td><td><span class="state doing">서버 완료 · 엔진 적용 남음</span></td></tr>
-<tr><th scope="row">물량 폭주</th><td>성공 8개마다</td><td>상자 10개마다 3개가 0.72초 간격으로 나오고 1.85초 쉽니다</td><td><span class="state doing">서버 완료 · 엔진 적용 남음</span></td></tr>
-<tr><th scope="row">황금 물건</th><td>게임에서만 12% 확률</td><td>통합 근무마다 3개(분류 배치 2개에 하나씩, 출고 40개 안에 하나). 개당 ₩3,000</td><td><span class="state doing">서버 완료 · 엔진 적용 남음</span></td></tr>
-<tr><th scope="row">직급별 물건 배치</th><td>종류마다 5개</td><td>Lv.1 5개씩, Lv.2부터 한 종류가 8·9·10·10·12개. 도구 장비를 쓸 이유가 생깁니다</td><td><span class="state doing">서버 완료 · 엔진 적용 남음</span></td></tr>
-<tr><th scope="row">출고 노선 이름</th><td>수도권·그 외 국내</td><td>1번 도크·2번 도크와 도형. 3번 도크는 출시 후 검토</td><td><span class="state doing">엔진·기획·디자인 적용 남음</span></td></tr>
-<tr><th scope="row">정지와 마감이 겹칠 때</th><td>미정</td><td>마감이 먼저</td><td><span class="state doing">서버 완료 · 엔진 적용 남음</span></td></tr>
+<tr><th scope="row">두 번째 근무 목표</th><td>20개</td><td>15개. 상자가 22개 나오므로 7개까지 놓쳐도 됩니다</td><td><span class="state done">✓ 서버·엔진 완료</span></td></tr>
+<tr><th scope="row">통합 근무</th><td>120초·80개</td><td>그대로 유지</td><td><span class="state done">✓ 서버·엔진 완료</span></td></tr>
+<tr><th scope="row">2배 가속</th><td>서버가 거부</td><td>누르는 동안 2배. 상자 간격은 0.5초보다 짧아지지 않습니다</td><td><span class="state done">✓ 서버·엔진 완료</span></td></tr>
+<tr><th scope="row">물량 폭주</th><td>성공 8개마다</td><td>상자 10개마다 3개가 0.72초 간격으로 나오고 1.85초 쉽니다</td><td><span class="state done">✓ 서버·엔진 완료</span></td></tr>
+<tr><th scope="row">황금 물건</th><td>게임에서만 12% 확률</td><td>통합 근무마다 3개(분류 배치 2개에 하나씩, 출고 40개 안에 하나). 개당 ₩3,000</td><td><span class="state done">✓ 서버·엔진 완료</span></td></tr>
+<tr><th scope="row">직급별 물건 배치</th><td>종류마다 5개</td><td>Lv.1 5개씩, Lv.2부터 한 종류가 8·9·10·10·12개. 도구 장비를 쓸 이유가 생깁니다</td><td><span class="state done">✓ 서버·엔진 완료</span></td></tr>
+<tr><th scope="row">출고 노선 이름</th><td>수도권·그 외 국내</td><td>1번 도크·2번 도크와 도형. 3번 도크는 출시 후 검토</td><td><span class="state doing">서버·엔진 완료 · 기획·디자인 표기 정리</span></td></tr>
+<tr><th scope="row">정지와 마감이 겹칠 때</th><td>미정</td><td>마감이 먼저</td><td><span class="state done">✓ 서버·엔진 완료</span></td></tr>
 </tbody></table></div>
 <h3 class="sub-head">서버 연결과 저장 <span class="muted">6</span></h3>
 <div class="table-wrap"><table class="rules"><thead><tr><th>항목</th><th>이전</th><th>결정</th><th>적용</th></tr></thead><tbody>
-<tr><th scope="row">앱이 꺼진 근무</th><td>정리 기준 없음</td><td>급여 없이 중단. 24시간이 지나면 서버가 정리합니다</td><td><span class="state doing">서버 완료 · 엔진 적용 남음</span></td></tr>
+<tr><th scope="row">앱이 꺼진 근무</th><td>정리 기준 없음</td><td>급여 없이 중단. 24시간이 지나면 서버가 정리합니다</td><td><span class="state doing">서버·엔진 클라이언트 완료 · 원격 E2E 남음</span></td></tr>
 <tr><th scope="row">반복 강제 종료</th><td>미정</td><td>벌칙 없음. 쓴 체력과 술은 돌아오지 않습니다</td><td><span class="state done">✓ 서버 완료</span></td></tr>
-<tr><th scope="row">인터넷이 끊긴 근무</th><td>미정</td><td>시작 후 24시간 안에 제출하면 인정. 주간 랭킹은 서버가 받은 시각 기준</td><td><span class="state doing">서버 완료 · 엔진 적용 남음</span></td></tr>
-<tr><th scope="row">로그인</th><td>게스트만</td><td>게스트로 시작하고 Google 계정을 연결해 기기를 바꿔도 복원. 계정 삭제 포함</td><td><span class="state doing">서버 완료 · Google 설정과 앱 버튼 남음</span></td></tr>
-<tr><th scope="row">물·돈·광고가 모두 없을 때</th><td>미정</td><td>하루 한 번 체력 30%까지 비상 급수</td><td><span class="state doing">서버 완료 · 엔진 적용 남음</span></td></tr>
+<tr><th scope="row">인터넷이 끊긴 근무</th><td>미정</td><td>시작 후 24시간 안에 제출하면 인정. 주간 랭킹은 서버가 받은 시각 기준</td><td><span class="state doing">서버·엔진 저널 완료 · 원격 E2E 남음</span></td></tr>
+<tr><th scope="row">로그인</th><td>게스트만</td><td>게스트로 시작하고 Google 계정을 연결해 기기를 바꿔도 복원. 계정 삭제 포함</td><td><span class="state doing">서버·앱 UI 완료 · Google 설정 남음</span></td></tr>
+<tr><th scope="row">물·돈·광고가 모두 없을 때</th><td>미정</td><td>하루 한 번 체력 30%까지 비상 급수</td><td><span class="state done">✓ 서버·엔진 완료</span></td></tr>
 <tr><th scope="row">하루 횟수 초기화</th><td>시험값</td><td>한국 시각 자정</td><td><span class="state done">✓ 서버 완료</span></td></tr>
 </tbody></table></div>
 <h3 class="sub-head">성장·보상·랭킹 <span class="muted">9</span></h3>
 <div class="table-wrap"><table class="rules"><thead><tr><th>항목</th><th>이전</th><th>결정</th><th>적용</th></tr></thead><tbody>
-<tr><th scope="row">승급에 필요한 누적 운반</th><td>25·100·250·500·1,000개</td><td>25·100·300·900·2,500개</td><td><span class="state done">✓ 서버 완료</span></td></tr>
-<tr><th scope="row">Lv.6 도전</th><td>C구역 60개 초과</td><td>통합 근무 한 판에 110개 이상, 오분류 5회 이하</td><td><span class="state doing">서버 완료 · 엔진 적용 남음</span></td></tr>
-<tr><th scope="row">간식 가격</th><td>₩500~3,900</td><td>5배인 ₩2,500~19,500. 물은 무료</td><td><span class="state done">✓ 서버 완료</span></td></tr>
-<tr><th scope="row">급여와 기존 장비 26종 가격</th><td>시험값</td><td>그대로 유지</td><td><span class="state done">✓ 서버 완료</span></td></tr>
-<tr><th scope="row">결과 화면 광고 보너스</th><td>시험값</td><td>₩10,000, 하루 3회 유지</td><td><span class="state doing">서버 완료 · 엔진 적용 남음</span></td></tr>
-<tr><th scope="row">미정 장비 28종</th><td>가격·효과 없음</td><td>모두 정함. 아래 장비표 참고</td><td><span class="state done">✓ 서버 완료</span></td></tr>
-<tr><th scope="row">분류왕·체력왕</th><td>모든 근무</td><td>통합 근무 기록만 비교</td><td><span class="state done">✓ 서버 완료</span></td></tr>
-<tr><th scope="row">너무 빠른 기록</th><td>기준 없음</td><td>첫 40개가 10초 미만이면 급여는 주고 랭킹은 보류</td><td><span class="state done">✓ 서버 완료</span></td></tr>
-<tr><th scope="row">물류대통 네 갈래</th><td>미정</td><td>아래 단계표 참고</td><td><span class="state doing">서버 완료 · 엔진 적용 남음</span></td></tr>
+<tr><th scope="row">승급에 필요한 누적 운반</th><td>25·100·250·500·1,000개</td><td>25·100·300·900·2,500개</td><td><span class="state done">✓ 서버·엔진 완료</span></td></tr>
+<tr><th scope="row">Lv.6 도전</th><td>C구역 60개 초과</td><td>통합 근무 한 판에 110개 이상, 오분류 5회 이하</td><td><span class="state done">✓ 서버·엔진 완료</span></td></tr>
+<tr><th scope="row">간식 가격</th><td>₩500~3,900</td><td>5배인 ₩2,500~19,500. 물은 무료</td><td><span class="state done">✓ 서버·엔진 완료</span></td></tr>
+<tr><th scope="row">급여와 기존 장비 26종 가격</th><td>시험값</td><td>그대로 유지</td><td><span class="state done">✓ 서버·엔진 완료</span></td></tr>
+<tr><th scope="row">결과 화면 광고 보너스</th><td>시험값</td><td>₩10,000, 하루 3회 유지</td><td><span class="state doing">서버·엔진 버튼 완료 · 실광고 남음</span></td></tr>
+<tr><th scope="row">미정 장비 28종</th><td>가격·효과 없음</td><td>모두 정함. 아래 장비표 참고</td><td><span class="state done">✓ 서버·엔진 완료</span></td></tr>
+<tr><th scope="row">분류왕·체력왕</th><td>모든 근무</td><td>통합 근무 기록만 비교</td><td><span class="state done">✓ 서버·엔진 완료</span></td></tr>
+<tr><th scope="row">너무 빠른 기록</th><td>기준 없음</td><td>첫 40개가 10초 미만이면 급여는 주고 랭킹은 보류</td><td><span class="state done">✓ 서버·엔진 표시 완료</span></td></tr>
+<tr><th scope="row">물류대통 네 갈래</th><td>미정</td><td>아래 단계표 참고</td><td><span class="state done">✓ 서버·엔진 완료</span></td></tr>
 </tbody></table></div>
 <h3 class="sub-head">물류대통 네 갈래</h3>
 <p class="small-note">정산이 끝난 통합 근무의 최고 기록으로 단계를 매깁니다. 승급 조건에는 넣지 않습니다.</p>
@@ -340,7 +342,7 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 <tr><th scope="row">횟수 초기화 시각</th><td>협의 필요</td><td>한국 시각 자정</td><td>기기 날짜 기준</td><td><span class="state late">! 앱을 서버 기준으로</span></td></tr>
 <tr><th scope="row">중간에 닫으면</th><td>보상 없음, 다시 시도 가능</td><td>보상 없음</td><td>회복 없음</td><td><span class="state done">✓ 같음</span></td></tr>
 <tr><th scope="row">광고를 봤는지 확인</th><td>성공 결과만 한 번 반영</td><td>Google 신호 확인 후 한 번 지급</td><td>모의 광고 결과를 고르는 창</td><td><span class="state late">! 앱에 실제 광고 연결</span></td></tr>
-<tr><th scope="row">결과 화면 보너스</th><td>없음(12/26 추가 결정)</td><td>₩10,000, 하루 3회, 근무당 1회</td><td>버튼 없음</td><td><span class="state late">! 기획서·디자인·앱에 추가</span></td></tr>
+<tr><th scope="row">결과 화면 보너스</th><td>없음(12/26 추가 결정)</td><td>₩10,000, 하루 3회, 근무당 1회</td><td>버튼 적용 완료(<code>60475fe</code>)</td><td><span class="state doing">기획서 반영 · 실광고 연결</span></td></tr>
 <tr><th scope="row">전면 광고</th><td>없음</td><td>없음</td><td>없음</td><td><span class="state done">✓ 같음</span></td></tr>
 </tbody></table></div>
 </section>
