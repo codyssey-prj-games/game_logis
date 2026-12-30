@@ -75,9 +75,23 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 .done-box h3{margin-top:14px}.done-box summary{font-weight:650}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.score p,.idea p,.variants p{font-size:14px;color:var(--muted)}
 .score-label{display:flex;justify-content:space-between}.score-meter{display:flex;gap:4px;margin-top:9px}.score-meter i{flex:1;height:8px;border-radius:3px;background:#e4ebf3}.score-meter .on{background:var(--blue)}
+.eval-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:10px;padding:14px 18px;margin-bottom:16px}
+.eval-summary p{margin:3px 0 0;font-size:14px;color:var(--muted)}
+.eval-avg{font-size:24px;font-weight:800;color:var(--navy);white-space:nowrap;font-variant-numeric:tabular-nums}.eval-avg small{font-size:13px;font-weight:600;color:var(--muted);margin-left:4px}
+.eval-table{min-width:780px;table-layout:fixed}
+.eval-table th:nth-child(1){width:20%}.eval-table th:nth-child(2){width:42%}.eval-table th:nth-child(3){width:38%}
+.eval-table td{vertical-align:top;line-height:1.6}
+.eval-table tbody th{vertical-align:top}
+.eval-item-score{display:flex;align-items:center;gap:8px;margin:7px 0 6px;font-variant-numeric:tabular-nums}.eval-item-score b{font-size:16px;color:var(--navy);white-space:nowrap}
+.eval-item-score .score-meter{width:84px;margin-top:0}
+.eval-row-weak .score-meter .on{background:var(--red)}.eval-row-mid .score-meter .on{background:#d49617}.eval-row-ok .score-meter .on{background:var(--green)}
+.eval-row-weak th{border-left:4px solid var(--red)}.eval-row-mid th{border-left:4px solid #d49617}.eval-row-ok th{border-left:4px solid var(--green)}
+.eval-facts{margin:0;padding-left:16px;font-size:14px}.eval-facts li{margin-bottom:4px}.eval-facts li:last-child{margin-bottom:0}
+.eval-prop-tag{display:inline-block;margin-bottom:5px}
+.pill.green{background:#e1f4e5;color:var(--green)}.pill.blue{background:#dceafb;color:#174f90}
 .notice{margin:14px 0 24px}.id{font-size:12px;color:var(--muted)}.variants{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
 .linkbar{display:flex;flex-wrap:wrap;gap:8px 18px}
-@media(max-width:840px){.areas,.grid,.flow{grid-template-columns:1fr 1fr}.cats{columns:1}.two,.variants{grid-template-columns:1fr}}
+@media(max-width:840px){.areas,.grid,.flow{grid-template-columns:1fr 1fr}.cats{columns:1}.two,.variants,.eval-cols{grid-template-columns:1fr}}
 @media(max-width:560px){.wrap{padding:0 14px}.grid{grid-template-columns:1fr}.areas{gap:8px}.area{padding:11px 12px}.bar-row{font-size:13px}.iss summary{display:block}.iss .t{margin:0 8px}.bands div{font-size:13px;padding:8px 3px}}
 @media print{.tabs{display:none}.js main>[data-tab]{display:block}*{print-color-adjust:exact}}
 </style>
@@ -368,180 +382,93 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 </section>
 <section id="gameplay" data-tab="game">
 <div class="section-head">
-<h2>게임성 분석</h2>
-<span class="muted">기획 근거의 주관적 5점 평가 · 실측 전</span>
+<h2>게임성 분석 및 항목별 제안</h2>
+<span class="muted">2026-12-31 현재 규칙·구현 기준 주관적 5점 평가 · 실플레이 데이터 0건</span>
 </div>
-<div class="grid">
-<article class="score">
-<div class="score-label">
-<strong>입문 조작 접근성</strong>
-<b>4/5</b>
+<div class="eval-summary">
+<div>
+<strong>종합 판단 · 평균 2.7/5 · 출고 컨베이어(1/5)가 핵심 결함</strong>
+<p>단순 조작 구조와 시청각 출력은 구현됐지만, 출고의 2상태 토글 반복과 분류→출고 간 플레이 단절, 경제·밸런스 실측 부재가 핵심 문제다. 좌측 <b>근거(팩트)</b>와 우측 <b>개선 제안</b>을 열로 분리해 대조했다.</p>
 </div>
-<div class="score-meter" role="meter" aria-label="입문 조작 접근성" aria-valuemin="0" aria-valuemax="5" aria-valuenow="4">
-<i class="on">
-</i>
-<i class="on">
-</i>
-<i class="on">
-</i>
-<i class="on">
-</i>
-<i class="off">
-</i>
+<div class="eval-avg">2.7 / 5<small>평균 (6개 항목)</small></div>
 </div>
-<p>두 방향 탭과 같은 종류 쓸기는 30초 튜토리얼에서 이해하기 쉬운 구조.</p>
-</article>
-<article class="score">
-<div class="score-label">
-<strong>분류왕 전략성</strong>
-<b>3/5</b>
-</div>
-<div class="score-meter" role="meter" aria-label="분류왕 전략성" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3">
-<i class="on">
-</i>
-<i class="on">
-</i>
-<i class="on">
-</i>
-<i class="off">
-</i>
-<i class="off">
-</i>
-</div>
-<p>같은 종류를 묶는 경로 탐색과 묶음 크기·체력 효율 선택이 있다. 배치 패턴이 반복되면 정답 암기 우려.</p>
-</article>
-<article class="score">
-<div class="score-label">
-<strong>출고 컨베이어 재미</strong>
-<b>1/5</b>
-</div>
-<div class="score-meter" role="meter" aria-label="출고 컨베이어 재미" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1">
-<i class="on">
-</i>
-<i class="off">
-</i>
-<i class="off">
-</i>
-<i class="off">
-</i>
-<i class="off">
-</i>
-</div>
-<p>두 상태 토글, 자동 통과, 속도 위주 난이도. 120초 반복을 버틸 선택과 상황 변화가 부족.</p>
-</article>
-<article class="score">
-<div class="score-label">
-<strong>통합 근무 몰입</strong>
-<b>2/5</b>
-</div>
-<div class="score-meter" role="meter" aria-label="통합 근무 몰입" aria-valuemin="0" aria-valuemax="5" aria-valuenow="2">
-<i class="on">
-</i>
-<i class="on">
-</i>
-<i class="off">
-</i>
-<i class="off">
-</i>
-<i class="off">
-</i>
-</div>
-<p>두 작업의 연결은 컨셉과 맞지만 분류 결과가 출고 경험에 영향을 주는 규칙이 미정.</p>
-</article>
-<article class="score">
-<div class="score-label">
-<strong>성장·재도전 동기</strong>
-<b>2/5</b>
-</div>
-<div class="score-meter" role="meter" aria-label="성장·재도전 동기" aria-valuemin="0" aria-valuemax="5" aria-valuenow="2">
-<i class="on">
-</i>
-<i class="on">
-</i>
-<i class="off">
-</i>
-<i class="off">
-</i>
-<i class="off">
-</i>
-</div>
-<p>장비·승급·랭킹 외 구체적인 능력 변화와 판별 목표가 부족. 목표 도전과 일반 근무가 겹침.</p>
-</article>
-<article class="score">
-<div class="score-label">
-<strong>피드백·테마 잠재력</strong>
-<b>4/5</b>
-</div>
-<div class="score-meter" role="meter" aria-label="피드백·테마 잠재력" aria-valuemin="0" aria-valuemax="5" aria-valuenow="4">
-<i class="on">
-</i>
-<i class="on">
-</i>
-<i class="on">
-</i>
-<i class="on">
-</i>
-<i class="off">
-</i>
-</div>
-<p>트럭 만차, 황금 상자, 연속 수당, 김반장 대사에 시청각 보상 여지가 있다. 엔진 Mock에 연출을 구현했고 실플레이 평가 전.</p>
-</article>
-</div>
-<p class="notice" style="margin-top:16px">
-<strong>출고 컨베이어부터 개선</strong>
-<br>분류왕의 묶음 탐색은 전략적 선택이 있지만, 현재 출고는 두 방향의 토글과 자동 통과가 반복된다. 새 판을 시작할 때 달라지는 목표 및 플레이어의 선택이 필요하다.</p>
-<div class="section-head">
-<h2>게임성 개선 제안</h2>
-<span class="muted">기획 승인 전 비교 후보</span>
-</div>
-<div class="grid">
-<article class="idea">
-<span class="id">최우선</span>
-<h3>지역명 제거</h3>
-<p>노선 이름을 도크 01 ○, 도크 02 △, 도크 03 □처럼 중립적인 숫자·형태·텍스트로 표시한다. 색상은 보조. 데이터는 dock_01 등 안정적인 ID를 사용한다.</p>
-</article>
-<article class="idea">
-<span class="id">시제품</span>
-<h3>출고를 두 단계로 구성</h3>
-<p>입문 30초는 2도크 토글. 일반 근무에는 3도크 직접 선택과 다음 상자 2~3개 예고를 도입 후보로 검토한다. 판정 표시, 조작 영역, 경로가 항상 명확해야 한다.</p>
-</article>
-<article class="idea">
-<span class="id">시제품</span>
-<h3>특급의 위험과 선택</h3>
-<p>일반 상자는 지정 도크가 정답. 특급 가능 표시가 있는 상자는 지정 도크에서 기본 보상을 받거나 제한된 특급 슬롯으로 보내 추가 수당을 노린다. 슬롯이 차면 일반 도크는 유효하다.</p>
-</article>
-<article class="idea">
-<span class="id">시제품</span>
-<h3>변화가 있는 벨트</h3>
-<p>일정한 속도만 반복하지 않고 짧은 혼합 패턴·예고된 폭주·여유 구간을 교차한다. 방향을 바꿀 수 없는 입력 간격은 공급 규칙에서 제외한다.</p>
-</article>
-<article class="idea">
-<span class="id">기획 합의</span>
-<h3>분류 결과를 출고와 연결</h3>
-<p>분류한 상자의 ID·종류·황금 속성이 출고 단계에 이어지는 안을 검토한다. 큰 묶음은 운반 시간·체력을 절약하고 출고 대기 물량을 만든다. 현재 규칙은 분류와 출고가 서로 다른 물량이므로, 채택하면 L01의 물량과 급여 기준을 다시 정해야 한다.</p>
-</article>
-<article class="idea">
-<span class="id">밸런스 검증</span>
-<h3>근무에 다른 목표 부여</h3>
-<p>한 판의 기본 목표 외 오분류 0, 큰 묶음 5회, 특급 성공, 연속 성공, 효율 기록 중 1개를 도전 후보로 둔다. 장비는 예고 범위·묶음 한도·체력 효율처럼 플레이 방식에 영향을 주도록 시험한다.</p>
-</article>
-</div>
-<h3 style="margin-top:20px">비교 시제품</h3>
+<div class="table-wrap"><table class="eval-table">
+<thead><tr><th>항목 · 점수</th><th>근거 (현재 사실)</th><th>개선 제안</th></tr></thead>
+<tbody>
+
+<tr class="eval-row-ok">
+<th scope="row">1. 입문 조작 접근성<div class="eval-item-score"><b>4/5</b><div class="score-meter" role="meter" aria-label="입문 조작 접근성" aria-valuemin="0" aria-valuemax="5" aria-valuenow="4"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="off"></i></div></div><span class="pill green">양호</span></th>
+<td><ul class="eval-facts">
+<li>1회차(분류 30초·20개) → 2회차(출고 30초·15개, 22개 출현·7개 실수 허용) → 통합(120초·80개) 구조.</li>
+<li>출고는 벨트 탭과 우측 <code>x2 가속</code> 멀티터치가 분리됨. 서버·엔진은 <code>1번/2번 도크</code> 및 도형(<code>● ▲ ■ ★</code>) 사용.</li>
+<li><b>결함:</b> 8방향 대각선 드래그·트럭 밖 취소·묶음 한도(6~12)와 출고 오분류 시 가속 자동 해제가 화면상 직관적으로 전달되지 않음. <code>Plan</code>·<code>Design</code> 문서에 구 지역명 잔재 존재.</li>
+</ul></td>
+<td><span class="pill blue eval-prop-tag">UX 보완 · 시제품</span><p>첫 근무 첫 1회만 손가락 경로 가이드(3~4개 연결 예시)와 트럭 밖 취소 안내를 표시한다. 가속 중 오분류 시 <code>가속 해제!</code> 텍스트·아이콘 피드백을 출력한다. 문서 내 구 지역명 표기를 일괄 삭제한다.</p></td>
+</tr>
+
+<tr class="eval-row-mid">
+<th scope="row">2. 분류왕 전략성<div class="eval-item-score"><b>3/5</b><div class="score-meter" role="meter" aria-label="분류왕 전략성" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3"><i class="on"></i><i class="on"></i><i class="on"></i><i class="off"></i><i class="off"></i></div></div><span class="pill yellow">보통</span></th>
+<td><ul class="eval-facts">
+<li>체력 비용(<code>회당 0.2%p + 개당 0.05%p</code>)과 보너스(<code>4개 이상 묶음 +₩1,000</code>)가 묶음 크기 선택과 연결됨.</li>
+<li>Lv.2부터 동종 <code>8·9·10·10·12개</code> 배치로 도구 장비(<code>+1~+6</code>)의 효용이 규칙상 존재.</li>
+<li><b>결함:</b> 배치 시드 다양성과 황금 위치(분류 배치 2개당 1개)의 실플레이 검증 없음. 유사 배치 반복 시 탐색이 아닌 암기·루틴으로 전락할 위험.</li>
+</ul></td>
+<td><span class="pill blue eval-prop-tag">밸런스 · 패턴</span><p>직급별 배치 시드 풀을 확대하고 연속 유사 배치를 차단한다. 판마다 선택 과제 1개(큰 묶음·오분류 0·황금 우선 회수)를 부여한다. 실측 지표로 4개 이상 묶음 비율과 3판 이후 지루함 점수를 확인한다.</p></td>
+</tr>
+
+<tr class="eval-row-weak">
+<th scope="row">3. 출고 컨베이어 재미<div class="eval-item-score"><b>1/5</b><div class="score-meter" role="meter" aria-label="출고 컨베이어 재미" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1"><i class="on"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i></div></div><span class="pill red">심각 · 최우선</span></th>
+<td><ul class="eval-facts">
+<li>서버 <code>remaining_ms</code> 1:1 등속, <code>x2</code> 가속(간격 하한 <code>0.50초</code>), 폭주(<code>10개마다 3개 0.72초·1.85초 휴식</code>) 구현.</li>
+<li><b>결함:</b> 입력이 2상태 토글+자동 통과뿐. 같은 방향 상자가 연속되면 조작 자체가 불필요. 120초 반복을 버틸 의사결정이 없으며, 3번 도크는 출시 후 검토로 보류됨.</li>
+</ul></td>
+<td><span class="pill red eval-prop-tag">최우선 · A/B/C 시제품</span><p><b>출시 전(B):</b> 다음 상자 2~3개 예고, 혼합·폭주·여유 구간 교차, 선택형 <b>특급 슬롯</b>(기본 도크 vs 제한 슬롯 추가 수당) 중 1~2개를 넣어 판단 거리를 만든다.<br><b>출시 후(C):</b> 3번 도크 직접 선택으로 다중 분기화한다.</p></td>
+</tr>
+
+<tr class="eval-row-weak">
+<th scope="row">4. 통합 근무 몰입<div class="eval-item-score"><b>2/5</b><div class="score-meter" role="meter" aria-label="통합 근무 몰입" aria-valuemin="0" aria-valuemax="5" aria-valuenow="2"><i class="on"></i><i class="on"></i><i class="off"></i><i class="off"></i><i class="off"></i></div></div><span class="pill yellow">취약</span></th>
+<td><ul class="eval-facts">
+<li>분류 40개 + 출고 40개 분리로 이중 급여(<code>L01</code>) 해소. <code>#5-5</code> 트럭 와이프 전환(1.32초·<code>S23</code>) 연출 존재.</li>
+<li><b>결함:</b> 분류 단계 결과가 출고 단계의 규칙·보상·난이도에 전혀 영향을 주지 않음. 연출만 이어 붙인 별도 미니게임 2개 구조.</li>
+</ul></td>
+<td><span class="pill blue eval-prop-tag">기획 합의 · 연계</span><p>분류 성과(<code>PERFECT</code> 4드롭 이하·큰 묶음·황금 회수)를 출고 시작 조건(첫 5연속 보너스 2배 또는 예고 칸 +1)으로 연결한다. 상자 ID 직접 이송은 <code>L01</code> 물량·급여 재설계가 필요해 후순위 실험안으로 둔다.</p></td>
+</tr>
+
+<tr class="eval-row-weak">
+<th scope="row">5. 성장·재도전 동기<div class="eval-item-score"><b>2/5</b><div class="score-meter" role="meter" aria-label="성장·재도전 동기" aria-valuemin="0" aria-valuemax="5" aria-valuenow="2"><i class="on"></i><i class="on"></i><i class="off"></i><i class="off"></i><i class="off"></i></div></div><span class="pill yellow">취약</span></th>
+<td><ul class="eval-facts">
+<li>승급(<code>25·100·300·900·2,500개</code>), Lv.6(<code>110개·오분류 ≤5</code>), 4갈래 4단계, 장비 54종·간식 5배가(<code>₩2,500~19,500</code>) 수치 확정.</li>
+<li><b>결함:</b> 실플레이 경제 데이터 0건. 예시 급여(<code>₩108,000~150,000</code>) 대비 구매 속도, 무료 물 3회+비상 급수 하의 간식 소비 유인, 판별 목표 변화 모두 미검증.</li>
+</ul></td>
+<td><span class="pill blue eval-prop-tag">실측 · 미션 분리</span><p>원격 실계정으로 초반 3판·첫 장비 구매 시점·30분/2시간 플레이를 측정해 가격·수익을 조정한다. 판마다 기본 목표 외 부과 미션 1개(오분류 0·큰 묶음 5회 등)를 둔다. 장비 효과도 수치보다 예고 범위·묶음 한도 등 체감 변화로 검증한다.</p></td>
+</tr>
+
+<tr class="eval-row-ok">
+<th scope="row">6. 피드백·테마 잠재력<div class="eval-item-score"><b>4/5</b><div class="score-meter" role="meter" aria-label="피드백·테마 잠재력" aria-valuemin="0" aria-valuemax="5" aria-valuenow="4"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="off"></i></div></div><span class="pill green">양호</span></th>
+<td><ul class="eval-facts">
+<li>BGM 3종·SFX 20종(23종), 도장 <code>쾅!</code>, <code>10/10</code> 만차 교대, 카운트업·컨페티, 김반장 대사, A안 아이콘 구현 완료.</li>
+<li><b>결함:</b> 데스크톱 자동 검사만 통과. 실기기 스피커 청각 피로도·엄지 터치·진동 유무 미검증. <code>#7 랭킹</code> 상단 탭 높이 불일치(<code>DESIGN_FEEDBACK.md</code>) 미해결.</li>
+</ul></td>
+<td><span class="pill blue eval-prop-tag">실기기 · UI 마감</span><p>Android 실기기에서 오분류·만차·도장·<code>x2</code> 가속음(<code>S15</code> 피치 1.35)의 음량 피로도를 실측하고 진동(햅틱) 토글을 검토한다. 랭킹 상단 탭 애셋을 통일하고 김반장 대사의 구 규칙 잔재를 검수한다.</p></td>
+</tr>
+
+</tbody></table></div>
+<h3 class="sub-head">출고 컨베이어 비교 시제품 (3번 항목 실행안)</h3>
 <div class="variants">
 <div>
 <strong>A — 현행 대조군</strong>
-<p>2도크 토글 · 고정 목표 · 연속 수당</p>
+<p>2도크 토글 · 고정 목표 · 10/3 폭주 · 연속 수당</p>
 </div>
 <div>
-<strong>B — 신규 기본 후보</strong>
-<p>중립 2도크/직접 선택 · 다음 상자 예고 · 패턴 변화</p>
+<strong>B — 출시 전 개선 후보</strong>
+<p>2도크 · 다음 상자 2~3개 예고 · 혼합/여유 패턴 · 선택형 특급</p>
 </div>
 <div>
-<strong>C — 본게임 후보</strong>
-<p>중립 3도크 · 특급 선택 · 패턴 변화</p>
+<strong>C — 출시 후 확장 후보</strong>
+<p>3도크 직접 선택 · 특급 슬롯 · 단계 연계 버프</p>
 </div>
 </div>
-<p class="small-note">비교 지표: 첫 판 규칙 이해 및 성공률, 3판 자발적 재도전율, 5판 지루함 점수, 의미 있는 선택 횟수, 실수 원인(정보/조작/전략), 판당 시간·보수·체력 차이.</p>
+<p class="small-note"><b>비교 지표:</b> 첫 판 규칙 이해 및 성공률, 3판 자발적 재도전율, 5판 지루함 점수, 의미 있는 선택 횟수, 실수 원인(정보/조작/전략), 판당 시간·보수·체력 차이. 모든 제안은 기획 승인 및 실플레이 측정 후 확정한다.</p>
 </section>
 <section id="links" data-tab="detail"><div class="section-head"><h2>관련 자료</h2></div>
 <div class="linkbar">
