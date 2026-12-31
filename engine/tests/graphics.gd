@@ -249,6 +249,12 @@ func _ready() -> void:
 		if srt._grid[g_i] != null:
 			srt._begin_drag(srt._cell_rects[g_i].get_center())
 			break
+	for t_i: int in 4:
+		var t_pos: Vector2 = srt._truck_rects[t_i].get_center()
+		srt._update_drag(t_pos)
+		var c_mid: Vector2 = srt._drag_cluster.position + srt._drag_cluster.size * 0.5
+		check(absf(c_mid.x - t_pos.x) < 1.0 and absf(c_mid.y - t_pos.y) < 40.0, "sorting bundle follows to truck %d" % t_i)
+	check(srt._trail_line.get_point_count() == srt._drag_indices.size(), "sorting trail stays on picked cells")
 	srt._update_drag(srt._truck_rects[1].get_center())
 	check(srt._drag_cluster.visible and srt._hovered_truck == 1, "sorting drag shows bundle and highlights truck")
 	await snap("sorting_drag")

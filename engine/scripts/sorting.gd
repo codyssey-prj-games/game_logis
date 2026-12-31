@@ -951,18 +951,19 @@ func _sync_drag_overlay() -> void:
 	for idx: int in _drag_indices:
 		_trail_line.add_point(_cell_rects[idx].get_center())
 	if _dragging:
-		_trail_line.add_point(_drag_pos)
+		# 트럭은 화면 전체 폭에 배치되므로 뭉치·말풍선도 720폭이 아닌 실제 화면 범위로 제한한다.
+		var area := stage_canvas()
 		var cpos := _drag_pos + Vector2(-64.0, -82.0)
-		cpos.x = clampf(cpos.x, 4.0, 720.0 - _drag_cluster.size.x - 4.0)
-		cpos.y = clampf(cpos.y, 130.0, 1180.0 - _drag_cluster.size.y * 0.35)
+		cpos.x = clampf(cpos.x, area.position.x + 4.0, area.end.x - _drag_cluster.size.x - 4.0)
+		cpos.y = clampf(cpos.y, area.position.y + 4.0, area.end.y - _drag_cluster.size.y - 4.0)
 		_drag_cluster.position = cpos
 		var dx := _drag_pos.x - _drag_tilt_ref_x
 		_drag_tilt_ref_x = lerpf(_drag_tilt_ref_x, _drag_pos.x, 0.35)
 		_drag_cluster.rotation_degrees = clampf(dx * 0.65, -16.0, 16.0)
 		_drag_cluster.show()
 		var bpos := _drag_pos + Vector2(28.0, -114.0)
-		bpos.x = clampf(bpos.x, 12.0, 720.0 - _bubble.size.x - 12.0)
-		bpos.y = clampf(bpos.y, 140.0, 1160.0)
+		bpos.x = clampf(bpos.x, area.position.x + 12.0, area.end.x - _bubble.size.x - 12.0)
+		bpos.y = clampf(bpos.y, area.position.y + 12.0, area.end.y - _bubble.size.y - 12.0)
 		_bubble.position = bpos
 		var is_full := _drag_indices.size() >= _max_bundle_cap
 		_bubble_bg.texture = catalog.texture("sorting.ui_drag_count_bubble_full" if is_full else "sorting.ui_drag_count_bubble_normal") if catalog else null
