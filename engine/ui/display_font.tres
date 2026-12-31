@@ -1,0 +1,10 @@
+[gd_resource type="FontVariation" load_steps=3 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/Jua-Regular.ttf" id="Jua"]
+[ext_resource type="FontFile" path="res://assets/fonts/Pretendard-Bold.ttf" id="Body"]
+
+[resource]
+base_font = ExtResource("Jua")
+fallbacks = Array[Font]([ExtResource("Body")])
+variation_embolden = 0.35
+baseline_offset = 0.07

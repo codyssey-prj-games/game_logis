@@ -23,6 +23,9 @@ var _locker_req := 0
 
 
 func build() -> void:
+	Style.display($Title)
+	Style.display($Level)
+	Style.display($BalancePill/BalanceValue)
 	$Tabs.mouse_filter = MOUSE_FILTER_PASS
 	$Scroll/Grid.mouse_filter = MOUSE_FILTER_PASS
 	$BgArt.draw.connect(_draw_bg)

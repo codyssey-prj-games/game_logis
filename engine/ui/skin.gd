@@ -1,9 +1,25 @@
 extends RefCounted
 
-const INK := Color("122b36")
-const CREAM := Color("fff1ca")
+const INK := Color("2b1e17")
+const CREAM := Color("fff6df")
 const GOLD := Color("ffcb38")
 const TEAL := Color("146d6f")
+const MUTED := Color("6b5443")
+const DANGER := Color("b3261e")
+const AMOUNT := Color("8f4a00")
+const DISPLAY := preload("res://ui/display_font.tres")
+
+
+## 제목·대표 버튼·핵심 숫자용 서체. 유저 이름과 본문에는 기본 서체를 쓴다.
+static func display(node: Control) -> void:
+	node.add_theme_font_override("font", DISPLAY)
+
+
+## 이미지 애셋과 같은 갈색 먹 테두리와 두꺼운 아랫단을 가진 판.
+static func card(fill: Color, radius := 16, lip := 5, rim := 4) -> StyleBoxFlat:
+	var box := panel(fill, radius, rim)
+	box.border_width_bottom = rim + lip
+	return box
 
 
 static func panel(fill: Color, radius := 18, rim := 5, depth := 0) -> StyleBoxFlat:
@@ -12,17 +28,17 @@ static func panel(fill: Color, radius := 18, rim := 5, depth := 0) -> StyleBoxFl
 	box.border_color = INK
 	box.set_border_width_all(rim)
 	box.set_corner_radius_all(radius)
-	box.shadow_color = Color("101f2b")
+	box.shadow_color = INK
 	box.shadow_offset = Vector2(0, depth)
 	box.shadow_size = 1 if depth else 0
 	return box
 
 
 static func button(node: Button, fill := GOLD, light_text := false) -> void:
-	node.add_theme_stylebox_override("normal", panel(fill, 22, 6, 8))
-	node.add_theme_stylebox_override("hover", panel(fill.lightened(0.1), 22, 6, 8))
-	node.add_theme_stylebox_override("pressed", panel(fill.darkened(0.13), 22, 6, 1))
-	node.add_theme_stylebox_override("disabled", panel(Color("a4b6b6"), 22, 6))
+	node.add_theme_stylebox_override("normal", card(fill))
+	node.add_theme_stylebox_override("hover", card(fill.lightened(0.1)))
+	node.add_theme_stylebox_override("pressed", card(fill.darkened(0.13), 16, 1))
+	node.add_theme_stylebox_override("disabled", card(Color("cfc4b0"), 16, 0))
 	node.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	if light_text:
 		for state in ["font_color", "font_pressed_color", "font_hover_color", "font_focus_color"]:

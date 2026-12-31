@@ -93,7 +93,9 @@ func _ready() -> void:
 	await press("Back")
 	check(AppState.player.equipped_ids == ["G00", "T01"] and not lobby.has_node("Mock"), "lobby equipment without mock label")
 	await click(lobby.get_node("Settings"))
-	await click(app.modal.get_node("Confirm"))
+	check(not app.modal.get_node("Confirm").visible,"settings without dev button")
+	await click(app.modal.get_node("Close"))
+	AppState.apply_player(app.api.preview_threshold().player)
 	check(AppState.player.health_pct == 29,"health preview")
 	await click(lobby.get_node("Ranking"))
 	await get_tree().create_timer(0.2).timeout

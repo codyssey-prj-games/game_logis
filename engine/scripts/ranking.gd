@@ -9,6 +9,10 @@ const CATEGORIES := [
 	{"id": "wage", "slug": "pay", "label": "정산왕", "caption": "한 판 정상 정산 근무 급여 · 높은 순"},
 ]
 
+const BOARD := Color("1f6f69")
+const TAB := Color("efe0c0")
+const PODIUM := [Color("ffcb38"), Color("cfd8dc"), Color("e0a06a")]
+
 var category := "delivery"
 var weekly := true
 var request_no := 0
@@ -151,7 +155,7 @@ func _apply_responsive_layout() -> void:
 	$Back.size = Vector2(72, 73)
 	$Title.position = Vector2(120, top_y + 4.0)
 	$Title.size = Vector2(480, 86)
-	$Title.text = "✦ 랭킹 ✦"
+	$Title.text = "랭킹"
 	$Title.add_theme_font_size_override("font_size", 44)
 	$Growth.position = Vector2(612, top_y + 10.0)
 	$Growth.size = Vector2(72, 73)
@@ -198,88 +202,46 @@ func _apply_responsive_layout() -> void:
 	$Challenge.size = Vector2(670, 92)
 
 
-func _draw_vertical_3slice(ctrl: Control, tex: Texture2D, top_src: float, bot_src: float) -> void:
-	var sz := ctrl.size
-	var tw := float(tex.get_width())
-	var th := float(tex.get_height())
-	var s := sz.x / maxf(1.0, tw)
-	var top_dst := minf(top_src * s, sz.y * 0.45)
-	var bot_dst := minf(bot_src * s, sz.y * 0.45)
-	var mid_dst := maxf(0.0, sz.y - top_dst - bot_dst)
-	var mid_src := maxf(1.0, th - top_src - bot_src)
-	ctrl.draw_texture_rect_region(tex, Rect2(0, 0, sz.x, top_dst), Rect2(0, 0, tw, top_src))
-	if mid_dst > 0.0:
-		ctrl.draw_texture_rect_region(tex, Rect2(0, top_dst, sz.x, mid_dst), Rect2(0, top_src, tw, mid_src))
-	ctrl.draw_texture_rect_region(tex, Rect2(0, sz.y - bot_dst, sz.x, bot_dst), Rect2(0, th - bot_src, tw, bot_src))
-
-
 func _draw_bg() -> void:
 	draw_bg_cover($BgArt, "ranking.bg")
 
 
 func _apply_chrome() -> void:
 	if not catalog:
-		paint($Strip, GOLD)
-		paint($Table, Color("1a2d3d"))
+		paint($Strip, PAPER)
 		return
-	var hdr: Texture2D = catalog.texture("ranking.header_marquee")
-	if hdr and not _tall_phone:
-		$Header.add_theme_stylebox_override("panel", Style.surface(hdr))
-		$Title.hide()
-	else:
-		var hbox := Style.panel(Color("1c354f"), 18, 3)
-		hbox.border_color = GOLD
-		$Header.add_theme_stylebox_override("panel", hbox)
-		$Title.show()
+	$Header.add_theme_stylebox_override("panel", Style.card(BOARD, 20))
+	Style.display($Title)
+	$Title.add_theme_color_override("font_color", Color("ffe27a"))
+	$Title.add_theme_color_override("font_outline_color", INK)
+	$Title.add_theme_constant_override("outline_size", 9)
 	if Style.image_button($Back, catalog, "ranking.back"):
 		$Back.text = ""
 	if Style.image_button($Growth, catalog, "ranking.growth_crown"):
 		$Growth.text = ""
-	var ctrack: Texture2D = catalog.texture("ranking.cat_tabs_track")
-	if ctrack:
-		$CatTrack.add_theme_stylebox_override("panel", Style.surface(ctrack))
-	var ptrack: Texture2D = catalog.texture("ranking.tabs_track")
-	if ptrack:
-		$PeriodTrack.add_theme_stylebox_override("panel", Style.surface(ptrack))
-	var all_bar: Texture2D = catalog.texture("ranking.alltime_only")
-	if all_bar and not _tall_phone:
-		$AllTimeOnly.add_theme_stylebox_override("panel", Style.surface(all_bar))
-	else:
-		var abox := Style.panel(Color("182d42"), 16, 2)
-		abox.border_color = Color("5a84a8")
-		$AllTimeOnly.add_theme_stylebox_override("panel", abox)
-		if $AllTimeOnly.get_node_or_null("Label") == null:
-			caption($AllTimeOnly, "Label", Rect2(0, 0, 670, 68 if _tall_phone else 58), "✦ 역대 수집 기록 ✦", 28 if _tall_phone else 23, GOLD)
-	var cap_tex: Texture2D = catalog.texture("ranking.caption_pill")
-	if cap_tex:
-		$CaptionPill.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-		if not $CaptionPill.draw.is_connected(_draw_vertical_3slice):
-			$CaptionPill.draw.connect(_draw_vertical_3slice.bind($CaptionPill, cap_tex, 20.0, 20.0))
-		$CaptionPill.queue_redraw()
+	$CatTrack.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	$PeriodTrack.add_theme_stylebox_override("panel", Style.panel(INK, 18, 0))
+	$AllTimeOnly.add_theme_stylebox_override("panel", Style.panel(INK, 18, 0))
+	var all_h: float = $AllTimeOnly.size.y
+	var all_lbl: Label = $AllTimeOnly.get_node_or_null("Label")
+	if all_lbl == null:
+		all_lbl = caption($AllTimeOnly, "Label", Rect2(0, 0, 670, all_h), "역대 수집 기록", 26, GOLD)
+	all_lbl.size.y = all_h
+	$CaptionPill.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	var err_tex: Texture2D = catalog.texture("ranking.status_error")
 	if err_tex:
 		$ErrorBanner.add_theme_stylebox_override("panel", Style.surface(err_tex))
 	if Style.image_button($ErrorBanner/Retry, catalog, "ranking.retry"):
 		$ErrorBanner/Retry.text = ""
-	var tbl_tex: Texture2D = catalog.texture("ranking.list_panel")
-	if tbl_tex:
-		$Table.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-		if not $Table.draw.is_connected(_draw_vertical_3slice):
-			$Table.draw.connect(_draw_vertical_3slice.bind($Table, tbl_tex, 72.0, 72.0))
-		$Table.queue_redraw()
-	else:
-		paint($Table, Color("1a2d3d"))
-	var my_tex: Texture2D = catalog.texture("ranking.my_rank_bar")
-	if my_tex:
-		if _tall_phone:
-			$Strip.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-			if not $Strip.draw.is_connected(_draw_vertical_3slice):
-				$Strip.draw.connect(_draw_vertical_3slice.bind($Strip, my_tex, 30.0, 30.0))
-			$Strip.queue_redraw()
-		else:
-			$Strip.add_theme_stylebox_override("panel", Style.surface(my_tex))
-	else:
-		paint($Strip, GOLD)
+	$Table.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	$Strip.add_theme_stylebox_override("panel", Style.card(PAPER, 18))
+	if $Strip.get_node_or_null("Tag") == null:
+		var tag := Panel.new()
+		tag.mouse_filter = MOUSE_FILTER_IGNORE
+		tag.add_theme_stylebox_override("panel", Style.panel(BOARD, 12, 3))
+		put($Strip, tag, "Tag", Rect2(16, 0, 108, 42))
+		caption(tag, "Text", Rect2(0, 0, 108, 42), "내 순위", 22, Color.WHITE)
+	$Strip/Tag.position.y = ($Strip.size.y - 5.0 - 42.0) * 0.5
 
 
 func _build_fx() -> void:
@@ -398,7 +360,7 @@ func _update_fx() -> void:
 				al = lerpf(0.55, 0.0, u)
 			node.scale = Vector2(sc, sc)
 			node.rotation = deg_to_rad(deg)
-			node.modulate.a = al
+			node.modulate.a = al * 0.45
 		elif kind == "spark":
 			var w := 0.5 - 0.5 * cos(t * TAU)
 			var sc := lerpf(0.45, 1.15, w)
@@ -420,7 +382,7 @@ func _update_fx() -> void:
 
 func _build_category_tabs() -> void:
 	clear_list($CatTabs)
-	var tab_h: float = 56.0 if _tall_phone else 46.0
+	var tab_h: float = 62.0 if _tall_phone else 54.0
 	for idx: int in CATEGORIES.size():
 		var meta: Dictionary = CATEGORIES[idx]
 		var cat_id: String = meta.id
@@ -428,12 +390,12 @@ func _build_category_tabs() -> void:
 		btn.name = cat_id
 		btn.text = meta.label
 		btn.pressed.connect(_select_category.bind(cat_id))
-		put($CatTabs, btn, cat_id, Rect2(idx * 132.5, 0, 128, tab_h))
+		put($CatTabs, btn, cat_id, Rect2(-6.0 + idx * 135.0, -4.0, 130, tab_h))
 	_refresh_tab_styles()
 
 
 func _refresh_tab_styles() -> void:
-	var cat_font: int = 28 if _tall_phone else 24
+	var cat_font: int = 30 if _tall_phone else 26
 	for meta: Dictionary in CATEGORIES:
 		var cat_id: String = meta.id
 		var btn: Button = $CatTabs.get_node_or_null(cat_id)
@@ -441,15 +403,13 @@ func _refresh_tab_styles() -> void:
 			continue
 		var active := category == cat_id
 		btn.text = meta.label
-		var box := Style.panel(GOLD if active else Color("1d3247"), 12, 2)
-		box.border_color = INK if active else Color("5c82a3")
-		if active:
-			box.border_width_bottom = 4
+		var box := Style.card(GOLD if active else TAB, 14, 4)
 		for st: String in ["normal", "hover", "pressed", "hover_pressed"]:
 			btn.add_theme_stylebox_override(st, box)
 		btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 		btn.add_theme_font_size_override("font_size", cat_font)
-		var fg: Color = INK if active else Color("eef5fc")
+		Style.display(btn)
+		var fg: Color = INK if active else Style.MUTED
 		for col_st: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 			btn.add_theme_color_override(col_st, fg)
 	var is_collection := category == "collection"
@@ -463,26 +423,15 @@ func _refresh_tab_styles() -> void:
 
 
 func _style_period_button(btn: Button, slug: String, active: bool) -> void:
-	var tex: Texture2D = catalog.texture("ranking.tab_%s_%s" % [slug, "active" if active else "default"]) if (catalog and not _tall_phone) else null
-	if tex:
-		btn.text = ""
-		var s := Style.surface(tex)
-		for st: String in ["normal", "hover", "pressed", "hover_pressed"]:
-			btn.add_theme_stylebox_override(st, s)
-		btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	else:
-		btn.text = "이번 주" if slug == "week" else "역대"
-		var box := Style.panel(GOLD if active else Color("1d3247"), 12, 2)
-		box.border_color = INK if active else Color("5c82a3")
-		if active:
-			box.border_width_bottom = 4
-		for st: String in ["normal", "hover", "pressed", "hover_pressed"]:
-			btn.add_theme_stylebox_override(st, box)
-		btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-		btn.add_theme_font_size_override("font_size", 30 if _tall_phone else 24)
-		var fg: Color = INK if active else Color("eef5fc")
-		for col_st: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-			btn.add_theme_color_override(col_st, fg)
+	btn.text = "이번 주" if slug == "week" else "역대"
+	var box: StyleBox = Style.panel(GOLD, 12, 0) if active else StyleBoxEmpty.new()
+	for st: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		btn.add_theme_stylebox_override(st, box)
+	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	btn.add_theme_font_size_override("font_size", 28 if _tall_phone else 24)
+	var fg: Color = INK if active else Color("e9dcc4")
+	for col_st: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		btn.add_theme_color_override(col_st, fg)
 
 
 func _sync_challenge_btn() -> void:
@@ -670,30 +619,20 @@ func _render() -> void:
 			$Self.text = "%d위  ·  %s  ·  %s" % [rk, nickname, rec]
 		var y := (index - 3) * row_step + 4
 		var stripe := Panel.new()
-		var row_tex: Texture2D = catalog.texture("ranking.row_me" if mine else "ranking.row_default") if catalog else null
-		if row_tex:
-			if _tall_phone:
-				stripe.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-				stripe.draw.connect(_draw_vertical_3slice.bind(stripe, row_tex, 32.0, 32.0))
-			else:
-				stripe.add_theme_stylebox_override("panel", Style.surface(row_tex))
-		else:
-			stripe.add_theme_stylebox_override("panel", Style.panel(Color("5c4a26") if mine else Color("273c4d"), 14, 2))
+		stripe.add_theme_stylebox_override("panel", Style.card(GOLD if mine else PAPER))
 		put(list, stripe, "Rank%d" % rk, Rect2(3, y, 620, row_h))
-		caption(stripe, "Position", Rect2(14, 0, 82, row_h), "%d위" % rk, 29 if _tall_phone else 25,
-				GOLD if mine else Color("9cd6e8"))
-		var name_lbl := caption(stripe, "Name", Rect2(100, 0, 242, row_h), nickname, 29 if _tall_phone else 25, Color("fff8e3"))
+		var face_h := row_h - 5.0
+		Style.display(caption(stripe, "Position", Rect2(14, 0, 82, face_h), "%d위" % rk, 32 if _tall_phone else 27, INK))
+		var name_lbl := caption(stripe, "Name", Rect2(100, 0, 242, face_h), nickname, 28 if _tall_phone else 24, INK)
 		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		caption(stripe, "Level", Rect2(344, 0, 100, row_h), "Lv.%d" % int(entry.level), 25 if _tall_phone else 22, Color("99ebd9"))
-		var val_lbl := caption(stripe, "Count", Rect2(446, 0, 158, row_h), rec, 30 if _tall_phone else 26,
-				GOLD if mine else Color("fff4d6"))
+		caption(stripe, "Level", Rect2(344, 0, 100, face_h), "Lv.%d" % int(entry.level), 24 if _tall_phone else 22, INK if mine else Style.MUTED)
+		var val_lbl := caption(stripe, "Count", Rect2(440, 0, 160, face_h), rec, 32 if _tall_phone else 27, INK)
+		Style.display(val_lbl)
 		val_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	if not next_cursor.is_empty() and api and api.is_remote():
-		var more_btn := action(list, "LoadMore", Rect2(163, extra_count * row_step + 10.0, 300, 56),
-				"순위 더 보기", _load_more, Color("1d3247"), 22, "S05")
-		for st: String in ["font_color", "font_hover_color", "font_pressed_color"]:
-			more_btn.add_theme_color_override(st, GOLD)
+		action(list, "LoadMore", Rect2(163, extra_count * row_step + 10.0, 300, 56),
+				"순위 더 보기", _load_more, TAB, 22, "S05")
 
 
 func _podium(index: int, nickname: String, entry: Dictionary, mine: bool) -> void:
@@ -705,30 +644,20 @@ func _podium(index: int, nickname: String, entry: Dictionary, mine: bool) -> voi
 	var ped_h: float = ([128.0, 102.0, 86.0] if _tall_phone else [116.0, 92.0, 78.0])[index]
 	var ped_y: float = col_h - ped_h
 	var card_y: float = ped_y - card_h - 4.0
-	var rank_tag: String = ["1st", "2nd", "3rd"][index]
 	var col := Control.new()
 	col.mouse_filter = MOUSE_FILTER_IGNORE
 	put($Podium, col, "Stand%d" % (index + 1), Rect2(col_x, 0, col_w, col_h))
 	# Pedestal with crisp, large engine text (1위 / 2위 / 3위)
 	var ped := Panel.new()
 	ped.mouse_filter = MOUSE_FILTER_IGNORE
-	var ped_bg: Color = [Color("f5bd2c"), Color("3c5169"), Color("5b3d28")][index]
-	var ped_bd: Color = [Color("fff0a8"), Color("b7c9dc"), Color("d49f74")][index]
-	var ped_fg: Color = [INK, Color("eef5fc"), Color("ffdfb8")][index]
-	var ped_box := Style.panel(ped_bg, 14, 3)
-	ped_box.border_color = ped_bd
-	ped_box.border_width_bottom = 5
-	ped.add_theme_stylebox_override("panel", ped_box)
-	put(col, ped, "Pedestal", Rect2(0, ped_y, col_w, ped_h))
-	var rank_sz: int = ([42, 36, 34] if _tall_phone else [36, 32, 30])[index]
-	caption(ped, "Medal", Rect2(0, 0, col_w, ped_h - 4.0), "%d위" % (index + 1), rank_sz, ped_fg)
+	ped.add_theme_stylebox_override("panel", Style.card(PODIUM[index], 14))
+	put(col, ped, "Pedestal", Rect2(0, ped_y - 8.0, col_w, ped_h + 8.0))
+	var rank_sz: int = ([48, 40, 38] if _tall_phone else [42, 36, 34])[index]
+	Style.display(caption(ped, "Medal", Rect2(0, 0, col_w, ped_h + 3.0), "%d위" % (index + 1), rank_sz, INK))
 	# Card — clean single-border panel matching pedestal style (avoids double-line overlap from baked shadow)
 	var card := Panel.new()
 	card.mouse_filter = MOUSE_FILTER_IGNORE
-	var card_bg: Color = [Color("3a2f1a"), Color("2a3a4c"), Color("3c2a1e")][index]
-	var card_box := Style.panel(card_bg, 14, 3)
-	card_box.border_color = ped_bd
-	card.add_theme_stylebox_override("panel", card_box)
+	card.add_theme_stylebox_override("panel", Style.card(PAPER, 16, 0))
 	put(col, card, "Card", Rect2(0, card_y, col_w, card_h))
 	# Crown / Medal badge overlapping top of card
 	var icon_id := "ranking.crown_1st" if index == 0 else ("ranking.medal_2nd" if index == 1 else "ranking.medal_3rd")
@@ -743,15 +672,15 @@ func _podium(index: int, nickname: String, entry: Dictionary, mine: bool) -> voi
 		var icon_y: float = maxf(0.0, card_y - icon_sz * 0.62)
 		put(col, icon, "Emblem", Rect2((col_w - icon_sz) * 0.5, icon_y, icon_sz, icon_sz))
 	if entry.is_empty():
-		caption(card, "Empty", Rect2(8, 54, col_w - 16, 44), "기록 대기", 22 if _tall_phone else 20, Color("b9c2cc"))
+		caption(card, "Empty", Rect2(8, 54, col_w - 16, 44), "기록 대기", 22 if _tall_phone else 20, Style.MUTED)
 		return
 	var name_sz: int = (24 if nickname.length() > 7 else 28) if _tall_phone else (21 if nickname.length() > 7 else 24)
-	var name_lbl := caption(card, "Name", Rect2(8, 22, col_w - 16, 38), nickname, name_sz, GOLD if mine else Color("fff8e3"))
+	var name_lbl := caption(card, "Name", Rect2(8, 22, col_w - 16, 38), nickname, name_sz, TEAL if mine else INK)
 	name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	caption(card, "Level", Rect2(8, 62, col_w - 16, 30), "Lv.%d" % int(entry.level), 23 if _tall_phone else 20, Color("99ebd9"))
+	caption(card, "Level", Rect2(8, 62, col_w - 16, 30), "Lv.%d" % int(entry.level), 23 if _tall_phone else 20, Style.MUTED)
 	var rec := _format_record(entry)
-	var score_size: int = (28 if rec.length() > 7 else 34) if _tall_phone else (24 if rec.length() > 7 else 29)
-	caption(card, "Score", Rect2(6, 96, col_w - 12, 46), rec, score_size, GOLD if index == 0 else Color("fff4d6"))
+	var score_size: int = (30 if rec.length() > 7 else 38) if _tall_phone else (26 if rec.length() > 7 else 32)
+	Style.display(caption(card, "Score", Rect2(6, 96, col_w - 12, 46), rec, score_size, Style.AMOUNT if index == 0 else INK))
 
 
 func _open_low_hp_modal() -> void:

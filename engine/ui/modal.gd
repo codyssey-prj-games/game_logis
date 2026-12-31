@@ -48,6 +48,9 @@ func _ready() -> void:
 	$Input.text_changed.connect(_count)
 	$Input.focus_exited.connect(_on_input_focus_exited)
 	$Confirm.pressed.connect(_submit)
+	UiStyle.display($Heading)
+	UiStyle.display($Confirm)
+	UiStyle.display($Cancel)
 	$Input.text_submitted.connect(func(_text): _submit())
 	_build_settings()
 	AppState.settings_changed.connect(_sync_settings)
@@ -107,7 +110,7 @@ func _build_settings() -> void:
 	version_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	version_label.mouse_filter = MOUSE_FILTER_IGNORE
 	version_label.add_theme_font_size_override("font_size", 22)
-	version_label.add_theme_color_override("font_color", UiStyle.TEAL)
+	version_label.add_theme_color_override("font_color", UiStyle.MUTED)
 	version_row.add_child(version_label)
 	account_row = Control.new()
 	account_row.name = "AccountRow"
@@ -130,6 +133,11 @@ func _build_settings() -> void:
 	delete_account_btn = Button.new()
 	delete_account_btn.name = "DeleteAccount"
 	delete_account_btn.text = "계정 삭제"
+	delete_account_btn.flat = true
+	delete_account_btn.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	for st: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		delete_account_btn.add_theme_color_override(st, UiStyle.DANGER)
+	delete_account_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	delete_account_btn.pressed.connect(func():
 		AppState.play_sfx("S03")
 		account_action.emit("delete_account"))
@@ -149,7 +157,7 @@ func _sync_settings() -> void:
 		return
 	_style_toggle(sound_toggle, not AppState.muted)
 	_style_toggle(vibration_toggle, AppState.vibration)
-	version_label.text = "v%s  ·  BGM: ACE Music (https://acemusic.ai)" % ProjectSettings.get_setting("application/config/version")
+	version_label.text = "v%s" % ProjectSettings.get_setting("application/config/version")
 	if google_link_btn:
 		var g_enabled := bool(AppState.features.get("google_login", true))
 		var linked := bool(AppState.player.get("google_linked", false))
@@ -159,9 +167,6 @@ func _sync_settings() -> void:
 		google_link_btn.disabled = linked
 		UiStyle.button(google_link_btn, Color("d8efe7") if linked else UiStyle.GOLD)
 		UiStyle.button(google_restore_btn, UiStyle.CREAM)
-		UiStyle.button(delete_account_btn, Color("fde8e5"))
-		for st: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-			delete_account_btn.add_theme_color_override(st, Color("a8251e"))
 
 
 func set_settings_notice(msg: String, is_err := false) -> void:
@@ -186,8 +191,8 @@ func open(mode: String, title: String, body: String, action: String, tag := "물
 	$Heading.text = title
 	$Input.visible = mode in ["name","rename"]
 	$Cancel.visible = mode in ["rename","recover","delete_confirm"]
-	$Confirm.visible = mode != "settings" or (OS.is_debug_build() and not action.is_empty())
-	$Confirm.add_theme_font_size_override("font_size", 22 if mode == "settings" else (26 if $Cancel.visible else 34))
+	$Confirm.visible = mode != "settings"
+	$Confirm.add_theme_font_size_override("font_size", 26 if $Cancel.visible else 34)
 	$Message.visible = mode != "settings"
 	$Message.text = body
 	$Message.modulate = Color.WHITE
@@ -411,10 +416,8 @@ func _layout() -> void:
 			$Card.add_theme_stylebox_override("panel", UiStyle.panel(UiStyle.CREAM, 32, 8, 12))
 		var show_vib := OS.has_feature("mobile") or OS.is_debug_build()
 		var show_google := bool(AppState.features.get("google_login", true))
-		var show_dev_btn: bool = bool($Confirm.visible)
 		var card_w := 676.0 if tall else 604.0
-		var base_h := (764.0 if tall else 690.0) if show_google else (696.0 if tall else 626.0)
-		var card_h := base_h if show_dev_btn else (base_h - (84.0 if tall else 74.0))
+		var card_h := (612.0 if tall else 556.0) - (0.0 if show_vib else (92.0 if tall else 84.0)) - (0.0 if show_google else (80.0 if tall else 72.0))
 		var card_x := (720.0 - card_w) * 0.5
 		var card_y := 640.0 - card_h * 0.5
 		UiStyle.place($Card, card_x, card_y, card_w, card_h)
@@ -449,30 +452,28 @@ func _layout() -> void:
 		UiStyle.place(vibration_toggle, tog_x, tog_y, tog_w, tog_h)
 		var ver_y := row_step * 2.0 if show_vib else row_step
 		UiStyle.place(version_row, 0, ver_y, row_w, row_h)
-		version_label.add_theme_font_size_override("font_size", 19 if tall else 17)
-		UiStyle.place(version_label, row_w - 410.0, 0, 386.0, row_h)
+		version_label.add_theme_font_size_override("font_size", 24 if tall else 22)
+		UiStyle.place(version_label, row_w - 284.0, 0, 260.0, row_h)
 		var acc_y := ver_y + row_step + 4.0
-		var acc_btn_h := 64.0 if tall else 58.0
+		var acc_btn_h := 72.0 if tall else 64.0
 		var acc_gap := 14.0
 		var acc_half := (row_w - acc_gap) * 0.5
-		UiStyle.place(account_row, 0, acc_y, row_w, acc_btn_h * 2.0 + 18.0)
-		var acc_font := 22 if tall else 19
+		var google_h := (acc_btn_h + 8.0) if show_google else 0.0
+		var msg_h := 38.0 if tall else 34.0
+		# 계정 삭제: 카드 오른쪽 아래 구석. 글자는 작게, 누르는 영역은 넉넉하게 둔다.
+		var del_w := 160.0
+		var del_h := 60.0 if tall else 56.0
+		UiStyle.place(account_row, 0, acc_y, row_w, google_h + msg_h + del_h)
+		var acc_font := 24 if tall else 22
 		google_link_btn.add_theme_font_size_override("font_size", acc_font)
 		google_restore_btn.add_theme_font_size_override("font_size", acc_font)
-		delete_account_btn.add_theme_font_size_override("font_size", acc_font)
+		delete_account_btn.add_theme_font_size_override("font_size", 20 if tall else 18)
 		if show_google:
 			UiStyle.place(google_link_btn, 0, 0, acc_half, acc_btn_h)
 			UiStyle.place(google_restore_btn, acc_half + acc_gap, 0, acc_half, acc_btn_h)
-			UiStyle.place(delete_account_btn, 0, acc_btn_h + 12.0, row_w, acc_btn_h)
-		else:
-			UiStyle.place(delete_account_btn, 0, 0, row_w, acc_btn_h)
-		var msg_y := card_y + (142.0 if tall else 128.0) + acc_y + (acc_btn_h * 2.0 + 16.0 if show_google else acc_btn_h + 8.0)
-		UiStyle.place($Message, card_x + pad_x, msg_y, row_w, 38.0 if tall else 34.0)
+		UiStyle.place(delete_account_btn, row_w - del_w, google_h + msg_h, del_w, del_h)
+		UiStyle.place($Message, card_x + pad_x, card_y + (142.0 if tall else 128.0) + acc_y + google_h, row_w, msg_h)
 		$Message.add_theme_font_size_override("font_size", 21 if tall else 18)
-		var conf_h := 72.0 if tall else 64.0
-		UiStyle.place($Confirm, card_x + pad_x, card_y + card_h - conf_h - (26.0 if tall else 24.0), row_w, conf_h)
-		$Confirm.add_theme_font_size_override("font_size", 24 if tall else 21)
-		UiStyle.button($Confirm, UiStyle.CREAM)
 		_sync_settings()
 		return
 	if not intro and not rename:

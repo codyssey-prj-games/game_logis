@@ -57,7 +57,7 @@ vertical_alignment = 1
 text = "내 장비"
 theme_override_font_sizes/font_size = 34
 theme_override_colors/font_color = Color(1.0000, 0.9608, 0.8588, 1)
-theme_override_colors/font_outline_color = Color(0.0706, 0.1686, 0.2118, 1)
+theme_override_colors/font_outline_color = Color(0.1686, 0.1176, 0.0902, 1)
 theme_override_constants/outline_size = 7
 
 [node name="BalancePill" type="Panel" parent="."]
@@ -79,7 +79,7 @@ horizontal_alignment = 2
 vertical_alignment = 1
 text = "₩1,200"
 theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(0.0706, 0.1686, 0.2118, 1)
+theme_override_colors/font_color = Color(0.1686, 0.1176, 0.0902, 1)
 
 [node name="Level" type="Button" parent="."]
 layout_mode = 0
@@ -101,7 +101,7 @@ vertical_alignment = 1
 text = ""
 theme_override_font_sizes/font_size = 19
 theme_override_colors/font_color = Color(1.0000, 0.9451, 0.7922, 1)
-theme_override_colors/font_outline_color = Color(0.0706, 0.1686, 0.2118, 1)
+theme_override_colors/font_outline_color = Color(0.1686, 0.1176, 0.0902, 1)
 theme_override_constants/outline_size = 5
 
 [node name="SaveStatus" type="Label" parent="."]
@@ -116,7 +116,7 @@ vertical_alignment = 1
 text = ""
 theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(0.6000, 0.9216, 0.8510, 1)
-theme_override_colors/font_outline_color = Color(0.0706, 0.1686, 0.2118, 1)
+theme_override_colors/font_outline_color = Color(0.1686, 0.1176, 0.0902, 1)
 theme_override_constants/outline_size = 5
 
 [node name="Summary" type="Panel" parent="."]
@@ -154,7 +154,7 @@ vertical_alignment = 1
 text = ""
 theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(1.0000, 0.9451, 0.7922, 1)
-theme_override_colors/font_outline_color = Color(0.0706, 0.1686, 0.2118, 1)
+theme_override_colors/font_outline_color = Color(0.1686, 0.1176, 0.0902, 1)
 theme_override_constants/outline_size = 5
 
 [node name="MetaRight" type="Label" parent="MetaRow"]
@@ -169,7 +169,7 @@ vertical_alignment = 1
 text = "탭하여 착용 · ⓘ 상세"
 theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(0.9529, 0.8784, 0.7098, 1)
-theme_override_colors/font_outline_color = Color(0.0706, 0.1686, 0.2118, 1)
+theme_override_colors/font_outline_color = Color(0.1686, 0.1176, 0.0902, 1)
 theme_override_constants/outline_size = 5
 
 [node name="ReplaceBanner" type="Panel" parent="."]

@@ -310,13 +310,6 @@ func _confirm(value: String) -> void:
 			AppState.apply_player(res.player)
 		if res.has("settled") and not bool(res.get("gave_up", false)):
 			_open_result_page(res)
-	elif mode == "settings":
-		if not api.is_remote() and api.has_method("preview_threshold"):
-			var preview: Dictionary = api.preview_threshold()
-			if preview.has("player"):
-				AppState.apply_player(preview.player)
-			else:
-				_lock("save_error", "저장 실패", "시연 체력을 저장하지 못했어요.", "확인")
 	elif mode == "delete_confirm":
 		var del_res: Dictionary = await api.delete_account_async("DELETE")
 		if not is_inside_tree():
@@ -406,9 +399,7 @@ func _route(id: String) -> void:
 		if page.name != "Ranking" or id not in ["brief","pantry","growth"]:
 			return
 	if id == "settings":
-		var hp := 29 if AppState.player.health_pct >= 30 else 30
-		var dev_action := "" if api.is_remote() else ("[개발용] 체력 %d%%로 변경" % hp)
-		_lock("settings", "설정", "", dev_action)
+		_lock("settings", "설정", "", "")
 		return
 	if api.has_pending_settlement() and id in ["brief", "locker", "pantry"]:
 		_lock("pending_settle", "급여 입금 확인 중", "이전 근무의 정산이 완료되기 전까지\n새 근무와 구매·체력 회복이 잠시 제한됩니다.", "정산 다시 확인")

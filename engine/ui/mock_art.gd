@@ -3,7 +3,7 @@ extends Control
 
 const Icons := preload("res://ui/icons.gd")
 const ItemArt := preload("res://ui/item_art.gd")
-const INK := Color("122b36")
+const INK := Color("2b1e17")
 const SUN := Color("ffcf4b")
 const PAPER := Color("fff1cc")
 const STEEL := Color("438487")

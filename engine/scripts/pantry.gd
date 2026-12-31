@@ -36,6 +36,7 @@ var _pantry_req := 0
 
 
 func build() -> void:
+	Style.display($Title)
 	$BgArt.draw.connect(_draw_bg)
 	get_viewport().size_changed.connect(_on_viewport_resized)
 	_apply_chrome()

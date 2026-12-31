@@ -39,7 +39,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 text = ""
 theme_override_font_sizes/font_size = 28
-theme_override_colors/font_color = Color(0.0901960784313725, 0.184313725490196, 0.223529411764706, 1)
+theme_override_colors/font_color = Color(0.1686, 0.1176, 0.0902, 1)
 text_overrun_behavior = 3
 
 [node name="Rank" type="Label" parent="."]
@@ -53,7 +53,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 text = ""
 theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.211764705882353, 0.313725490196078, 0.341176470588235, 1)
+theme_override_colors/font_color = Color(0.1686, 0.1176, 0.0902, 1)
 
 
 [node name="Battery" type="ProgressBar" parent="."]

@@ -286,7 +286,9 @@ func _build_layout() -> void:
 
 	_goal_lbl = caption(_hud, "Goal", Rect2(26, 12, 236, 44), "목표 0 / %d" % _sort_goal, 26 if _tall_phone else 23, INK)
 	_goal_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	Style.display(_goal_lbl)
 	_timer_lbl = caption(_hud, "Timer", Rect2(268, 12, 168, 44), "00:30", 28 if _tall_phone else 25, Color("14535a"))
+	Style.display(_timer_lbl)
 
 	# Progress bar inside HUD
 	var ptrack := TextureRect.new()
@@ -480,6 +482,7 @@ func _build_layout() -> void:
 	_bubble_bg.mouse_filter = MOUSE_FILTER_IGNORE
 	put(_bubble, _bubble_bg, "Bg", Rect2(0, 0, 108, 66))
 	_bubble_lbl = caption(_bubble, "Count", Rect2(0, 0, 108, 56), "0/4", 26, INK)
+	Style.display(_bubble_lbl)
 
 	# --- First-shift guide ---
 	_guide_wrap = Control.new()
@@ -507,6 +510,7 @@ func _build_layout() -> void:
 	_banner_lbl = caption(_banner, "Text", Rect2(20, 4, 500, 80), "", 30, Color("fff8e3"))
 	_banner_lbl.add_theme_color_override("font_outline_color", Color("2b1e17"))
 	_banner_lbl.add_theme_constant_override("outline_size", 5)
+	Style.display(_banner_lbl)
 
 	# --- Pause Overlay ---
 	_pause_overlay = PauseOverlayScript.new()

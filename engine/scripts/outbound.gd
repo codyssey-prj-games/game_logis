@@ -419,6 +419,7 @@ func _build_layout() -> void:
 	put(_hud, gcard, "GoalCard", Rect2(20, 14, 220, 69))
 	caption(gcard, "Title", Rect2(8, 3, 204, 24), "출고 목표", 19 if _tall_phone else 18, Color("6e553e"))
 	_goal_lbl = caption(gcard, "Goal", Rect2(8, 26, 204, 38), "0 / %d" % _target, 26 if _tall_phone else 24, INK)
+	Style.display(_goal_lbl)
 
 	# Timer card (560x176 -> 220x69)
 	_timer_bg = TextureRect.new()
@@ -429,6 +430,7 @@ func _build_layout() -> void:
 	put(_hud, _timer_bg, "TimerCard", Rect2(250, 14, 220, 69))
 	caption(_timer_bg, "Title", Rect2(8, 3, 204, 24), "남은 시간", 19 if _tall_phone else 18, Color("6e553e"))
 	_timer_lbl = caption(_timer_bg, "Timer", Rect2(8, 26, 204, 38), "00:30", 26 if _tall_phone else 24, Color("14535a"))
+	Style.display(_timer_lbl)
 
 	# Sound & Pause (176x176 -> 72x72)
 	_sound_btn = Button.new()
@@ -681,6 +683,7 @@ func _build_layout() -> void:
 	put(self, _feedback_box, "Feedback", Rect2(fb_x, _fork_y - 336.0, 234, 162))
 	_feedback_box.pivot_offset = Vector2(117, 81)
 	_feedback_lbl = caption(_feedback_box, "Text", Rect2(24, 24, 186, 114), "", 26 if _tall_phone else 24, INK)
+	Style.display(_feedback_lbl)
 
 	var boost_x := 604.0 if _wide_tablet else 522.0
 	_boost_base_pos = Vector2(boost_x, _fork_y - 160.0)
@@ -743,6 +746,7 @@ func _build_layout() -> void:
 	_event_lbl = caption(_event_banner, "Text", Rect2(56, 8, 428, 72), "", 30, INK)
 	_event_lbl.add_theme_color_override("font_outline_color", Color("fff7d6"))
 	_event_lbl.add_theme_constant_override("outline_size", 4)
+	Style.display(_event_lbl)
 
 	# --- FX Layer + Start Countdown ---
 	_fx_layer = Control.new()

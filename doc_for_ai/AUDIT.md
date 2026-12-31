@@ -162,3 +162,13 @@
 - 검증: `rules.gd` **238/238**(BGM 3종 루프 + SFX 20종 WAV 로드 포함), `parse.tscn` **59/59**, `flow.tscn` **74/74**(50초 60fps 물류왕 연속 흐름·멈춤 `0프레임`·역행 `0px`·오분류 감속·재개 정상 속도 검증 포함), `graphics.tscn` `720×1280` **175/175** 통과, 런타임·셰이더 에러 0건([TEST_REPORT.md](../engine/docs/TEST_REPORT.md)).
 - 영향 역할: 디자인(`#7 랭킹` 상단 탭 애셋 통일), API(참고: 일시정지 `resume` 시 상자를 정상 속도로 맨 위부터 재출발시키려면 `api/src/game.ts` `resume`의 `remaining_ms` 리셋 협의 필요).
 - 남은 항목: 원격 시험 서버 초대키 기반 실계정 전체 근무 E2E 확인(확인 후 `progress.json` 갱신), 랭킹 탭 디자인 수정분 반영, Android 내보내기(`export_presets.cfg`/아이콘/APK·AAB)·AdMob/Google SDK 연결.
+
+## 2026-12-31 · 엔진 폰트·먹색 통일, 배치 오류 3건, 설정 화면 정리
+
+- 근거: 사용자 요청(UI·폰트 어색함 개선안 승인, 설정의 개발용 버튼·음악 표기 제거, 계정 삭제를 구석에 작게).
+- 변경 (`engine/`): Jua·Pretendard Bold 도입(`assets/fonts/`, `ui/display_font.tres`, `ui/theme.tres`), 글자·테두리를 이미지와 같은 갈색 먹 `#2b1e17`로 통일(`ui/skin.gd`, 각 씬), 브리핑·설정·급여 명세서 배치 수정(`brief.gd`, `modal.gd`, `result.gd`), 랭킹 화면을 크림·골드·청록 판으로 재구성(`ranking.gd`), 설정 개발용 체력 버튼 제거(`main.gd`).
+- 검증: rules 238/238, parse 60/60, flow 74/74, graphics 3개 해상도 각 175/175(간헐 실패로 재시도). HTTP 통합과 `screens.tscn`은 미검증([TEST_REPORT.md](../engine/docs/TEST_REPORT.md)).
+- 영향 역할: 디자인(랭킹 머리판·탭·행은 이제 엔진이 직접 그리므로 `DESIGN_FEEDBACK.md`의 탭 크기 통일 요청은 급하지 않음). API·기획 규칙 변경 없음.
+- 남은 항목:
+  - **배포 전 결정**: `B02`·`B03` 음원 라이선스가 요구하는 `ACE Music (https://acemusic.ai)` 표기가 현재 게임 안에 없다. 표기 위치를 정하거나 음원을 교체해야 한다.
+  - 글자가 그려진 버튼·제목 이미지(약 150장)는 기존 글씨체 그대로다. 통일하려면 디자인의 글자 없는 원본이 필요하다.

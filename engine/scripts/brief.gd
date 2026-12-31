@@ -24,6 +24,9 @@ func build() -> void:
 	boss_info = Data.boss_for_level(lv)
 	shift_plan = Data.shift_plan(player)
 	_apply_art()
+	Style.display($Target)
+	Style.display($Duration)
+	$Line.add_theme_constant_override("line_spacing", 6)
 	var target: int = int(shift_plan.target)
 	var base_duration: int = int(shift_plan.duration)
 	var bonus: int = Gear.time_bonus(player.equipped_ids)
@@ -147,7 +150,7 @@ func _apply_responsive_layout() -> void:
 		var op: Vector2 = n.get_meta("orig_pos")
 		var os: Vector2 = n.get_meta("orig_size")
 		if n == $Duration and not $TimeBonus.visible:
-			op = Vector2(op.x, 700.0)
+			op = Vector2(op.x, 716.0)
 		n.position = center + (op - center) * k + Vector2(0.0, dy)
 		n.size = os * k
 	$Name.add_theme_font_size_override("font_size", 25 if tall_phone else 22)

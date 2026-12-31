@@ -51,6 +51,9 @@ func _ready() -> void:
 			requested.emit(route_id))
 	$Bubble.add_theme_stylebox_override("normal", UiStyle.panel(UiStyle.CREAM, 24, 5, 4))
 
+	UiStyle.display($Health)
+	UiStyle.display($Balance)
+	$Balance.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	bubble_time = Timer.new()
 	bubble_time.one_shot = true
 	bubble_time.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -141,11 +144,11 @@ func _apply_responsive_fonts() -> void:
 	var nick_len: int = $Nickname.text.length()
 	$Nickname.add_theme_font_size_override("font_size", (29 if nick_len > 6 else 35) if big else (23 if nick_len > 6 else 28))
 	var lv := int(AppState.player.get("level", 1)) if not AppState.player.is_empty() else 1
-	$Rank.add_theme_font_size_override("font_size", (20 if lv == 4 else 22) if big else (17 if lv == 4 else 18))
+	$Rank.add_theme_font_size_override("font_size", (21 if lv == 4 else 22) if big else (17 if lv == 4 else 18))
 	$Rank.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	$Health.add_theme_font_size_override("font_size", 29 if big else 23)
-	$Balance.add_theme_font_size_override("font_size", 31 if big else 25)
-	$Bubble.add_theme_font_size_override("font_size", 26 if big else 21)
+	$Health.add_theme_font_size_override("font_size", 32 if big else 25)
+	$Balance.add_theme_font_size_override("font_size", 34 if big else 27)
+	$Bubble.add_theme_font_size_override("font_size", 28 if big else 22)
 
 
 func _apply_chrome_scale() -> void:

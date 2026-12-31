@@ -57,6 +57,7 @@ var _growth_req := 0
 
 
 func build() -> void:
+	Style.display($Title)
 	var vp := get_viewport_rect().size
 	_tall_phone = (vp.x / maxf(1.0, vp.y)) < 0.52
 	$BgArt.draw.connect(_draw_bg)

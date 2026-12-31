@@ -110,9 +110,10 @@ func _build_ui() -> void:
 	var shortfall := maxi(0, target - delivered)
 	var rtxt := "목표 달성!" if goal_reached else (
 			"음주 근무 종료!" if reason == "alcohol_gameover" else ("목표 미달 (-%d개)" % shortfall if shortfall > 0 else "목표 미달"))
-	var rlbl := caption(ribbon, "Label", Rect2(50, 4, 520, 102), rtxt, 48 if _tall_phone else 46, Color("fffdf0"))
+	var rlbl := caption(ribbon, "Label", Rect2(50, 4, 520, 102), rtxt, 56 if _tall_phone else 52, Color("fffdf0"))
 	rlbl.add_theme_color_override("font_outline_color", Color("2b1e17"))
-	rlbl.add_theme_constant_override("outline_size", 8)
+	rlbl.add_theme_constant_override("outline_size", 12)
+	Style.display(rlbl)
 
 	# --- Reason Pill (520x110 -> 280x59, 1:1) ---
 	var pill := Panel.new()
@@ -128,7 +129,9 @@ func _build_ui() -> void:
 	# --- Kraft Envelope Receipt (1480x1560 -> 668x704, slightly trimmed height when AdBonusBtn is present) ---
 	var rec_y := top_y + ((196.0 if _tall_phone else 186.0) if show_ad_bonus else (220.0 if _tall_phone else 198.0))
 	var rec_w := 668.0
-	var rec_h := 684.0 if show_ad_bonus else 704.0
+	# 7개 급여 행을 스크롤 없이 모두 펼치고 입금액 상자와 간격을 둔다.
+	var row_step := 37.0 if _tall_phone else 34.0
+	var rec_h := 751.0 if _tall_phone else 730.0
 	var rec := Panel.new()
 	rec.mouse_filter = MOUSE_FILTER_IGNORE
 	var etex: Texture2D = catalog.texture("result.ui_result_envelope_receipt") if catalog else null
@@ -147,7 +150,7 @@ func _build_ui() -> void:
 		mid_stat,
 		["남은 체력", "%d%%" % end_hp],
 	]
-	var sy := 172.0
+	var sy := 178.0
 	for i: int in 3:
 		var sbox := Panel.new()
 		sbox.mouse_filter = MOUSE_FILTER_IGNORE
@@ -157,8 +160,8 @@ func _build_ui() -> void:
 			paint(sbox, Color("f6ebd0"), 12)
 		var bx := 70.0 + i * 180.0
 		put(rec, sbox, "Stat%d" % i, Rect2(bx, sy, 168, 78))
-		caption(sbox, "K", Rect2(4, 6, 160, 26), stats[i][0], 20, Color("6e553e"))
-		caption(sbox, "V", Rect2(4, 32, 160, 40), stats[i][1], 26 if not _tall_phone else 28, INK)
+		caption(sbox, "K", Rect2(4, 6, 160, 26), stats[i][0], 22 if _tall_phone else 20, Style.MUTED)
+		Style.display(caption(sbox, "V", Rect2(4, 32, 160, 40), stats[i][1], 30 if not _tall_phone else 32, INK))
 
 	# Wage breakdown rows — all 7 Plan v2.11 lines inside ScrollContainer (including separate 연속 수당 & 황금 물건 수당)
 	var bundle_b := int(wage.get("bundle_bonus", 0))
@@ -171,49 +174,33 @@ func _build_ui() -> void:
 		["묶음 수당", ("+" + Rules.won(bundle_b)) if bundle_b > 0 else "₩0", Color("186e56")],
 		["연속 수당", ("+" + Rules.won(combo_b)) if combo_b > 0 else "₩0", Color("186e56")],
 		["황금 물건 수당", ("+" + Rules.won(gold_b)) if gold_b > 0 else "₩0", Color("186e56")],
-		["오분류 차감 (%d회)" % wrong, ("-" + Rules.won(int(wage.get("wrong_penalty", 0)))) if int(wage.get("wrong_penalty", 0)) > 0 else "₩0", Color("b83226")],
+		["오분류 차감 (%d회)" % wrong, ("-" + Rules.won(int(wage.get("wrong_penalty", 0)))) if int(wage.get("wrong_penalty", 0)) > 0 else "₩0", Style.DANGER],
 	]
 	var row_scroll := ScrollContainer.new()
 	row_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	row_scroll.mouse_filter = MOUSE_FILTER_PASS
-	put(rec, row_scroll, "RowsScroll", Rect2(0, 260, rec_w, 232))
-	var row_step := 33.0
+	put(rec, row_scroll, "RowsScroll", Rect2(0, 264, rec_w, rows.size() * row_step + 2.0))
 	var rows_inner := Control.new()
 	rows_inner.name = "RowsInner"
-	rows_inner.custom_minimum_size = Vector2(rec_w, maxf(232.0, float(rows.size()) * row_step + 8.0))
+	rows_inner.custom_minimum_size = Vector2(rec_w, rows.size() * row_step)
 	rows_inner.mouse_filter = MOUSE_FILTER_IGNORE
 	row_scroll.add_child(rows_inner)
-	var row_y := 4.0
 	var row_font := 22 if not _tall_phone else 24
-	var ref_font: Font = get_theme_default_font()
-	var leader_layer := Control.new()
-	leader_layer.mouse_filter = MOUSE_FILTER_IGNORE
-	put(rows_inner, leader_layer, "Leaders", Rect2(Vector2.ZERO, rows_inner.custom_minimum_size))
-	var leader_segs: Array = []
 	for idx: int in rows.size():
 		var r: Array = rows[idx]
-		var ry := row_y + idx * row_step
-		var kl := caption(rows_inner, "Key%d" % idx, Rect2(76, ry, 310, 34), r[0], row_font, Color("463427") if idx < rows.size() - 1 else Color("a8251e"))
+		var ry := idx * row_step
+		var kl := caption(rows_inner, "Key%d" % idx, Rect2(76, ry, 310, row_step), r[0], row_font, INK if idx < rows.size() - 1 else Style.DANGER)
 		kl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var vl := caption(rows_inner, "Val%d" % idx, Rect2(400, ry, 194, 34), r[1], row_font, r[2])
+		var vl := caption(rows_inner, "Val%d" % idx, Rect2(394, ry, 200, row_step), r[1], row_font, r[2])
 		vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		var kw := ref_font.get_string_size(r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, row_font).x
-		var vw := ref_font.get_string_size(r[1], HORIZONTAL_ALIGNMENT_RIGHT, -1, row_font).x
-		var x0 := 76.0 + kw + 14.0
-		var x1 := 594.0 - vw - 14.0
-		if x1 > x0 + 12.0:
-			leader_segs.append([x0, x1, ry + 22.0])
-	leader_layer.draw.connect(func():
-		for seg: Array in leader_segs:
-			var x: float = seg[0]
-			var x_end: float = seg[1]
-			var y: float = seg[2]
-			while x < x_end:
-				leader_layer.draw_circle(Vector2(x, y), 1.8, Color("b9a892"))
-				x += 8.0)
+		if idx < rows.size() - 1:
+			var rule := ColorRect.new()
+			rule.color = Color("e6d8bd")
+			rule.mouse_filter = MOUSE_FILTER_IGNORE
+			put(rows_inner, rule, "Rule%d" % idx, Rect2(76, ry + row_step - 1.0, 518, 2))
 
 	# Total payout box raised to give generous bottom margin below balance line
-	var tot_y := 486.0 if show_ad_bonus else 498.0
+	var tot_y := 264.0 + rows.size() * row_step + 12.0
 	var tot := Panel.new()
 	tot.mouse_filter = MOUSE_FILTER_IGNORE
 	var ttex: Texture2D = catalog.texture("result.ui_result_total_box") if catalog else null
@@ -224,7 +211,9 @@ func _build_ui() -> void:
 	put(rec, tot, "TotalBox", Rect2(70, tot_y, 528, 82))
 	var tl := caption(tot, "Label", Rect2(22, 0, 210, 82), "오늘 입금액", 29 if not _tall_phone else 31, INK)
 	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var tv := caption(tot, "Amount", Rect2(236, 0, 270, 82), Rules.won(total_pay), 38 if not _tall_phone else 40, Color("a85b0a"))
+	var tv := caption(tot, "Amount", Rect2(216, 0, 290, 82), Rules.won(total_pay), 46 if not _tall_phone else 48, Style.AMOUNT)
+	Style.display(tl)
+	Style.display(tv)
 	tv.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	if _animate_stamp and total_pay > 0:
 		AppState.play_sfx("S32")
@@ -238,7 +227,7 @@ func _build_ui() -> void:
 	# Balance delta text + inline NEW! or '랭킹 확인 중' (held) / '랭킹 갱신 중' (pending) pill
 	var show_right_tag := ranking_held or ranking_pending or (new_record and catalog != null)
 	var bal_w := (390.0 if (ranking_held or ranking_pending) else 436.0) if show_right_tag else 528.0
-	_balance_lbl = caption(rec, "Balance", Rect2(70, tot_y + (88.0 if show_ad_bonus else 92.0), bal_w, 42),
+	_balance_lbl = caption(rec, "Balance", Rect2(70, tot_y + 86.0, bal_w, 42),
 			"잔고  %s → %s" % [Rules.won(before_bal), Rules.won(after_bal)],
 			24 if not _tall_phone else 26, Color("4a3828"))
 	if ranking_held:
@@ -247,7 +236,7 @@ func _build_ui() -> void:
 		var hstyle := Style.panel(Color("fff3dc"), 12, 2)
 		hstyle.border_color = Color("b35d00")
 		hpill.add_theme_stylebox_override("panel", hstyle)
-		put(rec, hpill, "RankingHeld", Rect2(464, tot_y + (91.0 if show_ad_bonus else 95.0), 134, 38))
+		put(rec, hpill, "RankingHeld", Rect2(464, tot_y + 89.0, 134, 38))
 		caption(hpill, "Text", Rect2(4, 0, 126, 38), "랭킹 확인 중", 18, Color("b35d00"))
 	elif ranking_pending:
 		var rpill := Panel.new()
@@ -255,7 +244,7 @@ func _build_ui() -> void:
 		var rstyle := Style.panel(Color("e6f4f1"), 12, 2)
 		rstyle.border_color = TEAL
 		rpill.add_theme_stylebox_override("panel", rstyle)
-		put(rec, rpill, "RankingPending", Rect2(464, tot_y + (91.0 if show_ad_bonus else 95.0), 134, 38))
+		put(rec, rpill, "RankingPending", Rect2(464, tot_y + 89.0, 134, 38))
 		caption(rpill, "Text", Rect2(4, 0, 126, 38), "랭킹 갱신 중", 18, TEAL)
 	elif new_record and catalog:
 		var nbdg := TextureRect.new()
@@ -263,7 +252,7 @@ func _build_ui() -> void:
 		nbdg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		nbdg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		nbdg.mouse_filter = MOUSE_FILTER_IGNORE
-		put(rec, nbdg, "NewBadge", Rect2(506, tot_y + (91.0 if show_ad_bonus else 95.0), 88, 38))
+		put(rec, nbdg, "NewBadge", Rect2(506, tot_y + 89.0, 88, 38))
 
 	# Settled red stamp at top-right corner of receipt paper — bold 252x108 (asset pre-tilted) with punchy slam
 	if catalog:
