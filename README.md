@@ -155,7 +155,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [01dd6c4](https://github.com/codyssey-prj-games/game_logis/commit/01dd6c4db226c88bbf6b606f321cf88cfaa04ae0) · 2026-12-31 02:46 KST · docs: restructure gameplay analysis into factual 2-column table
+**집계 기준** · main [7d3bc97](https://github.com/codyssey-prj-games/game_logis/commit/7d3bc9747b2e7b666414fcd2a640c37737136ee3) · 2026-12-31 19:58 KST · docs: add temporary UI/UX audit report and redesign mockups in temp/
 
 ### 분야별 진행
 
