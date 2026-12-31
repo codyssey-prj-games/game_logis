@@ -28,6 +28,15 @@ func bootstrap() -> Dictionary:
 	var saved: Variant = local.get("name", "")
 	var nickname: String = saved if saved is String and Rules.valid_name(saved) else ""
 	profile = _snapshot(nickname)
+	if profile.registered:
+		var saved_no: Variant = local.get("employee_no", "")
+		if _valid_employee_no(saved_no):
+			profile.employee_no = saved_no
+		else:
+			# 사번 도입 전에 등록한 저장 데이터: 한 번만 발급해 바로 보관한다.
+			profile.employee_no = _new_employee_no()
+			local.employee_no = profile.employee_no
+			store.write_data(local)
 	var saved_owned: Variant = local.get("owned_ids", null)
 	if scenario != "empty_gear" and saved_owned is Array and not saved_owned.is_empty():
 		var clean_owned: Array = []
@@ -106,6 +115,16 @@ func register(nickname: String) -> Dictionary:
 	return _commit(next)
 
 
+## 서버와 같은 `C-` + 숫자 6자리. 서버는 가입 순번으로 고유성을 보장하고,
+## 서버가 없는 시연판은 기기마다 무작위로 발급한다(확률적으로만 고유).
+func _new_employee_no() -> String:
+	return "C-%06d" % (Crypto.new().generate_random_bytes(4).decode_u32(0) % 999999 + 1)
+
+
+func _valid_employee_no(value: Variant) -> bool:
+	return value is String and value.length() == 8 and value.begins_with("C-") and value.substr(2).is_valid_int()
+
+
 func _avatar_id(photo_id: String) -> String:
 	return "profile.lv1" if photo_id == "1A" else "profile." + photo_id
 
@@ -134,7 +153,7 @@ func _snapshot(nickname: String) -> Dictionary:
 	var init_hp := 75 if health < 0 else clampi(health, 0, 100)
 	var init_delivered := 0 if shifts == 0 else (int(Data.PROMOTIONS[clampi(level - 1, 0, 5)].target) + 12)
 	return {
-		"registered": not nickname.is_empty(), "name": nickname,
+		"registered": not nickname.is_empty(), "name": nickname, "employee_no": "",
 		"level":level, "rank":Data.RANKS[level - 1], "health_pct":init_hp, "health_u":init_hp * 10000,
 		"balance_krw":1200 if balance < 0 else maxi(0, balance), "equipped_ids":["G00"], "photo_id":"1A", "avatar_asset_id":"profile.lv1",
 		"owned_ids": _default_owned(),
@@ -152,7 +171,9 @@ func _snapshot(nickname: String) -> Dictionary:
 
 
 func _commit(next: Dictionary) -> Dictionary:
-	var saved := {"name":next.name, "equipped_ids":next.equipped_ids,
+	if bool(next.get("registered", false)) and str(next.get("employee_no", "")).is_empty():
+		next.employee_no = _new_employee_no()
+	var saved := {"name":next.name, "employee_no":str(next.get("employee_no", "")), "equipped_ids":next.equipped_ids,
 			"owned_ids":next.get("owned_ids", ["G00"]),
 			"health_pct":next.health_pct, "health_u":int(next.get("health_u", int(next.health_pct) * 10000)), "balance_krw":next.balance_krw,
 			"rests":next.rests, "rest_day":next.rest_day,

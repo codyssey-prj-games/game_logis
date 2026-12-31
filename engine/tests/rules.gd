@@ -141,6 +141,7 @@ func _gear() -> void:
 
 
 func _transactions(store: RefCounted) -> void:
+	_employee_no()
 	var api := Mock.new()
 	api.store = store
 	api.bootstrap()
@@ -469,3 +470,26 @@ func _audio_assets() -> void:
 	for sid: String in ["S03", "S04", "S05", "S06", "S07", "S13", "S14", "S15", "S16", "S17", "S18", "S20", "S21", "S22", "S23", "S24", "S26", "S28", "S29", "S32"]:
 		var sfx_res: Resource = ResourceLoader.load("res://assets/audio/sfx/%s.wav" % sid)
 		check(sfx_res is AudioStreamWAV, "%s wav loaded" % sid)
+
+
+func _employee_no() -> void:
+	var path := "user://qa_employee_no.json"
+	var fresh := func() -> RefCounted:
+		var m := Mock.new()
+		m.store = Mock.Store.new(path)
+		m.bootstrap()
+		return m
+	DirAccess.remove_absolute(path)
+	var a: RefCounted = fresh.call()
+	check(a.profile.employee_no == "", "employee no empty before register")
+	var no: String = a.register("검사사번").player.employee_no
+	check(RegEx.create_from_string("^C-[0-9]{6}$").search(no) != null, "employee no server format")
+	check(a.register("이름변경").player.employee_no == no, "employee no kept on rename")
+	check(fresh.call().profile.employee_no == no, "employee no kept on restart")
+	a.store.write_data({"name": "기존유저", "balance_krw": 777})
+	var old: RefCounted = fresh.call()
+	check(a._valid_employee_no(old.profile.employee_no) and int(old.profile.balance_krw) == 777, "existing player gets employee no")
+	check(fresh.call().profile.employee_no == old.profile.employee_no, "issued employee no persists")
+	old.delete_account("DELETE")
+	check(old.profile.employee_no == "", "employee no cleared on delete")
+	DirAccess.remove_absolute(path)
