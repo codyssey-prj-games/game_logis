@@ -97,7 +97,7 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>물류왕 프로젝트 현황</h1><span>기획 v2.11 · 디자인 v2.11(615 PNG) · 엔진(HTTP·사운드 23종 완료) · 내용 확인 2026-12-31 · <a href="https://logis-api-trial.smong2.workers.dev/health">API 서버 상태</a></span></div></header>
+<header><div class="wrap"><h1>물류왕 프로젝트 현황</h1><span>기획 v2.11 · 디자인 v2.11(615 PNG) · 엔진(HTTP·사운드 23종·폰트/UX 완료) · 내용 확인 2027-01-01 · <a href="https://logis-api-trial.smong2.workers.dev/health">API 서버 상태</a></span></div></header>
 <nav class="tabs" aria-label="대시보드 메뉴"><div class="wrap"><a href="#progress" data-t="now">현황</a><a href="#schedule" data-t="schedule">일정</a><a href="#decisions" data-t="rules">규칙 결정</a><a href="#ads" data-t="ads">광고</a><a href="#age" data-t="age">이용 연령</a><a href="#screens" data-t="detail">화면별 상세</a><a href="#gameplay" data-t="game">게임성</a></div></nav>
 <main class="wrap">
 <!-- PROJECT_STATUS:START -->
@@ -196,20 +196,19 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 </tbody></table></div><p class="small-note">자동 집계는 Git에 포함된 파일·화면 ID·라우팅 코드의 정적 증거를 사용한다. 디자인 납품 승인, 씬 실행/연결, 실제 서버 배포·테스트, 게임 로직의 정합성 및 출시 완성도는 별도 검증한다. 화면이나 API 구조가 변경되면 측정 기준을 함께 갱신한다.</p></section>
 <!-- PROJECT_STATUS:END -->
 <section id="issues" data-tab="now">
-<div class="section-head"><h2>해결할 이슈 8개</h2><span class="muted">급함 1 · 중요 6 · 보통 1 · 누르면 설명이 펼쳐집니다</span></div>
+<div class="section-head"><h2>해결할 이슈 7개</h2><span class="muted">급함 1 · 중요 6 · 보통 0 · 누르면 설명이 펼쳐집니다</span></div>
 <div class="filters" role="group" aria-label="담당별로 보기" style="margin-bottom:12px"><button type="button" data-f="" aria-pressed="true">전체</button><button type="button" data-f="기획">기획</button><button type="button" data-f="디자인">디자인</button><button type="button" data-f="엔진">엔진</button><button type="button" data-f="API">API</button><button type="button" data-f="개발">개발</button></div>
 <div class="cats">
-<article class="cat"><h3>연동과 디자인 마감 <span class="muted n">4</span></h3>
+<article class="cat"><h3>연동과 기획 마감 <span class="muted n">3</span></h3>
 <details class="iss" data-who="개발·엔진"><summary><span class="pill red">급함</span><span class="t">원격 시험 서버 초대키 기반 실계정 E2E 미확인</span><span class="who">개발·엔진</span></summary><p><code>http_api.gd</code>와 저널 구현 및 로컬 모의 서버 34/34, 원격 TLS 프로브는 통과했으나 초대키 기반 전체 근무 E2E 확인이 남았습니다.</p><p><b>할 일</b> <code>--api=remote --invite=&lt;KEY&gt;</code>로 전 화면·정산·복구를 확인하고 <code>progress.json</code>을 갱신합니다. <a href="api/docs/ENGINE_INTEGRATION.md">연동 가이드</a></p></details>
-<details class="iss" data-who="디자인"><summary><span class="pill yellow">중요</span><span class="t">#7 랭킹 상단 탭 버튼 크기·모양 불일치</span><span class="who">디자인</span></summary><p>1·2행 탭의 <code>active</code>/<code>default</code> 버튼 높이와 여백·테두리 형태가 서로 다릅니다.</p><p><b>할 일</b> 외곽 크기·라운드·테두리를 통일하거나 빈 프레임 2종을 전달합니다. <a href="engine/docs/DESIGN_FEEDBACK.md">수정 요청서</a></p></details>
-<details class="iss" data-who="기획"><summary><span class="pill yellow">중요</span><span class="t">결정한 규칙이 기획서에 없음</span><span class="who">기획</span></summary><p>기획서 v2.11에는 이전 시험값과 결과 보너스 버튼 미반영이 남아 있습니다.</p><p><b>할 일</b> <a href="#decisions">규칙 결정</a> 23건과 결과 보너스 버튼을 다음 기획서에 넣습니다. <span class="muted">L04·L08·L13·L14</span></p></details>
+<details class="iss" data-who="기획"><summary><span class="pill yellow">중요</span><span class="t">결정한 규칙이 통합 PDF 기획서에 없음</span><span class="who">기획</span></summary><p>기획서 v2.11 PDF·<code>web-src</code>에는 이전 시험값, 사번 발급 정책 및 결과 보너스 버튼 미반영이 남아 있습니다.</p><p><b>할 일</b> <a href="#decisions">규칙 결정</a> 23건·사번 발급 정책·결과 보너스 버튼을 통합 PDF와 기획 원본에 넣습니다. <span class="muted">L04·L08·L13·L14·L18</span></p></details>
 <details class="iss" data-who="개발·엔진"><summary><span class="pill yellow">중요</span><span class="t">결정한 숫자를 실제 플레이로 확인하지 못함</span><span class="who">개발·엔진</span></summary><p>난이도와 가격은 모의 계산으로 정했습니다.</p><p><b>할 일</b> 원격 실계정 연결 후 직접 플레이해 보고 조정합니다. <span class="muted">L21</span></p></details>
 </article>
 <article class="cat"><h3>서버 연결과 저장 <span class="muted n">1</span></h3>
 <details class="iss" data-who="개발·엔진"><summary><span class="pill yellow">중요</span><span class="t">Google 계정 연결을 켜지 않음</span><span class="who">개발·엔진</span></summary><p>서버 기능과 앱 UI 버튼은 구현했습니다. Google 로그인 설정값이 없어 잠겨 있습니다.</p><p><b>할 일</b> 앱 포팅 때 Google Cloud에서 로그인용 ID를 만들고 연결을 켭니다. <span class="muted">L18</span></p></details>
 </article>
 <article class="cat"><h3>광고와 출시 <span class="muted n">3</span></h3>
-<details class="iss" data-who="개발·엔진"><summary><span class="pill yellow">중요</span><span class="t">Android 포팅·앱 빌드 미진행</span><span class="who">개발·엔진</span></summary><p><code>Store/app_icon/</code> 최종 A안 아이콘은 납품되었으나 <code>export_presets.cfg</code>와 APK/AAB 빌드가 없습니다.</p><p><b>할 일</b> Android 내보내기 설정·아이콘/패키지명 적용 후 시험용 APK 및 출시용 AAB를 빌드합니다.</p></details>
+<details class="iss" data-who="개발·엔진"><summary><span class="pill yellow">중요</span><span class="t">Android 포팅·앱 빌드 미진행</span><span class="who">개발·엔진</span></summary><p><code>Store/app_icon/</code> 최종 A안 아이콘은 납품되었으나 <code>export_presets.cfg</code>와 APK/AAB 빌드가 없습니다.</p><p><b>할 일</b> Android 내보내기 설정·<code>VIBRATE</code> 권한·아이콘/패키지명 적용 후 시험용 APK 및 출시용 AAB를 빌드합니다.</p></details>
 <details class="iss" data-who="엔진"><summary><span class="pill yellow">중요</span><span class="t">앱에 실제 광고가 연결되지 않음</span><span class="who">엔진</span></summary><p>결과 화면 보너스 버튼과 서버 검증은 준비됐지만 지금은 모의 광고 창만 나옵니다.</p><p><b>할 일</b> AdMob SDK를 연결하고 시험용 광고로 확인합니다. <span class="muted">L14</span></p></details>
 <details class="iss" data-who="개발"><summary><span class="pill yellow">중요</span><span class="t">스토어 연령 신고와 등급 설문이 남음</span><span class="who">개발</span></summary><p>이용 등급은 설문이나 심사 결과가 나와야 확정됩니다.</p><p><b>할 일</b> 이용 연령 탭의 순서대로 진행합니다. <span class="muted">L18</span></p></details>
 </article>
@@ -217,7 +216,7 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 </section>
 <section id="done" data-tab="now">
 <details class="done-box">
-<summary>해결된 26개 항목 펼쳐 보기</summary>
+<summary>해결된 33개 항목 펼쳐 보기</summary>
 <h3>디자인 · 엔진 반영 (12-28)</h3>
 <ul class="plain">
 <li>디자인 필수 수정 요청 3건(다시 확인 버튼 추가, 종료 사유 테두리 수정, 목표 달성 빈 리본 통일) 및 결과 보너스 광고 버튼 납품·엔진 적용 완료</li>
@@ -228,6 +227,7 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 <li>대상 연령: 우선 16세 이상, 술 유지</li>
 <li>분류와 출고 급여가 두 번 나가는 문제(L01): 서로 다른 물량 40개씩, 합계 80개로 정리. 엔진 연결 후 실제 플레이로 한 번 더 확인</li>
 <li>Lv.2 다음 승급 목표 불일치: 엔진과 서버 모두 100개로 통일</li>
+<li>사원증 사번 발급 정책(<code>C-000001</code> 형식) 확정 및 <code>Plan/index.html</code>·엔진 Mock 적용(<code>4256b1e</code>)</li>
 </ul>
 <h3>규칙·로직 결정 · API 서버에 배포됨</h3>
 <ul class="plain">
@@ -261,6 +261,12 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 <li>12개 화면 구현 + <code>DECISIONS.md</code> 9대 규칙·UI 반영(<code>9347b87</code>)</li>
 <li>HTTP API 클라이언트(<code>http_api.gd</code>)·저널·정수 <code>health_u</code> 구현(<code>1310527</code>, 로컬 34/34)</li>
 <li>사운드 23종(BGM 3·SFX 20) 일괄 연결 및 물류왕 컨베이어·FX 안정화(<code>c16bf78</code>, <code>d17b969</code>)</li>
+<li>Jua·Pretendard Bold 폰트·먹색(<code>#2b1e17</code>) 통일, 브리핑·설정·급여 명세서 배치 수정, 랭킹 화면 재구성(<code>19bf77d</code>)</li>
+<li>설정 <code>정보 · 라이선스</code> 팝업(<code>ACE Music</code>, <code>Jua</code>, <code>Pretendard Bold</code>, <code>MONGDULAB</code>) 추가(<code>5a67ec1</code>)</li>
+<li>진동(Haptic) 헬퍼(<code>AppState.vibrate</code>) 구현 및 설정·스위치·적재·오분류·만차 출발 연결(<code>5a67ec1</code>)</li>
+<li>분류왕 트럭 히트박스 74px 겹침 해소, 속도 하한 경고, 드래그 뭉침·호버 강조·투입 연출 및 양 끝 트럭 추적(<code>5a67ec1</code>, <code>1fbd1bb</code>, <code>710ec9d</code>)</li>
+<li>물류왕 오분류 시 <b><code>가속 해제!</code></b> 피드백 구분 표시(<code>5a67ec1</code>)</li>
+<li>Godot 4.7.2 실행 검증 통과: <code>rules.gd</code> 245/245, <code>parse</code> 60/60, <code>flow</code> 74/74, <code>graphics</code> 3해상도 각 186/186(<code>710ec9d</code>)</li>
 </ul>
 </details>
 </section>
@@ -383,7 +389,7 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 <section id="gameplay" data-tab="game">
 <div class="section-head">
 <h2>게임성 분석 및 항목별 제안</h2>
-<span class="muted">2026-12-31 현재 규칙·구현 기준 주관적 5점 평가 · 실플레이 데이터 0건</span>
+<span class="muted">2027-01-01 현재 규칙·구현 기준 주관적 5점 평가 · 실플레이 데이터 0건</span>
 </div>
 <div class="eval-summary">
 <div>
@@ -400,10 +406,10 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 <th scope="row">1. 입문 조작 접근성<div class="eval-item-score"><b>4/5</b><div class="score-meter" role="meter" aria-label="입문 조작 접근성" aria-valuemin="0" aria-valuemax="5" aria-valuenow="4"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="off"></i></div></div><span class="pill green">양호</span></th>
 <td><ul class="eval-facts">
 <li>1회차(분류 30초·20개) → 2회차(출고 30초·15개, 22개 출현·7개 실수 허용) → 통합(120초·80개) 구조.</li>
-<li>출고는 벨트 탭과 우측 <code>x2 가속</code> 멀티터치가 분리됨. 서버·엔진은 <code>1번/2번 도크</code> 및 도형(<code>● ▲ ■ ★</code>) 사용.</li>
-<li><b>결함:</b> 8방향 대각선 드래그·트럭 밖 취소·묶음 한도(6~12)와 출고 오분류 시 가속 자동 해제가 화면상 직관적으로 전달되지 않음. <code>Plan</code>·<code>Design</code> 문서에 구 지역명 잔재 존재.</li>
+<li>출고는 벨트 탭·우측 <code>x2 가속</code> 멀티터치 분리, <code>1번/2번 도크</code>·도형(<code>● ▲ ■ ★</code>), 오분류 시 <b><code>가속 해제!</code></b> 안내, 분류왕 <b>트럭 히트박스 최단 거리 판정·속도 하한 경고·드래그 뭉침</b> 반영.</li>
+<li><b>결함:</b> 8방향 대각선 드래그·트럭 밖 취소·묶음 한도(6~12) 상시 안내 부족. <code>Plan</code>·<code>Design</code> 문서에 구 지역명 잔재 존재.</li>
 </ul></td>
-<td><span class="pill blue eval-prop-tag">UX 보완 · 시제품</span><p>첫 근무 첫 1회만 손가락 경로 가이드(3~4개 연결 예시)와 트럭 밖 취소 안내를 표시한다. 가속 중 오분류 시 <code>가속 해제!</code> 텍스트·아이콘 피드백을 출력한다. 문서 내 구 지역명 표기를 일괄 삭제한다.</p></td>
+<td><span class="pill blue eval-prop-tag">UX 보완 · 시제품</span><p>첫 근무 첫 1회만 손가락 경로 가이드(3~4개 연결 예시)와 트럭 밖 취소 안내를 표시한다. 문서 내 구 지역명 표기를 일괄 삭제한다.</p></td>
 </tr>
 
 <tr class="eval-row-mid">
@@ -446,10 +452,10 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 <tr class="eval-row-ok">
 <th scope="row">6. 피드백·테마 잠재력<div class="eval-item-score"><b>4/5</b><div class="score-meter" role="meter" aria-label="피드백·테마 잠재력" aria-valuemin="0" aria-valuemax="5" aria-valuenow="4"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="off"></i></div></div><span class="pill green">양호</span></th>
 <td><ul class="eval-facts">
-<li>BGM 3종·SFX 20종(23종), 도장 <code>쾅!</code>, <code>10/10</code> 만차 교대, 카운트업·컨페티, 김반장 대사, A안 아이콘 구현 완료.</li>
-<li><b>결함:</b> 데스크톱 자동 검사만 통과. 실기기 스피커 청각 피로도·엄지 터치·진동 유무 미검증. <code>#7 랭킹</code> 상단 탭 높이 불일치(<code>DESIGN_FEEDBACK.md</code>) 미해결.</li>
+<li>BGM 3종·SFX 20종(23종), Jua·Pretendard 폰트·먹색 통일, 랭킹 자체 렌더 재구성, 진동(Haptic) 헬퍼 연결, 도장 <code>쾅!</code>, <code>10/10</code> 만차 교대, 카운트업·컨페티, 김반장 대사, 분류왕 드래그 뭉침·트럭 호버·투입 연출 구현 완료.</li>
+<li><b>결함:</b> 데스크톱 자동 검사만 통과. 실기기 스피커 청각 피로도·엄지 터치·진동(<code>VIBRATE</code>) 미검증.</li>
 </ul></td>
-<td><span class="pill blue eval-prop-tag">실기기 · UI 마감</span><p>Android 실기기에서 오분류·만차·도장·<code>x2</code> 가속음(<code>S15</code> 피치 1.35)의 음량 피로도를 실측하고 진동(햅틱) 토글을 검토한다. 랭킹 상단 탭 애셋을 통일하고 김반장 대사의 구 규칙 잔재를 검수한다.</p></td>
+<td><span class="pill blue eval-prop-tag">실기기 · UI 마감</span><p>Android 실기기에서 오분류·만차·도장·<code>x2</code> 가속음(<code>S15</code> 피치 1.35) 피로도와 진동 체감을 실측한다. 김반장 대사의 구 규칙 잔재를 검수하고 글자 없는 원본 이미지를 검토한다(선택).</p></td>
 </tr>
 
 </tbody></table></div>
