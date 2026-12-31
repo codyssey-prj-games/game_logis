@@ -131,6 +131,11 @@ func _ready() -> void:
 	await snap("ready")
 	await click(lobby.get_node("Settings"))
 	await snap("settings")
+	await click(modal.credits_btn)
+	await snap("credits")
+	check(modal.kind == "credits" and "ACE Music (https://acemusic.ai)" in modal.get_node("Message").text, "credits shows music license")
+	await click(modal.get_node("Confirm"))
+	check(modal.visible and modal.kind == "settings", "credits returns to settings")
 	await click(modal.get_node("Close"))
 	await click(lobby.get_node("Badge"))
 	var badge: Control = app.page
@@ -238,8 +243,18 @@ func _ready() -> void:
 	app.page._refresh_hud()
 	await get_tree().create_timer(0.22).timeout
 	await snap("sorting")
+	# 드래그 뭉침·트럭 강조가 보이고, 드래그 도중 일시정지하면 남지 않는지 확인
+	var srt: Control = app.page
+	for g_i: int in srt._grid.size():
+		if srt._grid[g_i] != null:
+			srt._begin_drag(srt._cell_rects[g_i].get_center())
+			break
+	srt._update_drag(srt._truck_rects[1].get_center())
+	check(srt._drag_cluster.visible and srt._hovered_truck == 1, "sorting drag shows bundle and highlights truck")
+	await snap("sorting_drag")
 	await click(app.page.get_node("Hud/Pause"))
 	check(app.page._pause_overlay.visible, "sorting pause shutter opens")
+	check(not srt._drag_cluster.visible and srt._hovered_truck == -1 and srt._truck_nodes[1].scale == Vector2.ONE, "sorting pause clears drag bundle and truck highlight")
 	await snap("pause_shutter")
 	await click(app.page._pause_overlay.get_node("PauseCard/GiveUp"))
 	await snap("pause_confirm")

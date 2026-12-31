@@ -55,6 +55,8 @@ var _drag_indices: Array[int] = []
 var _drag_pos := Vector2.ZERO
 var _last_drag_pos := Vector2.ZERO
 var _drag_pointer_id := -99
+var _drag_tilt_ref_x := 0.0
+var _hovered_truck := -1
 
 # Trucks
 var _truck_counts := [0, 0, 0, 0]
@@ -108,6 +110,8 @@ var _table_wrap: Control
 var _stencil: TextureRect
 var _slots_layer: Control
 var _trail_line: Line2D
+var _drag_cluster: Control
+var _drag_cluster_tween: Tween
 var _bubble: Control
 var _bubble_bg: TextureRect
 var _bubble_lbl: Label
@@ -798,6 +802,12 @@ func _set_hovered_truck(idx: int) -> void:
 		nn.modulate = Color(1.08, 1.08, 1.02) if CAT_KEYS[idx] == _drag_cat else Color(1.06, 0.94, 0.94)
 
 
+func _hide_drag_fx() -> void:
+	_drag_cluster.hide()
+	_bubble.hide()
+	_set_hovered_truck(-1)
+
+
 func _rebuild_drag_cluster(pop := false) -> void:
 	if _drag_cluster == null:
 		return
@@ -965,9 +975,7 @@ func _sync_drag_overlay() -> void:
 		elif _drag_indices.size() >= 4:
 			_set_guide("bonus", "%s %d/%d · 묶음 보너스 (+₩1,000)!" % [cat_lbl, _drag_indices.size(), _max_bundle_cap])
 	else:
-		_drag_cluster.hide()
-		_bubble.hide()
-		_set_hovered_truck(-1)
+		_hide_drag_fx()
 
 
 func _end_drag(pos: Vector2) -> void:
@@ -984,9 +992,7 @@ func _end_drag(pos: Vector2) -> void:
 	_drag_indices.clear()
 	_drag_cat = ""
 	_trail_line.clear_points()
-	_drag_cluster.hide()
-	_bubble.hide()
-	_set_hovered_truck(-1)
+	_hide_drag_fx()
 	if truck_idx < 0 or picked.is_empty():
 		if not picked.is_empty():
 			_set_guide("default", "트럭까지 이어서 놓으세요!")
@@ -1340,7 +1346,7 @@ func _start_handoff_to_outbound() -> void:
 	_in_handoff = true
 	_dragging = false
 	_trail_line.clear_points()
-	_bubble.hide()
+	_hide_drag_fx()
 	for child: Node in _fx_layer.get_children():
 		child.queue_free()
 	# PDF p.27 + godot-animation: Heavy rubber stamp '쾅!' slam down over wood table -> brief impact hold -> truck wipe
@@ -1467,7 +1473,7 @@ func _open_pause() -> void:
 	_dragging = false
 	_drag_indices.clear()
 	_trail_line.clear_points()
-	_bubble.hide()
+	_hide_drag_fx()
 	_render_grid()
 	_hud.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_DISABLED)
 	_hud.set_mouse_behavior_recursive(Control.MOUSE_BEHAVIOR_DISABLED)
@@ -1509,7 +1515,7 @@ func _finish_shift(reason: String, gave_up: bool) -> void:
 		AppState.play_sfx("S26")
 	_dragging = false
 	_trail_line.clear_points()
-	_bubble.hide()
+	_hide_drag_fx()
 	shift_finished.emit({
 		"shift_id": _shift_id,
 		"mode": _mode,

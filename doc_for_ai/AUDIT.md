@@ -194,3 +194,14 @@
 - 검증: 현재 Linux 원격 환경에 Godot 실행기가 없어 런타임/헤드리스 테스트는 미실행(`git diff --check` 통과, 정적 코드 점검 완료). Windows/Godot 에디터에서 `rules.gd`·`parse.tscn`·`flow.tscn`·`graphics.tscn` 및 실기기 터치·진동 확인 필요.
 - 영향 역할: API·기획 규칙 변경 없음.
 - 남은 항목: Godot 실행 환경에서 회귀 테스트 및 실기기 드래그 뭉침/트럭 판정/크레딧 팝업/진동 체감 확인, 웹 산출물(`dashboard.html`, `overview.html`, `Plan/demo`) 접근성 개선 여부 결정.
+
+## 2027-01-01 · 분류왕 실행 불가 수정 및 직전 변경 실행 검증
+
+- 근거: 사용자 요청. 직전 변경(`5a67ec1`)은 Godot 없이 작성돼 실행 검증이 남아 있었다.
+- 수정 (`engine/scripts/sorting.gd`):
+  - 선언이 빠진 변수 4개(`_drag_cluster`, `_drag_cluster_tween`, `_drag_tilt_ref_x`, `_hovered_truck`)를 추가했다. 누락 상태에서는 스크립트가 컴파일되지 않아 분류왕이 열리지 않는다.
+  - 드래그 도중 일시정지·시간 종료·물류왕 전환이 일어나면 물품 뭉치와 트럭 강조가 남던 문제를 `_hide_drag_fx()`로 정리했다.
+- 테스트 (`engine/tests/graphics.gd`): 드래그 뭉치·트럭 강조, 일시정지 시 정리, 크레딧 표기·설정 복귀 검사 추가.
+- 검증 (Godot 4.7.2, macOS): rules 245/245, parse 60/60, flow 74/74, graphics 720×1280·960×1280·630×1400 각 181/181(720은 1차에서 랭킹→성장 화면 클릭 단계 실패, 코드 변경 없이 재실행해 통과).
+- 영향 역할: API·기획 규칙 변경 없음.
+- 남은 항목: 실기기 터치·진동 체감, Android 내보내기 설정 시 `VIBRATE` 권한 확인.
