@@ -155,7 +155,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [19bf77d](https://github.com/codyssey-prj-games/game_logis/commit/19bf77d88af59e4185211662f337e163ea5efcda) · 2026-12-31 23:11 KST · feat(engine): 폰트·먹색 통일, 배치 오류 수정, 설정 화면 정리
+**집계 기준** · main [4256b1e](https://github.com/codyssey-prj-games/game_logis/commit/4256b1e42c9ce4da7c70fa8e7c70366c6b30d77b) · 2027-01-01 00:49 KST · feat: 사번 발급 정책 확정 및 시연판 사번 적용
 
 ### 분야별 진행
 
@@ -209,9 +209,9 @@
 
 | 역할 | 최근 변경 | 주요 변경 파일 | 진척도 |
 |---|---|---|---|
-| 기획 | [a5e802e](https://github.com/codyssey-prj-games/game_logis/commit/a5e802e0744401341f2ba29b2f14b88f579b0590) · 2026-12-23 15:54 KST<br>Duebii · docs(plan): add PM balance and tuning request for v2.11 | 물류왕_PM_수치밸런스_작업요청.md | 기획 화면 규칙 기재 12/12 (100%) |
+| 기획 | [4256b1e](https://github.com/codyssey-prj-games/game_logis/commit/4256b1e42c9ce4da7c70fa8e7c70366c6b30d77b) · 2027-01-01 00:49 KST<br>smong2 · feat: 사번 발급 정책 확정 및 시연판 사번 적용 | index.html | 기획 화면 규칙 기재 12/12 (100%) |
 | 디자인 | [a861154](https://github.com/codyssey-prj-games/game_logis/commit/a861154b316e6e7a942f8940528d966dd6cc251b) · 2026-12-28 13:10 KST<br>jec5500-prog · design: complete all 4 final requests — btn_recheck (3), reason_pill fix, blank gold ribbon, AdMob bonus btn (3) — 615 PNG total | README.md, Result/ui/btn_recheck_default.png 외 7개 | 디자인 원본 화면군 12/12 (100%) |
-| 엔진 | [19bf77d](https://github.com/codyssey-prj-games/game_logis/commit/19bf77d88af59e4185211662f337e163ea5efcda) · 2026-12-31 23:11 KST<br>smong2 · feat(engine): 폰트·먹색 통일, 배치 오류 수정, 설정 화면 정리 | assets/audio/LICENSES.md, assets/fonts/Jua-Regular.ttf 외 27개 | 엔진 에셋 이관 615/615 (100%) · 엔진 화면 씬 12/12 (100%) · 메인게임 핵심 씬 4/4 (100%) |
+| 엔진 | [4256b1e](https://github.com/codyssey-prj-games/game_logis/commit/4256b1e42c9ce4da7c70fa8e7c70366c6b30d77b) · 2027-01-01 00:49 KST<br>smong2 · feat: 사번 발급 정책 확정 및 시연판 사번 적용 | docs/TEST_REPORT.md, scripts/mock_api.gd 외 1개 | 엔진 에셋 이관 615/615 (100%) · 엔진 화면 씬 12/12 (100%) · 메인게임 핵심 씬 4/4 (100%) |
 | API/DB | [e373849](https://github.com/codyssey-prj-games/game_logis/commit/e3738493e5ddd2d930972e8e8199a0c27966d308) · 2026-12-27 01:48 KST<br>smong2 · docs: 규칙·로직 결정의 원격 배포와 시험 결과 반영 | README.md, docs/ENGINE_API_ROLES.md 외 1개 | API 계약 경로 감지 27/27 (100%) |
 
 ### 자동 집계 지표
