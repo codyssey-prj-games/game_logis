@@ -154,7 +154,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [710ec9d](https://github.com/codyssey-prj-games/game_logis/commit/710ec9d2ba3ebf740119756eab2cdf85b74c2619) · 2027-01-01 02:35 KST · fix(engine): 분류왕 드래그 뭉치가 양 끝 트럭까지 따라가도록 수정
+**집계 기준** · main [5dc8edd](https://github.com/codyssey-prj-games/game_logis/commit/5dc8edd2c8b57b81a8a29f5444818efd1e6ed7cb) · 2027-01-01 02:49 KST · docs: README 및 dashboard.html에 2026-12-31~2027-01-01 엔진·UX·검증 현황 반영
 
 ### 분야별 진행
 
