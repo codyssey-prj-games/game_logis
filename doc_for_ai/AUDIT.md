@@ -179,3 +179,18 @@
 - 변경: `engine/scripts/mock_api.gd`가 같은 형식의 사번을 발급·저장, `engine/tests/rules.gd`에 검사 7개 추가. 서버·계약 변경 없음.
 - 기획: 사용자 요청으로 `Plan/index.html` #2-1에 "사번 발급 정책"을 추가하고 `DECISIONS.md`·`GAME_LOGIC.md` L18에 반영했다.
 - 남은 항목: 통합 PDF와 기획 원본(`web-src`)에 같은 정책 반영.
+
+## 2026-12-31 · 설정 크레딧 팝업, 진동 연동, 분류왕 드래그 뭉침·히트박스 및 물류왕 가속 해제 안내
+
+- 근거: 사용자 요청(`1안` 설정 내 `정보 · 라이선스` 팝업 + `temp/README.md` P0 항목 + 분류왕 드래그 시 선택 물품 뭉쳐 이동 연출).
+- 변경 (`engine/`):
+  - **크레딧·라이선스 팝업 (`ui/modal.gd`, `scripts/main.gd`, `assets/audio/LICENSES.md`)**: 설정 모달 왼쪽 아래 `정보 · 라이선스` 버튼(오른쪽 `계정 삭제`와 대칭) 추가 → 전용 `credits` 카드(`604×696`)에 `ACE Music (https://acemusic.ai)`, `Jua` / `Pretendard Bold` (`SIL OFL 1.1`), `MONGDULAB · v<버전>` 표기. 닫기 시 설정 창 복귀.
+  - **진동 헬퍼 연결 (`autoload/app_state.gd`, `scripts/sorting.gd`, `scripts/outbound.gd`)**: `AppState.vibrate(duration_ms)` 추가(`vibration` 설정·모바일 플랫폼 가드) 및 설정 토글 ON(`25ms`), 물류왕 스위치(`12ms`), 분류 드롭(`20ms`), 오분류(`65ms`), 트럭 만차 출발(`45ms`), 속도 하한 경고(`15ms`)에 연결.
+  - **#5 분류왕 (`scripts/sorting.gd`)**:
+    - 인접 트럭 드롭 히트박스 `74px` 겹침 해소(`_hit_truck()`을 트럭 중심 X 최단 거리 + 동적 반폭 판정으로 교체).
+    - 드롭 속도 하한 위반 시 무음 취소 해소(`S18` + `15ms` 진동 + `"너무 빨랐어요! 잠깐 후 다시 놓으세요"` 안내).
+    - **선택 항목 드래그 뭉침 연출**: `DragCluster` 레이어에 실제 선택된 물품 아이콘(최대 7개, 황금 프레임·외곽선 셰이더·후광 원·수집 시 `1.24→1.0` 탄성 팝·이동 방향 기울기)을 묶어 표시하고, 원본 셀은 반투명·축소 처리, 호버 중인 트럭 강조, 정답 드롭 시 트럭 적재함으로 날아들어가는 연출(`_animate_bundle_into_truck()`) 추가.
+  - **#4 물류왕 (`scripts/outbound.gd`)**: 오분류로 `×2 가속`이 자동 해제될 때 피드백 문구를 `"오분류!\n가속 해제!"`로 구분 표시.
+- 검증: 현재 Linux 원격 환경에 Godot 실행기가 없어 런타임/헤드리스 테스트는 미실행(`git diff --check` 통과, 정적 코드 점검 완료). Windows/Godot 에디터에서 `rules.gd`·`parse.tscn`·`flow.tscn`·`graphics.tscn` 및 실기기 터치·진동 확인 필요.
+- 영향 역할: API·기획 규칙 변경 없음.
+- 남은 항목: Godot 실행 환경에서 회귀 테스트 및 실기기 드래그 뭉침/트럭 판정/크레딧 팝업/진동 체감 확인, 웹 산출물(`dashboard.html`, `overview.html`, `Plan/demo`) 접근성 개선 여부 결정.

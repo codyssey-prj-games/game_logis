@@ -15,6 +15,7 @@ var version_row: Panel
 var account_row: Control
 var google_link_btn: Button
 var google_restore_btn: Button
+var credits_btn: Button
 var delete_account_btn: Button
 var sound_toggle: Button
 var vibration_toggle: Button
@@ -130,6 +131,18 @@ func _build_settings() -> void:
 		AppState.play_sfx("S05")
 		account_action.emit("google_restore"))
 	account_row.add_child(google_restore_btn)
+	credits_btn = Button.new()
+	credits_btn.name = "Credits"
+	credits_btn.text = "정보 · 라이선스"
+	credits_btn.flat = true
+	credits_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	for st: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		credits_btn.add_theme_color_override(st, UiStyle.MUTED)
+	credits_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	credits_btn.pressed.connect(func():
+		AppState.play_sfx("S05")
+		account_action.emit("credits"))
+	account_row.add_child(credits_btn)
 	delete_account_btn = Button.new()
 	delete_account_btn.name = "DeleteAccount"
 	delete_account_btn.text = "계정 삭제"
@@ -460,33 +473,39 @@ func _layout() -> void:
 		var acc_half := (row_w - acc_gap) * 0.5
 		var google_h := (acc_btn_h + 8.0) if show_google else 0.0
 		var msg_h := 38.0 if tall else 34.0
-		# 계정 삭제: 카드 오른쪽 아래 구석. 글자는 작게, 누르는 영역은 넉넉하게 둔다.
+		# 정보 · 라이선스(왼쪽) / 계정 삭제(오른쪽): 카드 하단 구석. 글자는 작게, 누르는 영역은 넉넉하게 둔다.
 		var del_w := 160.0
+		var cred_w := 196.0
 		var del_h := 60.0 if tall else 56.0
 		UiStyle.place(account_row, 0, acc_y, row_w, google_h + msg_h + del_h)
 		var acc_font := 24 if tall else 22
 		google_link_btn.add_theme_font_size_override("font_size", acc_font)
 		google_restore_btn.add_theme_font_size_override("font_size", acc_font)
+		credits_btn.add_theme_font_size_override("font_size", 20 if tall else 18)
 		delete_account_btn.add_theme_font_size_override("font_size", 20 if tall else 18)
 		if show_google:
 			UiStyle.place(google_link_btn, 0, 0, acc_half, acc_btn_h)
 			UiStyle.place(google_restore_btn, acc_half + acc_gap, 0, acc_half, acc_btn_h)
+		UiStyle.place(credits_btn, 0, google_h + msg_h, cred_w, del_h)
 		UiStyle.place(delete_account_btn, row_w - del_w, google_h + msg_h, del_w, del_h)
 		UiStyle.place($Message, card_x + pad_x, card_y + (142.0 if tall else 128.0) + acc_y + google_h, row_w, msg_h)
 		$Message.add_theme_font_size_override("font_size", 21 if tall else 18)
 		_sync_settings()
 		return
 	if not intro and not rename:
+		var is_credits := kind == "credits"
+		var card_h := 696.0 if is_credits else 560.0
+		var card_y := 640.0 - card_h * 0.5
 		$Card.add_theme_stylebox_override("panel", UiStyle.panel(UiStyle.CREAM, 32, 8, 12))
-		UiStyle.place($Card, 58, 356, 604, 560)
-		UiStyle.place($Kicker, 80, 391, 560, 42)
-		UiStyle.place($Heading, 80, 444, 560, 70)
-		UiStyle.place($Message, 100, 545, 520, 170)
-		UiStyle.place($Cancel, 100, 774, 190, 100)
-		UiStyle.place($Confirm, 306 if $Cancel.visible else 128, 774, 316 if $Cancel.visible else 464, 100)
+		UiStyle.place($Card, 58, card_y, 604, card_h)
+		UiStyle.place($Kicker, 80, card_y + 35.0, 560, 42)
+		UiStyle.place($Heading, 80, card_y + 88.0, 560, 70)
+		UiStyle.place($Message, 92, card_y + 178.0, 536, 338.0 if is_credits else 170.0)
+		UiStyle.place($Cancel, 100, card_y + card_h - 142.0, 190, 100)
+		UiStyle.place($Confirm, 306 if $Cancel.visible else 128, card_y + card_h - 142.0, 316 if $Cancel.visible else 464, 100)
 		UiStyle.button($Cancel, UiStyle.CREAM)
 		UiStyle.button($Confirm)
-		$Message.add_theme_font_size_override("font_size", 24)
+		$Message.add_theme_font_size_override("font_size", 22 if is_credits else 24)
 		return
 	var panel_id := "badge.rename" if rename else "title.name" if $Input.visible else "title.error"
 	var panel: Texture2D = catalog.texture(panel_id)

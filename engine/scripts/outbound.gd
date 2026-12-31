@@ -833,6 +833,7 @@ func _handle_pointer(pointer_id: int, pressed: bool, pos: Vector2) -> void:
 		var ev_ms := clampi(maxi(_elapsed_ms, _last_event_ms), 0, maxi(0, _total_time_ms - 1))
 		_record_event({"elapsed_ms": ev_ms, "type": "switch_toggle"})
 		AppState.play_sfx("S17")
+		AppState.vibrate(12)
 		_sync_switch_visuals(false)
 	else:
 		if pointer_id == _boost_pointer_id:
@@ -1288,11 +1289,14 @@ func _resolve_box_at_fork(b: Dictionary, exact_ms := -1) -> void:
 		_health_pct = float(_health_u) / 10000.0
 		_used_health = float(_used_health_u) / 10000.0
 		# Release x2 boost on misroute so speed drops back to normal (and record boost_end for exact server replay)
+		var boost_released := false
 		if _boost_active and not _alcohol_risk and _health_u > 0 and ev_ms < _total_time_ms:
 			_boost_pointer_id = -99
 			_set_boost(false, true, false, ev_ms)
+			boost_released = true
 		AppState.play_sfx("S18")
-		_show_feedback(false, "오분류!\n연속 종료")
+		AppState.vibrate(65)
+		_show_feedback(false, "오분류!\n가속 해제!" if boost_released else "오분류!\n연속 종료")
 		if not _first_wrong_coached and not _rush_active:
 			_first_wrong_coached = true
 			var sid := int(b.get("shape_id", 1 if bool(b.is_metro) else 3))
@@ -1407,6 +1411,7 @@ func _depart_truck(tidx: int) -> void:
 	_truck_counts[tidx] = 0
 	_truck_departing[tidx] = true
 	AppState.play_sfx("S22")
+	AppState.vibrate(45)
 	var tnode: Control = _truck_nodes[tidx]
 	var bed: Control = _truck_beds[tidx]
 	# Snapshot only already-loaded boxes so boxes arriving during departure stay on the next truck (Plan #4-3)

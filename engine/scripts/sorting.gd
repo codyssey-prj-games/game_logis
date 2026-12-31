@@ -470,10 +470,19 @@ func _build_layout() -> void:
 	_trail_line.joint_mode = Line2D.LINE_JOINT_ROUND
 	add_child(_trail_line)
 
+	_drag_cluster = Control.new()
+	_drag_cluster.name = "DragCluster"
+	_drag_cluster.mouse_filter = MOUSE_FILTER_IGNORE
+	_drag_cluster.visible = false
+	_drag_cluster.z_index = 14
+	put(self, _drag_cluster, "DragCluster", Rect2(0, 0, 128, 128))
+	_drag_cluster.pivot_offset = Vector2(64, 64)
+
 	_bubble = Control.new()
 	_bubble.name = "DragBubble"
 	_bubble.mouse_filter = MOUSE_FILTER_IGNORE
 	_bubble.visible = false
+	_bubble.z_index = 15
 	put(self, _bubble, "DragBubble", Rect2(0, 0, 108, 66))
 	_bubble_bg = TextureRect.new()
 	_bubble_bg.texture = catalog.texture("sorting.ui_drag_count_bubble_normal") if catalog else null
@@ -685,8 +694,10 @@ func _render_grid() -> void:
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.mouse_filter = MOUSE_FILTER_IGNORE
-		var pad := rect.size.x * 0.05
+		var pad := rect.size.x * (0.14 if is_sel else 0.05)
 		put(slot, icon, "Item", Rect2(pad, pad, rect.size.x - pad * 2.0, rect.size.y - pad * 2.0 - 2.0))
+		if is_sel:
+			icon.modulate.a = 0.42
 		if is_sel and chk_tex:
 			var chk := TextureRect.new()
 			chk.texture = chk_tex
@@ -753,11 +764,123 @@ func _hit_cell(pos: Vector2) -> int:
 
 
 func _hit_truck(pos: Vector2) -> int:
+	if _truck_rects.is_empty():
+		return -1
+	var half_pitch := 92.0
+	if _truck_rects.size() >= 2:
+		half_pitch = maxf(60.0, absf(_truck_rects[1].get_center().x - _truck_rects[0].get_center().x) * 0.5)
+	var best_idx := -1
+	var best_dx := half_pitch
 	for i: int in _truck_rects.size():
-		var expanded: Rect2 = _truck_rects[i].grow(10.0)
-		if expanded.has_point(pos):
-			return i
-	return -1
+		var r: Rect2 = _truck_rects[i]
+		if pos.y < r.position.y - 14.0 or pos.y > r.end.y + 14.0:
+			continue
+		var dx := absf(pos.x - r.get_center().x)
+		if dx <= best_dx:
+			best_dx = dx
+			best_idx = i
+	return best_idx
+
+
+func _set_hovered_truck(idx: int) -> void:
+	if idx == _hovered_truck:
+		return
+	var prev := _hovered_truck
+	_hovered_truck = idx
+	if prev >= 0 and prev < _truck_nodes.size() and not _truck_departing[prev]:
+		var pn: Control = _truck_nodes[prev]
+		pn.scale = Vector2.ONE
+		pn.modulate = Color.WHITE
+	if idx >= 0 and idx < _truck_nodes.size() and not _truck_departing[idx]:
+		var nn: Control = _truck_nodes[idx]
+		nn.pivot_offset = nn.size * 0.5
+		nn.scale = Vector2(1.045, 1.045)
+		nn.modulate = Color(1.08, 1.08, 1.02) if CAT_KEYS[idx] == _drag_cat else Color(1.06, 0.94, 0.94)
+
+
+func _rebuild_drag_cluster(pop := false) -> void:
+	if _drag_cluster == null:
+		return
+	clear_list(_drag_cluster)
+	if _drag_indices.is_empty():
+		_drag_cluster.hide()
+		return
+	# Subtle warm cream/gold halo behind the scooped bundle so items read as one cohesive pack
+	var halo := Panel.new()
+	halo.mouse_filter = MOUSE_FILTER_IGNORE
+	var is_full := _drag_indices.size() >= _max_bundle_cap
+	var halo_box := Style.panel(Color(1.0, 0.90, 0.42, 0.34 if is_full else 0.24), 56, 3)
+	halo_box.border_color = Color(0.17, 0.12, 0.09, 0.35)
+	halo.add_theme_stylebox_override("panel", halo_box)
+	var halo_sz := clampf(72.0 + float(_drag_indices.size() - 1) * 7.0, 72.0, 118.0)
+	put(_drag_cluster, halo, "Halo", Rect2(64.0 - halo_sz * 0.5, 64.0 - halo_sz * 0.5, halo_sz, halo_sz))
+	var offsets: Array[Vector2] = [
+		Vector2(0, 0), Vector2(-18, -10), Vector2(18, -8),
+		Vector2(-15, 14), Vector2(17, 13), Vector2(0, -21), Vector2(0, 19),
+	]
+	var rots: Array[float] = [-7.0, 11.0, -13.0, 14.0, 7.0, -5.0, 9.0]
+	var total := _drag_indices.size()
+	var show_n := mini(total, offsets.size())
+	var start_i := maxi(0, total - show_n)
+	var gold_tex: Texture2D = catalog.texture("sorting.fx_item_gold_frame") if catalog else null
+	var icon_sz := 66.0 if show_n <= 2 else (60.0 if show_n <= 4 else 54.0)
+	# Draw earlier picks behind, latest pick in front so the cluster visibly grows outward
+	for k: int in show_n:
+		var grid_idx: int = _drag_indices[start_i + k]
+		var item: Variant = _grid[grid_idx]
+		if item == null:
+			continue
+		var slot_idx := (show_n - 1) - k
+		var off := offsets[slot_idx]
+		var item_wrap := Control.new()
+		item_wrap.mouse_filter = MOUSE_FILTER_IGNORE
+		put(_drag_cluster, item_wrap, "B%d" % k, Rect2(64.0 + off.x - icon_sz * 0.5, 64.0 + off.y - icon_sz * 0.5, icon_sz, icon_sz))
+		item_wrap.pivot_offset = Vector2(icon_sz * 0.5, icon_sz * 0.5)
+		item_wrap.rotation_degrees = rots[slot_idx]
+		if bool(item.gold) and gold_tex:
+			var gf := TextureRect.new()
+			gf.texture = gold_tex
+			gf.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			gf.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			gf.mouse_filter = MOUSE_FILTER_IGNORE
+			put(item_wrap, gf, "Gold", Rect2(0, 0, icon_sz, icon_sz))
+		var ic := TextureRect.new()
+		ic.texture = catalog.texture(str(item.tex)) if catalog else null
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.mouse_filter = MOUSE_FILTER_IGNORE
+		ic.material = _get_cargo_outline_mat()
+		put(item_wrap, ic, "Icon", Rect2(0, 0, icon_sz, icon_sz))
+	_drag_cluster.show()
+	if pop:
+		if _drag_cluster_tween and _drag_cluster_tween.is_valid():
+			_drag_cluster_tween.kill()
+		_drag_cluster.scale = Vector2(1.24, 1.24)
+		_drag_cluster_tween = _drag_cluster.create_tween()
+		_drag_cluster_tween.tween_property(_drag_cluster, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _animate_bundle_into_truck(start_pos: Vector2, truck_idx: int, sample_texs: Array[String]) -> void:
+	if _fx_layer == null or truck_idx < 0 or truck_idx >= _truck_rects.size() or sample_texs.is_empty():
+		return
+	var target: Vector2 = _truck_rects[truck_idx].get_center()
+	var n := mini(sample_texs.size(), 5)
+	for i: int in n:
+		var fly := TextureRect.new()
+		fly.texture = catalog.texture(sample_texs[i]) if catalog else null
+		fly.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		fly.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		fly.mouse_filter = MOUSE_FILTER_IGNORE
+		fly.material = _get_cargo_outline_mat()
+		var spread := Vector2((float(i) - float(n - 1) * 0.5) * 14.0, -absf(float(i) - float(n - 1) * 0.5) * 6.0)
+		put(_fx_layer, fly, "Fly%d_%d" % [Time.get_ticks_msec(), i], Rect2(start_pos + spread - Vector2(28, 28), Vector2(56, 56)))
+		fly.pivot_offset = Vector2(28, 28)
+		var tw := fly.create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(fly, "position", target - Vector2(28, 28), 0.18 + float(i) * 0.02).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(fly, "scale", Vector2(0.42, 0.42), 0.18 + float(i) * 0.02)
+		tw.tween_property(fly, "modulate:a", 0.25, 0.18 + float(i) * 0.02)
+		tw.chain().tween_callback(fly.queue_free)
 
 
 func _begin_drag(pos: Vector2) -> void:
@@ -769,8 +892,10 @@ func _begin_drag(pos: Vector2) -> void:
 	_drag_indices = [idx]
 	_drag_pos = pos
 	_last_drag_pos = pos
+	_drag_tilt_ref_x = pos.x
 	_guide_wrap.hide()
 	AppState.play_sfx("S16", 1.0)
+	_rebuild_drag_cluster(true)
 	_sync_drag_visuals()
 
 
@@ -801,6 +926,7 @@ func _update_drag(pos: Vector2) -> void:
 		if _try_collect_cell(_hit_cell(sample)):
 			changed = true
 	if changed:
+		_rebuild_drag_cluster(true)
 		_render_grid()
 	_sync_drag_overlay()
 
@@ -816,33 +942,51 @@ func _sync_drag_overlay() -> void:
 		_trail_line.add_point(_cell_rects[idx].get_center())
 	if _dragging:
 		_trail_line.add_point(_drag_pos)
-		var bpos := _drag_pos + Vector2(22.0, -78.0)
+		var cpos := _drag_pos + Vector2(-64.0, -82.0)
+		cpos.x = clampf(cpos.x, 4.0, 720.0 - _drag_cluster.size.x - 4.0)
+		cpos.y = clampf(cpos.y, 130.0, 1180.0 - _drag_cluster.size.y * 0.35)
+		_drag_cluster.position = cpos
+		var dx := _drag_pos.x - _drag_tilt_ref_x
+		_drag_tilt_ref_x = lerpf(_drag_tilt_ref_x, _drag_pos.x, 0.35)
+		_drag_cluster.rotation_degrees = clampf(dx * 0.65, -16.0, 16.0)
+		_drag_cluster.show()
+		var bpos := _drag_pos + Vector2(28.0, -114.0)
 		bpos.x = clampf(bpos.x, 12.0, 720.0 - _bubble.size.x - 12.0)
-		bpos.y = clampf(bpos.y, 150.0, 1180.0)
+		bpos.y = clampf(bpos.y, 140.0, 1160.0)
 		_bubble.position = bpos
 		var is_full := _drag_indices.size() >= _max_bundle_cap
 		_bubble_bg.texture = catalog.texture("sorting.ui_drag_count_bubble_full" if is_full else "sorting.ui_drag_count_bubble_normal") if catalog else null
 		_bubble_lbl.text = "가득!" if is_full else ("%d/%d" % [_drag_indices.size(), _max_bundle_cap])
 		_bubble.show()
+		_set_hovered_truck(_hit_truck(_drag_pos))
 		var cat_lbl: String = CAT_LABELS.get(_drag_cat, "")
 		if is_full:
 			_set_guide("bonus", "%s %d/%d 가득! 맞는 트럭에 놓으세요!" % [cat_lbl, _drag_indices.size(), _max_bundle_cap])
 		elif _drag_indices.size() >= 4:
 			_set_guide("bonus", "%s %d/%d · 묶음 보너스 (+₩1,000)!" % [cat_lbl, _drag_indices.size(), _max_bundle_cap])
 	else:
+		_drag_cluster.hide()
 		_bubble.hide()
+		_set_hovered_truck(-1)
 
 
 func _end_drag(pos: Vector2) -> void:
 	var truck_idx := _hit_truck(pos)
 	var picked := _drag_indices.duplicate()
 	var cat := _drag_cat
+	var drop_texs: Array[String] = []
+	for idx: int in picked:
+		var it: Variant = _grid[idx]
+		if it is Dictionary:
+			drop_texs.append(str(it.get("tex", "")))
 	_dragging = false
 	_drag_pointer_id = -99
 	_drag_indices.clear()
 	_drag_cat = ""
 	_trail_line.clear_points()
+	_drag_cluster.hide()
 	_bubble.hide()
+	_set_hovered_truck(-1)
 	if truck_idx < 0 or picked.is_empty():
 		if not picked.is_empty():
 			_set_guide("default", "트럭까지 이어서 놓으세요!")
@@ -850,6 +994,9 @@ func _end_drag(pos: Vector2) -> void:
 		return
 	var elapsed_ms := clampi(maxi(_elapsed_ms, _last_event_ms), 0, maxi(0, _total_time_ms - 1))
 	if elapsed_ms < _drop_ready_ms + _drop_per_item_ms * picked.size():
+		AppState.play_sfx("S18")
+		AppState.vibrate(15)
+		_set_guide("default", "너무 빨랐어요! 잠깐 후 다시 놓으세요")
 		_render_grid()
 		return
 	_drop_ready_ms = elapsed_ms + _drop_return_ms
@@ -869,6 +1016,7 @@ func _end_drag(pos: Vector2) -> void:
 		"path": path_pts,
 	})
 	if target_cat == cat:
+		_animate_bundle_into_truck(pos + Vector2(0, -18), truck_idx, drop_texs)
 		_apply_correct_drop(truck_idx, picked)
 	else:
 		_apply_wrong_drop(truck_idx)
@@ -933,6 +1081,7 @@ func _apply_correct_drop(truck_idx: int, picked: Array[int]) -> void:
 
 	var finishing_integrated := (_mode == "integrated" and _delivered >= _sort_goal)
 	AppState.play_sfx("S21")
+	AppState.vibrate(20)
 	if cnt >= 4 or gold_in_bundle > 0:
 		AppState.play_sfx("S24")
 	if not finishing_integrated:
@@ -993,6 +1142,7 @@ func _apply_wrong_drop(truck_idx: int) -> void:
 	_health_pct = float(_health_u) / 10000.0
 	_used_health = float(_used_health_u) / 10000.0
 	AppState.play_sfx("S18")
+	AppState.vibrate(65)
 	_set_guide("error", "오분류! %s 트럭이 아니에요 (-₩2,000)" % CAT_LABELS[CAT_KEYS[truck_idx]])
 	if truck_idx >= 0 and truck_idx < _truck_nodes.size():
 		var tnode: Control = _truck_nodes[truck_idx]
@@ -1048,6 +1198,7 @@ func _add_item_to_truck_bed(truck_idx: int, tex_id: String, slot_no: int) -> voi
 
 func _depart_truck(truck_idx: int) -> void:
 	AppState.play_sfx("S22")
+	AppState.vibrate(45)
 	_truck_counts[truck_idx] = 0
 	_truck_departing[truck_idx] = true
 	var tnode: Control = _truck_nodes[truck_idx]

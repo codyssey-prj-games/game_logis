@@ -324,6 +324,8 @@ func _confirm(value: String) -> void:
 		lobby.hide()
 		title.show()
 		_boot()
+	elif mode == "credits":
+		_lock("settings", "설정", "", "")
 
 
 func _refresh_lobby_remote() -> void:
@@ -360,6 +362,12 @@ func _on_account_action(action: String) -> void:
 		AppState.play_sfx("S04")
 		AppState.apply_player(res.player)
 		modal.set_settings_notice("기존 Google 계정을 불러왔어요.")
+	elif action == "credits":
+		_unlock()
+		var ver := str(ProjectSettings.get_setting("application/config/version"))
+		_lock("credits", "정보 · 라이선스",
+				"[배경 음악]\nACE Music (https://acemusic.ai)\n\n[글꼴]\nJua (배달의민족 주아체) · SIL OFL 1.1\nPretendard Bold · SIL OFL 1.1\n\n[제작]\nMONGDULAB · v%s" % ver,
+				"닫기", "물류왕   /   크레딧")
 	elif action == "delete_account":
 		_unlock()
 		_lock("delete_confirm", "계정을 삭제할까요?",

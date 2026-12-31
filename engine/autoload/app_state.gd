@@ -119,8 +119,17 @@ func toggle_vibration() -> bool:
 	if not settings.write_data({"muted": muted, "vibration": next}):
 		return false
 	vibration = next
+	if vibration:
+		vibrate(25)
 	settings_changed.emit()
 	return true
+
+
+func vibrate(duration_ms := 25) -> void:
+	if not vibration or duration_ms <= 0:
+		return
+	if OS.has_feature("mobile"):
+		Input.vibrate_handheld(duration_ms)
 
 
 func _set_sound(off: bool) -> void:
