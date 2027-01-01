@@ -24,6 +24,7 @@ var _glass_y := 366.0
 var _glass_h := 626.0
 var _chute_y := 1082.0
 var _chute_h := 122.0
+var _rest_font_cap := 24
 var _toast_gap_mid := 1050.0
 var _alc_banner_h := 118.0
 var _alc_header_chip: Panel
@@ -197,8 +198,9 @@ func _apply_responsive_layout() -> void:
 	var sign_h := floorf(136.0 * s)
 	var hud_y := bg_pos.y + 306.0 * s
 	var hud_h := floorf(114.0 * s)
-	var slot_top := bg_pos.y + 537.0 * s
-	var slot_h := floorf(94.0 * s)
+	var slot_top := bg_pos.y + 524.0 * s
+	var slot_h := floorf(120.0 * s)
+	_rest_font_cap = mini(34, int(floorf(94.0 * s * 0.64)))
 	var glass_top := bg_pos.y + 732.0 * s
 	var glass_bot := bg_end_y - 568.0 * s
 	var chute_top := bg_end_y - 400.0 * s
@@ -219,12 +221,12 @@ func _apply_responsive_layout() -> void:
 	var hdr_w := _inner_w - hdr_pad * 2.0
 	var back_w := floorf(sign_h * (116.0 / 118.0))
 	var back_inset_x := floorf(back_w * (4.0 / 116.0)) + 2.0
-	var title_gap := 12.0
 	$Back.position = Vector2(hdr_x - back_inset_x, marquee_top)
 	$Back.size = Vector2(back_w, sign_h)
-	$Title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	$Title.position = Vector2(hdr_x - back_inset_x + back_w + title_gap, marquee_top)
-	$Title.size = Vector2(hdr_w - back_w - title_gap + back_inset_x, sign_h - 4.0)
+	$Title.text = "탕비실"
+	$Title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	$Title.position = Vector2(_inner_x, marquee_top)
+	$Title.size = Vector2(_inner_w, sign_h - 4.0)
 	$Title.add_theme_font_size_override("font_size", 40 if compact else 36)
 	if _alc_header_chip:
 		var ch_w := 178.0 if compact else 156.0
@@ -440,7 +442,7 @@ func _fit_single_line(label: Label, max_w: float, max_size: int, min_size: int) 
 func _fit_rest_font() -> void:
 	var font: Font = $Rest.get_theme_default_font()
 	var max_w := maxf(100.0, float($Rest.size.x) - 20.0)
-	var max_sz := mini(34, int(floorf(float($Rest.size.y) * 0.64)))
+	var max_sz := maxi(18, _rest_font_cap)
 	var sz := max_sz
 	while sz > 18 and font.get_string_size($Rest.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > max_w:
 		sz -= 1

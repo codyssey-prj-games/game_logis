@@ -178,28 +178,48 @@ func offer(title: String, message: String, options: Dictionary, icon := "") -> v
 	popup.mouse_behavior_recursive = MOUSE_BEHAVIOR_ENABLED
 	popup.focus_behavior_recursive = FOCUS_BEHAVIOR_ENABLED
 	put(self,popup,"Options",Rect2(-1200,-1400,3120,4080))
-	var extra := 228 if icon != "" else 0
-	var height := 305 + options.size() * 106 + extra
+	var card_w := 604.0
+	var pad_x := 44.0
+	var inner_w := card_w - pad_x * 2.0
+	var pad_top := 42.0
+	var pad_bot := 50.0
+	var title_h := 52.0
+	var icon_h := 210.0 if icon != "" else 0.0
+	var icon_gap := 16.0 if icon != "" else 0.0
+	var btn_h := 80.0
+	var btn_gap := 14.0
 	var card := Panel.new()
-	paint(card,PAPER)
-	put(popup,card,"Card",Rect2(1250,2040 - height * 0.5,620,height))
-	var title_label := caption(card,"Title",Rect2(22,28,576,78),title,34)
+	var is_danger := title.contains("실패") or title.contains("충전") or title.contains("부족")
+	card.add_theme_stylebox_override("panel", Style.modal_panel_asset(is_danger))
+	var title_label := caption(card,"Title",Rect2(pad_x, pad_top, inner_w, title_h),title,34)
 	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var y := pad_top + title_h + 16.0
 	if icon != "":
-		illustration(card,Rect2(200,109,220,220),icon)
-	var body := caption(card,"Body",Rect2(33,114 + extra,554,144),message,25,TEAL)
+		illustration(card,Rect2((card_w - 210.0) * 0.5, y, 210.0, icon_h),icon)
+		y += icon_h + icon_gap
+	var body := caption(card,"Body",Rect2(pad_x, y, inner_w, 44.0),message,24,TEAL)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var body_h := Style.measure_wrapped_height(body, inner_w, 24, 40.0)
+	body.size.y = body_h
+	y += body_h + 28.0
+	var first_btn: Button = null
 	var i := 0
 	for label in options:
 		var handler: Callable = options[label]
 		var opt_sfx := "S03" if label in ["닫기", "취소", "로비로 돌아가기", "중단"] else (
 				"S04" if label in ["확인", "다시 시도", "구매 결과 미리보기"] else (
 				"" if label == "시청 완료" else "S05"))
-		var btn := action(card,"Option%d" % i,Rect2(56,267 + extra + i*106,508,89),
-				label,_choose.bind(handler),GOLD if i == 0 else PAPER,28,opt_sfx)
+		var btn := action(card,"Option%d" % i,Rect2(pad_x, y, inner_w, btn_h),
+				label,_choose.bind(handler),GOLD if i == 0 else PAPER,26,opt_sfx)
+		Style.asset_button(btn, "gold" if i == 0 else "cream")
 		if i == 0:
-			btn.grab_focus()
+			first_btn = btn
+		y += btn_h + btn_gap
 		i += 1
+	var card_h := (y - (btn_gap if i > 0 else 0.0)) + pad_bot
+	put(popup,card,"Card",Rect2(1560.0 - card_w * 0.5, 2040.0 - card_h * 0.5, card_w, card_h))
+	if first_btn:
+		first_btn.grab_focus()
 
 
 func _choose(handler: Callable) -> void:

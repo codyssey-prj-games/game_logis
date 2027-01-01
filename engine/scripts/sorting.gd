@@ -1226,8 +1226,11 @@ func _depart_truck(truck_idx: int) -> void:
 	bdg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bdg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	bdg.mouse_filter = MOUSE_FILTER_IGNORE
-	put(_fx_layer, bdg, "FullBdg%d" % Time.get_ticks_msec(), Rect2(_truck_rects[truck_idx].position + Vector2(-10, -44), Vector2(170, 92)))
-	bdg.pivot_offset_ratio = Vector2(0.5, 0.8)
+	var bdg_sz := Vector2(170.0, 92.0)
+	var tr_rect: Rect2 = _truck_rects[truck_idx]
+	var bdg_pos := tr_rect.get_center() - bdg_sz * 0.5
+	put(_fx_layer, bdg, "FullBdg%d" % Time.get_ticks_msec(), Rect2(bdg_pos, bdg_sz))
+	bdg.pivot_offset_ratio = Vector2(0.5, 0.5)
 	bdg.scale = Vector2(0.6, 0.6)
 
 	if _truck_tweens[truck_idx] and _truck_tweens[truck_idx].is_valid():

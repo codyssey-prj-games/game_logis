@@ -771,7 +771,7 @@ func _open_popup_shell(card_size: Vector2, panel_tex_id := "") -> Panel:
 	if tex:
 		card.add_theme_stylebox_override("panel", Style.surface(tex))
 	else:
-		paint(card, PAPER)
+		card.add_theme_stylebox_override("panel", Style.modal_panel_asset(false))
 	put(popup, card, "Card", Rect2(1560.0 - card_size.x * 0.5, 2040.0 - card_size.y * 0.5, card_size.x, card_size.y))
 	return card
 
@@ -1024,8 +1024,6 @@ func _open_level_guide() -> void:
 		return
 	AppState.play_sfx("S05")
 	var lv: int = int(AppState.player.level)
-	var card := _open_popup_shell(Vector2(560, 420), "")
-	caption(card, "Title", Rect2(28, 30, 504, 48), "레벨별 장착 한도 안내", 30, INK)
 	var body_lines := [
 		"기본 장갑 1개를 포함해 직급 레벨에 따라",
 		"동시에 착용할 수 있는 장비 수가 늘어납니다.",
@@ -1034,20 +1032,7 @@ func _open_level_guide() -> void:
 		"• Lv.3~4  :  최대 3개%s" % ("   ← 현재" if lv in [3, 4] else ""),
 		"• Lv.5~6  :  최대 4개%s" % ("   ← 현재" if lv >= 5 else ""),
 	]
-	var body := caption(card, "Body", Rect2(44, 92, 472, 210), "\n".join(body_lines), 22, TEAL)
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var close_btn := Button.new()
-	close_btn.name = "Option0"
-	close_btn.text = "닫기"
-	if catalog and Style.image_button(close_btn, catalog, "locker.detail_close"):
-		close_btn.text = ""
-	else:
-		Style.button(close_btn, GOLD)
-	close_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	close_btn.pressed.connect(func():
-		AppState.play_sfx("S03")
-		dismiss())
-	put(card, close_btn, "Option0", Rect2(168, 324, 224, 68))
+	_open_locker_info_modal("레벨별 장착 한도 안내", "\n".join(body_lines))
 
 
 func _open_effect_guide(idx: int) -> void:
@@ -1064,22 +1049,36 @@ func _open_effect_guide(idx: int) -> void:
 	else:
 		for cid: String in contrib:
 			lines.append("• %s  —  %s" % [Data.GEAR[cid], Gear.effect_text(cid)])
-	var card := _open_popup_shell(Vector2(560, 420), "")
-	caption(card, "Title", Rect2(28, 30, 504, 48), "%s 상세" % meta.title, 30, INK)
-	var body := caption(card, "Body", Rect2(40, 96, 480, 206), "\n".join(lines), 22, TEAL)
+	_open_locker_info_modal("%s 상세" % meta.title, "\n".join(lines))
+
+
+func _open_locker_info_modal(title_text: String, body_text: String) -> void:
+	var cw := 580.0
+	var pad_x := 44.0
+	var inner_w := cw - pad_x * 2.0
+	var pad_top := 42.0
+	var pad_bot := 50.0
+	var title_h := 48.0
+	var btn_h := 72.0
+	var card := _open_popup_shell(Vector2(cw, 440.0), "")
+	caption(card, "Title", Rect2(pad_x, pad_top, inner_w, title_h), title_text, 30, INK)
+	var body := caption(card, "Body", Rect2(pad_x, pad_top + title_h + 18.0, inner_w, 160.0), body_text, 22, TEAL)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var body_h := Style.measure_wrapped_height(body, inner_w, 22, 120.0)
+	body.size.y = body_h
+	var btn_y := pad_top + title_h + 18.0 + body_h + 28.0
+	var ch := btn_y + btn_h + pad_bot
+	card.size.y = ch
+	card.position.y = 2040.0 - ch * 0.5
 	var close_btn := Button.new()
 	close_btn.name = "Option0"
 	close_btn.text = "닫기"
-	if catalog and Style.image_button(close_btn, catalog, "locker.detail_close"):
-		close_btn.text = ""
-	else:
-		Style.button(close_btn, GOLD)
-	close_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	close_btn.add_theme_font_size_override("font_size", 24)
+	Style.asset_button(close_btn, "cream")
 	close_btn.pressed.connect(func():
 		AppState.play_sfx("S03")
 		dismiss())
-	put(card, close_btn, "Option0", Rect2(168, 324, 224, 68))
+	put(card, close_btn, "Option0", Rect2((cw - 240.0) * 0.5, btn_y, 240.0, btn_h))
 
 
 func _select_tab(key: String) -> void:

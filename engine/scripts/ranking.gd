@@ -631,8 +631,9 @@ func _render() -> void:
 		Style.display(val_lbl)
 		val_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	if not next_cursor.is_empty() and api and api.is_remote():
-		action(list, "LoadMore", Rect2(163, extra_count * row_step + 10.0, 300, 56),
+		var more_btn := action(list, "LoadMore", Rect2(163, extra_count * row_step + 10.0, 300, 56),
 				"순위 더 보기", _load_more, TAB, 22, "S05")
+		Style.asset_button(more_btn, "cream")
 
 
 func _podium(index: int, nickname: String, entry: Dictionary, mine: bool) -> void:
@@ -704,52 +705,50 @@ func _open_low_hp_modal() -> void:
 		dim_rect.color = Color(0.05, 0.08, 0.12, 0.72)
 		dim_rect.mouse_filter = MOUSE_FILTER_STOP
 		put(overlay, dim_rect, "Dim", Rect2(Vector2.ZERO, canvas.size))
-	# low_hp_panel: 1120x680 (1.6471:1)
-	var pw: float = 640.0 if _tall_phone else 588.0
-	var ph: float = roundf(pw * 680.0 / 1120.0)
+	var pw: float = 604.0
+	var pad_x: float = 44.0
+	var inner_w: float = pw - pad_x * 2.0
+	var pad_top: float = 42.0
+	var pad_bot: float = 50.0
+	var title_h: float = 54.0
+	var body_font: int = 26 if _tall_phone else 24
+	var btn_h: float = 78.0
+	var card := Panel.new()
+	card.add_theme_stylebox_override("panel", Style.modal_panel_asset())
+	var title_lbl := caption(card, "Title", Rect2(pad_x, pad_top, inner_w, title_h),
+			"체력 충전 필요!", 36 if _tall_phone else 32, Color("9c2b1e"))
+	Style.display(title_lbl)
+	var body := caption(card, "Body", Rect2(pad_x, pad_top + title_h + 18.0, inner_w, 80.0),
+			"체력이 30% 이상이어야 출격할 수 있어요.\n탕비실에서 체력을 회복해 주세요.",
+			body_font, INK)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var body_h := Style.measure_wrapped_height(body, inner_w, body_font, 68.0)
+	body.size.y = body_h
+	var by: float = pad_top + title_h + 18.0 + body_h + 28.0
+	var ph: float = by + btn_h + pad_bot
 	var px: float = (canvas.size.x - pw) * 0.5
 	var py: float = (canvas.size.y - ph) * 0.5
-	var card := Panel.new()
-	var panel_tex: Texture2D = catalog.texture("ranking.low_hp_panel") if catalog else null
-	if panel_tex:
-		card.add_theme_stylebox_override("panel", Style.surface(panel_tex))
-	else:
-		paint(card, PAPER, 20)
 	put(overlay, card, "Card", Rect2(px, py, pw, ph))
-	caption(card, "Title", Rect2(24, 34 if _tall_phone else 28, pw - 48, 56),
-			"체력 충전 필요!", 38 if _tall_phone else 34, Color("9c2b1e"))
-	var body := caption(card, "Body", Rect2(28, 102 if _tall_phone else 92, pw - 56, 136),
-			"체력이 30% 이상이어야 출격할 수 있어요.\n탕비실에서 체력을 회복해 주세요.",
-			30 if _tall_phone else 27, INK)
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	# go_pantry & modal_close: 460x132 (3.4848:1)
-	var bw: float = 268.0 if _tall_phone else 246.0
-	var bh: float = roundf(bw * 132.0 / 460.0)
-	var gap: float = 22.0
-	var bx0: float = (pw - (bw * 2.0 + gap)) * 0.5
-	var by: float = ph - bh - (36.0 if _tall_phone else 32.0)
+	var gap: float = 16.0
+	var bw: float = (inner_w - gap) * 0.5
 	var close_btn := Button.new()
-	if catalog and Style.image_button(close_btn, catalog, "ranking.modal_close"):
-		close_btn.text = ""
-	else:
-		Style.button(close_btn, PAPER)
-		close_btn.text = "닫기"
+	close_btn.text = "닫기"
+	close_btn.add_theme_font_size_override("font_size", 26 if _tall_phone else 24)
+	Style.asset_button(close_btn, "cream")
 	close_btn.pressed.connect(func():
 		AppState.play_sfx("S03")
 		_close_low_hp_modal())
-	put(card, close_btn, "Close", Rect2(bx0, by, bw, bh))
+	put(card, close_btn, "Close", Rect2(pad_x, by, bw, btn_h))
 	var pantry_btn := Button.new()
-	if catalog and Style.image_button(pantry_btn, catalog, "ranking.go_pantry"):
-		pantry_btn.text = ""
-	else:
-		Style.button(pantry_btn, TEAL, true)
-		pantry_btn.text = "탕비실로 이동"
+	pantry_btn.text = "탕비실로 이동"
+	pantry_btn.add_theme_font_size_override("font_size", 26 if _tall_phone else 24)
+	Style.asset_button(pantry_btn, "gold")
 	pantry_btn.pressed.connect(func():
 		AppState.play_sfx("S04")
 		_close_low_hp_modal()
 		_save_scroll()
 		requested.emit("pantry"))
-	put(card, pantry_btn, "GoPantry", Rect2(bx0 + bw + gap, by, bw, bh))
+	put(card, pantry_btn, "GoPantry", Rect2(pad_x + bw + gap, by, bw, btn_h))
 	overlay.set_focus_behavior_recursive(Control.FOCUS_BEHAVIOR_ENABLED)
 	overlay.set_mouse_behavior_recursive(Control.MOUSE_BEHAVIOR_ENABLED)
 	_low_hp_modal = overlay

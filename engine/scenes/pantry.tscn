@@ -52,7 +52,7 @@ offset_bottom = 146.0
 mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
-text = "아조씨 주유소"
+text = "탕비실"
 theme_override_font_sizes/font_size = 36
 theme_override_colors/font_color = Color(0.2275, 0.1176, 0.0706, 1)
 

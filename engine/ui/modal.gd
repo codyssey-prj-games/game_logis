@@ -50,8 +50,6 @@ func _ready() -> void:
 	$Input.focus_exited.connect(_on_input_focus_exited)
 	$Confirm.pressed.connect(_submit)
 	UiStyle.display($Heading)
-	UiStyle.display($Confirm)
-	UiStyle.display($Cancel)
 	$Input.text_submitted.connect(func(_text): _submit())
 	_build_settings()
 	AppState.settings_changed.connect(_sync_settings)
@@ -178,8 +176,8 @@ func _sync_settings() -> void:
 		google_restore_btn.visible = g_enabled
 		google_link_btn.text = "Google 연결됨 ✓" if linked else "Google 계정 연결"
 		google_link_btn.disabled = linked
-		UiStyle.button(google_link_btn, Color("d8efe7") if linked else UiStyle.GOLD)
-		UiStyle.button(google_restore_btn, UiStyle.CREAM)
+		UiStyle.asset_button(google_link_btn, "cream" if linked else "gold")
+		UiStyle.asset_button(google_restore_btn, "cream")
 
 
 func set_settings_notice(msg: String, is_err := false) -> void:
@@ -494,18 +492,46 @@ func _layout() -> void:
 		return
 	if not intro and not rename:
 		var is_credits := kind == "credits"
-		var card_h := 696.0 if is_credits else 560.0
+		var is_danger := kind in ["delete_confirm", "recover", "save_error", "sound_error"]
+		var msg_font := 22 if is_credits else 24
+		$Message.add_theme_font_size_override("font_size", msg_font)
+		var card_w := 604.0
+		var pad_x := 44.0
+		var inner_w := card_w - pad_x * 2.0
+		var pad_top := 42.0
+		var pad_bot := 50.0
+		var kicker_h := 32.0
+		var heading_h := 54.0
+		var msg_h := UiStyle.measure_wrapped_height($Message, inner_w, msg_font, 48.0)
+		var gap_k_h := 6.0
+		var gap_h_m := 18.0
+		var gap_m_b := 30.0
+		var btn_h := 82.0
+		var card_h := pad_top + kicker_h + gap_k_h + heading_h + gap_h_m + msg_h + gap_m_b + btn_h + pad_bot
+		var card_x := (720.0 - card_w) * 0.5
 		var card_y := 640.0 - card_h * 0.5
-		$Card.add_theme_stylebox_override("panel", UiStyle.panel(UiStyle.CREAM, 32, 8, 12))
-		UiStyle.place($Card, 58, card_y, 604, card_h)
-		UiStyle.place($Kicker, 80, card_y + 35.0, 560, 42)
-		UiStyle.place($Heading, 80, card_y + 88.0, 560, 70)
-		UiStyle.place($Message, 92, card_y + 178.0, 536, 338.0 if is_credits else 170.0)
-		UiStyle.place($Cancel, 100, card_y + card_h - 142.0, 190, 100)
-		UiStyle.place($Confirm, 306 if $Cancel.visible else 128, card_y + card_h - 142.0, 316 if $Cancel.visible else 464, 100)
-		UiStyle.button($Cancel, UiStyle.CREAM)
-		UiStyle.button($Confirm)
-		$Message.add_theme_font_size_override("font_size", 22 if is_credits else 24)
+		$Card.add_theme_stylebox_override("panel", UiStyle.modal_panel_asset(is_danger))
+		UiStyle.place($Card, card_x, card_y, card_w, card_h)
+		var y := card_y + pad_top
+		UiStyle.place($Kicker, card_x + pad_x, y, inner_w, kicker_h)
+		y += kicker_h + gap_k_h
+		UiStyle.place($Heading, card_x + pad_x, y, inner_w, heading_h)
+		y += heading_h + gap_h_m
+		UiStyle.place($Message, card_x + pad_x, y, inner_w, msg_h)
+		y += msg_h + gap_m_b
+		if $Cancel.visible:
+			var btn_gap := 16.0
+			var cancel_w := 196.0
+			var confirm_w := inner_w - cancel_w - btn_gap
+			UiStyle.place($Cancel, card_x + pad_x, y, cancel_w, btn_h)
+			UiStyle.place($Confirm, card_x + pad_x + cancel_w + btn_gap, y, confirm_w, btn_h)
+		else:
+			var single_w := 440.0
+			UiStyle.place($Confirm, card_x + (card_w - single_w) * 0.5, y, single_w, btn_h)
+		$Cancel.add_theme_font_size_override("font_size", 26)
+		$Confirm.add_theme_font_size_override("font_size", 26 if $Cancel.visible else 28)
+		UiStyle.asset_button($Cancel, "cream")
+		UiStyle.asset_button($Confirm, "gold")
 		return
 	var panel_id := "badge.rename" if rename else "title.name" if $Input.visible else "title.error"
 	var panel: Texture2D = catalog.texture(panel_id)
