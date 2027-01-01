@@ -210,10 +210,7 @@ static func can_collect_cell(drag_indices: Array, target_idx: int, cols: int) ->
 		return true
 	if drag_indices.has(target_idx):
 		return false
-	for existing in drag_indices:
-		if is_adjacent_8(int(existing), target_idx, cols):
-			return true
-	return false
+	return is_adjacent_8(int(drag_indices.back()), target_idx, cols)
 
 
 static func apply_column_gravity(grid: Array, cols: int, rows: int) -> void:

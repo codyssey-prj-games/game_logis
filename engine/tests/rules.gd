@@ -322,7 +322,9 @@ func _shift_rules() -> void:
 	# 8-direction adjacency & branching drag rules (PDF p.42)
 	check(ShiftRules.is_adjacent_8(0, 1, 5) and ShiftRules.is_adjacent_8(0, 6, 5), "orthogonal & diagonal adjacent")
 	check(not ShiftRules.is_adjacent_8(0, 2, 5) and not ShiftRules.is_adjacent_8(4, 5, 5), "gap and row-wrap rejected")
-	check(ShiftRules.can_collect_cell([0, 1], 5, 5), "branch from earlier selected cell allowed")
+	check(ShiftRules.can_collect_cell([0, 1], 5, 5), "diagonal from last selected cell allowed")
+	check(not ShiftRules.can_collect_cell([0, 1, 2], 5, 5), "branch jump from earlier cell rejected")
+	check(not ShiftRules.can_collect_cell([15, 10, 5, 0], 16, 5), "jump back to start neighbor rejected")
 	check(not ShiftRules.can_collect_cell([0, 1], 10, 5), "distant cell rejected")
 	# Column gravity (PDF p.42)
 	var g := ["A", "B", null, "C", "D", null]
