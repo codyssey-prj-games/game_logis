@@ -154,7 +154,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [5dc8edd](https://github.com/codyssey-prj-games/game_logis/commit/5dc8edd2c8b57b81a8a29f5444818efd1e6ed7cb) · 2027-01-01 02:49 KST · docs: README 및 dashboard.html에 2026-12-31~2027-01-01 엔진·UX·검증 현황 반영
+**집계 기준** · main [6608280](https://github.com/codyssey-prj-games/game_logis/commit/6608280ed2d7eeb78492a6b0b55e7c004c0a8b1c) · 2027-01-01 17:56 KST · engine: 정산 화면 사운드 시퀀스 분리, BGM 크로스페이드 및 SFX 헤드룸 보정
 
 ### 분야별 진행
 
@@ -210,7 +210,7 @@
 |---|---|---|---|
 | 기획 | [4256b1e](https://github.com/codyssey-prj-games/game_logis/commit/4256b1e42c9ce4da7c70fa8e7c70366c6b30d77b) · 2027-01-01 00:49 KST<br>smong2 · feat: 사번 발급 정책 확정 및 시연판 사번 적용 | index.html | 기획 화면 규칙 기재 12/12 (100%) |
 | 디자인 | [a861154](https://github.com/codyssey-prj-games/game_logis/commit/a861154b316e6e7a942f8940528d966dd6cc251b) · 2026-12-28 13:10 KST<br>jec5500-prog · design: complete all 4 final requests — btn_recheck (3), reason_pill fix, blank gold ribbon, AdMob bonus btn (3) — 615 PNG total | README.md, Result/ui/btn_recheck_default.png 외 7개 | 디자인 원본 화면군 12/12 (100%) |
-| 엔진 | [710ec9d](https://github.com/codyssey-prj-games/game_logis/commit/710ec9d2ba3ebf740119756eab2cdf85b74c2619) · 2027-01-01 02:35 KST<br>smong2 · fix(engine): 분류왕 드래그 뭉치가 양 끝 트럭까지 따라가도록 수정 | scripts/sorting.gd, tests/graphics.gd | 엔진 에셋 이관 615/615 (100%) · 엔진 화면 씬 12/12 (100%) · 메인게임 핵심 씬 4/4 (100%) |
+| 엔진 | [6608280](https://github.com/codyssey-prj-games/game_logis/commit/6608280ed2d7eeb78492a6b0b55e7c004c0a8b1c) · 2027-01-01 17:56 KST<br>Camila · engine: 정산 화면 사운드 시퀀스 분리, BGM 크로스페이드 및 SFX 헤드룸 보정 | autoload/app_state.gd, scripts/main.gd 외 3개 | 엔진 에셋 이관 615/615 (100%) · 엔진 화면 씬 12/12 (100%) · 메인게임 핵심 씬 4/4 (100%) |
 | API/DB | [e373849](https://github.com/codyssey-prj-games/game_logis/commit/e3738493e5ddd2d930972e8e8199a0c27966d308) · 2026-12-27 01:48 KST<br>smong2 · docs: 규칙·로직 결정의 원격 배포와 시험 결과 반영 | README.md, docs/ENGINE_API_ROLES.md 외 1개 | API 계약 경로 감지 27/27 (100%) |
 
 ### 자동 집계 지표
