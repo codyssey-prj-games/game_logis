@@ -218,7 +218,7 @@ func _consume_startup_recovery() -> void:
 
 func _open_result_page(res: Dictionary) -> void:
 	AppState.stop_loop_sfx()
-	AppState.play_bgm("B01")
+	AppState.stop_sfx_except(["S26"])
 	if page:
 		_dispose_page(page)
 		page = null

@@ -216,13 +216,26 @@ func _build_ui() -> void:
 	Style.display(tv)
 	tv.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	if _animate_stamp and total_pay > 0:
-		AppState.play_sfx("S32")
 		tv.text = Rules.won(0)
 		var ctw := tv.create_tween()
 		ctw.tween_method(func(v: float): tv.text = Rules.won(int(round(v))), 0.0, float(total_pay), 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	var promo_d: Dictionary = receipt.get("promotion", {}) if receipt.get("promotion") is Dictionary else {}
-	if _animate_stamp and (goal_reached or new_record or bool(promo_d.get("promoted", false))):
-		AppState.play_sfx("S29")
+	var is_celebrate := goal_reached or new_record or bool(promo_d.get("promoted", false))
+	var play_result_sfx := func():
+		if is_celebrate:
+			AppState.play_sfx("S04", 1.0, true, -2.5)
+			var ftw := create_tween()
+			ftw.tween_interval(0.15)
+			ftw.tween_callback(func(): AppState.play_sfx("S29"))
+		elif total_pay > 0:
+			AppState.play_sfx("S32")
+		else:
+			AppState.play_sfx("S04", 1.0, true, -2.0)
+	if _animate_stamp:
+		var bgm_delay := 1.6 if is_celebrate else (1.1 if total_pay > 0 else 0.9)
+		AppState.play_bgm("B01", 0.8, bgm_delay)
+	else:
+		AppState.play_bgm("B01", 0.5, 0.0)
 
 	# Balance delta text + inline NEW! or '랭킹 확인 중' (held) / '랭킹 갱신 중' (pending) pill
 	var show_right_tag := ranking_held or ranking_pending or (new_record and catalog != null)
@@ -273,13 +286,17 @@ func _build_ui() -> void:
 			_stamp_tween.tween_property(stamp, "scale", Vector2(0.90, 0.90), 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
 			_stamp_tween.parallel().tween_property(stamp, "modulate:a", 1.0, 0.10)
 			_stamp_tween.tween_callback(func():
-				AppState.play_sfx("S04")
+				play_result_sfx.call()
 				if is_instance_valid(rec):
 					var shake := rec.create_tween()
 					shake.tween_property(rec, "position:y", base_rec_y + 5.0, 0.04)
 					shake.tween_property(rec, "position:y", base_rec_y - 3.0, 0.04)
 					shake.tween_property(rec, "position:y", base_rec_y, 0.05))
 			_stamp_tween.tween_property(stamp, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	elif _animate_stamp:
+		var sfx_tw := create_tween()
+		sfx_tw.tween_interval(0.34)
+		sfx_tw.tween_callback(play_result_sfx)
 
 	# --- Bottom CTA Buttons ---
 	var btn_y := rec_y + rec_h + (12.0 if show_ad_bonus else 18.0)
@@ -459,6 +476,7 @@ func _process(delta: float) -> void:
 
 func _build_pending_ui() -> void:
 	# PDF p.53 & SHIFT-13: Deferred settlement recovery modal ("급여 입금 확인 중...")
+	AppState.play_bgm("B01", 0.6, 0.2)
 	var dim := ColorRect.new()
 	dim.name = "PendingDim"
 	dim.color = Color(0.08, 0.06, 0.04, 0.72)
@@ -567,7 +585,6 @@ func _on_recheck_pressed() -> void:
 			return
 		receipt = res.duplicate(true)
 		_animate_stamp = true
-		AppState.play_sfx("S04")
 		_build_content()
 		return
 	if is_instance_valid(_recheck_btn):

@@ -1682,6 +1682,8 @@ func _finish_shift(reason: String, gave_up: bool) -> void:
 			return
 	_finished = true
 	AppState.stop_loop_sfx()
+	AppState.fade_out_bgm(0.25)
+	AppState.stop_sfx_except([])
 	if not gave_up:
 		AppState.play_sfx("S26")
 	_boost_pointer_id = -99

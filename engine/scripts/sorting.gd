@@ -1518,6 +1518,8 @@ func _finish_shift(reason: String, gave_up: bool) -> void:
 	if _finished:
 		return
 	_finished = true
+	AppState.fade_out_bgm(0.25)
+	AppState.stop_sfx_except([])
 	if not gave_up:
 		AppState.play_sfx("S26")
 	_dragging = false
