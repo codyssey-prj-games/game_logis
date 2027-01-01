@@ -269,6 +269,11 @@ func _on_viewport_resized() -> void:
 			if fl:
 				fl.position = Vector2(18, track_y + 2.0)
 				fl.size.y = maxf(8.0, track_h - 4.0)
+			var schk: Control = pill.get_node_or_null("SelectedCheck")
+			if schk:
+				var chk_sz := 44.0 if (_tall_phone or _wide_tablet) else 40.0
+				schk.position = Vector2(pill_w - chk_sz * 0.65, -chk_sz * 0.35)
+				schk.size = Vector2(chk_sz, chk_sz)
 	_coach_wrap.position = Vector2(-72.0 if _wide_tablet else 18.0, _fork_y - 310.0)
 	_feedback_box.position = Vector2(556.0 if _wide_tablet else 474.0, _fork_y - 336.0)
 	_boost_base_pos = Vector2(604.0 if _wide_tablet else 522.0, _fork_y - 160.0)
@@ -640,7 +645,8 @@ func _build_layout() -> void:
 		schk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		schk.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		schk.mouse_filter = MOUSE_FILTER_IGNORE
-		put(twrap, schk, "SelectedCheck", Rect2(tw - 50.0, -14.0, 52, 52))
+		var chk_sz := 44.0 if (_tall_phone or _wide_tablet) else 40.0
+		put(pill, schk, "SelectedCheck", Rect2(pill_w - chk_sz * 0.65, -chk_sz * 0.35, chk_sz, chk_sz))
 		schk.pivot_offset_ratio = Vector2(0.5, 0.5)
 		_truck_checks.append(schk)
 		_truck_nodes.append(twrap)

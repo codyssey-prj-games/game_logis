@@ -1228,7 +1228,10 @@ func _depart_truck(truck_idx: int) -> void:
 	bdg.mouse_filter = MOUSE_FILTER_IGNORE
 	var bdg_sz := Vector2(170.0, 92.0)
 	var tr_rect: Rect2 = _truck_rects[truck_idx]
-	var bdg_pos := tr_rect.get_center() - bdg_sz * 0.5
+	var area := stage_canvas()
+	var bdg_x := clampf(tr_rect.get_center().x - bdg_sz.x * 0.5, area.position.x + 8.0, area.end.x - bdg_sz.x - 8.0)
+	var bdg_y := tr_rect.position.y + 18.0 - bdg_sz.y * 0.5
+	var bdg_pos := Vector2(bdg_x, bdg_y)
 	put(_fx_layer, bdg, "FullBdg%d" % Time.get_ticks_msec(), Rect2(bdg_pos, bdg_sz))
 	bdg.pivot_offset_ratio = Vector2(0.5, 0.5)
 	bdg.scale = Vector2(0.6, 0.6)
