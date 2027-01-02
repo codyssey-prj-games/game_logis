@@ -154,7 +154,7 @@
 <!-- PROJECT_STATUS:START -->
 ## 1. 진행률 대시보드 · 자동 갱신
 
-**집계 기준** · main [6608280](https://github.com/codyssey-prj-games/game_logis/commit/6608280ed2d7eeb78492a6b0b55e7c004c0a8b1c) · 2027-01-01 17:56 KST · engine: 정산 화면 사운드 시퀀스 분리, BGM 크로스페이드 및 SFX 헤드룸 보정
+**집계 기준** · main [94175e7](https://github.com/codyssey-prj-games/game_logis/commit/94175e7cab9de520e8a2d55d83c655eb95e4f8ce) · 2027-01-02 11:48 KST · docs: sync README, dashboard, and progress.json with 2027-01-01 engine commits
 
 ### 분야별 진행
 
