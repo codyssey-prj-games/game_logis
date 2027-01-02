@@ -1,7 +1,7 @@
 {
   "안내": "대시보드의 분야별 진행률과 일정은 이 파일로 만든다. 끝난 항목은 done을 true로, 날짜는 YYYY-MM-DD로 적고 main에 푸시하면 자동 반영된다. plan_start·plan_end는 팀이 정한 계획일만 적는다(추정 금지). 날짜 대신 순서만 정했으면 plan_note에 적는다.",
-  "reviewed": "2026-12-31",
-  "summary": "엔진 전 12개 화면, 615종 이미지, 사운드 23종(BGM 3·SFX 20), 결정 23건 및 HTTP API 클라이언트(http_api.gd) 구현을 마쳤습니다. 이제 원격 실계정 E2E 확인, Android 포팅, AdMob·Google 로그인 실연결을 거쳐 1월 8일 완료할 예정입니다.",
+  "reviewed": "2027-01-02",
+  "summary": "엔진 전 12개 화면, 615종 이미지, 사운드 23종(BGM 크로스페이드·SFX 헤드룸 보정), 공용 Pantry UI 통일·ui_audit 추가, 분류왕 한붓그리기 제한, 결정 23건 및 HTTP API 클라이언트(http_api.gd) 구현을 마쳤습니다. 이제 원격 실계정 E2E 확인, Android 포팅, AdMob·Google 로그인 실연결을 거쳐 1월 8일 완료할 예정입니다.",
   "links": [{"text": "게임 규칙·난이도, 서버 저장, 성장·보상·랭킹 결정을 마치고 서버·엔진(로컬/HTTP 클라이언트)에 반영했습니다.", "label": "규칙·로직 결정표 보기", "html": "#decisions", "md": "#규칙로직-결정-2026-12-27--개발총괄"}],
   "areas": [
     {"name": "기획", "bars": [

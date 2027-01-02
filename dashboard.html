@@ -97,12 +97,12 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>물류왕 프로젝트 현황</h1><span>기획 v2.11 · 디자인 v2.11(615 PNG) · 엔진(HTTP·사운드 23종·폰트/UX 완료) · 내용 확인 2027-01-01 · <a href="https://logis-api-trial.smong2.workers.dev/health">API 서버 상태</a></span></div></header>
+<header><div class="wrap"><h1>물류왕 프로젝트 현황</h1><span>기획 v2.11 · 디자인 v2.11(615 PNG) · 엔진(HTTP·사운드/BGM 크로스페이드·Pantry 통일·한붓그리기) · 내용 확인 2027-01-02 · <a href="https://logis-api-trial.smong2.workers.dev/health">API 서버 상태</a></span></div></header>
 <nav class="tabs" aria-label="대시보드 메뉴"><div class="wrap"><a href="#progress" data-t="now">현황</a><a href="#schedule" data-t="schedule">일정</a><a href="#decisions" data-t="rules">규칙 결정</a><a href="#ads" data-t="ads">광고</a><a href="#age" data-t="age">이용 연령</a><a href="#screens" data-t="detail">화면별 상세</a><a href="#gameplay" data-t="game">게임성</a></div></nav>
 <main class="wrap">
 <!-- PROJECT_STATUS:START -->
 <section id="progress" data-tab="now">
-<p class="headline">엔진 전 12개 화면, 615종 이미지, 사운드 23종(BGM 3·SFX 20), 결정 23건 및 HTTP API 클라이언트(http_api.gd) 구현을 마쳤습니다. 이제 원격 실계정 E2E 확인, Android 포팅, AdMob·Google 로그인 실연결을 거쳐 1월 8일 완료할 예정입니다.</p>
+<p class="headline">엔진 전 12개 화면, 615종 이미지, 사운드 23종(BGM 크로스페이드·SFX 헤드룸 보정), 공용 Pantry UI 통일·ui_audit 추가, 분류왕 한붓그리기 제한, 결정 23건 및 HTTP API 클라이언트(http_api.gd) 구현을 마쳤습니다. 이제 원격 실계정 E2E 확인, Android 포팅, AdMob·Google 로그인 실연결을 거쳐 1월 8일 완료할 예정입니다.</p>
 <p class="plan-line" style="margin-bottom:12px"><b>결정 완료</b> 게임 규칙·난이도, 서버 저장, 성장·보상·랭킹 결정을 마치고 서버·엔진(로컬/HTTP 클라이언트)에 반영했습니다. <a href="#decisions">규칙·로직 결정표 보기</a></p>
 <div class="areas">
 <article class="area"><h3>기획</h3>
@@ -216,7 +216,7 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 </section>
 <section id="done" data-tab="now">
 <details class="done-box">
-<summary>해결된 33개 항목 펼쳐 보기</summary>
+<summary>해결된 37개 항목 펼쳐 보기</summary>
 <h3>디자인 · 엔진 반영 (12-28)</h3>
 <ul class="plain">
 <li>디자인 필수 수정 요청 3건(다시 확인 버튼 추가, 종료 사유 테두리 수정, 목표 달성 빈 리본 통일) 및 결과 보너스 광고 버튼 납품·엔진 적용 완료</li>
@@ -267,6 +267,10 @@ thead th{background:#edf2f7;font-size:13px;color:#3d4c5b;white-space:nowrap}tbod
 <li>분류왕 트럭 히트박스 74px 겹침 해소, 속도 하한 경고, 드래그 뭉침·호버 강조·투입 연출 및 양 끝 트럭 추적(<code>5a67ec1</code>, <code>1fbd1bb</code>, <code>710ec9d</code>)</li>
 <li>물류왕 오분류 시 <b><code>가속 해제!</code></b> 피드백 구분 표시(<code>5a67ec1</code>)</li>
 <li>Godot 4.7.2 실행 검증 통과: <code>rules.gd</code> 245/245, <code>parse</code> 60/60, <code>flow</code> 74/74, <code>graphics</code> 3해상도 각 186/186(<code>710ec9d</code>)</li>
+<li>공용 팝업·버튼 Pantry 세트 통일, 9-slice 테두리 스케일 보정 및 UI 자동 검증(<code>ui_audit.gd</code>/<code>.tscn</code>) 추가(<code>ae6951f</code>)</li>
+<li>물류왕 선택 체크 도크 바 도킹 및 분류왕 만차 출발 말풍선 상단 정렬(<code>a8fef2b</code>)</li>
+<li>분류왕 드래그를 마지막 칸 인접 단순 한붓그리기로 제한(<code>16f7a92</code>)</li>
+<li>정산 화면 사운드 시퀀스 분리, BGM 크로스페이드 및 SFX 헤드룸 보정(<code>6608280</code>)</li>
 </ul>
 </details>
 </section>
